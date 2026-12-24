@@ -21,6 +21,9 @@ func draw(g,f):
  g.ui.draw_texture_rect(f.stage.viewport.get_texture(),Rect2(Vector2.ZERO,g.view),false)
  if f.mode=="photo":return
  if District.overlay(g,f):return
+ if f.mode=="menu":
+  menu(g,f)
+  return
  if f.mode=="options":
   options(g,f)
   return
@@ -30,6 +33,22 @@ func draw(g,f):
  if f.mode!="walk":
   practice(g,f)
   return
+ if not g.sim.with_ruby():
+  g.quiet.clock_button(g,C+"menu")
+  if f.show_fps:
+   g.card(g.rect(g.margin+126,23,79,32),SEA,16,0)
+   g.txt(f.fps_label(),g.margin+165,38,14,g.PAPER,1,65)
+  g.quiet.stick(g)
+  var action=f.nearby()
+  if action=="cafe":g.quiet.action_button(g,"进咖啡馆",C+action,"cup")
+  elif action=="cross":g.quiet.action_button(g,"过马路",C+action)
+  elif action.begins_with("meet:"):
+   var who=int(action.get_slice(":",1))
+   g.quiet.action_button(g,"和 "+f.town.Data.PEOPLE[who].name+" 聊聊",C+action,"chat")
+  return
+ family_walk(g,f)
+
+func family_walk(g,f):
  var x=g.margin
  var r=g.view.x-x
  var y=g.view.y-72
@@ -42,17 +61,13 @@ func draw(g,f):
  g.txt(LEVEL[f.quality],x+127,37,16,g.PAPER,1,44)
  g.ui.draw_polyline(PackedVector2Array([Vector2(x+151,36),Vector2(x+156,41),Vector2(x+161,36)]),g.WHITE,1.7,true)
  g.hit(box,C+"menu")
- var paired=g.sim.with_ruby()
- if paired:pill(g,x+186,16,96,"回家","home","house",true)
- else:pill(g,x+186,16,96,"住宿","lodging","house")
+ pill(g,x+186,16,96,"回家","home","house",true)
  pill(g,x+291,16,84,"街坊","people")
  pill(g,x+384,16,84,"逛街","shops")
- if g.slots!=null:pill(g,x+477,16,107,"切换存档","slots")
  if f.show_fps:
   g.card(g.rect(x,69,91,31),SEA,15,0)
-  g.txt(str(f.fps)+" FPS",x+45,84,14,g.PAPER,1,72)
- else:g.venues.first_day.shortcut(g,true)
- pill(g,r-99,16,99,"回小镇","town","",not paired)
+  g.txt(f.fps_label(),x+45,84,14,g.PAPER,1,72)
+ pill(g,r-99,16,99,"回小镇","town")
  pill(g,r-152,16,44,"","reset","compass")
  var eye=g.rect(r-206,16,44,44)
  g.card(eye,SEA,22,2,LINE)
@@ -70,9 +85,42 @@ func draw(g,f):
   pill(g,r-90,y,90,"进店","cafe","cup",true)
   pill(g,r-195,y,96,"英语点单","order")
   r-=204.
- pill(g,r-117,y,117,"亲子英语" if paired else "日常英语",f.practice_action(g),"ruby" if paired else "chat",not f.at_cafe())
+ pill(g,r-117,y,117,"亲子英语","ruby","ruby",not f.at_cafe())
 
  District.prompt(g,f,r-128,y)
+
+const SHORTCUTS=[
+ ["town","回小镇","map"],["people","街坊","chat"],["shops","逛街","grocery"],
+ ["lodging","住宿","house"],["english","日常英语","book"],["settings","画面与散步","compass"]
+]
+
+func menu(g,f):
+ var today=g.venues.first_day.available(g)
+ var cafe=f.at_cafe()
+ var extra=58 if today or cafe else 0
+ var w=338
+ var h=328+extra
+ g.origin=Vector2(g.margin,16)
+ g.card(g.rect(0,0,w,h),g.quiet.SHEET,22,5)
+ g.txt("海岸大道",21,32,22)
+ g.hit(g.rect(0,0,120,62),C+"menu")
+ g.pic("rain" if f.stage.rain else ("moon" if f.stage.hours==2 else "sun"),194,32,24)
+ g.txt(g.sim.time_label() if f.preview<0 else SKY[f.stage.hours],239,31,16,g.SLATE,1,62)
+ g.close_btn(282,12,C+"back")
+ if today:g.button(14,67,151 if cafe else 310,46,"初到小镇",C+"first_day",g.NAVY,"planner",16)
+ if cafe:g.button(173 if today else 14,67,151 if today else 310,46,"英语点单",C+"order",g.MINT,"cup",16)
+ for i in SHORTCUTS.size():
+  var item=SHORTCUTS[i]
+  var x=14+(i%3)*105
+  var y=70+extra+(i/3)*86
+  var box=g.rect(x,y,100,78)
+  g.card(box,g.quiet.SOFT,15,0)
+  g.pic(item[2],x+50,y+25,30)
+  g.txt(item[1],x+50,y+58,15,g.INK,1,90)
+  g.hit(box,C+item[0])
+ g.ui.draw_line(g.origin+Vector2(19,h-72),g.origin+Vector2(w-19,h-72),Color("183a4329"),1)
+ g.button(14,h-60,151,45,"拍照取景",C+"eye",g.PALE,"",16)
+ g.button(173,h-60,151,45,"镜头复位",C+"reset",g.PALE,"",16)
 
 func lodging(g):
  var w=600
@@ -112,7 +160,7 @@ func options(g,f):
  g.txt("散步",27,226,17,g.SLATE)
  for i in f.STOPS.size():g.button(104+i*118,202,109,48,f.STOPS[i][0],C+"stop:"+str(i),g.PALE,"",16)
  g.txt("拖动环视，双指缩放。预览光线时，小镇时钟照常运行。",27,274,15,g.SLATE,0,542)
- g.button(24,301,147,45,"帧率  "+(str(f.fps)+" FPS" if f.show_fps else "关闭"),C+"fps",g.MINT if f.show_fps else g.PAPER,"",15)
+ g.button(24,301,147,45,"帧率  "+(f.fps_label() if f.show_fps else "关闭"),C+"fps",g.MINT if f.show_fps else g.PAPER,"",15)
  g.button(181,301,142,45,"回小镇",C+"town",g.PAPER,"house",16)
  g.button(388,301,190,45,"继续散步",C+"back",g.GOLD,"",17)
 

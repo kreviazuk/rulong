@@ -6,6 +6,7 @@ const Estate=preload("res://scripts/features/estate_book.gd")
 var g
 var checks=0
 var failures=0
+var visual=false
 
 func _init():run.call_deferred()
 func check(ok,label):
@@ -19,6 +20,20 @@ func buttons():
  await process_frame
  RenderingServer.force_draw(false)
  return g.hitboxes.map(func(b):return b[1])
+func point(p):
+ for down in [true,false]:g.handle_press(1,p,down)
+func tap(id):
+ for b in g.hitboxes:
+  if b[1]!=id:continue
+  var p=b[0].get_center()
+  check(g.get_hit(p)==id and Rect2(Vector2.ZERO,g.view).encloses(b[0]),"reachable "+id)
+  point(p)
+  return
+ check(false,"missing "+id)
+func snap(key):
+ if not visual:return
+ var im=root.get_texture().get_image()
+ check(im!=null and im.save_png("res://output/town_0211_"+key+".png")==OK,"capture "+key)
 func neutral(value):
  var words=str(value)
  return "Ruby" not in words and "露比" not in words and "亲子" not in words and "家长" not in words
@@ -26,29 +41,74 @@ func neutral(value):
 func menus(compact):
  g.s.compact=compact
  var hud=await buttons()
- check("ruby" not in hud and "quick:stall" not in hud,"street")
- g.activate("phone")
+ check(hud.size()<=2 and "phone" in hud and "use" in hud,"street")
+ if compact:snap("street")
+ tap("phone")
  var phone=await buttons()
- for id in ["learning","seasons","guide","logbook","friends","app/jobs","app/rent","app/motors","app/stories"]:check(id in phone,"app "+id)
+ for id in ["learning","app/coast","first_day","app/jobs","settings","map"]:check(id in phone,"pinned "+id)
+ if compact:snap("menu")
+ point(g.quiet.sheet_rect.position+Vector2(35,31))
+ check(g.page=="phone","menu header ignores tap")
+ point(g.view*.5)
+ check(g.page=="" and g.room<0 and g.auto_id<0,"dismiss menu without walking")
+ await buttons()
+ tap("phone")
+ await buttons()
+ var all=phone.duplicate()
+ for tab in 3:
+  tap("page_phone:1")
+  var ids=await buttons()
+  all.append_array(ids)
+  for box in g.hitboxes:check(g.get_hit(box[0].get_center())==box[1] and box[0].size.y>=44,"touch "+box[1])
+  if compact:snap("tab_"+str(tab))
+ for item in g.venues.phone_apps(g):
+  if item[2]!="app/first_day":check(item[2] in all,"access "+item[2])
+ for id in ["seasons","guide","logbook","friends","app/rent","app/motors","app/stories","camera","scenic"]:check(id in all,"app "+id)
+ tap("scenic")
+ check(g.scenic and g.page=="","hide controls")
+ g.back()
+ var riding=g.s.ride_on
+ g.s.bike=true
+ g.orbit=.65
+ for id in ["bicycle","camera"]:
+  await buttons()
+  tap("phone")
+  await buttons()
+  tap("page_phone:3")
+  await buttons()
+  tap(id)
+  check(g.page=="","closed after "+id)
+ check(g.s.ride_on!=riding and is_equal_approx(g.orbit,.29),"bike and reset camera")
+ g.s.bike=false
+ g.s.ride_on=riding
+ g.activate("phone")
+ await buttons()
+ tap("page_phone:1")
+ await buttons()
  for id in ["ruby","playhouse","app/stall"]:
-  check(id not in phone,"no "+id)
+  check(id not in all,"no "+id)
   g.activate(id)
   check(g.page=="phone","ignored "+id)
- g.activate("friends")
+ tap("friends")
  var friends=await buttons()
  check(friends.filter(func(id):return id.begins_with("friend:")).size()==19 and "friend:16" not in friends,"19 contacts")
  for op in ["friend:16","friends_mode","friend:16"]:g.activate(op)
  check(g.page=="friends","cannot open hidden contact")
  g.back()
- g.activate("guide")
+ await buttons()
+ tap("guide")
  await buttons()
  check(g.page=="guide" and neutral(g.last_spoken),"ingredients")
  g.back()
- g.activate("diary")
+ await buttons()
+ tap("page_phone:1")
+ await buttons()
+ tap("diary")
  var diary=await buttons()
  check("ruby" not in diary and "playhouse" not in diary,"diary")
  g.back()
- g.activate("seasons")
+ await buttons()
+ tap("seasons")
  var season=await buttons()
  check("screen/season/preview" in season and "screen/season/go" not in season and "screen/season/album" not in season,"weather postcard")
  for op in ["go","album","day:2","listen"]:g.activate("screen/season/"+op)
@@ -66,13 +126,39 @@ func menus(compact):
   check(g.kid==null and 16 not in g.venues.people.locals(g),"adults only")
   check(options.any(func(o):return o[1]=="talk"),"regular conversation")
   var controls=await buttons()
+  check(controls.size()==3 and "site_more" in controls and "leave" in controls and g.site_first() in controls,"counter")
+  if compact and i==0:snap("cafe")
+  tap("site_more")
+  var expanded=await buttons()
+  if compact and i==0:snap("cafe_more")
+  check("mission" in expanded and "close" in expanded and "site_more" in expanded,"extra activities")
+  var all_options=expanded.duplicate()
+  for n in range(1,g.site_pages(options)):
+   tap("page_site:1")
+   all_options.append_array(await buttons())
+  for item in options:check(item[1] in all_options,"available "+item[1])
+  if i==0:
+   tap("intro")
+   await buttons()
+   check(g.hello_until>g.time and g.site_expanded,"listen without leaving menu")
+   if compact:snap("cafe_intro")
+   point(g.quiet.sheet_rect.position+Vector2(35,31))
+   check(g.page=="site" and g.site_expanded,"counter header ignores tap")
+   point(g.view*.5)
+   check(g.page=="site" and g.room==i and not g.site_expanded,"dismiss counter without starting a mission")
+  else:tap("site_more")
+  await buttons()
   for op in ["family","duo","playhouse","ruby","ext/"+Life.KEY[i]+"/growing","ext/"+Life.KEY[i]+"/season"]:
    check(op not in controls,"no button "+op)
    g.activate(op)
    check(g.page=="site","blocked "+op)
   if i in [2,4]:check(options.front()[1].ends_with("/first_order"),"shopping")
-  if i==6:check("talk" in controls,"school exchange")
-  g.activate("leave")
+  if i==6:
+   check("talk" in controls,"school exchange")
+   g.s.route=i
+   check(g.site_first()=="deliver","deliveries take priority")
+   g.s.route=-1
+  tap("leave")
 
 func cook():
  var tasks=g.sim.tasks
@@ -128,6 +214,7 @@ func run():
  if "--smoke" not in OS.get_cmdline_user_args():
   quit(2)
   return
+ visual="--visual" in OS.get_cmdline_user_args()
  g=load("res://main.tscn").instantiate()
  g.sim=Life.new(false)
  check(g.sim.choose_start("solo"),"solo")

@@ -1,7 +1,7 @@
 extends RefCounted
 
-# The original filename always belongs to the first story, including all
-# pre-0.21 families. Only the selector changes when moving between saves.
+# Both 0.21.0 filenames may hold the player's life. Read the old preference
+# only as a tie breaker. Family files and the selector are never written.
 const Life=preload("res://scripts/life.gd")
 var primary
 var other
@@ -12,29 +12,21 @@ func _init(base):
  other=base.trim_suffix(".json")+"-second.json"
  selector=base+".active"
 
-func current():
+func open_life():
  var second=FileAccess.file_exists(selector) and FileAccess.get_file_as_string(selector)=="2"
- if second and (FileAccess.file_exists(other) or FileAccess.file_exists(other+".bak") or FileAccess.file_exists(other+".writing")):
-  return other
- return primary
-
-func alternate(sim):
- return other if sim.path==primary else primary
-
-func switch_to(sim):
- if sim.choosing or sim.source=="blocked" or not sim.local:return false
- if sim.dirty:sim.save()
- if not sim.saved or sim.source=="new":return false
- var target=alternate(sim)
- var dest=Life.new(true,target,true)
- if dest.source=="blocked":return false
- if dest.choosing:
-  if not dest.choose_start("family" if sim.is_solo() else "solo") or not dest.saved:return false
- if dest.is_solo()==sim.is_solo():return false
- var file=FileAccess.open(selector+".writing",FileAccess.WRITE)
- if not file:return false
- file.store_string("2" if target==other else "1")
- file.flush()
- var ok=file.get_error()==OK
- file.close()
- return ok and DirAccess.open("user://").rename(selector+".writing",selector)==OK and current()==target
+ var empty=null
+ var blocked=null
+ for path in ([other,primary] if second else [primary,other]):
+  var game=Life.new(true,path,true)
+  if game.is_solo():return game
+  if game.source=="blocked":blocked=game
+  if game.source=="new" and (empty==null or path==primary):empty=game
+ # An unreadable file could be the missing life. Never mask it with a new one.
+ if blocked!=null:return blocked
+ if empty==null:
+  # Even two unexpectedly occupied slots must remain intact.
+  var unavailable=Life.new(false)
+  unavailable.source="blocked"
+  return unavailable
+ if not empty.choose_start("solo") or not empty.saved:empty.source="blocked"
+ return empty

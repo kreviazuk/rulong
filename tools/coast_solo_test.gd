@@ -1,7 +1,7 @@
 extends "res://tools/coast_test.gd"
 
 # Reuse the family tour's touch and skeleton probes. No on-disk save is opened.
-const OUT="res://output/coast_021/game/"
+const OUT="res://output/coast_0211/game/"
 const Data=preload("res://scripts/features/coast_stories.gd")
 const Events=preload("res://scripts/features/coast_events.gd")
 const Book=preload("res://scripts/features/learning_book.gd")
@@ -19,16 +19,21 @@ func run():
  visual="--visual" in args
  if visual:DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
  g=load("res://main.tscn").instantiate()
+ g.sim=g.Life.new(false)
+ if not g.sim.choose_start("solo"):
+  quit(2)
+  return
  root.add_child(g)
  g.set_process(false)
  g.set_process_input(false)
  f=g.venues.coast
- if g.sim.local or not g.sim.choose_start("solo"):
+ if g.sim.local or not g.sim.is_solo():
   quit(2)
   return
  g.s.pace=false
- await tap("quick:coast")
+ f.open(g)
  await snap("solo")
+ await menu_check()
  await walk()
  await english()
  await cross()
@@ -43,6 +48,61 @@ func run():
  print("Coast solo tests: ",checks," checks, failures=",failed)
  quit(mini(1,failed))
 
+func quick(action):
+ await tap(C+"menu")
+ await tap(C+action)
+
+func check_hud(expected):
+ await frame()
+ var ids=g.hitboxes.map(func(b):return b[1])
+ var wanted=[C+"menu"]
+ if expected!="":wanted.append(C+expected)
+ check(g.page==f.PAGE and f.mode=="walk" and ids==wanted,"only menu and nearby action "+expected)
+
+func menu_check():
+ await check_hud("cafe")
+ await tap(C+"menu")
+ await snap("solo_menu")
+ await frame()
+ var ids=g.hitboxes.map(func(b):return b[1])
+ for action in ["town","shops","first_day","people","settings","english","order","eye","reset","lodging"]:
+  check(C+action in ids,"coast menu "+action)
+ check(C+"slots" not in ids,"no save switcher")
+ await tap(C+"menu")
+ await check_hud("cafe")
+ await tap(C+"menu")
+ await frame()
+ var blank=g.view*.72
+ touch(4,blank,true)
+ touch(4,blank,false)
+ check(f.mode=="walk" and f.next_point==null and g.tap_id<0,"tap outside dismisses without walking")
+ await quick("first_day")
+ check(g.page=="screen/first_day","optional first-day plan")
+ g.back()
+ await check_hud("cafe")
+ await quick("reset")
+ check(is_equal_approx(f.stage.orbit,f.heading),"reset lens")
+ f.jump(g,0)
+ await tap(C+"cafe")
+ check(g.room==0 and g.page=="site","single contextual cafe action")
+ await tap("leave")
+ await check_hud("cafe")
+ await quick("settings")
+ await tap(C+"fps")
+ await tap(C+"back")
+ await check_hud("cafe")
+ check(f.show_fps and f.fps_label()!="0 FPS","explicit FPS overlay")
+ if visual:
+  for i in 64:
+   if f.fps>0:break
+   await frame()
+  check(f.fps>0,"FPS updates after sampling")
+ await snap("solo_fps")
+ await quick("settings")
+ await tap(C+"fps")
+ await tap(C+"back")
+ check(not f.show_fps,"hide FPS again")
+
 func walk():
  var stage=f.stage
  var rig=stage.family
@@ -51,10 +111,10 @@ func walk():
  var walker=rig.crowd[0].body
  stage.set_companion(true)
  stage.update(0.,f.point,f.heading,false,true)
- check(rig.family.size()==2 and grip_gap()<.002,"preview restores hand contact")
+ check(rig.family.size()==2 and grip_gap()<.002,"internal companion restores hand contact")
  stage.set_companion(false)
  stage.update(0.,f.point,f.heading,false,true)
- check(rig.family.size()==1 and rig.crowd[0].body==walker,"preview keeps pedestrians")
+ check(rig.family.size()==1 and rig.crowd[0].body==walker,"companion change keeps pedestrians")
  var alex=rig.family[0]
  var hand=contact(alex,rig.R_ARM,rig.RIGHT_PALM)
  check(hand.x-f.point.x<.35,"idle right arm lowered")
@@ -68,7 +128,7 @@ func walk():
  g.held.clear()
  check(peak>.18 and f.point.distance_to(start)>1. and absf(f.heading)>.4,"right arm swings during turn")
  check(stage.traffic.offset==Vector2.ZERO and stage.cam.position.is_finite(),"turning footprint")
- await tap(C+"eye")
+ await quick("eye")
  check(not alex.body.visible,"photo hides solo actor")
  g.back()
  check(alex.body.visible and rig.family.size()==1,"photo restores solo actor")
@@ -79,7 +139,7 @@ func walk():
 func english():
  for i in f.STOPS.size():
   f.jump(g,i)
-  await tap(C+"english")
+  await quick("english")
   check(f.mode=="respond" and f.deck==f.SOLO_LESSONS[i][0] and f.deck!=15,"individual practice "+str(i))
   if i==0:await snap("solo_english")
   var key="%d-%d"%[f.deck,f.row]
@@ -92,12 +152,13 @@ func english():
   g.back()
 
 func cross():
- await tap(C+"menu")
+ await quick("settings")
  await tap(C+"level:"+("2" if visual else "0"))
  await tap(C+"stop:1")
  check(f.stage.family.family.size()==1,"quality rebuild remains solo")
  check(not "together" in f.town.crossing_line(g,false),"solo crossing speech")
  for side in [-1,1]:
+  await check_hud("cross")
   await tap(C+"cross")
   var clear=true
   var crossed=false
@@ -113,16 +174,17 @@ func cross():
   check(clear and crossed and f.mode=="walk" and f.point.x*side>6.5,"safe solo crossing "+str(side))
 
 func residents():
- await tap(C+"people")
+ await quick("people")
  await tap(C+"visit:0")
  f.town.offers[0]=0
+ await check_hud("meet:0")
  await tap(C+"meet:0")
  check(f.town.line.answer.contains("I'll hold") and not f.town.line.zh.contains("你们"),"single speaker")
  await snap("solo_zoe")
  await tap(C+"pick:"+str(f.town.options.find(0)))
  var reply=f.town.line
  g.back()
- await tap(C+"people")
+ await quick("people")
  await tap(C+"recall:0")
  check(f.town.line==reply and f.town.review,"replay same solo dialogue")
  g.back()
@@ -137,12 +199,12 @@ func residents():
 
 func lodging():
  var cash=g.s.cash
- await tap(C+"lodging")
+ await quick("lodging")
  await snap("solo_lodging")
  g.back()
  check(f.active and f.mode=="walk","cancel lodging")
  for dest in [1,3]:
-  await tap(C+"lodging")
+  await quick("lodging")
   await tap(C+("apartment" if dest==1 else "inn"))
   for i in 500:
    if g.room>=0:break
@@ -150,6 +212,7 @@ func lodging():
   check(not f.active and g.room==dest and g.page=="site" and g.kid==null,"walk to lodging "+str(dest))
   check(g.s.cash==cash and not g.sim.housed() and g.s.day==1,"arrival does not pay or sleep")
   g.activate("leave")
-  await tap("quick:coast")
- await tap(C+"town")
+  await tap("phone")
+  await tap("app/coast")
+ await quick("town")
  check(not f.active and g.page=="" and not root.disable_3d,"back to town")

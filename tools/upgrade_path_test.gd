@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Run "seed" against a previous exported resource pack, then "read" with
-# 0.21. A per-run scratch name is mandatory, even with --smoke.
+# 0.21.1. A per-run scratch name is mandatory, even with --smoke.
 func snapshot(s):
  var ext=s.extensions
  return JSON.parse_string(JSON.stringify({
@@ -12,8 +12,9 @@ func snapshot(s):
  }))
 
 func seed_fixture(Life,slot):
- for suffix in ["",".bak",".writing"]:
-  if FileAccess.file_exists(slot+suffix):return false
+ for path in [slot,slot.trim_suffix(".json")+"-second.json"]:
+  for suffix in ["",".bak",".writing",".active"]:
+   if FileAccess.file_exists(path+suffix):return false
  var sim=Life.new(false)
  sim.hire()
  sim.shift(3,3)
@@ -49,14 +50,19 @@ func read_back(Life,slot):
   if actual[key]!=expected[key]:
    printerr("FAIL legacy field ",key)
    return false
- loaded.save()
- var again=Life.new(true,slot,true)
- if not loaded.saved or not again.with_ruby() or again.fallback:return false
- var after=JSON.parse_string(JSON.stringify(again.s))
- for key in before:
-  if not after.has(key) or after[key]!=before[key]:return false
- for suffix in ["",".bak"]:
-  if DirAccess.remove_absolute(ProjectSettings.globalize_path(slot+suffix))!=OK:return false
+ var archive=FileAccess.get_file_as_bytes(slot)
+ var backup=FileAccess.get_file_as_bytes(slot+".bak")
+ var slots=load("res://scripts/features/life_slots.gd").new(slot)
+ var solo=slots.open_life()
+ if not solo.is_solo() or solo.path!=slots.other or solo.s.cash!=500 or not solo.saved:return false
+ solo.hire("cashier")
+ solo.save()
+ var again=slots.open_life()
+ if not again.is_solo() or again.fallback or again.careers.current()!="cashier":return false
+ if FileAccess.get_file_as_bytes(slot)!=archive or FileAccess.get_file_as_bytes(slot+".bak")!=backup:return false
+ for path in [slot,slots.other]:
+  for suffix in ["",".bak"]:
+   if DirAccess.remove_absolute(ProjectSettings.globalize_path(path+suffix))!=OK:return false
  return true
 
 func _init():

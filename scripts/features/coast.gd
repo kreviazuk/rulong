@@ -55,7 +55,7 @@ func register(v):
 func available(g):return g.room<0
 
 func world_draw(g):
- if g.room>=0 or g.auto_id>=0:return
+ if not g.sim.with_ruby() or g.room>=0 or g.auto_id>=0:return
  var x=g.margin+(162 if g.s.compact else 417)
  g.button(x,16,119,44,"海岸大道","quick:coast",g.GOLD,"play_island",16)
 
@@ -96,6 +96,10 @@ func rebuild(g):
  town.attach(g,self)
  held_time=0.
  frame_count=0
+ fps=0
+
+func fps_label():
+ return (str(fps) if fps>0 else "…")+" FPS"
 
 func release():
  if not is_instance_valid(stage):return
@@ -208,6 +212,29 @@ func answer(g,index):
 func practice_action(g):
  return "ruby" if g.sim.with_ruby() else "english"
 
+# Keep touch, Enter and the gamepad on the same nearby action. A resident
+# specifically visited from the album takes precedence over a nearby shop.
+func nearby():
+ var i=town.greeting
+ if town.near(self,i) and town.greet_time>0. and town.offers[i]>=0:return "meet:"+str(i)
+ if town.curb(self):return "cross"
+ var best=5.76 if at_cafe() else 26.
+ var action="cafe" if at_cafe() else ""
+ for person in town.paths.size():
+  if town.offers[person]<0:continue
+  var gap=point.distance_squared_to(town.paths[person].pos)
+  if gap<best:
+   best=gap
+   action="meet:"+str(person)
+ return action
+
+func primary(g):
+ if g.sim.with_ruby():return "cafe" if at_cafe() else "ruby"
+ return nearby()
+
+func menu(g):
+ show(g,"options" if g.sim.with_ruby() else "menu")
+
 func command(g,op):
  if not active:return
  if op=="back":
@@ -221,6 +248,17 @@ func command(g,op):
    close(g)
    g.navigate(3 if op=="inn" else 1)
   return
+ if mode=="menu":
+  if op=="settings":
+   show(g,"options")
+   return
+  if op not in ["menu","first_day","people","lodging","shops","town","english","eye","reset","order"]:return
+  # Nested scenes remember the walking view as their return destination.
+  show(g,"walk")
+  if op=="menu":return
+  if op=="first_day":
+   g.venues.first_day.open(g)
+   return
  if town.command(g,self,op):return
  if mode=="options":
   if op=="fps":show_fps=not show_fps
@@ -259,9 +297,8 @@ func command(g,op):
    home.open(g,quality,preview)
   "lodging":
    if not g.sim.with_ruby():show(g,"lodging")
-  "slots":g.opening.switch_preview(g)
   "shops":g.venues.learning.trade.open(g,g.venues.learning,true)
-  "menu":show(g,"options")
+  "menu":menu(g)
   "eye":show(g,"photo")
   "reset":reset_lens()
   "town":close(g)
@@ -375,6 +412,17 @@ func drag(g,id,p):
 func capture_input(g,e):
  if not active or g.page!=PAGE:return false
  if mode=="home":return home.capture_input(g,e)
+ if mode=="menu":
+  # The generic press handler has already tracked the touch. Dismiss on
+  # release so the closing gesture cannot also send Alex walking.
+  var touch_up=e is InputEventScreenTouch and not e.pressed and e.index==g.tap_id
+  var mouse_up=e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and not e.pressed and e.device!=-1 and g.tap_id==99
+  if (touch_up or mouse_up) and g.pressed_on=="" and g.pressed_at.distance_to(e.position)<20.:
+   back(g)
+   return true
+  if (e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_M,KEY_P,KEY_Y]) or (e is InputEventJoypadButton and e.pressed and e.button_index in [JOY_BUTTON_START,JOY_BUTTON_Y]):
+   back(g)
+   return true
  if mode not in ["walk","photo"]:return false
  if e is InputEventScreenTouch:press(g,e.index,e.position,e.pressed)
  elif e is InputEventScreenDrag:drag(g,e.index,e.position)
@@ -392,14 +440,14 @@ func capture_input(g,e):
    match e.keycode:
     KEY_ESCAPE,KEY_B:back(g)
     KEY_H:show(g,"walk" if mode=="photo" else "photo")
-    KEY_M,KEY_P,KEY_Y:show(g,"options")
+    KEY_M,KEY_P,KEY_Y:menu(g)
     KEY_R:reset_lens()
     KEY_SPACE,KEY_ENTER:
      if mode=="photo":back(g)
-     else:command(g,"cafe" if at_cafe() else practice_action(g))
+     else:command(g,primary(g))
  elif e is InputEventJoypadButton and e.pressed:
   if e.button_index==JOY_BUTTON_B or mode=="photo":back(g)
-  elif e.button_index==JOY_BUTTON_A:command(g,"cafe" if at_cafe() else practice_action(g))
+  elif e.button_index==JOY_BUTTON_A:command(g,primary(g))
   elif e.button_index==JOY_BUTTON_X:command(g,practice_action(g))
-  else:show(g,"options")
+  else:menu(g)
  return true

@@ -1,7 +1,7 @@
 extends "res://scripts/shopping.gd"
 
 var testing=false
-var opening
+const Recovery=preload("res://scripts/features/save_recovery.gd")
 var slots
 var elapsed=0.0
 var held={}
@@ -24,11 +24,10 @@ func _ready():
  # In-editor previews can run beside the regular Mac game without sharing saves.
  var slot="user://maple-coast-v1.json" if "--coast" in flags and not OS.has_feature("coast") else Life.PATH
  var coast=OS.has_feature("coast") or "--coast" in flags
- # A smoke test can supply an isolated Life instance before adding this scene.
- if coast and not testing:
-  slots=preload("res://scripts/features/life_slots.gd").new(slot)
-  slot=slots.current()
- if not testing or sim==null:sim=Life.new(not testing,slot,coast and not testing)
+ # Smoke tests inject either a temporary pair of slots or an in-memory game.
+ if coast and not testing:slots=preload("res://scripts/features/life_slots.gd").new(slot)
+ if slots!=null:sim=slots.open_life()
+ elif not testing or sim==null:sim=Life.new(not testing,slot)
  s=sim.s
  desired_zoom=quiet.zoom(s)
  distance=desired_zoom
@@ -36,14 +35,14 @@ func _ready():
  view=get_viewport().get_visible_rect().size
  build_town()
  setup_ui()
- if coast or sim.source=="blocked":
-  opening=preload("res://scripts/features/opening.gd").new()
-  venues.install(opening)
- if sim.choosing or sim.source=="blocked":
-  opening.start(self)
+ if sim.source=="blocked":
+  # Do not draw a default household behind the recovery screen.
+  cam.clear_current(false)
+  venues.install(Recovery.new())
+  display(Recovery.PAGE)
  else:
   venues.people.sync(self)
-  if venues.coast!=null and not testing:venues.coast.open(self)
+  if venues.coast!=null and slots!=null:venues.coast.open(self)
   if sim.fallback:notice("已从备用存档恢复进度")
  if "--tour" in flags:showcase.call_deferred()
  if "--smoke" in flags:print("Maple Bay ready ",placements.size()," sites, ",sim.talks.size()," decks")
@@ -265,9 +264,10 @@ func activity(op,i):
     s.last_rest=s.day
     sim.save()
    display("exhibit")
-  "status":notice("在户外点击自行车按钮切换骑行。")
+  "status":notice("在户外点击自行车按钮切换骑行。" if sim.has_child() else "在小镇点时间，选「出行」切换骑车或步行。")
   "resultback":display(feedback_target)
 func toggle_scenic():
+ if page=="phone":display("")
  if page!="" and (page!="site" or site_expanded):return
  scenic=not scenic
  clear_inputs()
@@ -275,7 +275,7 @@ func toggle_scenic():
  hitboxes.clear()
  ui.queue_redraw()
 func activate(id):
- if page=="screen/opening" and not id.begins_with("screen/opening/") and id!="back":return
+ if page==Recovery.PAGE and not id.begins_with(Recovery.C) and id!="back":return
  if scenic and id not in ["back","scenic"]:return
  if "/" in id and venues.dispatch(self,id):return
  var f=id.split(":")
@@ -286,7 +286,7 @@ func activate(id):
  match op:
   "scenic":toggle_scenic()
   "site_more":
-   if page=="site" and s.compact:
+   if page=="site" and (s.compact or not sim.has_child()):
     site_expanded=not site_expanded
     site_page=0
     hello_until=0.
@@ -321,9 +321,11 @@ func activate(id):
    else:navigate(sim.quest()[0])
   "go":navigate(i)
   "bicycle":
+   if page=="phone":display("")
    s.ride_on=not s.ride_on
    sim.dirty=true
   "camera":
+   if page=="phone":display("")
    orbit=.29
    desired_pitch=DEFAULT_PITCH
    desired_zoom=quiet.zoom(s)
@@ -438,14 +440,14 @@ func paint():
    else:custom.run.call(self)
  if focus>=0 and focus<hitboxes.size() and page!="":
   ui.draw_rect(hitboxes[focus][0].grow(1),Color("f39842"),false,4,true)
- if expires>time or not sim.saved:
+ if page!=Recovery.PAGE and (expires>time or not sim.saved):
   origin=Vector2.ZERO
   var y=68 if page=="site" else view.y-127
   card(rect(view.x/2-207,y,414,45),NAVY,20,4)
   txt(message if sim.saved else "保存失败，请检查本机可用空间",view.x/2,y+22,17,WHITE,1,380)
 func handle_press(id,p,down):
  if down:
-  if page=="" and not scenic and joystick_id<0 and p.distance_to(joy_origin())<(60 if s.compact else 78):
+  if page=="" and not scenic and joystick_id<0 and p.distance_to(joy_origin())<(60 if s.compact or not sim.has_child() else 78):
    joystick_id=id
    finger_axis=((p-joy_origin())/43).limit_length()
    return
@@ -485,7 +487,8 @@ func handle_press(id,p,down):
  if pressed_on!="":
   if get_hit(p)==pressed_on:activate(pressed_on)
   return
- var minimal_site=page=="site" and s.compact and not site_expanded
+ if quiet.dismiss_sheet(self,pressed_at,p):return
+ var minimal_site=page=="site" and (s.compact or not sim.has_child()) and not site_expanded
  var in_scene=(p.y>66 and p.y<view.y-81) if minimal_site else p.x<view.x-margin-380
  if page=="site" and in_scene and pressed_at.distance_to(p)<=22:
   if p.distance_to(cam.unproject_position(clerk.node.position+Vector3.UP))<48:activate("intro")
@@ -594,10 +597,7 @@ func _process(delta):
   var safe=DisplayServer.get_display_safe_area()
   var width=DisplayServer.screen_get_size().x
   margin=maxf(21,7+view.x*maxi(safe.position.x,width-safe.end.x)/maxi(1,width))
- if page=="screen/opening":
-  opening.update(self,dt)
-  ui.queue_redraw()
-  return
+ if page==Recovery.PAGE:return
  if page=="" and not scenic:
   sim.passive(dt)
   var direction=Vector2(held.get("right",0)-held.get("left",0),held.get("down",0)-held.get("up",0))+finger_axis

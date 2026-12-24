@@ -47,30 +47,66 @@ func check_legacy(slot):
  recovered.save()
  check(FileAccess.get_file_as_string(slot+".bak")==good and Life.new(true,slot,true).source=="primary","do not rotate corrupt primary into backup")
  var slots=Slots.new(slot)
- check(slots.switch_to(recovered),"new independent solo")
- var solo=Life.new(true,slots.current(),true)
+ var archive=FileAccess.get_file_as_string(slot)
+ var solo=slots.open_life()
+ check(solo.path==slots.other and solo.saved and not FileAccess.file_exists(slots.selector),"new independent life")
  check(solo.is_solo() and solo.s.day==1 and solo.s.cash==500 and not solo.housed() and not solo.s.bike,"clean wallet")
- check(slots.switch_to(solo) and slots.current()==slot,"back to first slot")
- check(JSON.parse_string(FileAccess.get_file_as_string(slot)).state==record,"no damage to legacy story")
+ solo.s.cash=444
+ solo.save()
+ write_scratch(slots.selector,"1")
+ var resumed=slots.open_life()
+ check(resumed.path==slots.other and resumed.s.cash==444 and FileAccess.get_file_as_string(slots.selector)=="1","ignore active family")
  write_scratch(slots.other,"bad")
- check(not slots.switch_to(recovered) and slots.current()==slot and FileAccess.get_file_as_string(slots.other)=="bad","blocked alternate")
+ var fallback=slots.open_life()
+ check(fallback.is_solo() and fallback.fallback and fallback.s.cash==500,"solo backup before fresh life")
+ DirAccess.open("user://").remove(slots.other+".bak")
+ var blocked=slots.open_life()
+ blocked.save()
+ check(blocked.source=="blocked" and FileAccess.get_file_as_string(slots.other)=="bad","damaged life preserved")
+ write_scratch(slots.other,archive)
+ var full=slots.open_life()
+ full.save()
+ check(full.source=="blocked" and FileAccess.get_file_as_string(slots.other)==archive,"two occupied family slots")
+ check(FileAccess.get_file_as_string(slot)==archive and FileAccess.get_file_as_string(slot+".bak")==good,"legacy files byte identical")
+
+func check_order(slot):
+ var slots=Slots.new(slot)
+ write_scratch(slots.selector,"2")
+ var first=slots.open_life()
+ check(first.path==slot and first.is_solo() and first.saved and not FileAccess.file_exists(slots.other),"stale selector on first launch")
+ first.s.cash=432
+ first.save()
+ var family=Life.new(true,slots.other,true)
+ family.choose_start("family")
+ var archived=FileAccess.get_file_as_string(slots.other)
+ check(slots.open_life().s.cash==432 and FileAccess.get_file_as_string(slots.other)==archived,"primary life despite secondary family")
+ write_scratch(slots.other,"bad")
+ check(slots.open_life().s.cash==432,"damaged alternate does not hide good life")
+ write_scratch(slots.other,FileAccess.get_file_as_string(slot+".bak"))
+ check(slots.open_life().path==slots.other,"honor previous preference for two lives")
+ write_scratch(slot,"bad")
+ write_scratch(slot+".bak","bad")
+ write_scratch(slots.selector,"1")
+ check(slots.open_life().path==slots.other,"valid life despite corrupt primary pair")
 
 func check_broken(slot):
  write_scratch(slot+".writing","unfinished")
- var orphan=Life.new(true,slot,true)
+ var slots=Slots.new(slot)
+ var orphan=slots.open_life()
  orphan.save()
  check(orphan.source=="blocked" and not orphan.choosing and not FileAccess.file_exists(slot),"orphan temporary file")
  write_scratch(slot,"truncated")
  write_scratch(slot+".bak",'{"version":1,"state":{}}')
- var broken=Life.new(true,slot,true)
+ var broken=slots.open_life()
  check(broken.source=="blocked" and not broken.choose_start("solo") and not broken.choosing,"both saves broken")
  broken.save()
+ check(not FileAccess.file_exists(slots.other),"do not replace unreadable files with empty life")
  check(FileAccess.get_file_as_string(slot)=="truncated" and FileAccess.get_file_as_string(slot+".bak")=='{"version":1,"state":{}}' and FileAccess.get_file_as_string(slot+".writing")=="unfinished","no file overwritten")
 
 func check_new(slot):
  var sim=Life.new(true,slot,true)
  sim.save()
- check(sim.choosing and not FileAccess.file_exists(slot) and not sim.choose_start("unknown"),"only new files prompt")
+ check(sim.choosing and not FileAccess.file_exists(slot) and not sim.choose_start("unknown"),"only empty slots allow initialization")
  check(sim.choose_start("solo") and not sim.choose_start("family") and sim.s.cash==500 and not sim.with_ruby(),"solo confirmed once")
  var p=sim.s.extensions.life_path
  check(p.partner=="single" and p.start=="solo" and not p.parent and p.companion=="none","independent state")
@@ -115,7 +151,7 @@ func _init():
   if FileAccess.file_exists(file):
    quit(2)
    return
- for test in [check_legacy,check_broken,check_new]:
+ for test in [check_legacy,check_order,check_broken,check_new]:
   test.call(slot)
   for file in files:
    if FileAccess.file_exists(file):DirAccess.open("user://").remove(file)

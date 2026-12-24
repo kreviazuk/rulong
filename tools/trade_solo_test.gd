@@ -43,8 +43,21 @@ func check_cards():
     check(t.matches(shop,card,text) and t.Catalog.quote(shop,t.Parser.parse(shop,text))==expected,"same quote "+text)
    for text in [card.other,card.other2]:check(not t.matches(shop,card,text),"distractor "+text)
 
+func coast_menu():
+ await frame()
+ var visible=g.hitboxes.map(func(box):return box[1])
+ if not check(g.page=="screen/coast" and g.venues.coast.mode=="walk","coast walk"):return false
+ for op in ["shops","town","slots"]:check(H+op not in visible,"no shortcut "+op)
+ if not (await tap(H+"menu")):return false
+ await frame()
+ var options=g.hitboxes.map(func(box):return box[1])
+ return check(H+"slots" not in options and H+"shops" in options and H+"town" in options,"coast menu actions")
+
 func solo_tour():
- if not (await tap("quick:coast")) or not (await tap(H+"shops")):return false
+ if not (await tap("phone")) or not (await tap("app/coast")):return false
+ if not (await coast_menu()) or not (await tap(H+"shops")):return false
+ if not (await tap(C+"exit_trade")):return false
+ if not (await coast_menu()) or not (await tap(H+"shops")):return false
  await snap("shops")
  if not (await challenge_round()):return false
  check(not g.s.extensions.life_path.groceries,"practice and cancellation leave first-day task open")
@@ -66,9 +79,9 @@ func solo_tour():
   check(restored.s.extensions.life_path.groceries==(shop in [2,4]),"confirmed food only "+str(shop))
   check(restored.talks[11][0]==g.sim.talks[11][0] and Extra.info(restored.s,picked).due>0,"preserve cues and schedule")
   if not (await tap("back")):return false
- if not (await tap(C+"exit_trade")) or not (await tap(H+"town")):return false
- g.display("phone")
- f.open(g)
+ if not (await tap(C+"exit_trade")):return false
+ if not (await coast_menu()) or not (await tap(H+"town")):return false
+ if not (await tap("phone")) or not (await tap("learning")):return false
  if not (await tap(C+"chat")) or not (await tap(C+"switch")):return false
  await snap("residents")
  await frame()

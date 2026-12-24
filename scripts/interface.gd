@@ -99,16 +99,17 @@ func close_btn(x,y,id="back"):
   ui.draw_line(origin+Vector2(x+14,y+21+7*sign_),origin+Vector2(x+28,y+21-7*sign_),INK,3,true)
  hit(rect(x-1,y-1,44,44),id)
 func panel(w,h,title,icon="",id="back",shade=true):
- if shade:ui.draw_rect(Rect2(Vector2.ZERO,view),Color(.027,.096,.13,.48))
+ if shade:ui.draw_rect(Rect2(Vector2.ZERO,view),Color(.027,.096,.13,.48 if sim.has_child() else .30))
  origin=((view-Vector2(w,h))*.5).round()
- card(rect(0,0,w,h),CREAM,23,7,Color("fffaf0"),2)
+ if sim.has_child():card(rect(0,0,w,h),CREAM,23,7,Color("fffaf0"),2)
+ else:card(rect(0,0,w,h),quiet.SHEET,22,5)
  if icon!="":pic(icon,39,35,38)
  txt(title,69 if icon!="" else 24,34,24,INK,0,w-155)
  close_btn(w-59,14,id)
 func notice(value):
  message=value
  expires=time+2.9
-func joy_origin():return Vector2(margin+56,view.y-68) if s.compact else Vector2(margin+78,view.y-85)
+func joy_origin():return Vector2(margin+56,view.y-68) if s.compact or not sim.has_child() else Vector2(margin+78,view.y-85)
 func joystick():
  var c=joy_origin()
  ui.draw_circle(c,62,Color(.035,.16,.18,.34),true,-1,true)
@@ -122,6 +123,9 @@ func joystick():
  ui.draw_circle(k,26,Color("fff6dc"),true,-1,true)
  ui.draw_circle(k,20,Color("ffe7a8"),true,-1,true)
 func draw_hud():
+ if not sim.has_child():
+  quiet.stroll(self)
+  return
  if s.compact:
   quiet.world(self)
   return
@@ -160,9 +164,7 @@ func draw_hud():
   draw_pins()
   for feature in venues.overlays:feature.world_draw(self)
   if not travel:
-   var label="Ruby 的购物清单" if not sim.tasks.missing().is_empty() else "和 Ruby 一起做饭"
-   if not sim.has_child():label="食材清单" if not sim.tasks.missing().is_empty() else "去共享厨房做饭"
-   button(left,148,221,48,label,"guide",GOLD,"chat",16)
+   button(left,148,221,48,"Ruby 的购物清单" if not sim.tasks.missing().is_empty() else "和 Ruby 一起做饭","guide",GOLD,"chat",16)
  else:
   card(rect(left,90,210,46),NAVY,15,2)
   txt(Life.EN[room],left+105,112,18,PAPER,1,190)
@@ -256,16 +258,15 @@ func draw_badge(app_id,p):
  txt(str(mini(99,number)),p.x,p.y-1,14,WHITE,1,22)
 const PHONE_CAPACITY=15
 func draw_phone():
+ if not sim.has_child():
+  quiet.town_menu(self)
+  return
  if s.compact:
   quiet.phone(self)
   return
  panel(782,468,"我的手机","phone")
- if sim.has_child():
-  button(154,12,141,46,"亲子小剧场","playhouse",GOLD,"play_meadow",16)
-  button(303,12,141,46,"Ruby 的一天","ruby",Color("ffdfbb"),"ruby",16)
- else:
-  txt("钱包  $"+str(s.cash),273,34,17,TEAL,2,117)
-  button(303,12,141,46,"食材清单","guide",MINT,"grocery",16)
+ button(154,12,141,46,"亲子小剧场","playhouse",GOLD,"play_meadow",16)
+ button(303,12,141,46,"Ruby 的一天","ruby",Color("ffdfbb"),"ruby",16)
  var apps=venues.phone_apps(self)
  var count=maxi(1,ceili(apps.size()/float(PHONE_CAPACITY)))
  phone_page=posmod(phone_page,count)
@@ -301,8 +302,11 @@ func draw_bag():
  button(440,338,160,46,"返回小镇","close",TEAL)
 func draw_settings():
  panel(716,418,"设置与玩法","compass")
- button(423,12,217,46,"界面   "+("简洁" if s.compact else "完整"),"compact",MINT if s.compact else PAPER)
+ button(423,12,217,46,("界面   " if sim.has_child() else "任务提示   ")+("简洁" if s.compact else "完整"),"compact",MINT if s.compact else PAPER)
  var guide=["摇杆或点地面移动，点建筑前往。左右转向，上滑抬头，下滑俯视，双指缩放。","进门后点任务，再点场景中的物件。点喇叭听英语，进度自动保存。","点眼睛或按 H 隐藏界面，轻点画面恢复。「更多」里有全部店内活动。" if s.compact else "按 H 隐藏界面，轻点画面恢复。切换简洁界面可收起街道快捷入口。","方向键移动，A / 空格确认，B / Esc 返回，X 地图，Y 手机。","每天可上两班，去公寓做饭或进旅舍睡觉。时间到 23 点后暂停。"]
+ if not sim.has_child():
+  guide[1]="点左上角的时间打开菜单，查看地图、背包或前往海岸。"
+  guide[2]="进店后点「更多」查看全部活动。按 H 或从菜单的「出行」页进入观景。"
  for i in guide.size():txt(guide[i],27,93+i*36,16,SLATE,0,662)
  button(22,275,218,51,"中文提示   "+("开" if s.cn else "关"),"cn",MINT if s.cn else PAPER)
  button(249,275,218,51,"时间流动   "+("开" if s.pace else "关"),"pace",MINT if s.pace else PAPER)

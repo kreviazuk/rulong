@@ -58,13 +58,22 @@ func enter(id):
  sim.save()
  open("site")
 func choices_for(i):
- return venues.choices(self,i)
+ var entries=venues.choices(self,i)
+ # Keep deliveries and extension-provided primary actions ahead of defaults.
+ if sim.has_child() or entries.is_empty():return entries
+ var action=""
+ if entries[0][1]=="book" and i==6:action="talk"
+ elif entries[0][1]=="cook" and (s.meals==0 or sim.late()):action="sleep"
+ if action!="":
+  var index=entries.find_custom(func(entry):return entry[1]==action)
+  if index>0:entries.push_front(entries.pop_at(index))
+ return entries
 func site_pages(entries):
  return ceili(entries.size()/4.0) if entries.size()>5 else 1
 func site_first():
  var entries=choices_for(site)
  if entries.is_empty():return "close"
- if s.compact and not site_expanded:return entries[0][1]
+ if (s.compact or not sim.has_child()) and not site_expanded:return entries[0][1]
  return entries[posmod(site_page,site_pages(entries))*4][1]
 func greeting():
  var line=venues.greeting(self,site)
@@ -81,6 +90,9 @@ func greeting():
  if sim.greet(site+1)>=8:return ["Hey, Alex! Nice to see you again.","嗨，Alex！很高兴又见到你。"]
  return [INTRO[site],INTRO_CN[site]]
 func draw_site():
+ if not sim.has_child():
+  quiet.counter(self)
+  return
  if s.compact and not site_expanded:
   quiet.site(self)
   return
@@ -222,7 +234,7 @@ func draw_talk():
  var title=sim.careers.jobs[applicant].title+"面试" if sequence=="hire" else ("公寓议价" if sequence=="haggle" else ("亲子接话" if conversation==15 else Life.ZH[conversation]+"  ·  英语交流"))
  if together:title="轮到家长提问" if parent_mode else "轮到孩子接话"
  var size=sim.careers.jobs[applicant].interview.size() if sequence=="hire" else (HAGGLE.size() if scripted else sim.talks[conversation].size())
- if s.compact:
+ if s.compact or not sim.has_child():
   quiet.talk(self,title,size)
   return
  panel(796,449,title+"     "+str(dialogue_index+1)+" / "+str(size),"chat")

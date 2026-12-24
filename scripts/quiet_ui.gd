@@ -29,9 +29,36 @@ func icon(g,x,id,key,bg=MILK):
  g.pic(key,x+23,38,31)
  g.hit(box,id)
 
+# The coast and the town share a menu button and a single contextual action.
+func menu_button(g,command,label,width,size):
+ var x=g.margin
+ var box=g.rect(x,16,width,46)
+ g.card(box,Color("102b35bd"),23,0,Color("ffffff38"))
+ for dy in [-5,0,5]:
+  g.ui.draw_line(Vector2(x+17,39+dy),Vector2(x+34,39+dy),g.PAPER,2.,true)
+ g.txt(label,x+width*.5+16,38,size,g.PAPER,1,width-54)
+ g.hit(box,command)
+
+func clock_button(g,command):
+ menu_button(g,command,g.sim.time_label(),118,18)
+
+func action_button(g,label,command,icon_key=""):
+ var w=clampf(g.FONT.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+69,116,270)
+ var x=g.view.x-g.margin-w
+ var y=g.view.y-78
+ g.card(g.rect(x,y,w,52),g.GOLD,26,2,Color("ffedb877"))
+ if icon_key!="":g.pic(icon_key,x+29,y+26,27)
+ g.txt(label,x+w*.5+(15 if icon_key!="" else 0),y+25,18,g.INK,1,w-56)
+ g.hit(g.rect(x,y,w,52),command)
+
 func stick(g):
  var c=g.joy_origin()
  var moving=g.joystick_id>=0
+ if not g.sim.has_child():
+  g.ui.draw_circle(c,43,Color("0a252e42") if moving else Color("0a252e18"),true,-1,true)
+  g.ui.draw_circle(c,43,Color("ffffffa0") if moving else Color("ffffff56"),false,1.6,true)
+  g.ui.draw_circle(c+g.finger_axis*34,16,Color("fffdf5de") if moving else Color("fffdf565"),true,-1,true)
+  return
  var r=51 if moving else 38
  g.ui.draw_circle(c,r,Color("0a252e55"),true,-1,true)
  g.ui.draw_circle(c,r,Color("fffdf58f"),false,2,true)
@@ -41,6 +68,157 @@ func dock(g,w,label,command,key="",bg=MILK):
  dock_x-=w
  g.button(dock_x,g.view.y-79,w,47,label,command,bg,key,16)
  dock_x-=9
+
+func stroll(g):
+ clock_button(g,"phone")
+ stick(g)
+ if g.auto_id>=0:
+  action_button(g,"停止前往"+g.Life.ZH[g.auto_id],"stop","compass")
+ elif g.room>=0:
+  action_button(g,"互动","use","chat")
+ elif g.nearest()>=0:
+  action_button(g,"进入"+g.Life.ZH[g.nearest()],"use","house")
+
+# Use the registry as the source of availability. Other apps fit into a new
+# tab automatically, without adding controls to the street or shifting slots.
+const SECTIONS=[
+ ["常用",["map","app/coast","learning","app/jobs","bag","settings"]],
+ ["生活",["app/rent","app/shop","app/bank","guide","friends","app/messages"]],
+ ["记录",["diary","book","seasons","app/calendar","app/stories","logbook"]],
+ ["出行",["app/motors","camera","scenic","bicycle","leave"]]]
+var sheet_rect=Rect2()
+func dismiss_sheet(g,start,finish):
+ if g.sim.has_child() or not (g.page=="phone" or (g.page=="site" and g.site_expanded)):return false
+ if not sheet_rect.has_point(start) and not sheet_rect.has_point(finish):g.back()
+ return true
+
+const SHEET=Color("fffcf4f7")
+const SOFT=Color("e9efea")
+func phone_sections(g):
+ var apps={}
+ for row in g.venues.phone_apps(g):
+  if row[2]!="app/first_day":apps[row[2]]=row
+ apps.learning=["book","英语足迹","learning"]
+ apps.guide=["grocery","食材清单","guide"]
+ apps.logbook=["parcel","小镇任务","logbook"]
+ apps.seasons=["sun","四季手记","seasons"]
+ apps.scenic=["play_forest","看风景","scenic"]
+ apps.camera=["compass","镜头复位","camera"]
+ if g.room<0:
+  if g.s.bike:apps.bicycle=["map","下车" if g.cycling() else "骑车","bicycle"]
+ else:apps.leave=["house","出门","leave"]
+ var pages=[]
+ for section in SECTIONS:
+  var rows=[]
+  for id in section[1]:
+   if apps.has(id):
+    rows.append(apps[id])
+    apps.erase(id)
+  if not rows.is_empty():pages.append([section[0],rows])
+ var extra=apps.values()
+ for i in range(0,extra.size(),6):pages.append(["更多",extra.slice(i,i+6)])
+ return pages
+
+func town_menu(g):
+ var pages=phone_sections(g)
+ g.phone_page=posmod(g.phone_page,pages.size())
+ var selected=g.phone_page
+ var rows=pages[selected][1]
+ g.origin=Vector2(g.margin,16)
+ var h=282 if rows.size()<=3 else 368
+ sheet_rect=g.rect(0,0,338,h)
+ g.card(sheet_rect,SHEET,22,5)
+ g.txt(g.sim.day_label(),20,29,19,g.INK,0,132)
+ g.txt(g.sim.time_label()+"    "+g.sim.weather(),20,55,15,g.SLATE)
+ g.txt("$"+str(g.s.cash),257,29,19,g.INK,2,98)
+ g.txt("体力 "+str(g.s.energy),257,55,15,g.TEAL,2,95)
+ g.close_btn(282,15)
+ var task=g.sim.quest()
+ var intro=g.venues.first_day!=null and g.venues.first_day.available(g)
+ g.card(g.rect(14,80,310,52),g.NAVY,15,0)
+ g.txt("初到小镇" if intro else "今日建议",30,105,16,g.GOLD)
+ g.txt(task[1],112,105,16,g.PAPER,0,163)
+ g.txt("→",299,105,21,g.PAPER,1)
+ g.hit(g.rect(14,80,310,52),"first_day" if intro else "go:"+str(task[0]))
+ var tab_w=310./pages.size()
+ for i in pages.size():
+  var x=14+i*tab_w
+  var active=i==selected
+  if active:g.card(g.rect(x+tab_w*.5-17,177,34,3),g.TEAL,2,0)
+  g.txt(pages[i][0],x+tab_w*.5,158,16,g.TEAL if active else g.SLATE,1,tab_w-8)
+  if not active:g.hit(g.rect(x,136,tab_w,46),"page_phone:"+str(i-selected))
+ for i in rows.size():
+  var item=rows[i]
+  var x=14+105*(i%3)
+  var y=190+86*(i/3)
+  var box=g.rect(x,y,100,78)
+  g.card(box,SOFT,15,0)
+  g.pic(item[0],x+50,y+25,30)
+  g.txt(item[1],x+50,y+58,15,g.INK,1,90)
+  g.hit(box,item[2])
+  if item[2].begins_with("app/"):g.draw_badge(item[2].trim_prefix("app/"),Vector2(x+79,y+16))
+  elif item[2]=="book" and not g.s.bad.is_empty():g.ui.draw_circle(g.origin+Vector2(x+79,y+16),5,g.CORAL,true,-1,true)
+
+func greeting_bubble(g):
+ if g.hello_until<=g.time:return
+ var line=g.greeting()
+ var left=g.margin
+ g.card(g.rect(left,70,354,73 if g.s.cn else 45),GLASS,17,2,EDGE)
+ g.txt(line[0],left+16,92,17,g.PAPER,0,322)
+ if g.s.cn:g.txt(line[1],left+16,120,15,g.MINT,0,322)
+
+func counter(g):
+ var entries=g.choices_for(g.site)
+ greeting_bubble(g)
+ if g.site_expanded:
+  counter_menu(g,entries)
+  return
+ var right=g.view.x-g.margin
+ menu_button(g,"site_more",g.Life.ZH[g.site]+"   ·   更多",184,16)
+ g.card(g.rect(right-88,16,88,46),Color("102b35bd"),23,0,Color("ffffff38"))
+ g.txt("出门",right-44,38,17,g.PAPER,1)
+ g.hit(g.rect(right-88,16,88,46),"leave")
+ var primary=entries[0]
+ var icon_key="moon" if primary[1]=="sleep" else ("briefcase" if primary[1] in ["apply","work"] else "chat")
+ action_button(g,primary[0],primary[1],icon_key)
+
+func counter_menu(g,entries):
+ var count=g.site_pages(entries)
+ g.site_page=posmod(g.site_page,count)
+ var h=219+(5 if count>1 else entries.size())*49
+ g.origin=Vector2(g.view.x-g.margin-360,(g.view.y-h)*.5).round()
+ sheet_rect=g.rect(0,0,360,h)
+ g.card(sheet_rect,SHEET,22,5)
+ g.txt(g.Life.EN[g.site],19,30,20,g.INK,0,229)
+ g.txt(g.Life.PEOPLE[g.site+1]+"    ·    好感 "+str(g.sim.greet(g.site+1)),19,57,15,g.SLATE)
+ g.card(g.rect(254,15,44,44),SOFT,22,0)
+ g.pic("sound",276,37,26)
+ g.hit(g.rect(254,15,44,44),"intro")
+ g.close_btn(305,16,"site_more")
+ var balances="现金 $"+str(g.s.cash)+"       体力 "+str(g.s.energy)+"       "+g.sim.time_label()
+ if g.site==8:balances="现金 $"+str(g.s.cash)+"       存款 $"+str(g.s.bank)
+ if g.site==1 and g.sim.housed():balances=g.sim.lease_label()+"       快捷食材 "+str(g.s.meals)+" 份"
+ g.txt(balances,19,89,16,g.TEAL,0,322)
+ if count>1:entries=entries.slice(g.site_page*4,g.site_page*4+4)
+ for i in entries.size():
+  var box=g.rect(14,111+49*i,332,44)
+  g.card(box,SOFT,13,0)
+  g.txt(entries[i][0],180,132+49*i,17,g.INK,1,311)
+  g.hit(box,entries[i][1])
+ if count>1:g.draw_page_buttons(14,308,332,"page_site",g.site_page,count)
+ var kind=g.venues.kind(g.site)
+ var title="推车购物" if kind=="market" else ("共享厨房" if kind=="kitchen" else "实景任务")
+ var detail=g.sim.tasks.menu()[1] if kind in ["kitchen","market"] else g.sim.tasks.job(g.site).title
+ g.txt(title+"   ·   "+detail,19,h-77,16,g.TEAL,0,322)
+ var actions=[["开始任务","mission"],["逛逛","close"],["出门","leave"]]
+ if not g.venues.people.locals(g).is_empty():actions[2]=["朋友","friends_here"]
+ for i in actions.size():
+  var x=14+136*mini(i,1)+100*maxi(0,i-1)
+  var width=130 if i==0 else 96
+  var box=g.rect(x,h-59,width,45)
+  g.card(box,g.GOLD if i==0 else SOFT,14,0)
+  g.txt(actions[i][0],x+width*.5,h-38,16,g.INK,1)
+  g.hit(box,actions[i][1])
 
 func world(g):
  var l=g.margin
@@ -97,11 +275,7 @@ func site(g):
  g.pic("sound",l+25,38,26)
  g.txt(place,l+46,37,17,g.PAPER,0,title_w-61)
  g.hit(title,"intro")
- if g.hello_until>g.time:
-  var line=g.greeting()
-  g.card(g.rect(l,70,354,73 if g.s.cn else 45),GLASS,17,2,EDGE)
-  g.txt(line[0],l+16,92,17,g.PAPER,0,322)
-  if g.s.cn:g.txt(line[1],l+16,120,15,g.MINT,0,322)
+ greeting_bubble(g)
  eye(g,r-161)
  g.button(r-105,15,105,46,"出门","leave",MILK,"house",17)
  if g.site==13 and g.sim.has_child():icon(g,r-217,"playhouse","play_meadow",g.GOLD)

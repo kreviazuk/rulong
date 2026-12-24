@@ -3,7 +3,6 @@ extends RefCounted
 const Path=preload("res://scripts/features/life_path.gd")
 const PAGE="screen/first_day"
 const C=PAGE+"/"
-const SEA=Color("102d3bed")
 var origin=""
 
 func register(v):
@@ -26,19 +25,6 @@ func order(g):
  var lesson=g.venues.learning
  lesson.chat_here(g,g.room)
  lesson.chat.menu(g,false)
-
-func world_draw(g):
- if g.room<0 and g.auto_id<0:shortcut(g,false)
-
-func shortcut(g,coast):
- if not available(g):return
- var y=70 if coast or g.s.compact else 260
- var box=g.rect(g.margin,y,221,44)
- g.card(box,SEA,22,2,Color("ffffff47"))
- g.pic("planner",g.margin+23,y+22,27)
- g.txt("初到小镇",g.margin+45,y+21,15,g.GOLD,0,66)
- g.txt(g.sim.quest()[1],g.margin+118,y+21,15,g.PAPER,0,91)
- g.hit(box,"first_day")
 
 func open(g):
  if not available(g) or g.page not in ["","phone","screen/coast"]:return
