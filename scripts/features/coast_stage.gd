@@ -53,6 +53,9 @@ var lens=zoom
 var pitch=elevation
 var focus=Vector3.ZERO
 var trees=[]
+# The broadleaf mesh has a wide, low crown. Stretch Y in the sight test
+# to fit that ellipsoid without removing trees seen from below.
+const CANOPY_SPACE=Vector3(1.,1.28,1.)
 var clip_boxes=[]
 var floated=[]
 var seconds=0.
@@ -121,7 +124,11 @@ func model(key,pos,ry=0.,sz=1.,role=0,variant=0.):
    var point=Vector2(pos.x,pos.z)
    obstacles.append([point,radius*radius])
    if key in ["palm_a","palm_b","tree_a","mast","signal"]:
-    trees.append([item,point])
+    var blocker=[item,point]
+    if key=="tree_a":
+     blocker.append((pos+Vector3.UP*3.12*sz)*CANOPY_SPACE)
+     blocker.append(pow(2.02*sz,2.))
+    trees.append(blocker)
  add_child(item)
  return item
 
@@ -561,12 +568,18 @@ func _camera(point,heading,blend):
  if lens_filter:lens_filter.set_shader_parameter("focus_m",maxf(.52,cam.position.distance_to(focus)+front*.66))
  district.sight(cam.position,eye-Vector3.UP*.54)
  var end=Vector2(cam.position.x,cam.position.z)
+ var lens_pos=cam.position*CANOPY_SPACE
+ var face=Vector3(center.x,1.59,center.y)*CANOPY_SPACE
  for pair in trees:
   if pair[1].distance_squared_to(center)>144.:
    if not pair[0].visible:pair[0].visible=true
    continue
   var sight=Geometry2D.get_closest_point_to_segment(pair[1],center,end)
-  pair[0].visible=(sight.distance_squared_to(pair[1])>.28 and end.distance_squared_to(pair[1])>.88) or cam.position.y>9.
+  var blocked=sight.distance_squared_to(pair[1])<=.28 or end.distance_squared_to(pair[1])<=.88
+  if not blocked and pair.size()==4:
+   var crown=Geometry3D.get_closest_point_to_segment(pair[2],face,lens_pos)
+   blocked=crown.distance_squared_to(pair[2])<=pair[3]
+  pair[0].visible=not blocked or cam.position.y>9.
  # Cull a car only while its roof or windscreen obstructs the line of sight.
  for car in traffic.cars:
   var pos=car.body.position

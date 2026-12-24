@@ -104,13 +104,23 @@ func beach_walk():
  # Approach the crossing on foot from the terrace. Walk round the bench on
  # the western pavement before taking the beach path out across the sand.
  walk_to(Vector2(9.,-29.))
+ # At the first few steps off the kerb the lens looks through the leaves
+ # even when the trunk is clear of the screen centre.
+ var shade=null
+ for pair in f.stage.trees:
+  if pair[1].distance_to(Vector2(7.28,-24.))<.01:shade=pair[0]
+ var side_view=false
  await tap(C+"cross")
  var clear=true
  for i in 600:
   g._process(.05)
   if f.mode=="walk":break
   if f.mode=="cross" and f.stage.traffic.blocks(f.point):clear=false
+  if f.mode=="cross" and absf(f.point.x-5.5)<.08:
+   side_view=shade!=null and not shade.visible
+   await snap("crossing_view")
  check(clear and f.mode=="walk" and f.point.x< -7.,"safe crossing to the boardwalk")
+ check(side_view and shade.visible,"hide the near crown during the crossing and restore it on the far side")
  if f.mode!="walk" or f.point.x> -7.:return
  for target in [Vector2(-7.5,-29.),Vector2(-7.5,-33.3),Vector2(-8.35,-33.3),Vector2(-8.35,-48.),Vector2(-32.,-48.),Vector2(-8.35,-48.)]:
   walk_to(target)
