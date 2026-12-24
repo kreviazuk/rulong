@@ -1,7 +1,7 @@
 extends "res://tools/coast_test.gd"
 
 # Fixed clock and isolated game. Capture the same playable scene across the day.
-const OUT="res://output/coast_0212/"
+const OUT="res://output/coast_0213/"
 func take(label):
  for i in 3:await frame()
  if visual:check(root.get_texture().get_image().save_png(OUT+label+".png")==OK,"capture "+label)

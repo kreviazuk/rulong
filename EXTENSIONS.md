@@ -1,8 +1,12 @@
 # 《枫叶湾》场景扩展约定 · 0.21
 
-开发新版本先读[新会话交接](HANDOFF.md)和[版本路线图](ROADMAP.md)。下文记录截至 0.21.2「街角咖啡馆」已实现的接口。
+开发新版本先读[新会话交接](HANDOFF.md)和[版本路线图](ROADMAP.md)。下文记录截至 0.21.3「街角咖啡馆」已实现的接口。
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
+
+## 安卓镜头 · 0.21.3
+
+安卓兼容渲染器的海岸视口使用单采样，流畅、高清、极致宽度分别为 1152、1920、2340 像素。散步时不做景深模糊，特写时先核对中心深度和预定焦距。更改深度读取时同步更新 `tools/coast_focus_test.gd` 的注入点。该测试需要图形设备，使用 `--disable-render-loop --fixed-fps 30 --rendering-method gl_compatibility --audio-driver Dummy -s tools/coast_focus_test.gd -- --smoke --coast`，比较同一机位有无镜头效果时主体的边缘清晰度。
 
 ## 街角咖啡馆 · 0.21.2
 

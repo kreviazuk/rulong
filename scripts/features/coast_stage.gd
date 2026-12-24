@@ -5,6 +5,8 @@ const HERE="res://assets/coast/"
 const Traffic=preload("res://scripts/features/coast_traffic.gd")
 const Motion=preload("res://scripts/features/coast_motion.gd")
 const WIDTH=[896,1600,1920]
+const ANDROID_WIDTH=[1152,1920,2340]
+var handheld=OS.has_feature("android") and RenderingServer.get_current_rendering_method()=="gl_compatibility"
 const DEFAULT_FOV=44.6
 var tables=[]
 var last_feet=Vector2.INF
@@ -149,7 +151,9 @@ func compose(g,level):
   reflection.add_child(mirror)
   mirror.current=true
  resize(g.view)
- viewport.msaa_3d=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X][quality]
+ # Keep a single-sample depth attachment for the GLES lens on Android.
+ # Use more actual pixels for outlines instead of resolving multisampled depth.
+ viewport.msaa_3d=Viewport.MSAA_DISABLED if handheld else [Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X][quality]
  if advanced:viewport.screen_space_aa=Viewport.SCREEN_SPACE_AA_FXAA
  texture("grain")
  setup_sky()
@@ -176,6 +180,7 @@ func install_lens():
  lens_filter.shader=shader("terrace_lens")
  lens_filter.render_priority=126
  lens_filter.set_shader_parameter("high",quality==2)
+ lens_filter.set_shader_parameter("handheld",handheld)
  sheet.material_override=lens_filter
  cam.add_child(sheet)
  sheet.position.z=-.3
@@ -186,7 +191,7 @@ func set_companion(with_ruby):
  else:family.set_companion(self,mat(7),with_ruby)
 
 func resize(size):
- var px=WIDTH[quality]
+ var px=ANDROID_WIDTH[quality] if handheld else WIDTH[quality]
  var target=Vector2i(px,roundi(px*size.y/maxf(1.,size.x)))
  if viewport.size==target:return
  viewport.size=target
