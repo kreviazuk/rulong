@@ -14,7 +14,7 @@ static func draw(g, f):
  ui.draw_rect(g.rect(0, 0, g.view.x, g.view.y), Color(0.05, 0.10, 0.16, 0.48))
  g.card(g.rect(px, py, pw, ph), g.PAPER, 22, 5)
  g.card(g.rect(px + 24, py + 8, pw - 48, 4), g.TEAL, 2, 0)
- g.txt("和 Ruby 逛街", px + 24, py + 34, 24, g.NAVY, 0, 320)
+ g.txt(f.trade.directory_title(g), px + 24, py + 34, 24, g.NAVY, 0, 320)
  g.txt("到店后用英语说出想买的东西，确认后才扣款。", px + 24, py + 58, 13, g.SLATE, 0, 520)
  var wx = px + pw - 208
  var wy = py + 22
@@ -59,10 +59,10 @@ static func draw(g, f):
  var nw = int(st["new"])
  var lrn = int(st["learned"])
  var tot = int(st["total"])
- g.txt("Ruby 的心愿", bx + 92, by + 26, 18, g.NAVY, 0, 150)
+ g.txt(f.trade.practice_title(g), bx + 92, by + 26, 18, g.NAVY, 0, 150)
  if due > 0:
-  g.card(g.rect(bx + 206, by + 15, 80, 22), g.GOLD, 11, 0)
-  g.txt("待复习 " + str(due), bx + 246, by + 26, 12, g.NAVY, 1, 80)
+  g.card(g.rect(bx + 220, by + 15, 80, 22), g.GOLD, 11, 0)
+  g.txt("待复习 " + str(due), bx + 260, by + 26, 12, g.NAVY, 1, 80)
  var sub = "已学 %d / %d 句    ·    %s" % [lrn, tot, "还有 %d 句新表达" % nw if nw else "可以随时温习"]
  g.txt(sub, bx + 92, by + 52, 15, g.SLATE, 0, 520)
- g.button(bx + bw - 160, by + 17, 142, 42, "亲子挑战", C + "drill", g.TEAL, "", 17)
+ g.button(bx + bw - 160, by + 17, 142, 42, "亲子挑战" if g.sim.with_ruby() else "练习点单", C + "drill", g.TEAL, "", 17)

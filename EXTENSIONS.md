@@ -1,8 +1,18 @@
-# 《枫叶湾》场景扩展约定 · 0.20
+# 《枫叶湾》场景扩展约定 · 0.21
 
-开发新版本先读[新会话交接](HANDOFF.md)和[版本路线图](ROADMAP.md)。下文记录截至 0.20.0「英语改变世界」已实现的接口。0.21 的人生模式仍处于规划阶段。
+开发新版本先读[新会话交接](HANDOFF.md)和[版本路线图](ROADMAP.md)。下文记录截至 0.21.0「人生的起点」第一阶段已实现的接口。
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
+
+## 人生的起点 · 0.21.0
+
+- `Life.new(use_disk, slot, offer_start)` 保留旧版两参数调用。海岸正式启动时传入第三参 true。读取结果 `source` 可为 new、primary、backup、blocked。仅全新空档进入选择。预览期间游戏时间和常规事件暂停，自动保存不落盘。无有效主备档时若仍有文件（含孤立的 .writing），保护原文件，显示重新读取入口。有效备份恢复后首次写入不要把坏主档轮换到备份。
+- `extensions.life_path` 的 start 为 solo 或 family，partner 为 single 或 unspecified，parent 表示育儿，companion 为 none 或 ruby，groceries 表示第一天已用英语买到餐包或食材包。旧档没有 life_path 时保持原家庭体验。场景代码用 `sim.with_ruby()` 判断实际同行，用 `sim.has_child()` 开放家庭活动。不要从开局方式推断婚姻状态。切换存档应重建场景并重读，不要覆写原档字段。
+- `life_slots.gd` 沿用首份文件名。第二份在 .json 前加 -second，两份各有 .bak。单独的 .active 仅记录上次选择。预览和取消不创建第二份，确认切换才保存当前进度、校验目标存档并更新选择。桌面海岸用 maple-coast-v1，独立安卓包沿用 maple-bay-v1。
+- `town_life.sync` 在首次同步或家庭成员变化时发出 `household_changed`，载荷为 parent。故事目录按此筛选，保留全部历史 ID。海岸角色通过 `coast_stage.set_companion` 切换，镜头、交通和避让都使用实际同行范围。单人状态用成人对话替换部分问题和干扰项，`learning_solo.gd` 保持场所和题号不变。
+- `first_day.gd` 复用职业、租房、商店和日记，只记录面包房或超市确认后发出的 `english_purchase`。新场所操作可用 `add_action` 的末尾可选参数 primary 设为首选，注意保留原菜单和任务入口。首日建议不发奖，不限制出行。
+- `life_path_test` 覆盖主备档和异常，`first_day_test` 走完整首日和两档切换，`coast_solo_test`、`town_solo_test`、`trade_solo_test` 分别检查人物、场景和英语购物。均可用 `--headless --audio-driver Dummy -s tools/测试名.gd -- --smoke --coast`。实渲示例为 `godot --audio-driver Dummy --disable-render-loop --fixed-fps 30 --resolution 1560x720 -s tools/first_day_test.gd -- --smoke --coast --visual`。
+- 跨版验证用 `tools/upgrade_path_test.gd`。先用旧版本游戏资源包 `--main-pack` 和绝对脚本路径执行 `-- --smoke seed 唯一数字`，再用相同数字在新版执行 `-- --smoke read 唯一数字`。脚本限定隔离文件名，读回后清理该样例。不得传入玩家存档。
 
 ## 英语改变世界 · 0.20.0
 

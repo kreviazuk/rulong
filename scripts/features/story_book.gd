@@ -1,9 +1,21 @@
 extends RefCounted
 # A story can be paused independently of the others. Save story and route IDs,
 # never the order on the shelf or the position of an answer in the shuffled list.
-var stories=JSON.parse_string(FileAccess.get_file_as_string("res://data/stories.json"))
+var catalog=JSON.parse_string(FileAccess.get_file_as_string("res://data/stories.json"))
+var stories={}
 var routes={}
-func _init():
+func _init():configure(true)
+
+# Rebuild only the visible catalogue. Saved branches remain keyed by their original IDs.
+func configure(family):
+ stories=catalog.duplicate()
+ if not family:
+  for key in stories.keys():
+   if stories[key].who==16:stories.erase(key)
+  if stories.has("capsule") and stories.capsule.routes.has("letters"):
+   stories.capsule=stories.capsule.duplicate(true)
+   stories.capsule.routes.letters.reaction=["Me? I still remember my old desk! Pass me a pen.","我呀？我还记得以前那张课桌呢！给我支笔吧。"]
+ routes.clear()
  for id in stories:
   for branch in stories[id].routes:
    routes[code(id,branch)]=[id,branch]

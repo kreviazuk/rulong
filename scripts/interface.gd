@@ -160,7 +160,9 @@ func draw_hud():
   draw_pins()
   for feature in venues.overlays:feature.world_draw(self)
   if not travel:
-   button(left,148,221,48,"Ruby 的购物清单" if not sim.tasks.missing().is_empty() else "和 Ruby 一起做饭","guide",GOLD,"chat",16)
+   var label="Ruby 的购物清单" if not sim.tasks.missing().is_empty() else "和 Ruby 一起做饭"
+   if not sim.has_child():label="食材清单" if not sim.tasks.missing().is_empty() else "去共享厨房做饭"
+   button(left,148,221,48,label,"guide",GOLD,"chat",16)
  else:
   card(rect(left,90,210,46),NAVY,15,2)
   txt(Life.EN[room],left+105,112,18,PAPER,1,190)
@@ -258,8 +260,12 @@ func draw_phone():
   quiet.phone(self)
   return
  panel(782,468,"我的手机","phone")
- button(154,12,141,46,"亲子小剧场","playhouse",GOLD,"play_meadow",16)
- button(303,12,141,46,"Ruby 的一天","ruby",Color("ffdfbb"),"ruby",16)
+ if sim.has_child():
+  button(154,12,141,46,"亲子小剧场","playhouse",GOLD,"play_meadow",16)
+  button(303,12,141,46,"Ruby 的一天","ruby",Color("ffdfbb"),"ruby",16)
+ else:
+  txt("钱包  $"+str(s.cash),273,34,17,TEAL,2,117)
+  button(303,12,141,46,"食材清单","guide",MINT,"grocery",16)
  var apps=venues.phone_apps(self)
  var count=maxi(1,ceili(apps.size()/float(PHONE_CAPACITY)))
  phone_page=posmod(phone_page,count)
@@ -301,14 +307,15 @@ func draw_settings():
  button(22,275,218,51,"中文提示   "+("开" if s.cn else "关"),"cn",MINT if s.cn else PAPER)
  button(249,275,218,51,"时间流动   "+("开" if s.pace else "关"),"pace",MINT if s.pace else PAPER)
  button(476,275,216,51,"先自答   "+("开" if s.recall else "关"),"recall",MINT if s.recall else PAPER)
- button(22,343,174,53,"衣帽间","wardrobe",GOLD,"ruby",17)
+ button(22,343,174,53,"衣帽间","wardrobe",GOLD,"ruby" if sim.has_child() else "house",17)
  button(207,343,214,53,"声音 · "+["关闭","自然","自然与音乐"][int(s.soundscape)],"soundscape",MINT,"sound",16)
  button(432,343,260,53,"保存并继续","save",TEAL)
 func draw_diary():
  panel(720,426,"人生日记","house")
- var shows=venues.people.playhouse.book.yesterday(sim)
- button(203,12,189,47,"昨天的演出" if not shows.is_empty() else "亲子小剧场","playhouse",GOLD,"play_meadow",16)
- button(405,12,229,47,"Ruby 想说的话" if not venues.people.ruby.book.memories(sim).is_empty() else "Ruby 的一天","ruby",Color("ffdfbb"),"ruby",16)
+ if sim.has_child():
+  var shows=venues.people.playhouse.book.yesterday(sim)
+  button(203,12,189,47,"昨天的演出" if not shows.is_empty() else "亲子小剧场","playhouse",GOLD,"play_meadow",16)
+  button(405,12,229,47,"Ruby 想说的话" if not venues.people.ruby.book.memories(sim).is_empty() else "Ruby 的一天","ruby",Color("ffdfbb"),"ruby",16)
  var count=s.diary.size()
  var live=diary_id==count
  var data={"day":s.day,"lines":s.today,"cash":s.cash,"earned":s.pay} if live else s.diary[diary_id]

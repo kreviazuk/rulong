@@ -34,6 +34,8 @@ func _init():
   for entry in Phrases.ROWS[i]:roster[entry.id]=[i,entry]
 
 func shop_name():return Catalog.MENU[npc][0]
+func directory_title(g):return "和 Ruby 逛街" if g.sim.with_ruby() else "逛逛小镇"
+func practice_title(g):return "Ruby 的心愿" if g.sim.with_ruby() else "今日购物清单"
 
 func open(g,f,coast=false):
  coast_origin=coast
@@ -62,7 +64,7 @@ func paint(g,f):
  return true
 
 func _summary(g):
- g.panel(594,302,"和 Ruby 逛街","ruby")
+ g.panel(594,302,directory_title(g),"ruby" if g.sim.with_ruby() else "planner")
  Art.draw(g.ui,15,g.origin+Vector2(92,154),56.)
  g.txt("独立答对  %d / %d"%[score,queue.size()],181,104,25,g.TEAL)
  g.txt("这一轮有 %d 句可以再试试。"%(queue.size()-score) if score<queue.size() else "全部答对了！下次到店试着说出来吧。",182,150,18)
@@ -128,7 +130,7 @@ func _start(g,f):
 func _question(g,f):
  var pair=roster[queue[cursor]]
  npc=pair[0]
- row=pair[1]
+ row=Phrases.for_trip(pair[1],g.sim.with_ruby())
  choices=[row.say,row.other,row.other2]
  choices.shuffle()
  assisted=false
@@ -142,7 +144,7 @@ func _miss(g,f):
   due_day=Coach.mark(g.sim,row.id,false)
   g.sim.save()
  assisted=true
- f.message="再听听 Ruby 想要什么，留意商品和数量。"
+ f.message="再听听 Ruby 想要什么，留意商品和数量。" if g.sim.with_ruby() else "再听一遍清单，留意商品和数量。"
 
 func _finish(g,f):
  if f.mode!="drill":return
@@ -175,7 +177,8 @@ static func matches(i,card,text):
 
 func paid(g,i,text):
  # Connect real usage to a matching card only. Don't award an unrelated sentence.
- for item in Phrases.ROWS.get(i,[]):
+ for entry in Phrases.ROWS.get(i,[]):
+  var item=Phrases.for_trip(entry,g.sim.with_ruby())
   for phrase in [item.say]+item.variants:
    if English.equivalent(phrase,text):
     Coach.mark(g.sim,item.id,true)
@@ -252,7 +255,7 @@ func command(g,f,op):
    c.sample_index=(c.sample_index+1)%c.suggestions.size()
    return true
   var rows=Phrases.ROWS[c.npc]
-  f.input.text=c.SAMPLES[c.npc] if example==0 else rows[example-1].say
+  f.input.text=c.sample(g) if example==0 else Phrases.for_trip(rows[example-1],g.sim.with_ruby()).say
   suggested=f.input.text
   example=(example+1)%(rows.size()+1)
   return true

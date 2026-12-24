@@ -49,7 +49,8 @@ func tick(g,dt):
  if walking>=0 and g.auto_id!=walking:walking=-1
  if g.page in [HUB,PAGE]:stage.tick(g,dt)
 
-func observe(g,place,event,_details):
+func observe(g,place,event,details):
+ if event=="household_changed":book.configure(details.parent)
  if event!="entered" or walking<0:return
  var expected=walking
  walking=-1
@@ -415,7 +416,7 @@ func draw_reply(g):
  if hidden:
   g.card(g.rect(388,232,494,130),g.PAPER,17,2)
   g.txt("先自己说一遍",635,273,23,g.INK,1)
-  g.txt("也可以把屏幕交给孩子，让孩子接话。",635,322,16,g.SLATE,1)
+  g.txt("也可以把屏幕交给孩子，让孩子接话。" if g.sim.has_child() else "先试着自己说一遍，再选词回答。",635,322,16,g.SLATE,1)
   g.button(388,388,494,59,"显示英语短语",CMD+"show",g.GOLD)
   return
  var text=[]

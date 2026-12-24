@@ -7,6 +7,7 @@ func register(venues):
 
 func at_home(game):
  if game.sim.tasks.missing().is_empty():
+  if not game.sim.has_child():return ["The kitchen is ready for you!","食材齐了，可以去厨房做饭了！"]
   return ["Ruby's waiting in the kitchen!","食材齐了，Ruby 在厨房等你！"]
  return []
 

@@ -24,6 +24,9 @@ func draw(g,f):
  if f.mode=="options":
   options(g,f)
   return
+ if f.mode=="lodging":
+  lodging(g)
+  return
  if f.mode!="walk":
   practice(g,f)
   return
@@ -39,13 +42,17 @@ func draw(g,f):
  g.txt(LEVEL[f.quality],x+127,37,16,g.PAPER,1,44)
  g.ui.draw_polyline(PackedVector2Array([Vector2(x+151,36),Vector2(x+156,41),Vector2(x+161,36)]),g.WHITE,1.7,true)
  g.hit(box,C+"menu")
- pill(g,x+186,16,96,"回家","home","house",true)
+ var paired=g.sim.with_ruby()
+ if paired:pill(g,x+186,16,96,"回家","home","house",true)
+ else:pill(g,x+186,16,96,"住宿","lodging","house")
  pill(g,x+291,16,84,"街坊","people")
  pill(g,x+384,16,84,"逛街","shops")
+ if g.slots!=null:pill(g,x+477,16,107,"切换存档","slots")
  if f.show_fps:
   g.card(g.rect(x,69,91,31),SEA,15,0)
   g.txt(str(f.fps)+" FPS",x+45,84,14,g.PAPER,1,72)
- pill(g,r-99,16,99,"回小镇","town")
+ else:g.venues.first_day.shortcut(g,true)
+ pill(g,r-99,16,99,"回小镇","town","",not paired)
  pill(g,r-152,16,44,"","reset","compass")
  var eye=g.rect(r-206,16,44,44)
  g.card(eye,SEA,22,2,LINE)
@@ -63,9 +70,33 @@ func draw(g,f):
   pill(g,r-90,y,90,"进店","cafe","cup",true)
   pill(g,r-195,y,96,"英语点单","order")
   r-=204.
- pill(g,r-117,y,117,"亲子英语","ruby","ruby",not f.at_cafe())
+ pill(g,r-117,y,117,"亲子英语" if paired else "日常英语",f.practice_action(g),"ruby" if paired else "chat",not f.at_cafe())
 
  District.prompt(g,f,r-128,y)
+
+func lodging(g):
+ var w=600
+ var h=228
+ g.origin=Vector2((g.view.x-w)*.5,g.view.y-h-22).round()
+ g.card(g.rect(0,0,w,h),SEA,23,4,LINE)
+ g.pic("house",37,35,32)
+ g.txt("今晚住哪儿？",64,34,21,g.PAPER)
+ g.txt("选好后步行前往，到店再决定",219,35,15,g.MINT)
+ g.close_btn(w-56,14,C+"back")
+ var rent=g.sim.lease_label()
+ if not g.sim.housed():
+  rent="每周 $%d"%g.s.rate
+  if g.Life.LEASE_EVENT not in g.s.done:rent+="   ·   首次押金 $80"
+ var inn="今晚免费   ·   前三晚免房费" if g.s.day<=3 else "每晚 $24"
+ for i in 2:
+  var x=22+i*286
+  var target=g.rect(x,70,270,136)
+  g.card(target,g.PAPER,15,2)
+  g.txt("海景公寓" if i==0 else "港湾旅舍",x+18,98,20,g.INK)
+  g.txt(g.Life.EN[1 if i==0 else 3],x+18,124,15,g.SLATE)
+  g.txt(rent if i==0 else inn,x+18,165,16,g.TEAL,0,237)
+  g.txt("前往",x+248,98,16,g.SLATE,2)
+  g.hit(target,C+("apartment" if i==0 else "inn"))
 
 func options(g,f):
  g.ui.draw_rect(Rect2(Vector2.ZERO,g.view),Color("06182b55"))
@@ -98,15 +129,20 @@ func option(g,label,x,y,w,wrong,index,action="answer"):
 
 func practice(g,f):
  var done=f.mode=="done"
- var choose=f.mode=="child"
+ var choose=f.mode in ["child","respond"]
  var h=330 if choose else 198
- var line=g.sim.talks[15][f.row]
+ var line=g.sim.talks[f.deck][f.row]
  g.origin=Vector2((g.view.x-598.)*.5,g.view.y-h-20).round()
  g.card(g.rect(0,0,598,h),SEA,23,4,LINE)
- g.pic("ruby",35,32,37)
+ var paired=f.deck==15
+ g.pic("ruby" if paired else "chat",35,32,37)
  var label="家长先问，孩子接话"
- if choose:label="轮到 Ruby 回答" if f.wrong<0 else "再听一遍，试试别的回答"
- if done:label="已收进英语足迹" if f.fresh else "和 Ruby 一起复习了这句话"
+ if choose:
+  label="轮到 Ruby 回答" if paired else g.Life.ZH[f.deck]+"   ·   选一句回答"
+  if f.wrong>=0:label="再听一遍，试试别的回答"
+ if done:
+  label="和 Ruby 一起复习了这句话" if paired else "复习完成"
+  if f.fresh:label="已收进英语足迹"
  g.txt(label,62,31,17,g.GOLD)
  g.close_btn(540,11,C+"back")
  g.txt(line[3 if done else 0],26,78,21,g.WHITE,0,536)

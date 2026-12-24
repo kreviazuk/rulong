@@ -76,7 +76,7 @@ static func furnish(sim,index,n):
  var pieces=data.get("items",[0,0,0])
  pieces[index]=n
  data.items=pieces
- sim.event("Ruby and I picked out furniture for our living room.")
+ sim.event("Ruby and I picked out furniture for our living room." if sim.with_ruby() else "I picked out furniture for my living room.")
  save(sim)
  return true
 static func theme(s):return int(read(s).get("theme",0))
@@ -103,18 +103,18 @@ static func garden(sim,i,action,crop=-1):
    if current!=0 or not number(crop,0,2):return false
    if not d.has("plots"):d.plots={}
    d.plots[str(i)]={"crop":crop,"watered":0}
-   sim.event("We planted some "+SEEDS[crop][0].to_lower()+" in our garden.")
+   sim.event("We planted some "+SEEDS[crop][0].to_lower()+" in our garden." if sim.with_ruby() else "I planted some "+SEEDS[crop][0].to_lower()+" in my garden.")
   "water":
    if current!=1:return false
    plot(s,i).watered=s.day
-   sim.event("I watered our seedlings with Ruby.")
+   sim.event("I watered our seedlings with Ruby." if sim.with_ruby() else "I watered my seedlings.")
   "pick":
    if current!=3:return false
    d.plots.erase(str(i))
    d.basket=basket(s)+1
    d.harvested=int(d.get("harvested",0))+1
-   sim.reward(16,1)
-   sim.event("Ruby and I picked our first ripe produce of the day.")
+   if sim.with_ruby():sim.reward(16,1)
+   sim.event("Ruby and I picked our first ripe produce of the day." if sim.with_ruby() else "I picked a basket of fresh produce.")
   "sell":
    if basket(s)<1:return false
    d.basket=basket(s)-1
@@ -131,7 +131,7 @@ static func cared(s):return read(s).get("care",0)==s.day
 static func adopt(sim,n):
  if not owned(sim.s,2) or pet(sim.s)!=-1 or n not in [0,1]:return false
  read(sim.s).pet=n
- sim.event("Ruby and I adopted a puppy named "+PETS[n]+".")
+ sim.event(("Ruby and I adopted a puppy named " if sim.with_ruby() else "I adopted a puppy named ")+PETS[n]+".")
  save(sim)
  return true
 static func care(sim,n):
@@ -139,14 +139,15 @@ static func care(sim,n):
  var d=read(sim.s)
  d.care=sim.s.day
  d.bond=int(d.get("bond",0))+1
- sim.event(["I fed our puppy.","We played fetch on the lawn.","We brushed our puppy's fur."][n])
- sim.reward(16,1)
+ var lines=["I fed our puppy.","We played fetch on the lawn.","We brushed our puppy's fur."] if sim.with_ruby() else ["I fed my puppy.","I played fetch with my puppy.","I brushed my puppy's fur."]
+ sim.event(lines[n])
+ if sim.with_ruby():sim.reward(16,1)
  sim.advance(10)
  save(sim)
  return true
 static func sleep(sim):
  if not owned(sim.s,2):return false
- sim.event("We spent the night in our villa by the sea.")
+ sim.event("We spent the night in our villa by the sea." if sim.with_ruby() else "I spent the night in my villa by the sea.")
  # The private villa is its own lodging, separate from the apartment and inn.
  return sim.sleep_at(-1)
 
@@ -195,8 +196,8 @@ static func dig(sim,n):
  d.beach_day=s.day
  d.shells=shells(s)+1
  sim.advance(5)
- sim.reward(16,1)
- sim.event("We looked for seashells on our island.")
+ if sim.with_ruby():sim.reward(16,1)
+ sim.event("We looked for seashells on our island." if sim.with_ruby() else "I looked for seashells on my island.")
  save(sim)
  return true
 

@@ -36,7 +36,7 @@ var prompt=false
 func register(v):
  v.growing=self
  v.add_screen("growing",paint,back,command)
- for place in ["home","inn"]:v.add_action(place,"growing","Ruby 的成长之路",open)
+ for place in ["home","inn"]:v.add_action(place,"growing","Ruby 的成长之路",open,func(g):return g.sim.has_child())
 func paint(g):ui.paint(g,self)
 func tick(g,dt):
  if g.page==PAGE:stage.tick(g,dt)

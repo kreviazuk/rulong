@@ -358,7 +358,7 @@ func paint(g):
   g.card(g.rect(0,y,width,65),g.NAVY,16,2)
   g.button(8,y+10,46,45,"",CMD+"listen",g.GOLD,"sound")
   g.txt(row[0],64,y+19,18,g.WHITE,0,width-312)
-  g.txt(row[1] if translated else "家长读英文，孩子摆家具",64,y+46,15,g.MINT,0,width-312)
+  g.txt(row[1] if translated else ("家长读英文，孩子摆家具" if g.sim.has_child() else "听英文提示，摆放家具"),64,y+46,15,g.MINT,0,width-312)
   for i in 4:
    var action=["zh","hint","check","next"][i]
    g.button(width-241+i*59,y+10,55,45,["中文","提示","核对","换题"][i],CMD+action,g.GOLD if i==2 else g.PAPER,"",15)

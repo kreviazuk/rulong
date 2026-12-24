@@ -13,8 +13,8 @@ android {
         applicationId = coast ? 'com.ubes.maplebay.coast' : 'com.ubes.maplebay'
         minSdk 24
         targetSdk 35
-        versionCode = coast ? 22 : 17
-        versionName = coast ? '0.20.0' : '0.16.1'
+        versionCode = coast ? 23 : 17
+        versionName = coast ? '0.21.0' : '0.16.1'
         manifestPlaceholders = [mapleLabel: (coast ? '枫叶湾·海岸' : '枫叶湾')]
         ndk { abiFilters 'arm64-v8a' }
     }

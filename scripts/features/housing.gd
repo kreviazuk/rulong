@@ -76,7 +76,7 @@ func draw(g):
   g.txt("还差 $%d，可以先租后买。"%gap if gap>0 else "余额足够，签约前会显示付款明细。",352,286,15,g.TEAL)
   g.button(332,320,473,51,"用英语看房签约",cmd+"buy",g.MINT,"chat",18)
  g.button(20,385,298,52,"去公寓" if g.room!=1 else "回公寓大厅",cmd+"visit",g.PAPER,"map")
- if paid:g.button(332,385,473,52,"布置房间   ·   亲子挑战",cmd+"decorate",g.GOLD,"house",19)
+ if paid:g.button(332,385,473,52,"布置房间   ·   亲子挑战" if g.sim.has_child() else "布置房间   ·   英语挑战",cmd+"decorate",g.GOLD,"house",19)
  else:g.button(332,385,473,52,"租一周  $%d   ·   35 分钟   ·   可装修"%cost,cmd+"lease",g.GOLD,"house",18)
 
 func row(g,n):

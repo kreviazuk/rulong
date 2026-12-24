@@ -43,14 +43,16 @@ func register(v):
  v.install(deliveries)
  v.install(packing)
  packing.assisted.connect(mark_retry)
- v.add_app("stall","海风小铺","stand",open)
- v.add_action("station","stall","和 Ruby 经营海风小铺",open)
+ v.add_app("stall","海风小铺","stand",open,family)
+ v.add_action("station","stall","和 Ruby 经营海风小铺",open,family)
  v.add_action("market","stall","小铺批发进货",market,eligible)
  v.add_screen("stall",draw,back,command)
  v.add_greeting("station","stall",greeting)
  v.occurred.connect(observe)
-func eligible(g):return ledger.is_open(g.sim)
+func family(g):return g.sim.has_child()
+func eligible(g):return family(g) and ledger.is_open(g.sim)
 func greeting(g):
+ if not family(g):return []
  var state=ledger.read(g.sim)
  if state.get("sold",0)>0:
   if ledger.left(g.sim)==0:return ["You sold out today's orders!","今天的订单都做完了，好好歇一歇吧！"]
@@ -63,7 +65,7 @@ func observe(g,place,event,_data):
   origin="site"
   hub(g)
 func world_draw(g):
- if g.s.get("compact",true):return
+ if not family(g) or g.s.get("compact",true):return
  if g.auto_id>=0:return
  var sending=deliveries.book.active(g.sim)
  g.button(g.view.x-g.margin-195,193,195,46,deliveries.label(g) if sending else "海风小铺","quick:stall",g.GOLD if sending else g.MINT,"parcel" if sending else "stand",17)

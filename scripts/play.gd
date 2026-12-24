@@ -118,7 +118,7 @@ func draw_site():
   detail="清单  ·  "+sim.tasks.menu()[1]
  elif kind=="kitchen":
   tag="共享厨房"
-  detail="和 Ruby 做"+sim.tasks.menu()[1]
+  detail=("和 Ruby 做" if sim.has_child() else "准备做")+sim.tasks.menu()[1]
  else:
   tag="实景任务    "+str(sim.tasks.cleared(site))+" / "+str(sim.tasks.count_for(site))
   detail=sim.tasks.job(site).title
@@ -150,6 +150,7 @@ func draw_sleep():
  button(287,232,302,56,"睡觉，保存日记","restnight",TEAL,"moon")
 
 func begin_exchange(kind,scene=0,num=0,return_to="site",actor=-1,pair=false,job="barista"):
+ if (scene==15 or pair or actor==16) and not sim.has_child():return
  applicant=job
  together=pair
  parent_mode=pair
@@ -256,18 +257,20 @@ func open_book(mode=0,retain=false):
   page_number=0
   if page!="book":review_origin=page
  records_list=s.bad.duplicate() if mode==1 else s.book.keys()
+ if not sim.has_child():records_list=records_list.filter(func(code):return not code.begins_with("15-"))
  records_list.reverse()
  page_number=clampi(page_number,0,maxi(0,ceili(records_list.size()/5.0)-1))
  open("book")
 func draw_book():
- panel(798,446,"表达手册   ·   "+str(s.book.size())+" / 500","book")
+ var total=500 if sim.has_child() else 450
+ panel(798,446,"表达手册   ·   %d / %d"%[s.book.size(),total],"book")
  button(303,13,126,44,"英语足迹","learning",MINT,"book",16)
  button(439,13,124,43,"已掌握","learned",TEAL if book_mode==0 else PAPER)
  button(575,13,151,43,"易错句   "+str(s.bad.size()),"mistakes",GOLD if book_mode==1 else PAPER)
  if records_list.is_empty():
   pic("book",399,166,77)
   txt("到镇上和居民聊几句吧" if book_mode==0 else "暂时没有错句",399,244,23,INK,1)
-  txt("每个地点有 30 句场景对话，学校和公寓还有亲子问答。",399,295,17,SLATE,1)
+  txt("每个地点有 30 句场景对话，学校和公寓还有亲子问答。" if sim.has_child() else "小镇有 15 个地点，每个地点可以练习 30 句场景对话。",399,295,17,SLATE,1)
  for j in 5:
   var n=j+page_number*5
   if n>=records_list.size():break

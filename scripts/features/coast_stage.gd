@@ -145,7 +145,12 @@ func compose(g,level):
  seafront()
  traffic.setup(self,quality)
  signals.setup(self)
- family.setup(self,mat(7),[mat(6,0.),mat(6,1.),mat(6,2.)],quality)
+ set_companion(g.sim.with_ruby())
+
+func set_companion(with_ruby):
+ if family.family.is_empty():
+  family.setup(self,mat(7),[mat(6,0.),mat(6,1.),mat(6,2.)],quality,true,"",with_ruby)
+ else:family.set_companion(self,mat(7),with_ruby)
 
 func resize(size):
  var px=WIDTH[quality]
@@ -479,9 +484,8 @@ func _blocked(p):
  return false
 
 func can_stand(p,heading):
- var offset=Vector2(cos(heading),-sin(heading))*.9
- traffic.offset=offset
- return not (_blocked(p) or _blocked(p+offset) or traffic.blocks(p))
+ traffic.offset=family.companion_offset(heading)
+ return not (_blocked(p) or (traffic.offset!=Vector2.ZERO and _blocked(p+traffic.offset)) or traffic.blocks(p))
 
 func walk(point,heading,axis,dt):
  if axis.length()<=.1:return [point,heading]
@@ -498,7 +502,7 @@ func _camera(point,heading,blend):
  angle=lerp_angle(angle,orbit,blend)
  pitch=lerpf(pitch,elevation,blend)
  lens=lerpf(lens,zoom,blend)
- var center=point+Vector2(cos(heading),-sin(heading))*.42
+ var center=point+family.companion_offset(heading)*(.42/Motion.SPAN)
  var high=smoothstep(.06,.82,pitch)
  var eye=Vector3(center.x,1.46+high*.31+(.15 if absf(center.x)>6.49 else 0.),center.y)
  focus=focus.lerp(eye,blend)
@@ -535,7 +539,7 @@ func _camera(point,heading,blend):
 func update(dt,point,heading,moving,snap=false):
  seconds+=dt
  _camera(point,heading,1. if snap else 1.-exp(-dt*16.))
- traffic.offset=Vector2(cos(heading),-sin(heading))*.9
+ traffic.offset=family.companion_offset(heading)
  traffic.wet=rain
  traffic.tick(dt,point,cam.position,hours)
  signals.update(traffic.junction.phase,traffic.junction.remaining())

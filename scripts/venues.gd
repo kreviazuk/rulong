@@ -24,6 +24,7 @@ var learning
 var estate
 var journey
 var coast
+var first_day
 var wardrobe
 
 func _init(venue_keys):
@@ -75,9 +76,9 @@ func _add(table,id,entry):
  if not entry.run.is_valid():return false
  table[id]=entry
  return true
-func add_action(place,id,label,run:Callable,enabled:Callable=Callable()):
+func add_action(place,id,label,run:Callable,enabled:Callable=Callable(),primary=false):
  if not actions.has(place) or label.is_empty():return false
- return _add(actions[place],id,{"label":label,"run":run,"enabled":enabled})
+ return _add(actions[place],id,{"label":label,"run":run,"enabled":enabled,"primary":primary})
 static func icon_path(icon):
  var stem="res://assets/"+icon
  return stem+".svg" if ResourceLoader.exists(stem+".svg") else stem+".png"
@@ -106,7 +107,10 @@ func choices(game,index):
  var list=Builtins.choices(game,index,key,catalog[key].actions)
  for id in actions[key]:
   var item=actions[key][id]
-  if _available(item,game):list.append([item.label,"ext/"+key+"/"+id])
+  if not _available(item,game):continue
+  var entry=[item.label,"ext/"+key+"/"+id]
+  if item.primary:list.push_front(entry)
+  else:list.append(entry)
  return list
 func launch(game,id):
  if game.page in ["","phone","map"]:return _invoke(apps,id,game)

@@ -3,6 +3,8 @@ const PAGE="screen/neighbors"
 const CMD=PAGE+"/"
 const WHEN=["上午","下午","傍晚"]
 const MINUTES=10
+# These conversations mention Ruby, sometimes in the following day's reply.
+const FAMILY_TOPICS={1:"foam",2:"garden",7:"show",8:"paint",10:"clue",13:"route",15:"time",19:"beat"}
 static var deliveries=JSON.parse_string(FileAccess.get_file_as_string("res://data/deliveries.json"))
 static var sales=JSON.parse_string(FileAccess.get_file_as_string("res://data/stall_orders.json"))
 static var catalog=JSON.parse_string(FileAccess.get_file_as_string("res://data/neighbors.json"))
@@ -128,6 +130,7 @@ func visit(g):
   g.navigate(walking)
 func ask(g):
  var keys=catalog[str(who)].events.keys()
+ if not g.sim.has_child():keys.erase(FAMILY_TOPICS.get(who,""))
  if keys.is_empty():return
  var previous_key=previous(g,who).get("topic","")
  topic=keys[posmod(keys.find(previous_key)+1,keys.size())]

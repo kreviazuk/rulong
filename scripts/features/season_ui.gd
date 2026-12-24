@@ -74,8 +74,8 @@ func plan(g,f):
  var e=f.entry()
  var cleared=d==g.s.day and Book.finished(g.s)
  g.panel(838,462,"四季手记","planner")
- if g.room<0:g.button(448,13,146,44,"四季预览",C+"preview",g.PAPER,"sun",16)
- g.button(605,13,160,44,"回忆  "+str(Book.count_paths(g.s))+" / "+str(Book.entries.size()*2),C+"album",g.MINT,"book",16)
+ if g.room<0:g.button(448 if g.sim.has_child() else 619,13,146,44,"四季预览",C+"preview",g.PAPER,"sun",16)
+ if g.sim.has_child():g.button(605,13,160,44,"回忆  "+str(Book.count_paths(g.s))+" / "+str(Book.entries.size()*2),C+"album",g.MINT,"book",16)
  for i in 7:
   var day=g.s.day+i
   var x=23+i*114
@@ -91,6 +91,20 @@ func plan(g,f):
  print_view(g,40,169,k)
  g.card(g.rect(50,180,122,35),GLASS,17,0)
  g.txt(WORDS[k]+"   "+Climate.SEASONS[k],111,197,15,g.PAPER,1,110)
+ if not g.sim.has_child():
+  var forecast=f.forecast()
+  g.txt("第 %d 天    ·    天气预报"%d,365,186,16,g.TEAL)
+  g.txt(Climate.forecast(d)+"    /    "+forecast[0],365,229,25,g.INK)
+  var words=g.quiet.answer_lines(g,forecast[1],354)
+  for i in words.size():g.txt(words[i],365,286+(2*i-words.size()+1)*12,18,g.INK,0,358)
+  g.button(744,264,47,47,"",C+"listen",g.MINT,"sound")
+  if g.s.cn:g.txt(forecast[2],365,335,16,g.SLATE,0,421)
+  if d==g.s.day:
+   g.txt("此刻    ·    "+g.sim.time_label()+"    "+g.sim.weather(),365,394,17,g.TEAL)
+  else:
+   g.txt("还有 "+str(d-g.s.day)+" 天",365,392,17,g.TEAL)
+   g.button(550,365,242,55,"回到今天",C+"day:0",g.MINT,"planner")
+  return
  var where=g.Life.ZH[f.target(g)]
  var type="周末庆典" if e.kind=="festival" else ("雪天约定" if k==3 else "雨天约定") if e.kind=="wet" else "日常"
  g.txt("第 "+str(d)+" 天    ·    "+type+"    /    "+where,365,186,16,g.TEAL,0,386)

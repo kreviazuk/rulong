@@ -27,3 +27,4 @@ static func configure(venues,sim):
  # Separate test build. The standard export omits the street and its meshes.
  if OS.has_feature("coast") or "--coast" in OS.get_cmdline_user_args():
   venues.install(load("res://scripts/features/"+"coast.gd").new())
+  venues.install(preload("res://scripts/features/first_day.gd").new())

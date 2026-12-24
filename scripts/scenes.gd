@@ -101,9 +101,11 @@ func begin_scene():
  elif venues.kind(room)=="kitchen":
   scene_room.visible=false
   clerk.node.visible=false
-  kid.node.position=Vector3(-1.44,.065,2.29)
-  kid.aim=1.8
-  for i in 6:pointers.append([HH.KITCHEN[i][0],HH.KITCHEN[i][1],KITCHEN_POINTS[i]])
+  if kid!=null:
+   kid.node.position=Vector3(-1.44,.065,2.29)
+   kid.aim=1.8
+  var spots=6 if kid!=null else 5
+  for i in spots:pointers.append([HH.KITCHEN[i][0],HH.KITCHEN[i][1],KITCHEN_POINTS[i]])
   model("kitchen",activity_root)
   fridge=model("fridge_door",activity_root,Vector3(-4.84,0,-1.78))
   if s.prep==1:fridge.rotation.y=-PI*.5
@@ -180,7 +182,7 @@ func scene_tick(dt):
   cart_node.rotation.y=hero.node.rotation.y
  if is_instance_valid(fridge):
   fridge.rotation.y=move_toward(fridge.rotation.y,-PI*.5 if s.prep==1 else 0.,dt*4.3)
-  kid.aim=atan2(pos.x-kid.node.position.x,pos.y-kid.node.position.z)
+  if kid!=null:kid.aim=atan2(pos.x-kid.node.position.x,pos.y-kid.node.position.z)
  if is_instance_valid(carried):
   var end=hero.node.position+hero.node.basis.z*.55+Vector3.UP*(1.07 if room==2 else .86)
   if transfer_time>0:
@@ -217,7 +219,7 @@ func approach(i):
   transfer_from=carried.position
   transfer_time=.36
   lifting=true
- if room==6 and goal.distance_to(Vector2(1.86,1.05))<.62:goal.x=1.17
+ if kid!=null and room==6 and goal.distance_to(Vector2(1.86,1.05))<.62:goal.x=1.17
  scene_target=i
  walk_to(goal)
 
@@ -248,7 +250,7 @@ func interact_at(i):
   if i!=sim.tasks.target():
    respond_line(["The fridge is over here.","This is the cutting board.","That's the stove.","That's our table.","This is the sink.","Let's do it together!"][i])
    return
-  if s.prep==5:
+  if s.prep==5 and sim.has_child():
    open("share")
    return
   var step=s.prep
@@ -258,8 +260,9 @@ func interact_at(i):
   if step==6:
    venues.emit_event(self,"meal_completed",{"name":title,"count":s.dishes})
    win=title+"  ·  餐后收拾完毕"
-   win_en="Thanks for cooking with me!"
-   win_detail="体力 +40（上限 100）    Ruby 好感 +5    已做 "+str(s.dishes)+" 道"
+   win_en="Thanks for cooking with me!" if sim.has_child() else "I made "+HH.MENUS[(s.dishes-1)%HH.MENUS.size()][0].to_lower()+" from scratch!"
+   var bonus="Ruby 好感 +5" if sim.has_child() else "经验 +30"
+   win_detail="体力 +40（上限 100）    "+bonus+"    已做 "+str(s.dishes)+" 道"
    refresh_goods()
    open("meal_end")
    return
@@ -268,7 +271,7 @@ func interact_at(i):
    transfer_time=.36
    hero.aim=1.17
   refresh_goods()
-  respond_line(["There they are!","I've got the ingredients.","All prepped!","That looks delicious!","Time to eat!","",""][step])
+  respond_line(["There they are!","I've got the ingredients.","All prepped!","That looks delicious!","Time to eat!","That hit the spot!",""][step])
   return
  var mission=sim.tasks.job(room)
  var step=sim.tasks.stage(room)
@@ -293,16 +296,18 @@ func interact_at(i):
 func instructions():
  if venues.kind(room)=="kitchen":
   var need=sim.tasks.missing()
-  if need.size():return ["We still need "+sim.tasks.need_text(need)+".","还缺"+"、".join(need.map(func(k):return HH.GOODS[k][1]))+"，去超市补齐吧。"]
+  if need.size():return [("We still need " if sim.has_child() else "I still need ")+sim.tasks.need_text(need)+".","还缺"+"、".join(need.map(func(k):return HH.GOODS[k][1]))+"，去超市补齐吧。"]
   return sim.tasks.kitchen_line()
  if venues.kind(room)=="market":
   if holding!="":
    var data=HH.GOODS[holding]
-   return ["Should we get "+data[3]+"?",data[1]+"，这次需要买吗？"]
-  if sim.tasks.missing().is_empty():return ["We have everything. Let's head home!","东西都齐了，回家做饭吧。"]
-  if sim.tasks.missing(true).is_empty():return ["That's everything. Let's pay at the checkout.","买齐了，去收银台结账。"]
+   return [("Should we get " if sim.has_child() else "Should I get ")+data[3]+"?",data[1]+"，这次需要买吗？"]
+  if sim.tasks.missing().is_empty():return ["We have everything. Let's head home!" if sim.has_child() else "I have everything I need. Time to cook!","东西都齐了，回家做饭吧。"]
+  if sim.tasks.missing(true).is_empty():return ["That's everything. Let's pay at the checkout." if sim.has_child() else "Time to pay at the checkout.","买齐了，去收银台结账。"]
   var listed=sim.tasks.menu()[2]
-  return ["Could you pick up "+sim.tasks.need_text(listed)+"?","帮我买"+"、".join(listed.map(func(k):return HH.GOODS[k][1]))+"，好吗？"]
+  var items="、".join(listed.map(func(k):return HH.GOODS[k][1]))
+  if not sim.has_child():return ["I need "+sim.tasks.need_text(listed)+".","我要买"+items+"。"]
+  return ["Could you pick up "+sim.tasks.need_text(listed)+"?","帮我买"+items+"，好吗？"]
  var current=sim.tasks.job(room).steps[sim.tasks.stage(room)]
  return [current[1],current[2]]
 func highlight():
@@ -336,7 +341,7 @@ func draw_spots(compact=false):
   var active=i==scene_target or (cue==i and scene_target<0)
   if compact and not spot_labels and not active and focus!=hitboxes.size():
    var marker=point-Vector2(0,19)
-   if room==1 and i==5:marker=point+Vector2(22,-12)
+   if room==1 and i==5 and kid!=null:marker=point+Vector2(22,-12)
    marker=marker.clamp(Vector2(margin+23,83),view-Vector2(margin+23,115))
    ui.draw_circle(marker,10,TASK_BG,true,-1,true)
    ui.draw_circle(marker,9,CREAM,false,2,true)
@@ -345,7 +350,7 @@ func draw_spots(compact=false):
    continue
   var width=clampf(35+pointers[i][0].length()*8,86,172)
   var center=Vector2(clampf(point.x,margin+width/2,view.x-margin-width/2),clampf(point.y-49,109,view.y-152))
-  if room==1 and i==5:
+  if room==1 and i==5 and kid!=null:
    point+=Vector2(17,16)
    center=point+Vector2(72,0)
   if room==2 and i==4:center.x+=30
@@ -388,7 +393,7 @@ func draw_exploration():
  var left=margin
  var right=view.x-margin
  var line=instructions()
- var actor="Ruby" if home or shop else Life.PEOPLE[room+1]
+ var actor=("Ruby" if sim.has_child() else "Alex") if home or shop else Life.PEOPLE[room+1]
  var title=""
  var meter=""
  if shop:
@@ -428,7 +433,7 @@ func draw_exploration():
  if scene_target>=0:lower="正在前往   "+pointers[scene_target][0]+"…"
  elif time<response_until:lower=response_line
  elif prompt_cn:lower=line[1]
- elif home and s.prep==5:lower="点 Ruby 和孩子说话"
+ elif home and s.prep==5:lower="点 Ruby 和孩子说话" if sim.has_child() else "点餐桌享用美食"
  elif shop and holding!="":lower=HH.GOODS[holding][1]+"    $"+str(HH.GOODS[holding][2])+"    ·    放进购物车，还是放回货架？"
  elif shop and not sim.tasks.missing(true).is_empty():lower="待找   "+"    ·    ".join(sim.tasks.missing(true).map(func(k):return HH.GOODS[k][0]))
  elif previous_step!="":lower=previous_step

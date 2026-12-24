@@ -9,7 +9,7 @@ const Album=preload("res://scripts/features/coast_album.gd")
 static func prompt(g,f,r,y):
  var t=f.town
  if t.curb(f):
-  f.hud.pill(g,r-158,y,158,"一起过马路","cross","",true)
+  f.hud.pill(g,r-158,y,158,"一起过马路" if g.sim.with_ruby() else "过马路","cross","",true)
   r-=168
  for i in t.paths.size():
   if not t.near(f,i) or t.offers[i]<0:continue
@@ -35,15 +35,15 @@ static func crossing(g,f):
  g.card(g.rect(x,y,w,76),SEA,22,3,LINE)
  var color=g.GOLD if waiting else g.MINT
  g.ui.draw_circle(Vector2(x+24,y+24),6.,color,true,-1.,true)
- g.txt(t.WAIT_LINE if waiting else t.GO_LINE,x+41,y+23,18,g.PAPER,0,w-60)
- var label="等待行人绿灯" if waiting else "车辆已停稳，一起过街"
+ g.txt(t.crossing_line(g,waiting),x+41,y+23,18,g.PAPER,0,w-60)
+ var label="等待行人绿灯" if waiting else ("车辆已停稳，一起过街" if g.sim.with_ruby() else "车辆已停稳，可以过街了")
  if not g.s.cn:label="Wait" if waiting else "Walk"
  g.txt(label,x+40,y+51,16,color)
  if waiting:g.button(x+w-88,y+31,76,38,"取消",C+"back",g.PAPER,"",15)
 
 static func conversation(g,f):
  var t=f.town
- var row=Data.EVENTS[t.event]
+ var row=t.line
  var who=Data.PEOPLE[t.who].name
  var asking=f.mode=="meet"
  var w=minf(g.view.x-2*g.margin,888. if asking else 746.)
@@ -54,7 +54,9 @@ static func conversation(g,f):
  g.origin=Vector2((g.view.x-w)*.5,(g.view.y-h)*.5 if t.review else g.view.y-h-14.).round()
  g.card(g.rect(0,0,w,h),SEA,22,4,LINE)
  var status=who+"  ·  "+row.title
- if asking:status+="    和 Ruby 一起回答" if t.wrong<0 else "    再听听，换个回答"
+ if asking:
+  var hint="和 Ruby 一起回答" if g.sim.with_ruby() else "选一句回答"
+  status+="    "+(hint if t.wrong<0 else "再听听，换个回答")
  elif t.review:status+="    街坊手记"
  else:status+="    "+("已收进英语足迹" if t.fresh else "复习完成")
  g.txt(status,22,28,16,g.GOLD,0,w-249)

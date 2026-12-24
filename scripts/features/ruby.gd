@@ -45,7 +45,7 @@ func record(g):return book.records(g.sim).get(id,{})
 func progress(g):return trial if practice else book.pending(g.sim,row().room)
 func draw(g):ui.draw(g,self)
 func world_draw(g):
- if g.s.get("compact",true):return
+ if not g.sim.has_child() or g.s.get("compact",true):return
  if g.auto_id>=0:return
  var stamp="%d.%d.%d.%d"%[g.s.day,book.period(g.sim),visited,revision]
  if stamp!=hud_stamp:

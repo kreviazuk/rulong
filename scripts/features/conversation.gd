@@ -38,8 +38,15 @@ var example=false
 var live=false
 func name_of(g):return g.Life.PEOPLE[npc+1]
 func memory(g):return Book.read(g.s).get("people",{}).get(str(npc),{})
+func sample(g):
+ if not g.sim.with_ruby():
+  match npc:
+   2:return "Could I get two meal kits, please?"
+   6:return "I'd like to join the evening class."
+   10:return "I'd like a bouquet of flowers, please."
+ return SAMPLES[npc]
 func begin(g,id):
- npc=clampi(id,0,15)
+ npc=clampi(id,0,15 if g.sim.has_child() else 14)
  last=""
  history=[]
  checkout.cancel()
@@ -49,6 +56,7 @@ func begin(g,id):
  live=false
  var m=memory(g)
  line=HELLO[npc]
+ if npc==6 and not g.sim.has_child():line=["What would you like to study?","你想学点什么？"]
  if m.get("order","")!="":
   line=["Back for another "+m.order+"?","还想来一杯上次点的饮料吗？"]
  elif m.get("like","")!="":
@@ -149,6 +157,7 @@ func prompt(g,text):
  var m=memory(g)
  var who=JOBS[npc] if npc!=15 else JOBS[npc]+", age "+str(g.Life.GrowthBook.age(g.s))
  var system="You are "+name_of(g)+", "+who+" in Maple Bay. Speak in character. Respond to the last line of dialogue in easy, friendly English. One short sentence under 18 words. No role labels or narration. Never claim a transaction has happened."
+ if not g.sim.has_child():system+=" You are talking to an adult living independently in town. Keep the focus on their own plans."
  if m.has("name"):system+=" Your friend is called "+clean(m.name)+"."
  if m.has("like"):system+=" Your friend likes "+clean(m.like)+"."
  var prompt_text="<|im_start|>system\n"+system+"<|im_end|>\n"

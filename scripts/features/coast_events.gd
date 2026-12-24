@@ -90,7 +90,7 @@ static func complete(g, index: int) -> bool:
  var s = g.s
  if s == null or found(s, index):
   return false
- var ev = Data.EVENTS[index]
+ var ev = Data.dialogue(index, g.sim.with_ruby())
  var ev_id: String = str(ev["id"])
  var st = g.sim.extension_state(EXT_KEY)
  st[ev_id] = _day(s)

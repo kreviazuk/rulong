@@ -28,7 +28,7 @@ func register(v):
  for place in v.keys:
   v.add_action(place,"season","和 Ruby 一起过四季",open_here,eligible.bind(place))
 func eligible(g,place):
- return Book.entries[Book.today(g.s,g.s.day)].place==place
+ return g.sim.has_child() and Book.entries[Book.today(g.s,g.s.day)].place==place
 func open_here(g):
  if g.room>=0:open(g)
 func open(g,day=0):
@@ -88,6 +88,7 @@ func preview(g):
  g.lighting()
  show(g,"preview")
 func go(g):
+ if not g.sim.has_child():return
  if mode=="plan" and selected!=g.s.day:return
  replay=mode=="memory" or Book.finished(g.s)
  if not Book.can_play(g.s,id,replay):
@@ -101,6 +102,7 @@ func go(g):
  mode=""
  g.navigate(target(g))
 func start(g):
+ if not g.sim.has_child():return
  if g.room!=target(g):return
  if not Book.can_play(g.s,id,replay):
   g.notice("今天太晚了，明天再来吧")
@@ -111,6 +113,14 @@ func start(g):
  visit.open(g,entry().items,resume)
  show(g,"choose" if resume else "find")
  g.speak(line()[0])
+# Forecast practice lives on the same postcards but never starts a family event.
+const FORECAST={
+ "晴朗":["sunny","It looks sunny. I'll take a walk by the bay.","看起来是个晴天，我去海湾散散步。"],
+ "微风":["breezy","It's a bit breezy. I'll bring a jacket.","有点风，我带件外套。"],
+ "小雨":["light rain","There's rain in the forecast. I'll take an umbrella.","预报有雨，我带把伞。"],
+ "小雪":["light snow","It might snow. I'll wear my warm boots.","可能会下雪，我穿双暖和的靴子。"],
+ "多云":["cloudy","It looks cloudy. I might stop by the library.","天有点阴，我可能会去趟图书馆。"]}
+func forecast():return FORECAST[Climate.forecast(selected)]
 func line():
  match mode:
   "find","plan":return entry().ask
@@ -166,7 +176,8 @@ func command(g,op):
  var key=args[0]
  var n=int(args[1]) if args.size()==2 and args[1].is_valid_int() else -1
  if key=="listen":
-  if mode=="memory":g.speak(entry().question[0])
+  if mode=="plan" and not g.sim.has_child():g.speak(forecast()[1])
+  elif mode=="memory":g.speak(entry().question[0])
   elif not line().is_empty():g.speak(line()[0])
   return
  if key=="cn":cn=not cn;return
@@ -183,7 +194,7 @@ func command(g,op):
  if mode=="plan":
   if key=="day" and n in range(7):select_day(g,g.s.day+n)
   elif key=="preview":preview(g)
-  elif key=="album":
+  elif key=="album" and g.sim.has_child():
    shelf=Climate.season(selected)
    show(g,"album")
   elif key=="go":go(g)

@@ -50,10 +50,10 @@ func order(g):
  g.s.food.append_array(items)
  g.s.shop_started=true
  g.sim.advance(20)
- g.sim.event("I had groceries delivered for our next meal.")
+ g.sim.event("I had groceries delivered for our next meal." if g.sim.has_child() else "I had groceries delivered.")
  g.sim.save()
  g.venues.emit_event(g,"checkout",{"amount":amount,"delivery":true,"items":items,"card":false},2)
- g.notice("食材已经送到，和 Ruby 去厨房吧")
+ g.notice("食材已经送到，和 Ruby 去厨房吧" if g.sim.has_child() else "食材已经送到，可以去共享厨房做饭了")
 func draw(g):
  if tab=="rent":
   housing.draw(g)

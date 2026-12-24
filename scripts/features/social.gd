@@ -76,6 +76,7 @@ func _send(game,state,template,fields,kind="invite"):
  game.sim.dirty=true
 
 func _eligible(game,row):
+ if row[0]=="Ruby" and not game.sim.has_child():return false
  if row.size()<9:return true
  match row[8]:
   "friend":return game.sim.greet(game.Life.PEOPLE.find(row[0]))>=6
@@ -427,7 +428,8 @@ func draw_calendar(game):
  var event=book.entries[book.today(game.s,agenda_day)]
  var place=game.Life.ZH[game.Life.KEY.find(event.place)]
  game.txt("第 %d 天   ·   邀请与约定"%agenda_day,27,177,17,game.INK,0,278)
- game.txt(event.title+"    ·    "+place,806,177,16,game.TEAL,2,484)
+ var detail=event.title+"    ·    "+place if game.sim.has_child() else "天气预报    ·    "+climate.forecast(agenda_day)
+ game.txt(detail,806,177,16,game.TEAL,2,484)
  if rows.is_empty():
   game.card(game.rect(23,199,788,182),game.PAPER,15,0)
   game.pic("chat",417,241,46)

@@ -26,6 +26,7 @@ static func choices(game,index,place,fixed):
    else:list.append(["送件至"+game.Life.ZH[s.route],"go:"+str(s.route)])
   "museum":
    list.append(["看海港画展  +18 体力" if s.last_rest!=s.day else "再看一次画展","exhibit"])
+ if not sim.has_child():list=list.filter(func(row):return row[1] not in ["family","duo"])
  if s.route==index:list.push_front(["交付包裹  +$20","deliver"])
  var count=sim.talks[index].size()
  list.append(["英语交流  ·  "+str((int(s.count.get(str(index),0))%count)+1)+" / "+str(count),"talk"])

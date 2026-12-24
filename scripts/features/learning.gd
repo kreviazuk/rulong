@@ -62,7 +62,7 @@ func earn(g,id,en,zh):
   g.sim.save()
  return fresh
 func observe(g,_site,event,details):
- if event=="growth_story_completed":
+ if event=="growth_story_completed" and g.sim.has_child():
   var ep=g.Life.GrowthBook.chapter(details.age).episodes[details.story]
   earn(g,"ruby-%d-%d"%[details.age,details.story]," ".join(ep.say),ep.meaning)
  elif event=="reply" and details.get("correct",false) and not details.get("parent",false) and details.get("mode","") in ["practice","review"]:
@@ -169,6 +169,7 @@ func area(g,i):
  refresh(g)
  select(g,place)
 func chat_here(g,i):
+ if i>=15 and not g.sim.has_child():return
  origin=g.page
  cn=g.s.cn
  place=clampi(i,0,15)
@@ -209,6 +210,7 @@ func back(g):
    if is_instance_valid(input):input.text=last_form
   _:hub(g)
 func begin_chat(g,i):
+ if i>=15 and not g.sim.has_child():return
  trade.example=0
  trade.suggested=""
  chat.begin(g,i)
@@ -269,10 +271,10 @@ func challenge(g):
   return
  choices=[line[0]]
  Book.load_data()
- var pool=Book.catalog[Book.AREAS[int(current)/200 if current.is_valid_int() else place]]
- var start=randi_range(0,pool.size()-1)
- for i in pool.size():
-  var other=pool[(start+i)%pool.size()][0]
+ var area=int(current)/Book.CAP if current.is_valid_int() else place
+ var start=randi_range(0,Book.CAP-1)
+ for i in Book.CAP:
+  var other=Book.row(g.s,str(area*Book.CAP+(start+i)%Book.CAP))[0]
   if other not in choices:choices.append(other)
   if choices.size()==3:break
  choices.shuffle()
@@ -389,7 +391,7 @@ func command(g,op):
       listing(g,arg)
   "chat":
    if voice.pending!="":return
-   if op=="example" and is_instance_valid(input):input.text=chat.SAMPLES[chat.npc]
+   if op=="example" and is_instance_valid(input):input.text=chat.sample(g)
    elif op=="words":reveal_words(g)
    elif op=="switch" and chat.order.is_empty() and not trade.shopping:show(g,"people")
    elif op in ["buy","cancel"] and not chat.order.is_empty():

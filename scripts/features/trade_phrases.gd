@@ -184,3 +184,62 @@ const ROWS = {
   }
  ]
 }
+
+# Personal shopping notes use exactly the same shop, cart and review ID.
+# Override only the fields that depend on who is going shopping.
+const LIST = {
+ "cafe-small-hot-latte": ["A small hot latte would be nice before work.", "上班前想来杯小杯热拿铁。"],
+ "cafe-two-iced-teas": ["Two medium iced teas for the team, both with less sugar.", "给同事带两杯中杯冰茶，都要少糖。"],
+ "cafe-large-iced-americano": ["It's hot out. A large iced Americano, no sugar.", "天真热，想喝一杯大杯冰美式，不加糖。"],
+ "cafe-three-hot-mochas": ["Three hot mochas for the morning shift.", "给早班的同事带三杯热摩卡。"],
+ "market-dinner": ["One meal kit will cover dinner and tomorrow's lunch.", "买一套食材包，晚餐和明天的午饭就都有了。"],
+ "market-guests": ["Friends are coming over. I'll need two meal kits.", "朋友要来做客，得买两套食材包。"],
+ "market-trip": ["Three meal kits should last me through the weekend.", "三套食材包应该够我吃到周末结束。"],
+ "market-easy": ["Just one meal kit. There's not much room in the fridge.", "冰箱快满了，只买一套食材包。"],
+ "bakery-one-bread-roll": ["A bread roll would make a good snack.", "买一个餐包当点心。"],
+ "bakery-road-trip": ["Two rolls for the bus ride.", "买两个餐包，在车上吃。"],
+ "bakery-three-rolls-picnic": ["Three rolls for the picnic by the bay.", "去海边野餐，带三个餐包。"],
+ "bakery-two-bread-rolls": ["One roll for now and another for breakfast tomorrow.", "现在吃一个，明早再吃一个，一共两个餐包。"],
+ "bike-direct-buy": ["Time to buy a bike for the ride to work.", "该买辆自行车骑去上班了。"],
+ "bike-polite-request": ["I've saved enough. I'd like to buy a bike today.", "钱攒够了，今天就买一辆自行车。"],
+ "bike-firm-selection": ["That bike by the window is the one I want to buy.", "想买靠窗的那辆自行车。"],
+ "bike-closing-decision": ["The seat feels just right. I'll take the bike.", "车座很舒服，就买这辆自行车了。"],
+ "florist-one-bouquet": ["One bouquet for my new apartment.", "给新公寓添一束花。"],
+ "florist-two-bouquets": ["Two bouquets, one for Mia and one for Rosa.", "买两束花，米娅和罗莎一人一束。"],
+ "florist-three-bouquets": ["Three bouquets to thank Zoe, Theo and Finn.", "买三束花，谢谢佐伊、西奥和芬恩。"],
+ "florist-gift-bouquet": ["One bouquet to brighten up my desk.", "买一束花，给书桌添点颜色。"],
+ "diner-one-dinner": ["I'm hungry after work. One dinner, please.", "下班后肚子饿了，点一份晚餐。"],
+ "diner-dinner-special": ["I'd like to try the dinner special tonight.", "今晚想尝尝特色晚餐。"],
+ "diner-share": ["One dinner to go. I'll eat it by the sea.", "打包一份晚餐，带去海边吃。"],
+ "diner-for-one": ["A quiet evening out. Just dinner for one.", "今晚安静地吃顿饭，只要一份单人晚餐。"]
+}
+
+const PERSONAL = {
+ "cafe-three-hot-mochas": {"say":"I'd like three hot mochas, please.", "zh":"麻烦给我三杯热摩卡。"},
+ "market-guests": {"say":"Could I get two meal kits, please?", "zh":"麻烦给我两套双人食材包。"},
+ "market-easy": {"say":"Can I get just one meal kit?", "zh":"我只买一套双人食材包，可以吗？"},
+ "bakery-road-trip": {"say":"Could I have two bread rolls, please?", "zh":"麻烦给我两个餐包。"},
+ "bakery-three-rolls-picnic": {"say":"I'd like three bread rolls, please.", "zh":"麻烦给我三个餐包。"},
+ "bike-polite-request": {"say":"Could I get a bike today, please?", "zh":"我今天想买辆自行车，可以吗？",
+  "other":"Can I take a bike for a test ride?"},
+ "bike-closing-decision": {"say":"I'll take the bike, please.", "zh":"我就买这辆自行车，谢谢。",
+  "variants":["I'd like to buy the bike.", "Can I buy the bike, please?"]},
+ "florist-two-bouquets": {"say":"Can I get two bouquets of flowers?", "zh":"能给我两束花吗？"},
+ "florist-gift-bouquet": {"say":"A bouquet to go, please.", "zh":"请给我一束花带走。",
+  "other":"Three bouquets to go, please.", "other2":"I'd like two bouquets.",
+  "variants":["I'd like a bouquet to go.", "Can I get one bouquet to go?"]},
+ "diner-one-dinner": {"say":"I'd like to order one dinner.", "zh":"我想点一份晚餐。",
+  "variants":["Could I get one dinner?", "One dinner, please."]},
+ "diner-dinner-special": {"say":"I'll have the dinner special, please.", "zh":"请给我来一份特色晚餐。"},
+ "diner-share": {"say":"Can I get one dinner to go?", "zh":"能给我打包一份晚餐吗？",
+  "variants":["One dinner to go, please.", "I'd like one dinner to go."]}
+}
+
+static func for_trip(entry,with_ruby):
+ if with_ruby:return entry
+ var card=entry.duplicate()
+ var note=LIST[entry.id]
+ card.cue=note[0]
+ card.cue_zh=note[1]
+ card.merge(PERSONAL.get(entry.id,{}),true)
+ return card

@@ -188,7 +188,7 @@ func draw_shelf():
  var items=aisle_data[2]
  panel(904,401,aisle_data[0]+("   ·   "+aisle_data[1] if s.cn else ""),"cash")
  button(651,13,176,46,"购物车   $"+str(sim.tasks.total()),"basket",MINT)
- txt("Ruby",25,92,17,TEAL)
+ txt("Ruby" if sim.has_child() else "Alex",25,92,17,TEAL)
  txt(instructions()[0],88,92,19,INK,0,726)
  button(834,70,46,42,"","hear",GOLD,"sound")
  var step=864./items.size()
@@ -267,12 +267,12 @@ func draw_help():
  var need=inv.missing(not home)
  var found=need.is_empty()
  var ready=inv.missing().is_empty()
- panel(744,355,("已付款   $"+str(receipt)) if paid else ("Ruby   ·   共享厨房" if home else "Kai   ·   找商品"),"chat")
+ panel(744,355,("已付款   $"+str(receipt)) if paid else (("Ruby   ·   共享厨房" if sim.has_child() else "共享厨房") if home else "Kai   ·   找商品"),"chat")
  card(rect(21,78,702,168),PAPER,16,2)
  var msg=""
  var cn=""
  if home:
-  msg="We're missing "+inv.need_text(need)+"."
+  msg=("We're missing " if sim.has_child() else "I'm missing ")+inv.need_text(need)+"."
   cn="还缺"+"、".join(need.map(func(k):return HH.GOODS[k][1]))+"。去超市补齐吧。"
  elif ready:
   msg="You've got everything. Enjoy your meal!"
@@ -288,7 +288,7 @@ func draw_help():
  if not paid and not home and not found:
   last_spoken="Excuse me, where can I find "+HH.GOODS[need[0]][3]+"?"
  else:last_spoken=msg
- txt(last_spoken if last_spoken!=msg else "Ruby's list    /    "+inv.menu()[0],38,111,19,TEAL,0,574)
+ txt(last_spoken if last_spoken!=msg else ("Ruby's list" if sim.has_child() else "My list")+"    /    "+inv.menu()[0],38,111,19,TEAL,0,574)
  if last_spoken!=msg:button(649,88,51,44,"","listen_line",MINT,"sound")
  txt(msg,38,162,22,INK,0,591)
  txt(cn if s.cn else "Check the signs in the room.",38,211,17,SLATE,0,633)
@@ -348,11 +348,12 @@ func draw_record():
   txt(title,x+123,y+17,17,INK,1)
   txt(subtitle,x+123,y+42,15,TEAL,1)
 func draw_guide():
- panel(756,387,"Ruby 的购物清单    ·    "+sim.tasks.menu()[1],"chat")
+ panel(756,387,("Ruby 的购物清单" if sim.has_child() else "食材清单")+"    ·    "+sim.tasks.menu()[1],"chat")
  var need=sim.tasks.missing()
  var go=need.is_empty()
  card(rect(24,79,708,192),PAPER,12,2)
- last_spoken="Let's cook together!" if go else "Could you pick up "+sim.tasks.need_text(need)+"?"
+ if sim.has_child():last_spoken="Let's cook together!" if go else "Could you pick up "+sim.tasks.need_text(need)+"?"
+ else:last_spoken="I'm ready to cook!" if go else "I need "+sim.tasks.need_text(need)+"."
  txt(last_spoken,44,108,20,INK,0,601)
  button(664,88,50,44,"","listen_line",GOLD,"sound")
  for j in 3:
@@ -360,6 +361,6 @@ func draw_guide():
   var x=138+j*235
   icon_product(key,x,181,92)
   txt(HH.GOODS[key][0]+("  ✓" if key not in need else ""),x,244,18,TEAL,1,192)
- txt("点货架选购，再去海景公寓和 Ruby 一起做饭。无需提前租房。",378,296,16,SLATE,1,700)
+ txt("点货架选购，再去海景公寓和 Ruby 一起做饭。无需提前租房。" if sim.has_child() else "从超市货架选购食材，再去海景公寓的共享厨房做饭。无需提前租房。",378,296,16,SLATE,1,700)
  button(23,323,311,47,"查看全镇任务","logbook",MINT)
  button(347,323,385,47,"去共享厨房" if go else "去生鲜超市","head:1" if go else "head:2",TEAL,"map")

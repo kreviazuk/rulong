@@ -18,7 +18,7 @@ func register(v):
 func observe(g,_place,event,_data):
  if event in ["clock_changed","day_started","home_purchased","lease_signed"]:sync(g)
 func place(g,n):
- if n==16:return ruby.book.place(g.sim,ruby.book.ROOMS[ruby.book.period(g.sim)])
+ if n==16:return ruby.book.place(g.sim,ruby.book.ROOMS[ruby.book.period(g.sim)]) if g.sim.has_child() else ""
  return neighbors.place(g,n)
 func at_location(g,n):return g.room>=0 and place(g,n)==g.venues.key_at(g.room)
 func locals(g):
@@ -28,10 +28,20 @@ func locals(g):
  return list
 func sync(g):
  var slot=ruby.book.period(g.sim)
- var stamp="%d/%d/%d"%[g.s.day,slot,int(g.sim.housed())]
+ var family=g.sim.has_child()
+ var stamp="%d/%d/%d/%d"%[g.s.day,slot,int(g.sim.housed()),int(family)]
  if last==stamp:return
  var first=last==""
  last=stamp
+ # A new game may finish choosing a household after the street is built.
+ var has_ruby=not g.visitors.is_empty() and g.visitors[0].id==16
+ if has_ruby!=family:
+  if family:g.visitors.push_front(g.person(16,g.world))
+  else:
+   var child=g.visitors.pop_front()
+   child.node.visible=false
+   child.node.queue_free()
+ if first or has_ruby!=family:g.venues.emit_event(g,"household_changed",{"parent":family})
  var used={}
  for a in g.residents+g.visitors:
   var target=g.Life.KEY.find(place(g,a.id))
@@ -67,7 +77,7 @@ func walk(g,a,old,dt):
  return old.move_toward(next,dt*1.4)
 
 func select(g,n):
- if n<1 or n>20:return
+ if n<1 or n>20 or (n==16 and not g.sim.has_child()):return
  if g.page=="friends" and practice:
   var deck=n-1 if n<=15 else [15,14,5,11,13][n-16]
   g.begin_exchange("practice",deck,int(g.s.count.get(str(deck),0))%g.sim.talks[deck].size(),"friends",n)
@@ -83,11 +93,14 @@ func directory(g):
  var index=ruby.book.period(g.sim)
  var title="这里的朋友" if nearby else "镇上朋友"
  g.panel(864,464,title,"chat")
- g.txt(g.sim.time_label()+"   "+ruby.book.LABELS[index]+"     已相识  %d / 20"%g.s.met.size(),430,34,16,g.TEAL,2,217)
+ var all=range(1,g.Life.PEOPLE.size())
+ if not g.sim.has_child():all.erase(16)
+ var known=g.s.met.size()-int(not g.sim.has_child() and g.s.met.has("16"))
+ g.txt(g.sim.time_label()+"   "+ruby.book.LABELS[index]+"     已相识  %d / %d"%[known,all.size()],430,34,16,g.TEAL,2,217)
  if g.room>=0:
   g.button(449,12,168,46,"全镇" if nearby else "这里的朋友 "+str(local.size()),"friends_area",g.PAPER,"compass",16)
  g.button(630,12,151,46,"回到日程" if practice else "随口练习","friends_mode",g.MINT,"book",16)
- var list=local if nearby else range(1,21)
+ var list=local if nearby else all
  for i in list.size():
   var n=list[i]
   var x=18+(i%5)*167
@@ -110,6 +123,7 @@ func directory(g):
 func site_buttons(g):
  var n=locals(g).size()
  if n>0:g.button(g.margin,21,211,49,"这里的朋友   "+str(n),"friends_here",g.PAPER,"chat",17)
+ if not g.sim.has_child():return
  if g.room in [1,3,6]:g.button(g.margin,81,211,49,"Ruby 的一天","ruby",Color("ffdeac"),"ruby",17)
  if g.room in [1,3,6,13]:
   g.button(g.margin,81 if g.room==13 else 141,211,49,"亲子小剧场","playhouse",g.GOLD,"play_meadow",17)

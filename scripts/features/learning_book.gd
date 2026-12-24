@@ -1,5 +1,7 @@
 extends RefCounted
 
+const LifePath=preload("res://scripts/features/life_path.gd")
+const Solo=preload("res://scripts/features/learning_solo.gd")
 const Priority=preload("res://scripts/features/trade_priority.gd")
 const AREAS=["cafe","home","market","inn","bakery","clinic","school","garage","bank","library","florist","diner","post","museum","station","beach","forest","airport","zoo","park","hospital","university","farm","mall","abroad"]
 const ZH=["咖啡馆","公寓","超市","旅舍","面包房","诊所","学校","车行","银行","图书馆","花店","餐厅","邮局","美术馆","车站","海滨度假区","森林露营区","国际机场","动物园","游乐园","综合医院","大学校园","乡村农场","商业中心","海外海洋馆"]
@@ -24,11 +26,15 @@ static func row(s,id):
  if id.is_valid_int():
   load_data()
   var num=int(id)
-  return catalog[AREAS[num/CAP]][num%CAP]
+  var line=catalog[AREAS[num/CAP]][num%CAP]
+  return line if LifePath.has_child(s) else Solo.practice(line)
  if id.begins_with("b:"):
   var p=id.substr(2).split("-")
   if legacy.is_empty():legacy=JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogues.json"))
-  var line=legacy[int(p[0])][int(p[1])]
+  var site=int(p[0])
+  var slot=int(p[1])
+  var line=legacy[site][slot]
+  if not LifePath.has_child(s):line=Solo.TALKS.get(site,{}).get(slot,line)
   return [line[3],line[2],line[0],line[1]]
  var extra=bonus(s).get(id,[])
  if extra.size()==3:return [extra[0],extra[1],"How would you say it?","试着再用一次这句表达。"]
@@ -41,15 +47,20 @@ static func canonical(text):
   if c>="a" and c<="z" or c>="0" and c<="9":out+=c
  return out
 static func lookup(sim,en):
- if index.is_empty():
+ var family=LifePath.has_child(sim.s)
+ var by_text=index.get_or_add(family,{})
+ if by_text.is_empty():
   load_data()
   for i in sim.talks.size():
-   for j in sim.talks[i].size():index[canonical(sim.talks[i][j][3])]="b:%d-%d"%[i,j]
+   if i==15 and not family:continue
+   for j in sim.talks[i].size():by_text[canonical(sim.talks[i][j][3])]="b:%d-%d"%[i,j]
   for i in AREAS.size():
    if not catalog.has(AREAS[i]):continue
    var deck=catalog[AREAS[i]]
-   for j in deck.size():index[canonical(deck[j][0])]=str(i*CAP+j)
- return index.get(canonical(en),"")
+   for j in deck.size():
+    var line=deck[j] if family else Solo.practice(deck[j])
+    by_text[canonical(line[0])]=str(i*CAP+j)
+ return by_text.get(canonical(en),"")
 static func has(s,id):
  if id.begins_with("b:"):return s.book.has(id.substr(2))
  return known(s).has(id) or bonus(s).has(id)
@@ -167,3 +178,16 @@ static func valid(d,day):
   for field in ["like","name","order"]:
    if not p.get(field,"") is String or p.get(field,"").length()>80:return false
  return true
+
+# Keep dialogue IDs and the alternatives linked to each original answer.
+static func adapt_solo_dialogues(talks):
+ for site in Solo.TALKS:
+  var replacements={}
+  for slot in Solo.TALKS[site]:
+   var line=talks[site][slot]
+   var personal=Solo.TALKS[site][slot]
+   replacements[line[3]]=personal[3]
+   for i in 4:line[i]=personal[i]
+  for line in talks[site]:
+   for i in [4,5]:
+    if replacements.has(line[i]):line[i]=replacements[line[i]]

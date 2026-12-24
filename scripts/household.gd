@@ -44,10 +44,29 @@ const LEGACY_JOBS={
  "14":[["station.beach","012"],["station.lost_bag","21"],["station.transfer","10"]]}
 var s
 var jobs
+var family=true
 func _init(state):
  s=state
  jobs=JSON.parse_string(FileAccess.get_file_as_string("res://data/errands.json"))
  s.merge({"food":[],"cart":[],"dishes":0,"prep":0,"local_jobs":{},"waypoint":{},"job_progress":{},"shop_started":false})
+# Dialogue can change with the household without changing a task's ID, steps or rewards.
+func configure(has_child):
+ if family==has_child:return
+ family=has_child
+ if family:
+  jobs=JSON.parse_string(FileAccess.get_file_as_string("res://data/errands.json"))
+  return
+ for task in jobs["0"].jobs:
+  if task.id=="cafe.birthday":
+   task.steps[1][3]="It's a birthday surprise for our guest!"
+   task.end="I surprised a guest with a birthday treat."
+ for task in jobs["5"].jobs:
+  if task.id=="clinic.teddy":
+   task.steps[0][1]="Look for a lost teddy bear in the waiting area."
+   task.steps[0][2]="在候诊区找找丢失的小熊。"
+   task.steps[1][1]="Bring it to Chloe by the exam bed."
+   task.steps[1][2]="把小熊交给检查床旁的克洛伊。"
+   task.end="I found a lost teddy bear at the clinic."
 func valid(r):
  for k in ["cart","food"]:
   var items=r.get(k,[])
@@ -147,9 +166,14 @@ func return_item(sim,item):
  sim.save()
  return true
 func cold_dish():return s.dishes%MENUS.size() in [2,6]
-func target():return [0,0,1,3 if cold_dish() else 2,3,5,4][s.prep]
+func target():return [0,0,1,3 if cold_dish() else 2,3,5 if family else 3,4][s.prep]
 func kitchen_line():
  var dish=menu()
+ if not family:
+  match s.prep:
+   0:return ["Open the fridge to start making "+dish[0].to_lower()+".","打开冰箱，准备做"+dish[1]+"。"]
+   5:return ["Sit down at the table and enjoy your meal.","在餐桌旁坐下，尝尝自己的手艺吧。"]
+   6:return ["Wash the dishes in the sink.","去水池里洗碗。"]
  return [
   ["Open the fridge. Let's make "+dish[0].to_lower()+"!","打开冰箱，一起做"+dish[1]+"！"],
   ["Take out "+need_text(dish[2])+".","拿出"+"、".join(dish[2].map(func(item):return GOODS[item][1]))+"。"],
@@ -160,12 +184,13 @@ func cook_step(sim,spot):
  if s.prep==2:
   for item in menu()[2]:s.food.erase(item)
  if s.prep==6:
-  sim.event("Ruby and I made "+menu()[0].to_lower()+" together.")
+  var dish=menu()[0].to_lower()
+  sim.event("Ruby and I made "+dish+" together." if family else "I made "+dish+" in the shared kitchen.")
   s.prep=0
   s.dishes+=1
   s.shop_started=false
   s.xp+=30
-  sim.reward(16,5)
+  if family:sim.reward(16,5)
   sim.reward(3,1)
   sim.advance(8,-40)
  else:

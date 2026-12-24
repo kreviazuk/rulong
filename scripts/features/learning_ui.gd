@@ -54,7 +54,7 @@ func hub(g,f):
  g.hit(g.rect(309,70,590,157),C+"estate")
  var cards=[
   ["场景练习","25 个地点","book","places",g.GOLD],
-  ["自由对话","16 位居民","chat","chat",g.MINT],
+  ["自由对话","16 位居民" if g.sim.has_child() else "15 位居民","chat","chat",g.MINT],
   ["我的海湾","%d / 7 已解锁"%target,"house","estate",PEACH],
   ["出发旅行","10 处目的地","compass","travel",SKY]]
  for i in 4:
@@ -74,10 +74,11 @@ func places(g,f):
  var people=f.mode=="people"
  g.panel(926,466,"和谁聊聊" if people else "选择练习场景","chat" if people else "map")
  if not people:level(g,f)
- var columns=4 if people else 5
+ var total=(16 if g.sim.has_child() else 15) if people else Book.AREAS.size()
+ var columns=4 if total==16 else 5
  var w=895./columns
- var h=380./columns
- for i in columns*columns:
+ var h=380./ceili(float(total)/columns)
+ for i in total:
   var x=19+i%columns*w
   var y=70+i/columns*h
   var bg=g.PAPER if i<15 else g.MINT
@@ -172,7 +173,7 @@ func listing(g,f):
   g.pic("book",464,172,79)
   var tips={"saved":"答完一道题后，点「收藏」就能保存在这里。","due":"今天没有待复习的表达。","known":"先从一个熟悉的生活场景开始吧。","custom":"每行写一句，英文和中文之间用 | 或制表符分开。"}
   g.txt(tips[f.collection],463,252,20,g.INK,1,813)
-  if f.collection=="custom":g.txt("Time to put your toys away. | 该收玩具了。",463,306,17,g.TEAL,1)
+  if f.collection=="custom":g.txt("Time to put your toys away. | 该收玩具了。" if g.sim.has_child() else "Can I pay by card? | 可以刷卡吗？",463,306,17,g.TEAL,1)
   return
  for i in 5:
   var idx=f.list_page*5+i

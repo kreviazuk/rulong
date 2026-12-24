@@ -50,10 +50,10 @@ func register(v):
   v.add_action(place,"delivery","海风外送  ·  继续订单",open,available.bind(place))
  v.occurred.connect(observe)
 
-func available(g,place):return book.active(g.sim) and place==book.target(g.sim)
-func unread(g):return int(book.unread(g.sim))
+func available(g,place):return g.sim.has_child() and book.active(g.sim) and place==book.target(g.sim)
+func unread(g):return int(book.unread(g.sim)) if g.sim.has_child() else 0
 func label(g):
- if not book.unlocked(g.sim):return ""
+ if not g.sim.has_child() or not book.unlocked(g.sim):return ""
  var key=book.next(g.sim)
  if key=="":return "外送集邮册"
  if book.active(g.sim):
@@ -68,6 +68,7 @@ func tick(g,dt):
 # The hand and the bicycle basket are in the player's local coordinates.
 # Suspend the bag from its handle so it can swing independently of the arm.
 func carry(g):
+ if not g.sim.has_child():return
  var arm=g.hero.parts[1]
  if book.pending(g.sim).get("phase")!="travel":
   if is_instance_valid(carrier):
@@ -102,7 +103,7 @@ func emit(g,name,payload,place):
  g.venues.emit_event(g,name,payload,g.Life.KEY.find(place))
  g.sim.save()
 func open(g):
- if not book.unlocked(g.sim):return
+ if not g.sim.has_child() or not book.unlocked(g.sim):return
  origin=g.page
  if origin==STALL:g.venues.apps.stall.run.get_object().stage.release()
  page_index=0

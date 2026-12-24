@@ -27,7 +27,11 @@ func paint(g,f):
  if not unlocked:
   var gap=Book.GOALS[f.index]-f.total
   g.card(g.rect(x,g.view.y-77,920,64),GLASS,19,2)
-  g.txt(Book.PLACES[f.index],x+20,g.view.y-45,18,g.WHITE,0,428)
+  var description=Book.PLACES[f.index]
+  if not g.sim.has_child():
+   if f.index==2:description="收养小狗，在海边别墅过夜"
+   elif f.index==6:description="听英语线索，寻找六种贝壳"
+  g.txt(description,x+20,g.view.y-45,18,g.WHITE,0,428)
   g.txt("还差 %d 句"%gap,x+704,g.view.y-45,19,g.GOLD,2,231)
   g.button(x+726,g.view.y-69,181,48,"返回海湾","back",g.MINT,"map",17)
   return

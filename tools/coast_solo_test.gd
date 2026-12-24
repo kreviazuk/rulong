@@ -1,0 +1,155 @@
+extends "res://tools/coast_test.gd"
+
+# Reuse the family tour's touch and skeleton probes. No on-disk save is opened.
+const OUT="res://output/coast_021/game/"
+const Data=preload("res://scripts/features/coast_stories.gd")
+const Events=preload("res://scripts/features/coast_events.gd")
+const Book=preload("res://scripts/features/learning_book.gd")
+
+func snap(label):
+ if not visual:return
+ for i in 2:await frame()
+ check(root.get_texture().get_image().save_png(OUT+label+".png")==OK,"capture "+label)
+
+func run():
+ var args=OS.get_cmdline_user_args()
+ if "--smoke" not in args or "--coast" not in args:
+  quit(2)
+  return
+ visual="--visual" in args
+ if visual:DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+ g=load("res://main.tscn").instantiate()
+ root.add_child(g)
+ g.set_process(false)
+ g.set_process_input(false)
+ f=g.venues.coast
+ if g.sim.local or not g.sim.choose_start("solo"):
+  quit(2)
+  return
+ g.s.pace=false
+ await tap("quick:coast")
+ await snap("solo")
+ await walk()
+ await english()
+ await cross()
+ await residents()
+ await lodging()
+ check(g.s.kid==0 and g.sim.greet(16)==0 and not g.s.extensions.has("hearth"),"no child or hearth progress")
+ check(not g.s.book.keys().any(func(key):return key.begins_with("15-")),"no family lessons")
+ check(g.sim.valid(g.s),"valid solo record")
+ if f.active:f.close(g)
+ g.queue_free()
+ for i in 3:await process_frame
+ print("Coast solo tests: ",checks," checks, failures=",failed)
+ quit(mini(1,failed))
+
+func walk():
+ var stage=f.stage
+ var rig=stage.family
+ check(rig.family.size()==1 and rig.family[0].body.name=="alex","Alex only")
+ check(stage.traffic.offset==Vector2.ZERO and is_equal_approx(stage.focus.x,f.point.x),"single walker camera and traffic")
+ var walker=rig.crowd[0].body
+ stage.set_companion(true)
+ stage.update(0.,f.point,f.heading,false,true)
+ check(rig.family.size()==2 and grip_gap()<.002,"preview restores hand contact")
+ stage.set_companion(false)
+ stage.update(0.,f.point,f.heading,false,true)
+ check(rig.family.size()==1 and rig.crowd[0].body==walker,"preview keeps pedestrians")
+ var alex=rig.family[0]
+ var hand=contact(alex,rig.R_ARM,rig.RIGHT_PALM)
+ check(hand.x-f.point.x<.35,"idle right arm lowered")
+ var peak=0.
+ var start=f.point
+ g.held={"up":1,"q":1}
+ for i in 21:
+  g._process(.05)
+  var local=alex.body.to_local(contact(alex,rig.R_ARM,rig.RIGHT_PALM))
+  peak=maxf(peak,absf(local.z))
+ g.held.clear()
+ check(peak>.18 and f.point.distance_to(start)>1. and absf(f.heading)>.4,"right arm swings during turn")
+ check(stage.traffic.offset==Vector2.ZERO and stage.cam.position.is_finite(),"turning footprint")
+ await tap(C+"eye")
+ check(not alex.body.visible,"photo hides solo actor")
+ g.back()
+ check(alex.body.visible and rig.family.size()==1,"photo restores solo actor")
+ for op in ["ruby","child","home","act:0","drop"]:g.activate(C+op)
+ check(f.mode=="walk" and not is_instance_valid(f.home.stage),"stale family controls rejected")
+ check(not f.home.Book.finish(g,0),"family reward cannot be claimed alone")
+
+func english():
+ for i in f.STOPS.size():
+  f.jump(g,i)
+  await tap(C+"english")
+  check(f.mode=="respond" and f.deck==f.SOLO_LESSONS[i][0] and f.deck!=15,"individual practice "+str(i))
+  if i==0:await snap("solo_english")
+  var key="%d-%d"%[f.deck,f.row]
+  var right=f.choices.find(3)
+  await tap(C+"answer:"+str((right+1)%3))
+  check(key in g.s.bad and not key in g.s.book,"miss records correct deck")
+  await tap(C+"answer:"+str(right))
+  g.activate(C+"answer:"+str(right))
+  check(f.mode=="done" and g.s.book.get(key)==1 and ("b:"+key) in Book.due(g.s),"one record and review")
+  g.back()
+
+func cross():
+ await tap(C+"menu")
+ await tap(C+"level:"+("2" if visual else "0"))
+ await tap(C+"stop:1")
+ check(f.stage.family.family.size()==1,"quality rebuild remains solo")
+ check(not "together" in f.town.crossing_line(g,false),"solo crossing speech")
+ for side in [-1,1]:
+  await tap(C+"cross")
+  var clear=true
+  var crossed=false
+  for i in 600:
+   g._process(.05)
+   if f.mode=="walk":break
+   if f.mode!="cross":continue
+   var traffic=f.stage.traffic
+   if traffic.blocks(f.point) or traffic.junction.light()!=2 or f.point.y!=f.town.STRIPES:clear=false
+   if not crossed and absf(f.point.x)<1.5:
+    crossed=true
+    if side<0:await snap("solo_cross")
+  check(clear and crossed and f.mode=="walk" and f.point.x*side>6.5,"safe solo crossing "+str(side))
+
+func residents():
+ await tap(C+"people")
+ await tap(C+"visit:0")
+ f.town.offers[0]=0
+ await tap(C+"meet:0")
+ check(f.town.line.answer.contains("I'll hold") and not f.town.line.zh.contains("你们"),"single speaker")
+ await snap("solo_zoe")
+ await tap(C+"pick:"+str(f.town.options.find(0)))
+ var reply=f.town.line
+ g.back()
+ await tap(C+"people")
+ await tap(C+"recall:0")
+ check(f.town.line==reply and f.town.review,"replay same solo dialogue")
+ g.back()
+ g.back()
+ for i in Data.EVENTS.size():
+  var line=Data.dialogue(i,false)
+  check(Data.dialogue(i,true)==Data.EVENTS[i] and not line.zh.contains("你们"),"original and solo wording "+line.id)
+  check(Events.complete(g,i)==(i!=0),"only first completion "+line.id)
+  var learned=Book.row(g.s,"coast-"+line.id)
+  check(learned.size()>=2 and learned[0]==line.answer and learned[1]==line.meaning,"spoken and saved reply "+line.id)
+ check(Events.count(g.s)==12,"all encounter IDs retained")
+
+func lodging():
+ var cash=g.s.cash
+ await tap(C+"lodging")
+ await snap("solo_lodging")
+ g.back()
+ check(f.active and f.mode=="walk","cancel lodging")
+ for dest in [1,3]:
+  await tap(C+"lodging")
+  await tap(C+("apartment" if dest==1 else "inn"))
+  for i in 500:
+   if g.room>=0:break
+   g._process(.05)
+  check(not f.active and g.room==dest and g.page=="site" and g.kid==null,"walk to lodging "+str(dest))
+  check(g.s.cash==cash and not g.sim.housed() and g.s.day==1,"arrival does not pay or sleep")
+  g.activate("leave")
+  await tap("quick:coast")
+ await tap(C+"town")
+ check(not f.active and g.page=="" and not root.disable_3d,"back to town")

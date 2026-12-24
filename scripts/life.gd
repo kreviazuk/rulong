@@ -10,6 +10,7 @@ const Household=preload("res://scripts/household.gd")
 var tasks
 var careers
 const Careers=preload("res://scripts/career_progress.gd")
+const LifePath=preload("res://scripts/features/life_path.gd")
 const PATH="user://maple-bay-v1.json"
 const KEY=["cafe","home","market","inn","bakery","clinic","school","garage","bank","library","florist","diner","post","museum","station"]
 const EN=["Maple Café","Bayview Apartments","Fresh Market","Harbor Inn","Honey Bakery","Health Clinic","Oak School","Auto Garage","Bay Bank","Public Library","Flower Shop","Sunset Diner","Post Office","Art Museum","Bay Station"]
@@ -31,17 +32,29 @@ var dirty=false
 var fallback=false
 var path=PATH
 var talks=[]
-func _init(use_disk=true,slot=PATH):
+var source="new"
+var choosing=false
+func _init(use_disk=true,slot=PATH,offer_start=false):
  s.soundscape=1
  careers=Careers.new(s)
  tasks=Household.new(s)
  path=slot
  local=use_disk
  talks=JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogues.json"))
+ choosing=offer_start
  if not local:return
+ # A leftover temporary file may be the only copy after a crash.
+ if FileAccess.file_exists(path+".writing"):source="blocked"
  for file in [path,path+".bak"]:
   if not FileAccess.file_exists(file):continue
-  var obj=JSON.parse_string(FileAccess.get_file_as_string(file))
+  source="blocked"
+  var handle=FileAccess.open(file,FileAccess.READ)
+  if handle==null:continue
+  var parser=JSON.new()
+  var result=parser.parse(handle.get_as_text())
+  handle.close()
+  if result!=OK:continue
+  var obj=parser.data
   if obj is Dictionary and obj.get("version")==1 and obj.get("state") is Dictionary:
    var record=obj.state
    if not valid(record):continue
@@ -50,7 +63,33 @@ func _init(use_disk=true,slot=PATH):
     if typeof(s[k])==TYPE_INT:s[k]=int(record[k])
     elif typeof(s[k])==typeof(record[k]):s[k]=record[k]
    fallback=file!=path
+   source="backup" if fallback else "primary"
    break
+ choosing=offer_start and source=="new"
+ _apply_family()
+
+func _apply_family():
+ if has_child():return
+ tasks.configure(false)
+ LearningBook.adapt_solo_dialogues(talks)
+
+func has_child():return LifePath.has_child(s)
+func with_ruby():return LifePath.with_ruby(s)
+func is_solo():return LifePath.is_solo(s)
+func choose_start(start):
+ if source!="new" or start not in ["solo","family"] or s.extensions.has(LifePath.KEY):return false
+ if local and not choosing:return false
+ s.extensions[LifePath.KEY]=LifePath.initial(start)
+ choosing=false
+ _apply_family()
+ dirty=true
+ save()
+ return true
+func record_grocery():
+ if not LifePath.first_day(s) or LifePath.bought_food(s):return
+ s.extensions[LifePath.KEY].groceries=true
+ dirty=true
+
 func _natural(n):
  return (n is int or n is float) and is_finite(n) and n>=0 and n==int(n)
 func valid(record):
@@ -58,7 +97,7 @@ func valid(record):
  if not _natural(record.get("coffee",0)):return false
  if not tasks.valid(record) or not careers.valid(record):return false
  var ext=record.get("extensions",{})
- if not ext is Dictionary or not RubyBook.valid(ext.get("ruby",{}),record.get("day",0)):return false
+ if not ext is Dictionary or not LifePath.valid(ext) or not RubyBook.valid(ext.get("ruby",{}),record.get("day",0)):return false
  if not _natural(record.get("day")) or not SeasonBook.valid(ext.get("seasons",{}),record.get("day",0)):return false
  if not GrowthBook.valid(ext.get("growth",{}),record.get("day",0)):return false
  if not LearningBook.valid(ext.get("learning",{}),record.day):return false
@@ -111,10 +150,16 @@ func extension_state(name):
  if not s.extensions.get(name) is Dictionary:s.extensions[name]={}
  return s.extensions[name]
 func save():
- if not local:return
+ if not local or choosing or source=="blocked":return
+ # A second instance may have finished its opening while this one waited.
+ if source=="new" and (FileAccess.file_exists(path) or FileAccess.file_exists(path+".bak")):
+  source="blocked"
+  saved=false
+  return
  var file=FileAccess.open(path+".writing",FileAccess.WRITE)
  if file==null:
   saved=false
+  dirty=true
   return
  file.store_string(JSON.stringify({"version":1,"state":s},"",false))
  file.flush()
@@ -123,7 +168,9 @@ func save():
  var dir=DirAccess.open("user://")
  if ok and dir.file_exists(path) and not fallback:ok=dir.rename(path,path+".bak")==OK
  if ok:ok=dir.rename(path+".writing",path)==OK
- if ok:fallback=false
+ if ok:
+  fallback=false
+  source="primary"
  saved=ok
  dirty=not ok
 func time_label():
@@ -182,9 +229,10 @@ func pay(cost):
 func quest():
  if late() or s.energy<18:return [1 if housed() else 3,"回家休息" if housed() else "找个地方过夜"]
  if s.shop_started or s.prep>0:
-  if tasks.missing().is_empty():return [1,"和 Ruby 一起做饭"]
+  if tasks.missing().is_empty():return [1,"和 Ruby 一起做饭" if has_child() else "去共享厨房做饭"]
   return [2,"去超市买食材"]
  if s.route>=0:return [s.route,"送件到"+ZH[s.route]]
+ if LifePath.first_day(s):return LifePath.suggestion(self)
  var work=careers.current()
  if not careers.hired(work):return [0,"找 Mia 面试"]
  if not housed() and s.cash>=s.rate+(0 if LEASE_EVENT in s.done else 80):return [1,"看看海景公寓"]

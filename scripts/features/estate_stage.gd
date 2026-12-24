@@ -94,6 +94,7 @@ func _illuminate():
 func _marker(p):
  markers.append(camera.unproject_position(p)/Vector2(viewport.size))
 func _actor(g,id,pos,yaw,scale_value=1.):
+ if id==16 and not g.sim.with_ruby():return
  var a=g.person(id,self)
  if id==16:g.style_ruby(a)
  a.node.position=pos

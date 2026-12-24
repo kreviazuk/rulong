@@ -30,3 +30,6 @@ native/local.properties
 *.pyc
 .idea/
 .vscode/
+
+**/maple-bay-v1-second.json*
+**/maple-coast-v1-second.json*

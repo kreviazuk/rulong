@@ -304,7 +304,8 @@ func build_town():
  for j in 10:
   var boat=model("sailboat",world,Vector3(-35+j*7.33,-1.28,30+j%3*4),1+j%2*.44,j*.73)
   boats.append(boat)
- for i in range(16,21):
+ # Ruby joins through the household schedule when the game starts.
+ for i in range(17,21):
   var a=person(i,world)
   a.base=Vector2(sin(float(i)*13.692)*20.5,[-13.27,18.43,2.26,2.94,19.18][i-16])
   a.node.position=at(a.base)
@@ -387,7 +388,7 @@ func start_room(id):
  scene_room=model(venues.model_name(id),inside)
  clerk=person(id+1,inside)
  clerk.node.position=Vector3(0,.065,-2.03)
- if id in [1,6]:
+ if id in [1,6] and sim.has_child():
   kid=person(16,inside)
   kid.node.position=Vector3(1.86,.07,1.05)
   kid.aim=-.75

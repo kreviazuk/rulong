@@ -6,6 +6,36 @@ const PEOPLE = [
  {"id": "finn", "name": "Finn", "role": "画家", "area": "帆船码头"}
 ]
 
+# Keep one story and one learning key per encounter. Only change lines
+# that refer to two visitors when Alex is exploring on his own.
+const SOLO = {
+ "ribbon-knot": {
+  "zh": "你能帮我按住花束上的丝带吗？",
+  "answer": "Sure, I'll hold it while you tie the bow.",
+  "meaning": "好呀，你系蝴蝶结，我来按住丝带。",
+  "others": ["Sure, I'll count the boats.", "I can check the address."],
+ },
+ "morning-ladybug": {"zh": "你能找到花束上的小瓢虫吗？"},
+ "parcel-number": {
+  "zh": "你能看清包裹上的门牌号吗？",
+  "others": ["I can tie the ribbon.", "I see three sailboats."],
+  "thanks_zh": "谢谢你帮我找对了门！",
+ },
+ "puddle-detour": {"others": ["I can count the petals.", "The shop opens at nine."]},
+ "breezy-sketchbook": {
+  "zh": "你能帮我按住画本的这个角吗？",
+  "answer": "Sure! I'll keep the page flat for you.",
+  "meaning": "没问题！我来帮你把画页按平。",
+  "others": ["I can read the label.", "Let's count the streetlights."],
+ },
+ "morning-sails": {
+  "zh": "你能数数码头旁的帆船吗？",
+  "answer": "One, two, three! I see three sailboats.",
+  "meaning": "一艘、两艘、三艘！我看到三艘帆船。",
+ },
+ "sunset-water": {"others": ["I'll hold the page still.", "The label says number twelve."]},
+}
+
 const EVENTS = [
  {
   "id": "ribbon-knot",
@@ -164,3 +194,8 @@ const EVENTS = [
   "thanks_zh": "这场雨帮我画完了最后一笔！"
  }
 ]
+
+static func dialogue(index:int,with_ruby:bool)->Dictionary:
+ var row=EVENTS[index]
+ if with_ruby or not SOLO.has(row.id):return row
+ return row.merged(SOLO[row.id],true)

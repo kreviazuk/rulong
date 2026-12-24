@@ -79,21 +79,22 @@ func _spawn(stage:Node3D,scene:PackedScene,key:String,material:Material)->Actor:
    a.arm_gain.y=.13
  return a
 
-func setup(stage:Node3D, surface:ShaderMaterial, walker_materials:Array, level:int, pedestrians=true, adult_scene=""):
+func setup(stage:Node3D, surface:ShaderMaterial, walker_materials:Array, level:int, pedestrians=true, adult_scene="", with_ruby=true):
  for group in [family,crowd]:
   for a in group:
-   if is_instance_valid(a.body):a.body.queue_free()
+   if is_instance_valid(a.body):
+    a.body.visible=false
+    a.body.queue_free()
   group.clear()
  quality=clampi(level,0,2)
  last_point=Vector2.INF
  pace=0.
  clock=0.
- for key in ["alex","ruby"]:
-  var source=adult_scene if key=="alex" and adult_scene!="" else ACTORS+key+".glb"
-  var model=load(source) as PackedScene
-  var member:=_spawn(stage,model,key,surface)
-  family.append(member)
-  member.body.visible=show_pair
+ var source=adult_scene if adult_scene!="" else ACTORS+"alex.glb"
+ var alex:=_spawn(stage,load(source),"alex",surface)
+ family.append(alex)
+ alex.body.visible=show_pair
+ set_companion(stage,surface,with_ruby)
  if not pedestrians:return
  var models=[load(ACTORS+"walker_a.glb"),load(ACTORS+"walker_b.glb")]
  # Three separate streams. Keep one lane on the narrow waterfront walk.
@@ -117,10 +118,27 @@ func setup(stage:Node3D, surface:ShaderMaterial, walker_materials:Array, level:i
    a.phase=fposmod(.363*i,1.)
    a.body.visible=false
 
+# Switching the start preview should not teleport people in the background.
+func set_companion(stage:Node3D,surface:ShaderMaterial,with_ruby:bool):
+ if with_ruby and family.size()==1:
+  var ruby:=_spawn(stage,load(ACTORS+"ruby.glb"),"ruby",surface)
+  ruby.body.visible=show_pair
+  family.append(ruby)
+  var alex:=family[0]
+  alex.rig.set_bone_pose_rotation(alex.bone[R_ARM+1],Quaternion.IDENTITY)
+ elif not with_ruby and family.size()==2:
+  var ruby=family.pop_back()
+  ruby.body.visible=false
+  ruby.body.queue_free()
+
 func set_visible(val:bool):
  show_pair=val
  for a in family:
   if is_instance_valid(a.body):a.body.visible=val
+
+# Share the actual footprint with the camera, traffic and nearby walkers.
+func companion_offset(heading:float)->Vector2:
+ return Vector2(cos(heading),-sin(heading))*SPAN if family.size()>1 else Vector2.ZERO
 
 # Position of the ankle along the stride, lift and pitch. The planted part of
 # the cycle travels exactly backwards at walking speed, including step changes.
@@ -204,7 +222,7 @@ func _pedestrian(a:Actor,dt:float,p:Vector2,q:Vector2,camera_position:Vector3):
  var old:=a.body.position.x
  var x:=move_toward(old,aim,dt*1.42)
  if show_pair and absf(z-p.y)<1.68:
-  var delta:=Vector2(x,z)-Geometry2D.get_closest_point_to_segment(Vector2(x,z),p,q)
+  var delta:=Vector2(x,z)-(p if p==q else Geometry2D.get_closest_point_to_segment(Vector2(x,z),p,q))
   if delta.length_squared()<.3721:
    var diff:=delta.normalized()*(.61-delta.length()) if delta.length_squared()>.0001 else Vector2(0.,-.61*signf(a.speed))
    x=clampf(x+diff.x,lo,hi)
@@ -229,7 +247,7 @@ func tick(dt:float,point:Vector2,heading:float,moving:bool,camera_position:Vecto
  if family.is_empty():return
  dt=clampf(dt,0.,.14)
  clock+=dt
- var child:=point+Vector2(cos(heading),-sin(heading))*SPAN
+ var child:=point+companion_offset(heading)
  var travel:=0.
  var turn:=0.
  if last_point.is_finite():
@@ -239,7 +257,7 @@ func tick(dt:float,point:Vector2,heading:float,moving:bool,camera_position:Vecto
  last_point=point
  last_heading=heading
  pace=move_toward(pace,1. if moving or turn>.007 else .0,dt*7.)
- for i in 2:
+ for i in family.size():
   var a:=family[i]
   var at:=point if i==0 else child
   a.ground=.15*smoothstep(6.48,6.61,absf(at.x))
@@ -248,17 +266,30 @@ func tick(dt:float,point:Vector2,heading:float,moving:bool,camera_position:Vecto
   var advance:=minf(travel+turn*(.11 if i==0 else .65),dt*a.stride*2.18)
   a.phase=fposmod(a.phase+advance/a.stride,1.)
   if show_pair:
+   if family.size()==1:
+    _pose(a,pace,true,false,.07*sin(clock*1.17))
+    _free_arm(a,i,pace,0.)
+    continue
    # Ruby looks up first. Alex answers a moment later, dipping his chin.
    var glance:=smoothstep(.64,.98,sin((clock-(.27 if i==0 else 0.))*.817))
    var yaw:=.046*sin(clock*1.47+i)+(.50 if i==1 else -.42)*glance
    _pose(a,pace,i==0,i==1,yaw,(.245 if i==1 else -.178)*glance)
- if show_pair:_join_hands()
+ if show_pair and family.size()==2:_join_hands()
  for a in crowd:_pedestrian(a,dt,point,child,camera_position)
+
+# The holding arms are sculpted extended. Lower them before swinging freely.
+func _free_arm(a:Actor,i:int,amount:float,gesture:float):
+ var arm=R_ARM if i==0 else L_ARM
+ var swing=sin(TAU*a.phase)*amount*(.38 if i==0 else -.34)
+ var outward=-.255 if i==0 else 1.12
+ var speak=gesture*(.57+.16*sin(clock*4.)) if i==1 else gesture*(.48+.18*sin(clock*3.4))
+ a.rig.set_bone_pose_rotation(a.bone[arm],Quaternion(Vector3.RIGHT,swing+speak)*Quaternion(Vector3.BACK,outward))
+ a.rig.set_bone_pose_rotation(a.bone[arm+1],Quaternion(Vector3.RIGHT,.092+speak*.64))
 
 # Indoors each walker has a navigable foot position and both arms are free.
 func indoors(dt:float,spots:Array,yaws:Array,motion:Array,gesture:float):
  clock+=dt
- for i in 2:
+ for i in family.size():
   var a=family[i]
   var p=spots[i]
   a.body.position=Vector3(p.x,.018,p.y)
@@ -267,13 +298,7 @@ func indoors(dt:float,spots:Array,yaws:Array,motion:Array,gesture:float):
   a.bob=0.
   var amount=clampf(motion[i]/maxf(dt*1.25,.001),.0,1.)
   _pose(a,amount,true,true,.078*sin(clock*1.47+i),(.18 if i else -.18)*gesture)
-  # The holding arms are sculpted extended. Rest them by the sides at home.
-  var arm=R_ARM if i==0 else L_ARM
-  var swing=sin(TAU*a.phase)*amount*(.38 if i==0 else -.34)
-  var outward=-.255 if i==0 else 1.12
-  var speak=gesture*(.57+.16*sin(clock*4.)) if i==1 else gesture*(.48+.18*sin(clock*3.4))
-  a.rig.set_bone_pose_rotation(a.bone[arm],Quaternion(Vector3.RIGHT,swing+speak)*Quaternion(Vector3.BACK,outward))
-  a.rig.set_bone_pose_rotation(a.bone[arm+1],Quaternion(Vector3.RIGHT,.092+speak*.64))
+  _free_arm(a,i,amount,gesture)
 
 # Residents carry their work in their right hand. Only the free arm swings.
 func resident(a:Actor,route,dt:float,portrait:bool,face:float):

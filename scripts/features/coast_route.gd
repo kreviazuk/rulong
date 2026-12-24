@@ -65,6 +65,7 @@ func advance(dt,day,minutes,wet,adult,child,engaged):
   wave=0.
  cooldown-=dt
  timer-=dt
+ var near=adult if adult==child else Geometry2D.get_closest_point_to_segment(pos,adult,child)
  if timer<=0.:
   if arrived:
    arrived=false
@@ -74,7 +75,6 @@ func advance(dt,day,minutes,wet,adult,child,engaged):
    if wet:index=3 if index!=3 else (steps+part+day+who)%3
    else:index=(index+1+(part+day+who)%2)%3
   var goal=_target()
-  var near=Geometry2D.get_closest_point_to_segment(pos,adult,child)
   if absf(pos.y-near.y)<1.45 and absf(pos.x-near.x)<.83:
    var zone=LANES[who]
    var mid=(adult.x+child.x)*.5
@@ -91,7 +91,6 @@ func advance(dt,day,minutes,wet,adult,child,engaged):
   gesture="walk"
   if abs(pos.y-_target().y)<.03:_arrive(wet)
  else:
-  var near=Geometry2D.get_closest_point_to_segment(pos,adult,child)
   if near.distance_squared_to(pos)<.45:
    var zone=LANES[who]
    var away=zone.x if pos.x<near.x else zone.y

@@ -101,6 +101,7 @@ func world_draw(g):
  if p.y<155 or p.y>g.view.y-140 or p.x<g.margin+236 or p.x>g.view.x-g.margin-230:return
  g.button(p.x+36,p.y-23,98,46,"上车","quick:motors",g.GOLD,"cab",16)
 func command(g,op):
+ if op in ["album","trip"] and not g.sim.has_child():return
  match op:
   "dealer":walk(g,true)
   "fetch":
@@ -110,6 +111,7 @@ func command(g,op):
    if active(g)=="" or not nearby(g):return
    target=-1
    g.display(MAP)
+  "drive":begin(g,parked(g),false)
   "album":outing.album.open(g)
   "trip":
    if active(g)!="" and nearby(g):outing.open(g,parked(g),begin.bind(true))
@@ -138,9 +140,12 @@ func draw(g):
  if owned:
   g.txt("已购 %d / %d 辆    ·    累计出行 %d 次"%[m.owned.size(),showroom.catalog.size(),int(m.get("journeys",0))],385,217,18,g.INK)
   g.txt("到达后在门前停车，车辆会留在当地。" if here else "爱车还在"+g.Life.ZH[parked(g)]+"，先去取车吧。",385,252,16,g.SLATE,0,407)
-  var label=outing.progress_label(g)
-  g.button(379,286,196,74,"亲子兜风" if here else "听停车位置",CMD+("trip" if here else "listen"),g.MINT,"chat" if here else "sound",18)
-  g.button(586,286,212,74,"相册   "+label,CMD+"album",g.PAPER,"book",17)
+  if g.sim.has_child():
+   var label=outing.progress_label(g)
+   g.button(379,286,196,74,"亲子兜风" if here else "听停车位置",CMD+("trip" if here else "listen"),g.MINT,"chat" if here else "sound",18)
+   g.button(586,286,212,74,"相册   "+label,CMD+"album",g.PAPER,"book",17)
+  elif here:g.button(379,286,419,74,"自由兜风",CMD+"drive",g.MINT,"cab",18)
+  else:g.button(379,286,419,74,"听停车位置",CMD+"listen",g.MINT,"sound",18)
  else:
   g.txt("挑一辆自己的车",382,220,22,g.TEAL)
   var models=showroom.catalog.values()
@@ -149,7 +154,7 @@ func draw(g):
    if info.price<lowest.price:lowest=info
   g.txt("%d 款现车，最低标价 $%d。"%[models.size(),lowest.price],382,260,18,g.INK)
   g.txt("到店用英语谈价，%s可省 $%d。"%[lowest.zh,lowest.saving],382,295,17,g.INK,0,409)
-  g.txt("买车后可自由驾驶，还能带 Ruby 出门。",382,332,17,g.SLATE,0,410)
+  g.txt("买车后可自由驾驶，还能带 Ruby 出门。" if g.sim.has_child() else "买车后可自由驾驶，也能导航去上班。",382,332,17,g.SLATE,0,410)
  g.button(20,377,342,57,("看车与换车" if g.room==GARAGE else "前往海湾车行") if owned else "返回",CMD+"dealer" if owned else "back",g.PAPER,"map")
  var action="选择目的地" if here else ("去取车" if owned else ("进入展厅" if g.room==GARAGE else "前往车行看车"))
  g.button(378,377,420,57,action,CMD+("route" if here else ("fetch" if owned else "dealer")),g.GOLD,"compass",20)

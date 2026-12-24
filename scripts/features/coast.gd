@@ -13,6 +13,14 @@ const STOPS=[
  ["看帆船",Vector2(-8.59,-22.4),1.19,1.29,25],
  ["海岸大道",Vector2(8.84,-46.),0.,.42,29],
 ]
+# Existing town decks and rows, in stop order. Reuse each expression's
+# normal review progress whether it was learned on the coast or in town.
+const SOLO_LESSONS=[
+ [0,[5,26,1]],   # Coffee counter
+ [14,[3,25,20]], # Getting around
+ [3,[4,0,12]],   # Visiting the bay
+ [1,[1,6,5]],    # Apartment viewing
+]
 var stage
 var home=preload("res://scripts/features/coast_home.gd").new()
 var hud=Hud.new()
@@ -28,6 +36,7 @@ var restore_3d=false
 var loaded=false
 var lens_state=[]
 var next_point=null
+var deck=15
 var row=0
 var choices=[]
 var wrong=-1
@@ -113,6 +122,8 @@ func observe(g,key,event,_details):
 
 func reset_lens(index=-1):
  stage.orbit=heading if index<0 else STOPS[index][3]
+ # A centred solo walker otherwise obscures Zoe at the morning flower stand.
+ if index==0 and stage.family.family.size()==1:stage.orbit=-.50
  stage.elevation=.085 if index!=2 else .032
  stage.zoom=5.9
 
@@ -160,33 +171,42 @@ func practice(g):
  var nearest=0
  for i in range(1,STOPS.size()):
   if point.distance_squared_to(STOPS[i][1])<point.distance_squared_to(STOPS[nearest][1]):nearest=i
- row=STOPS[nearest][4]
- if absf(point.y+29.)<3.8:row=13
- elif stage.rain:row=12
- elif point.x< -6.5:row=25
- elif nearest==0 and not at_cafe():row=17
+ if g.sim.with_ruby():
+  deck=15
+  row=STOPS[nearest][4]
+  if absf(point.y+29.)<3.8:row=13
+  elif stage.rain:row=12
+  elif point.x< -6.5:row=25
+  elif nearest==0 and not at_cafe():row=17
+ else:
+  var lesson=SOLO_LESSONS[nearest]
+  deck=lesson[0]
+  row=lesson[1][(g.s.day-1)%lesson[1].size()]
  choices=[3,4,5]
  choices.shuffle()
  wrong=-1
  fresh=false
- show(g,"ask")
+ show(g,"ask" if deck==15 else "respond")
  listen(g)
 
 func listen(g):
- var line=g.sim.talks[15][row]
+ var line=g.sim.talks[deck][row]
  g.speak(line[3 if mode=="done" else 0])
 
 func answer(g,index):
- if mode!="child" or index not in [0,1,2]:return
+ if mode not in ["child","respond"] or index not in [0,1,2]:return
  var ok=choices[index]==3
  if ok:
-  fresh=g.sim.mastered(15,row,16,wrong<0)
+  fresh=g.sim.mastered(deck,row,deck+1,wrong<0)
   show(g,"done")
   listen(g)
  else:
   wrong=index
-  g.sim.mistake(15,row)
- g.venues.emit_event(g,"reply",{"deck":15,"row":row,"mode":"practice","correct":ok,"parent":false},6)
+  g.sim.mistake(deck,row)
+ g.venues.emit_event(g,"reply",{"deck":deck,"row":row,"mode":"practice","correct":ok,"parent":false},6 if deck==15 else deck)
+
+func practice_action(g):
+ return "ruby" if g.sim.with_ruby() else "english"
 
 func command(g,op):
  if not active:return
@@ -195,6 +215,11 @@ func command(g,op):
   return
  if mode=="home":
   home.command(g,op)
+  return
+ if mode=="lodging":
+  if op in ["inn","apartment"]:
+   close(g)
+   g.navigate(3 if op=="inn" else 1)
   return
  if town.command(g,self,op):return
  if mode=="options":
@@ -216,24 +241,30 @@ func command(g,op):
      rebuild(g)
      _preferences(g,true)
   return
- if mode in ["ask","child","done"]:
+ if mode in ["ask","child","respond","done"]:
   if op=="listen":listen(g)
   if op=="child" and mode=="ask":show(g,"child")
   if op in ["answer:0","answer:1","answer:2"]:answer(g,int(op.right(1)))
   return
  if mode!="walk":return
+ if op==practice_action(g):
+  practice(g)
+  return
  match op:
   "home":
+   if not g.sim.with_ruby():return
    next_point=null
    release()
    mode="home"
    home.open(g,quality,preview)
+  "lodging":
+   if not g.sim.with_ruby():show(g,"lodging")
+  "slots":g.opening.switch_preview(g)
   "shops":g.venues.learning.trade.open(g,g.venues.learning,true)
   "menu":show(g,"options")
   "eye":show(g,"photo")
   "reset":reset_lens()
   "town":close(g)
-  "ruby":practice(g)
   "cafe","order":
    if not at_cafe():return
    close(g)
@@ -365,10 +396,10 @@ func capture_input(g,e):
     KEY_R:reset_lens()
     KEY_SPACE,KEY_ENTER:
      if mode=="photo":back(g)
-     else:command(g,"cafe" if at_cafe() else "ruby")
+     else:command(g,"cafe" if at_cafe() else practice_action(g))
  elif e is InputEventJoypadButton and e.pressed:
   if e.button_index==JOY_BUTTON_B or mode=="photo":back(g)
-  elif e.button_index==JOY_BUTTON_A:command(g,"cafe" if at_cafe() else "ruby")
-  elif e.button_index==JOY_BUTTON_X:command(g,"ruby")
+  elif e.button_index==JOY_BUTTON_A:command(g,"cafe" if at_cafe() else practice_action(g))
+  elif e.button_index==JOY_BUTTON_X:command(g,practice_action(g))
   else:show(g,"options")
  return true

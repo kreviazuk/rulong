@@ -104,7 +104,7 @@ func site(g):
   if g.s.cn:g.txt(line[1],l+16,120,15,g.MINT,0,322)
  eye(g,r-161)
  g.button(r-105,15,105,46,"出门","leave",MILK,"house",17)
- if g.site==13:icon(g,r-217,"playhouse","play_meadow",g.GOLD)
+ if g.site==13 and g.sim.has_child():icon(g,r-217,"playhouse","play_meadow",g.GOLD)
  var kind=g.venues.kind(g.site)
  var tag="推车购物" if kind=="market" else ("共享厨房" if kind=="kitchen" else "实景任务")
  var entries=g.choices_for(g.site)
@@ -115,7 +115,7 @@ func site(g):
  g.button(x,y,137,51,tag,"mission",g.GOLD,"compass",17)
  g.button(x+147,y,182,51,primary[0],primary[1],MILK,"",17)
  if pair:
-  var duo=g.site==6
+  var duo=g.site==6 and g.sim.has_child()
   g.button(x+339,y,118,51,"轮流说" if duo else "英语交流","duo" if duo else "talk",MILK,"chat",16)
   x+=128
  g.button(x+339,y,97,51,"更多","site_more",g.NAVY,"",17)
@@ -128,10 +128,14 @@ func phone(g):
  var start=g.phone_page*cap
  var items=apps.slice(start,start+cap)
  var q=g.sim.quest()
- items.push_front(["ruby","Ruby 的一天","ruby"])
- items.push_front(["play_meadow","亲子小剧场","playhouse"])
+ var family=g.sim.has_child()
+ if family:
+  items.push_front(["ruby","Ruby 的一天","ruby"])
+  items.push_front(["play_meadow","亲子小剧场","playhouse"])
  items.push_front(["book","小镇任务","logbook"])
- items.push_front(["chat","购物清单" if not g.sim.tasks.missing().is_empty() else "亲子厨房","guide"])
+ var label="购物清单" if not g.sim.tasks.missing().is_empty() else "亲子厨房"
+ if not family:label="食材清单" if not g.sim.tasks.missing().is_empty() else "共享厨房"
+ items.push_front(["chat" if family else "grocery",label,"guide"])
  items.append(["compass",q[1],"go:"+str(q[0])])
  g.ui.draw_rect(Rect2(Vector2.ZERO,g.view),Color("091e2b50"))
  g.origin=Vector2(g.view.x-g.margin-456,(g.view.y-470)*.5).round()
@@ -147,7 +151,7 @@ func phone(g):
   var x=18+i%4*106
   var y=65+floori(i/4.)*dy
   var box=g.rect(x,y,102,dy-5)
-  var bg=g.GOLD if item[2].begins_with("go:") else (Color("ffdfae") if i<4 else g.PAPER)
+  var bg=g.GOLD if item[2].begins_with("go:") else (Color("ffdfae") if i<(4 if family else 2) else g.PAPER)
   g.card(box,bg,14,0)
   g.pic(item[0],x+51,y+dy*.30,32 if count>1 else 36)
   g.txt(item[1],x+51,y+dy-22,15,g.INK,1,94)

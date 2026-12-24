@@ -71,7 +71,7 @@ static func total(s) -> int:
  return n
 
 static func finish(g, i: int) -> bool:
- if g == null or g.s == null or i < 0 or i >= ACTS.size() or done(g.s, i):
+ if g == null or g.s == null or i < 0 or i >= ACTS.size() or done(g.s, i) or not g.sim.with_ruby():
   return false
  var act = ACTS[i]
  var alt = posmod(int(g.s.day) - 1, act.lines.size())

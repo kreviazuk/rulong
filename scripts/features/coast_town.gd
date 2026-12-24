@@ -18,6 +18,7 @@ var weather_key=-1
 var rng=RandomNumberGenerator.new()
 var who=-1
 var event=-1
+var line={}
 var options=[]
 var wrong=-1
 var fresh=false
@@ -62,7 +63,7 @@ func curb(f):
 
 func update(g,f,dt):
  var stage=f.stage
- var child=f.point+Vector2(cos(f.heading),-sin(f.heading))*.9
+ var child=f.point+stage.family.companion_offset(f.heading)
  var talking=f.mode in ["meet","heard"] and not review
  var key=stage.hours+(3 if stage.rain else 0)
  if weather_key!=key:
@@ -123,7 +124,7 @@ func _visit(g,f,i):
  for d in [3.12,2.65,2.3,-3.12,-2.65]:
   var z=d*dir
   var angle=0. if z>0. else PI
-  var spot=Vector2(lane-.45*signf(z),pos.y+z)
+  var spot=Vector2(lane,pos.y+z)-f.stage.family.companion_offset(angle)*.5
   if not f.stage.can_stand(spot,angle):continue
   greeting=i
   greet_time=3.5
@@ -140,8 +141,11 @@ func _visit(g,f,i):
  g.notice("这里有点挤，等街坊走几步再试吧。")
 
 func listen(g,f):
- var row=Data.EVENTS[event]
- g.speak(row.ask if f.mode=="meet" else row.answer)
+ g.speak(line.ask if f.mode=="meet" else line.answer)
+
+func crossing_line(g,waiting):
+ if g.sim.with_ruby():return WAIT_LINE if waiting else GO_LINE
+ return "I'll wait for the walk signal." if waiting else "The cars have stopped. I can cross now."
 
 func command(g,f,op):
  if f.mode=="walk" and op=="people":
@@ -151,16 +155,16 @@ func command(g,f,op):
   side=signf(f.point.x)
   f.stage.traffic.junction.request_walk()
   f.show(g,"wait")
-  g.speak(WAIT_LINE)
+  g.speak(crossing_line(g,true))
   return true
  if f.mode in ["meet","heard"] and op=="listen":
   listen(g,f)
   return true
  if f.mode=="heard" and review and op=="question":
-  g.speak(Data.EVENTS[event].ask)
+  g.speak(line.ask)
   return true
  if f.mode=="heard" and op=="thanks":
-  g.speak(Data.EVENTS[event].thanks)
+  g.speak(line.thanks)
   return true
  var parts=op.split(":")
  if parts.size()!=2 or not parts[1].is_valid_int():return false
@@ -172,7 +176,8 @@ func command(g,f,op):
   "recall":
    if f.mode=="people" and Book.found(g.s,i):
     event=i
-    who=Data.EVENTS[event].who
+    line=Data.dialogue(event,g.sim.with_ruby())
+    who=line.who
     review=true
     fresh=false
     f.show(g,"heard")
@@ -181,6 +186,7 @@ func command(g,f,op):
    if f.mode=="walk" and near(f,i) and offers[i]>=0:
     who=i
     event=offers[i]
+    line=Data.dialogue(event,g.sim.with_ruby())
     greeting=-1
     options=[0,1,2]
     options.shuffle()
@@ -196,7 +202,7 @@ func command(g,f,op):
      return true
     fresh=Book.complete(g,event)
     if fresh:
-     g.venues.emit_event(g,"coast_encounter",{"id":Data.EVENTS[event].id,"resident":Data.PEOPLE[who].id,"day":g.s.day,"total":Book.count(g.s)})
+     g.venues.emit_event(g,"coast_encounter",{"id":line.id,"resident":Data.PEOPLE[who].id,"day":g.s.day,"total":Book.count(g.s)})
     last[who]=event
     offers[who]=-1
     f.show(g,"heard")
@@ -220,8 +226,8 @@ func cross_tick(g,f,dt):
  var t=f.stage.traffic
  var j=t.junction
  var step=clampf(dt,0.,.14)
- var curb_pos=Vector2(CURB*side,STRIPES+.45*side)
  f.heading=side*PI*.5
+ var curb_pos=Vector2(CURB*side,STRIPES)-f.stage.family.companion_offset(f.heading)*.5
  if f.mode=="wait":
   f.point=f.point.move_toward(curb_pos,step*2.6)
   j.request_walk()
@@ -231,7 +237,7 @@ func cross_tick(g,f,dt):
   f.stage.orbit=side*.56
   f.stage.elevation=.32
   f.stage.zoom=7.4
-  g.speak(GO_LINE)
+  g.speak(crossing_line(g,false))
  var target=Vector2(-curb_pos.x,curb_pos.y)
  f.point=f.point.move_toward(target,step*2.65)
  if f.point==target:

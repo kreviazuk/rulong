@@ -1,6 +1,8 @@
 extends "res://scripts/shopping.gd"
 
 var testing=false
+var opening
+var slots
 var elapsed=0.0
 var held={}
 var joystick_id=-1
@@ -21,16 +23,28 @@ func _ready():
  get_tree().quit_on_go_back=false
  # In-editor previews can run beside the regular Mac game without sharing saves.
  var slot="user://maple-coast-v1.json" if "--coast" in flags and not OS.has_feature("coast") else Life.PATH
- sim=Life.new(not testing,slot)
+ var coast=OS.has_feature("coast") or "--coast" in flags
+ # A smoke test can supply an isolated Life instance before adding this scene.
+ if coast and not testing:
+  slots=preload("res://scripts/features/life_slots.gd").new(slot)
+  slot=slots.current()
+ if not testing or sim==null:sim=Life.new(not testing,slot,coast and not testing)
  s=sim.s
  desired_zoom=quiet.zoom(s)
  distance=desired_zoom
  Extensions.configure(venues,sim)
  view=get_viewport().get_visible_rect().size
  build_town()
- venues.people.sync(self)
  setup_ui()
- if venues.coast!=null and not testing:venues.coast.open(self)
+ if coast or sim.source=="blocked":
+  opening=preload("res://scripts/features/opening.gd").new()
+  venues.install(opening)
+ if sim.choosing or sim.source=="blocked":
+  opening.start(self)
+ else:
+  venues.people.sync(self)
+  if venues.coast!=null and not testing:venues.coast.open(self)
+  if sim.fallback:notice("已从备用存档恢复进度")
  if "--tour" in flags:showcase.call_deferred()
  if "--smoke" in flags:print("Maple Bay ready ",placements.size()," sites, ",sim.talks.size()," decks")
 func _notification(what):
@@ -261,10 +275,12 @@ func toggle_scenic():
  hitboxes.clear()
  ui.queue_redraw()
 func activate(id):
+ if page=="screen/opening" and not id.begins_with("screen/opening/") and id!="back":return
  if scenic and id not in ["back","scenic"]:return
  if "/" in id and venues.dispatch(self,id):return
  var f=id.split(":")
  var op=f[0]
+ if not sim.has_child() and op in ["family","duo","ruby","playhouse","answer_kid","child_voice"]:return
  var i=int(f[1]) if f.size()>1 else 0
  if shopping_action(op,i):return
  match op:
@@ -326,6 +342,8 @@ func activate(id):
   "quick":
    if page!="" or f.size()!=2 or not venues.apps.has(f[1]):return
    venues.launch(self,f[1])
+  "first_day":
+   if venues.first_day!=null:venues.first_day.open(self)
   "phone":
    phone_page=0
    display("phone")
@@ -576,6 +594,10 @@ func _process(delta):
   var safe=DisplayServer.get_display_safe_area()
   var width=DisplayServer.screen_get_size().x
   margin=maxf(21,7+view.x*maxi(safe.position.x,width-safe.end.x)/maxi(1,width))
+ if page=="screen/opening":
+  opening.update(self,dt)
+  ui.queue_redraw()
+  return
  if page=="" and not scenic:
   sim.passive(dt)
   var direction=Vector2(held.get("right",0)-held.get("left",0),held.get("down",0)-held.get("up",0))+finger_axis
