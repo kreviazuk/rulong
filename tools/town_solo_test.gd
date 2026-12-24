@@ -40,17 +40,19 @@ func neutral(value):
 
 func menus(compact):
  g.s.compact=compact
+ g.enter(0)
+ g.activate("close")
  var hud=await buttons()
- check(hud.size()<=2 and "phone" in hud and "use" in hud,"street")
- if compact:snap("street")
+ check(hud.size()<=2 and "phone" in hud and "use" in hud,"indoor controls")
+ if compact:snap("indoor")
  tap("phone")
  var phone=await buttons()
- for id in ["learning","app/coast","first_day","app/jobs","settings","map"]:check(id in phone,"pinned "+id)
+ for id in ["learning","first_day","app/jobs","settings","map"]:check(id in phone,"pinned "+id)
  if compact:snap("menu")
  point(g.quiet.sheet_rect.position+Vector2(35,31))
  check(g.page=="phone","menu header ignores tap")
  point(g.view*.5)
- check(g.page=="" and g.room<0 and g.auto_id<0,"dismiss menu without walking")
+ check(g.page=="" and g.room==0 and g.auto_id<0,"dismiss menu without walking")
  await buttons()
  tap("phone")
  await buttons()
@@ -67,20 +69,7 @@ func menus(compact):
  tap("scenic")
  check(g.scenic and g.page=="","hide controls")
  g.back()
- var riding=g.s.ride_on
- g.s.bike=true
- g.orbit=.65
- for id in ["bicycle","camera"]:
-  await buttons()
-  tap("phone")
-  await buttons()
-  tap("page_phone:3")
-  await buttons()
-  tap(id)
-  check(g.page=="","closed after "+id)
- check(g.s.ride_on!=riding and is_equal_approx(g.orbit,.29),"bike and reset camera")
- g.s.bike=false
- g.s.ride_on=riding
+ check("bicycle" not in all and "leave" in all,"indoor travel actions")
  g.activate("phone")
  await buttons()
  tap("page_phone:1")
@@ -110,15 +99,13 @@ func menus(compact):
  await buttons()
  tap("seasons")
  var season=await buttons()
- check("screen/season/preview" in season and "screen/season/go" not in season and "screen/season/album" not in season,"weather postcard")
+ check("screen/season/preview" not in season and "screen/season/go" not in season and "screen/season/album" not in season,"weather postcard")
  for op in ["go","album","day:2","listen"]:g.activate("screen/season/"+op)
  check(g.venues.seasons.mode=="plan" and g.venues.seasons.forecast()[0]=="light rain","weather listening")
- g.activate("screen/season/preview")
- check(g.sky.preview,"street preview")
  g.back()
  g.back()
- g.back()
- check(g.page=="" and not g.sky.preview,"left preview")
+ g.activate("leave")
+ check(g.venues.coast.active and not g.sky.preview,"leave through coast door")
  for i in Life.KEY.size():
   g.enter(i)
   var options=g.choices_for(i)
@@ -222,7 +209,7 @@ func run():
  g.set_process(false)
  g.set_process_input(false)
  g.s.pace=false
- check(g.visitors.size()==4 and not g.visitors.any(func(a):return a.id==16),"street actors")
+ check(g.visitors.is_empty() and g.venues.coast.active,"only coast residents")
  await menus(true)
  await menus(false)
  cook()

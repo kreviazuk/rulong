@@ -10,37 +10,61 @@
 
 想看灯串和湿石砖上的倒影，点左上角时间，打开「画面与散步」，选择「光线」下的[雨夜](docs/screenshots/coast_0212/lanterns.png)。选「随时间」恢复正常。安卓散步时保持清晰。高清和极致仅在特写对焦正常时虚化背景，流畅档保留模型和操作。
 
+## 神室町与苍天堀 · 开发版
+
+**按 X 打开「街区地图」，切到「街道」。** 选择[神室町](docs/screenshots/coast_river/city_streets.jpg)，点「剧场前广场」看星光剧场，或从「冠军街」穿行到七福大街。切到[苍天堀](docs/screenshots/coast_river/canal_streets.jpg)，选「法眼寺横丁」走进河畔灯市。想看夜景，按 M 打开「画面与散步」，把光线切到「雨夜」。
+
+![神室町的星光剧场与广场](docs/screenshots/coast_river/rain_theatre.jpg)
+
+![苍天堀河畔的法眼寺横丁](docs/screenshots/coast_river/rain_yokocho.jpg)
+
+**从海边出发。** 点左上角时间，选「街区地图」→「街道」→「天下第一大街」。Alex 会从海边走到神室町的红色灯牌前。沿街走到泰平大街，转向东，到中道大街后向北走，穿过七福大街和公园前大街，就能看见苍天堀入口。也可以在「街道」里直接点「招福町」前往入口。
+
+![神室町的天下第一大街入口](docs/screenshots/coast_river/day_kamurocho.jpg)
+
+**看路牌认路。** 路灯下的双面路牌标着街名，点开[时间菜单](docs/screenshots/coast_river/street_menu.jpg)也能看到所在地区和街道。街道图用红线标出当前道路。切回「全域」的「地点」页仍能找到原来的 24 个地点。两区借用了《如龙》系列的地名，街路和建筑是《枫叶湾》的原创设计。
+
+![街道图和当前道路](docs/screenshots/coast_river/streets.jpg)
+
+**去河畔走走。** 从[苍天堀灯牌](docs/screenshots/coast_river/rain_sotenbori.jpg)下向北，沿南岸经过酒吧。在西边走[毘沙门桥](docs/screenshots/coast_river/day_west.jpg)过河，也可以走中间的灯市桥去看街机厅屋顶的大摇杆。北岸的小巷通往苍天堀大街。走东边的严桥回到南岸就是便利店方向。三座桥都能步行、跑步和骑车通过。
+
+![从南岸望向北岸的灯市桥，Godot 桌面雨夜实渲](docs/screenshots/coast_river/rain_lanterns.jpg)
+
+[三座桥与两岸街巷俯视图](docs/screenshots/coast_river/district.jpg) · [桥头俯视图](docs/screenshots/coast_river/crossing.jpg) · [落日下的灯市桥](docs/screenshots/coast_river/dusk.jpg) · [街机厅](docs/screenshots/coast_river/spot_4.jpg)
+
+神室町、苍天堀和海岸大道共用一张地图。酒吧、街机厅、台球厅和便利店目前可以导航到门前，室内、小游戏和支线尚未开放。以上画面来自 Windows 上的 Godot 4.7.2 OpenGL 兼容模式。两张俯视图用额外的正交镜头展示布局，游玩时仍用原来的跟随镜头。开发版内容尚未打入下文的 0.21.4 安装包。
+
 ## 从海岸出发
 
-**先去花店。** 开局面向咖啡馆，往画面左边沿人行道走。看见[木路牌和跨街的彩旗](docs/screenshots/coast_0214/lane.jpg)后，拐进商业街，第一家粉色条纹雨篷下就是花艺小铺。靠近门口，点「进花艺小铺」。想买花，在「更多」里选购。试试切换到[雨夜](docs/screenshots/coast_0214/flower_rain.jpg)，看看橱窗里的暖光。出门后仍站在同一扇门前，可以沿来路回咖啡馆。
+**先去花店。** 开局面向咖啡馆，往画面左边沿人行道走。看见[木路牌和跨街的彩旗](docs/screenshots/coast_0214/lane.jpg)后，拐进泰平大街，第一家粉色条纹雨篷下就是花艺小铺。靠近门口，点「进花艺小铺」。想买花，在「更多」里选购。试试切换到[雨夜](docs/screenshots/coast_0214/flower_rain.jpg)，看看橱窗里的暖光。出门后仍站在同一扇门前，可以沿来路回咖啡馆。
 
-![商业街花艺小铺，Godot 桌面实渲](docs/screenshots/coast_0214/route_10.jpg)
+![泰平大街花艺小铺，Godot 桌面实渲](docs/screenshots/coast_0214/route_10.jpg)
 
 **点时间，选「街区地图」。** 地图上的红点表示当前位置。轻点任一地点，Alex 会沿街走到门前，进不进店由你决定。拨动摇杆或点「停止前往」可中断带路。也可以只用摇杆自由走，拖动画面环视，双指缩放。电脑上用 WASD 行走，按 X 看地图。
 
-![十五个场所、枫叶公园与白沙滩，Godot 桌面实渲](docs/screenshots/coast_0214/map.jpg)
+![地点图中的 24 个导航点，Godot 桌面实渲](docs/screenshots/coast_river/map.jpg)
 
 - 在[时间菜单](docs/screenshots/coast_0214/menu.jpg)选步行或跑步。没有自行车时点「去车行」只会带路。进店后可花 180 美元买车。已有车可以直接选骑行，点「步行」即可下车。到斑马线点「过马路」，等车辆停下后自动通过。
-- 骑车穿过商业街，去[枫叶公园](docs/screenshots/coast_0214/route_15.jpg)看花拱门和喷泉，再去[海滨车站](docs/screenshots/coast_0214/route_14.jpg)。想去[白沙滩](docs/screenshots/coast_0214/route_16.jpg)，过斑马线后沿海边步道走到护栏的开口。
-- 70 栋建筑里有 15 个场所可以进入，其余 55 栋是预留建筑。靠近居民可[聊几句英语](docs/screenshots/coast_0214/neighbor_profile.jpg)。工作日和周末的去处会变化，例如周一上午 Lily 在花店，午后她会步行去图书馆。
-- 时间菜单还保留「初到小镇」、住宿、逛街、学英语和「原小镇」。原小镇和首日建议等旧入口沿用原来的导航。沿街探索不需要切换地图。海岸位置保留到本次游戏退出，重启后从咖啡馆门前继续人生进度。
-- [小镇](docs/screenshots/coast_0212/town.png) 也从时间进入[菜单](docs/screenshots/coast_0212/town_menu.png)。常用页有地图、海岸大道、英语足迹、职业中心、背包和设置。其他功能按生活、记录和出行分组。
+- 骑车穿过泰平大街，去[西公园](docs/screenshots/coast_0214/route_15.jpg)看花拱门和喷泉，再去[海滨车站](docs/screenshots/coast_0214/route_14.jpg)。想去[白沙滩](docs/screenshots/coast_0214/route_16.jpg)，过斑马线后沿海边步道走到护栏的开口。
+- 开发版共有 106 栋建筑，其中原有的 15 个场所可以进入。靠近居民可[聊几句英语](docs/screenshots/coast_0214/neighbor_profile.jpg)。工作日和周末的去处会变化，例如周一上午 Lily 在花店，午后她会步行去图书馆。
+- 海岸大道是唯一的户外地图。散步时按返回键打开时间菜单，再按返回键收起。首日建议和住宿会沿街带路并自动进门。点街区地图只带到门口。公交和自驾到站后停在目的地门前。重启从咖啡馆继续，已有进度照常读取。
+- 进店后点「更多」→「逛逛」，再点时间可使用职业中心、英语足迹、背包和设置。
 - [进店](docs/screenshots/coast_0212/cafe.png) 后，右下角直接开始主要活动。点左上角「更多」可以看其他活动，点「出门」离开。
 
 **旧版升级**会自动接着已有的人生档玩。原来只玩过家庭模式的玩家会从独立的新人生开始。旧家庭进度和备份保留在本机，海岸版不再提供切换入口。遇到无法读取的进度会暂停保存，请检查存储空间或恢复备份后重试。
 
 ## 第一天可以做什么
 
-1. **找份工作**。点左上角时间，选「初到小镇」里的咖啡馆。进店参加英语面试，再上一班。配好三杯拿铁最多可得 54 美元。也可以到小镇菜单的职业中心换份工作。
+1. **找份工作**。点左上角时间，选「初到小镇」里的咖啡馆。进店参加英语面试，再上一班。配好三杯拿铁最多可得 54 美元。也可以在室内的时间菜单里打开职业中心换份工作。
 2. **买点吃的**。在面包房点「用英语购物」，输入 *Could I please have one bread roll?*，发送并核对价格。点「确认购买」后，钱包扣 5 美元，背包多一个餐包。也可以去超市买食材包。只问价、改口、取消或练习都不会扣钱。
 3. **找住处**。从海岸菜单点「住宿」去港湾旅舍或海景公寓。旅舍前三晚免费。公寓周租 80 美元，首次入住另付 80 美元押金，也可以用英语议价。睡觉后，日记会记下当天的经历。
 4. **随处逛逛**。首日建议可以跳过。街坊、过街、六店购物、四季天气和共享厨房都有单人玩法。恋爱、结婚和生育尚未开放。
 
-以上截图均来自 Godot 桌面实渲。Mac 上双击 [试玩海岸大道.command](试玩海岸大道.command)。也可用 Godot 4.5.1 导入 `project.godot`，运行 `godot -- --coast`。直接运行默认工程会进入常规版。安卓海岸版安装包在本机 `dist/MapleBay-0.21.4-coast.apk`，包名为 `com.ubes.maplebay.coast`。
+以上截图均来自 Godot 桌面实渲。Mac 上双击 [试玩海岸大道.command](试玩海岸大道.command)。也可用 Godot 4.5.1 导入 `project.godot`，运行 `godot -- --coast`。直接运行工程也会进入海岸大道。安卓海岸版安装包在本机 `dist/MapleBay-0.21.4-coast.apk`，包名为 `com.ubes.maplebay.coast`。
 
 海岸版使用 `./build.sh --coast` 构建，`./build.sh --verify-coast` 核验。本机已配置目标设备时，可用 [安装海岸版.command](安装海岸版.command) 升级已有海岸版。它在安装前备份存档，安装后核对文件和 APK。下文的 `dist/` 和 `output/` 路径指本地构建产物，不随源码分发。
 
-## 常规版从哪里开始
+## 历史版本 · 0.16.1 常规版
 
 第一天早上八点，你叫 Alex，口袋里有 500 美元，站在枫叶咖啡馆门口。店长 Mia 在招咖啡师，镇上的公寓也空出了一间房。可以先找工作，也可以去海边转转，前三晚在港湾旅舍免费住。
 
@@ -107,7 +131,7 @@
 - 左上角可以选择流畅、高清、极致三档画质和帧率显示。初始为高清，流畅档关闭平面倒影。可在四个散步地点间切换。光线默认跟随镇上的时钟，也能单独预览白天、落日和雨夜。预览不会修改游戏时间。
 - 咖啡馆门口可直接点「英语点单」，输入或说出 *I'd like a large iced latte with less sugar.* 确认后扣 6 美元，背包多一杯饮品。点「进店」可以使用原有的店内功能。出门回海岸。
 - 在斑马线边点「亲子英语」，家长问 *What do we do before we cross the street?* 把手机交给孩子选回答。咖啡馆、海边、路口和下雨时会用不同的对话，进度计入「英语足迹」。车辆会避让，暂不支持在这条街驾车。
-- 右上角「回小镇」恢复原地图和原来的站位。在户外点「海岸大道」可以再次进入。海岸坐标只在本次运行期间保留。
+- 本节描述旧版试玩。当前版本只在海岸街区散步，不再切换户外地图。
 
 ![海岸大道 · Mac 兼容渲染器截图](docs/screenshots/coast_cast/game/sunset.png)
 

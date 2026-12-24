@@ -175,10 +175,8 @@ func complete(index,replay=false):
  return leave_activity(label)
 
 func tour():
- var town=g.pos
  var original=g.s.home.duplicate()
  var base=rewards()
- if not (await tap("quick:coast")):return false
  if not check(f.active and f.mode=="walk","entered coast"):return false
  var start=f.point
  # A non-default return point catches accidental resets to the café spawn.
@@ -251,7 +249,7 @@ func tour():
   check(ok,"all pairs clear of furniture for actor "+str(actor))
  g.back()
  g.back()
- check(not f.active and g.page=="" and not root.disable_3d and g.pos==town,"town camera and player restored")
+ check(f.active and f.mode=="options" and g.page==f.PAGE and root.disable_3d,"stay on the coast after leaving home")
  return true
 
 func run():

@@ -18,7 +18,7 @@ case "${1:-}" in
     game="$PWD/.tools/voice/maple-coast-base.apk"
     preset="Android Coast"
     package_options=(--coast)
-    extra_suites=(coast_test coast_home_test coast_town_test coast_route_test trade_parser_test trade_follow_test trade_phrases_test trade_coach_test trade_checkout_test trade_english_test trade_priority_test trade_test life_path_test first_day_test coast_solo_test town_solo_test trade_solo_test terrace_test coast_explore_test coast_cycle_test coast_neighbors_test coast_travel_test coast_guide_test)
+    extra_suites=(coast_test coast_home_test coast_town_test coast_route_test trade_parser_test trade_follow_test trade_phrases_test trade_coach_test trade_checkout_test trade_english_test trade_priority_test trade_test life_path_test first_day_test coast_solo_test town_solo_test trade_solo_test terrace_test coast_explore_test coast_cycle_test coast_neighbors_test coast_travel_test coast_guide_test coast_river_test)
     ;;
   *) echo "Usage: ./build.sh [--verify-apk|--coast|--verify-coast]" >&2; exit 2 ;;
 esac

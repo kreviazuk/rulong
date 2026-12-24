@@ -4,12 +4,28 @@
 
 [版本路线图](ROADMAP.md) · [玩法与实渲截图](README.md) · [扩展接口](EXTENSIONS.md) · [Gemini 协作](GEMINI.md)
 
+## 神室町与苍天堀（开发版，未发布）
+
+**试玩**　按 X 或点时间 → 街区地图 → 街道。选「天下第一大街」到神室町红色灯牌前，选「招福町」到苍天堀入口。两个地区使用《如龙》系列地名，路网和美术由本项目独立设计。西桥叫毘沙门桥，东桥叫严桥，中间仍是灯市桥。路口和桥头有双面路牌。[街道图](docs/screenshots/coast_river/streets.jpg)和[雨夜灯牌](docs/screenshots/coast_river/rain_sotenbori.jpg)来自桌面。
+
+**分区地图**　「全域」保留所有原有落点。切到「神室町」或「苍天堀」，在「街道」里点街名就能前往支路。神室町可从七福大街走进错位的冠军街，或在剧场前广场看星光剧场。苍天堀可从灯市桥到法眼寺横丁。道路和桥梁共用同一个室外场景，分区只改变地图显示范围。
+
+**兼容**　原有 24 个目的地、15 个室内入口与存档编号不变。另加 18 个街道落点，共 42 个不同目的地。全镇 106 栋建筑。河畔四家新店暂时只能走到门口。Windows 本地试玩包在 `dist/MapleBay-Districts.zip`，包含同目录的 Godot 4.7.2 可执行程序与资源包，存档单独放在 `Maple Bay Districts` 目录。试玩包不入库。
+
+**接支线**　看 `coast_river.gd` 和 [扩展约定](EXTENSIONS.md)。`river_arrived` 会报告三座桥的桥心与四处店门。只监听需要的 `details.spot`，接任务前还需判断时间、进度和是否正在带路。不要把地图编号当作室内编号。建筑、桥和游人共用海岸视口、材质和天气。
+
+**验证**　Windows 隔离副本，Godot 4.7.2。街区专项无窗口 1045 项、1560 × 720 实渲 1102 项通过，另有 11 组海岸回归通过。42 个目的地之间的步行、跑步、骑行各通过 1722 条有向路线，共 5166 条。项目基准 Godot 4.5.1 和安卓实机尚待复核，未更新安卓安装包。
+
+## 海岸大道单地图调整（未发布）
+
+默认运行与两种导出均使用海岸街区。户外返回键开关时间菜单，旧户外场景仅供独立回归使用。保留旧包名和历史存档。下文 0.21.4 的实机记录早于这次调整。桌面回归见上文，安卓返回键尚待实机检查。
+
 ## 0.21.4 自由探索小镇
 
 **试玩**　从咖啡馆沿人行道向左走，在彩旗下拐进商业街。进花艺小铺，出门回到原处。点时间打开街区地图，可以带路到十五个场所、公园和沙滩。也可拨动摇杆自行接手。街道上只显示时钟、摇杆和一个附近动作。地图、花店、车站和公园的 Godot 实渲见 [README](README.md)。
 
 - **街道**　5 条纵向通路、4 条横街、70 栋建筑，15 处沿街入口复用原有室内玩法。52 个街边地块里已接入 14 家，另有 38 个地块可直接分配给后续店铺。露台、沿海和东端建筑另计。具体坐标、生成脚本与回归见 [扩展约定](EXTENSIONS.md)。
-- **出行**　步行、跑步和骑行从时间菜单选择。车行仍卖 180 美元的单车，读取原有购买与上下车状态。带路经过主路时走斑马线并等灯。临街进店后只在同店正常出门时返回原地。公交、原小镇和部分旧菜单继续走原有出行逻辑。重启后回到海岸咖啡馆，进度按原档读取。
+- **出行**　步行、跑步和骑车均走海岸街区。地图带路停在门外，住宿、首日和任务导航自动进店。出门回到原处，公交和驾车使用海岸门口坐标。重启后回到海岸咖啡馆。
 - **街坊**　18 位日程居民沿路往来，Mia 留守咖啡馆。Zoe、Theo、Finn 沿用海岸偶遇。新人物模型和街头聊天近景沿用咖啡馆五官、发束和骨骼。上午、下午和傍晚按小镇日程切换，临近换班时的聊天只结算一次。
 - **协作**　Gemini 完成公园和沙滩布景生成脚本，运行时加载合批后的 `assets/coast/parks.scn`。本机 `agy models` 有过账号状态误报，独立的 `agy --no-server` 在本次协作中有效。设备信息和备份留在本机。
 
@@ -47,7 +63,7 @@
 
 - **启动**。沿用 0.21.0 的两个文件位置，自动找到已有的人生进度。若只有家庭档，原位保留，在空位开新人生。不可读取的文件不能当成空位，有有效人生备份时优先恢复。缺少可用人生档又无法安全新建时，暂停自动保存并提示重试。
 - **第一天**。Alex 带着 500 美元独自走上海岸。点时间，再点「初到小镇」可以去面试、上班、买食物、找住处。可以换职业、闲逛、租房或免费住旅舍。当天完成英语交易会勾选购物建议，隔天不再显示首日入口。
-- **海岸和小镇**。海岸从菜单看街区地图、切换出行方式、找街坊、逛街、住宿、调画质或回原小镇。小镇菜单按常用、生活、记录和出行分组，进店点「更多」展开操作。点菜单外可直接收起。散步中增加玩法优先复用附近动作和菜单。
+- **海岸大道**　时间菜单可看街区地图、切换出行方式、找街坊、逛街、住宿或调画质。室内「更多」→「逛逛」可打开生活菜单。
 - **兼容范围**。小镇保留五种职业、39 个委托、7 道菜、19 位居民、5 篇故事、四季天气、旅行和学习。六店购物用「今日购物清单」。家庭体验屋、Ruby 的成长与亲子活动保留底层实现和回归测试，不出现在当前玩家的开局中。
 
 ## 从哪里找代码
@@ -64,12 +80,12 @@
 
 ## 运行、测试和安装
 
-在现有项目根目录工作，先看 `git status -sb`。使用 Godot 4.5.1，Mac 可双击 [试玩海岸大道.command](试玩海岸大道.command)。默认工程为常规版 0.16.1。海岸版包名 `com.ubes.maplebay.coast`，版本 0.21.4，versionCode 27，和常规版分开存档。
+在现有项目根目录工作，先看 `git status -sb`。使用 Godot 4.5.1，Mac 可双击 [试玩海岸大道.command](试玩海岸大道.command)。直接运行工程进入海岸大道。海岸版包名 `com.ubes.maplebay.coast`，版本 0.21.4，versionCode 27，和常规版分开存档。
 
 ```sh
 export GODOT="${GODOT:-godot}"
 "$GODOT" --headless --audio-driver Dummy --import
-for suite in coast_explore_test coast_guide_test coast_travel_test coast_cycle_test coast_neighbors_test life_path_test first_day_test coast_solo_test town_solo_test trade_solo_test terrace_test coast_test coast_home_test coast_town_test trade_test; do
+for suite in coast_explore_test coast_guide_test coast_river_test coast_travel_test coast_cycle_test coast_neighbors_test life_path_test first_day_test coast_solo_test town_solo_test trade_solo_test terrace_test coast_test coast_home_test coast_town_test trade_test; do
   "$GODOT" --headless --audio-driver Dummy --quit-after 500 -s "tools/$suite.gd" -- --smoke --coast || break
 done
 "$GODOT" --disable-render-loop --fixed-fps 30 --resolution 1560x720 --rendering-method gl_compatibility --audio-driver Dummy --quit-after 500 -s tools/terrace_test.gd -- --smoke --coast --visual

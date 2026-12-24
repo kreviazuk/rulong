@@ -31,8 +31,8 @@ var point=STOPS[0][1]
 var heading=0.
 var quality=1
 var preview=-1
-var visiting=""
 var running=false
+var river_spot=""
 var guide=preload("res://scripts/features/coast_guide.gd").new()
 var neighbors=preload("res://scripts/features/coast_neighbors.gd").new()
 var active=false
@@ -53,15 +53,6 @@ var show_fps=false
 func register(v):
  v.coast=self
  v.add_screen("coast",draw,back,command)
- v.add_app("coast","海岸大道","play_island",open,available)
- v.occurred.connect(observe)
-
-func available(g):return g.room<0
-
-func world_draw(g):
- if not g.sim.with_ruby() or g.room>=0 or g.auto_id>=0:return
- var x=g.margin+(162 if g.s.compact else 417)
- g.button(x,16,119,44,"海岸大道","quick:coast",g.GOLD,"play_island",16)
 
 func _preferences(g,save):
  if g.testing:return
@@ -78,7 +69,6 @@ func open(g):
  if not loaded:
   _preferences(g,false)
   loaded=true
- visiting=""
  active=true
  restore_3d=g.get_viewport().disable_3d
  g.get_viewport().disable_3d=true
@@ -118,19 +108,29 @@ func release():
 func close(g):
  if not active:return
  active=false
+ river_spot=""
  guide.clear()
  if mode=="home":home.release()
  g.get_viewport().disable_3d=restore_3d
  release()
  next_point=null
- g.display("")
 
-func observe(g,key,event,_details):
- if visiting=="":return
- if event=="door_exit" and key==visiting and g.page=="" and g.room<0:
-  open(g)
- elif event=="entered" or (event=="left" and g.page in ["map","phone"]):
-  visiting=""
+# Street entry preserves the precise pose. Direct travel and transfers use
+# the destination door, never the previous room or the legacy map coordinates.
+func at_door(id):
+ var d=preload("res://scripts/features/coast_district.gd").new()
+ point=d.door(id)
+ heading=1.02 if id==0 else (0. if d.ENTRIES[id][2]<0. else PI)
+ lens_state=[-1.49,.121,8.74] if id==0 else [heading,.19,8.85]
+
+func navigate(g,id):
+ if not active:open(g)
+ else:show(g,"walk")
+ if g.nearest()==id:
+  _enter(g,id)
+  return
+ guide.start(g,self,id,true)
+ if guide.destination<0:g.auto_scene=-1
 
 func reset_lens(index=-1):
  stage.orbit=heading if index<0 else STOPS[index][3]
@@ -162,6 +162,9 @@ func sync_light(g):
  stage.daylight(t,preview==2 or (preview<0 and g.sky.weather(g.s)=="小雨"))
 
 func show(g,state):
+ if state=="guide" and mode!="guide":
+  guide.streets=false
+  guide.zone=0
  if mode=="detail":closeup.leave(stage)
  next_point=null
  mode=state
@@ -179,9 +182,11 @@ func back(g):
   if home.mode=="roam":leave_home(g)
   else:home.cancel(g)
   return
- if mode in ["wait","cross"]:guide.clear()
+ if mode in ["wait","cross"]:
+  if guide.enter_on_arrival:g.auto_scene=-1
+  guide.clear()
  if town.back(g,self):return
- if mode=="walk":close(g)
+ if mode=="walk":menu(g)
  else:show(g,"walk")
 
 func practice(g):
@@ -252,6 +257,7 @@ func primary(g):
  return nearby()
 
 func menu(g):
+ if guide.enter_on_arrival:g.auto_scene=-1
  guide.clear()
  show(g,"options" if g.sim.with_ruby() else "menu")
 
@@ -265,11 +271,17 @@ func command(g,op):
   return
  if mode=="lodging":
   if op in ["inn","apartment"]:
-   close(g)
    g.navigate(3 if op=="inn" else 1)
   return
  if mode=="guide":
-  if op.begins_with("route:") and op.substr(6).is_valid_int():guide.start(g,self,int(op.substr(6)))
+  if op in ["area0","area1","area2"]:
+   guide.zone=op.right(1).to_int()
+   show(g,"guide")
+   return
+  if op in ["streets","places"]:
+   guide.streets=op=="streets"
+   show(g,"guide")
+  elif op.begins_with("route:") and op.substr(6).is_valid_int():guide.start(g,self,int(op.substr(6)))
   return
  if mode=="menu":
   if op=="guide":
@@ -289,7 +301,7 @@ func command(g,op):
   if op=="settings":
    show(g,"options")
    return
-  if op not in ["menu","first_day","people","lodging","shops","town","english","eye","reset","order"]:return
+  if op not in ["menu","first_day","people","lodging","shops","english","eye","reset","order"]:return
   # Nested scenes remember the walking view as their return destination.
   show(g,"walk")
   if op=="menu":return
@@ -299,7 +311,6 @@ func command(g,op):
  if town.command(g,self,op):return
  if mode=="options":
   if op=="fps":show_fps=not show_fps
-  if op=="town":close(g)
   var parts=op.split(":")
   if parts.size()!=2 or not parts[1].is_valid_int():return
   var value=int(parts[1])
@@ -332,7 +343,10 @@ func command(g,op):
   practice(g)
   return
  match op:
-  "stop":guide.clear()
+  "stop":
+   guide.clear()
+   g.auto_id=-1
+   g.auto_scene=-1
   "home":
    if not g.sim.with_ruby():return
    next_point=null
@@ -345,7 +359,6 @@ func command(g,op):
   "menu":menu(g)
   "eye":show(g,"photo")
   "reset":reset_lens()
-  "town":close(g)
   "cafe","order":
    if not at_cafe():return
    _enter(g,0)
@@ -354,7 +367,6 @@ func command(g,op):
 func _enter(g,id):
  close(g)
  g.enter(id)
- if g.room==id:visiting=g.venues.key_at(id)
 
 func _travel(g):
  var style="walk"
@@ -402,6 +414,15 @@ func tick(g,dt):
  if mode=="walk":
   g.sim.passive(dt)
   var axis=_axis(g,dt)
+  if guide.arrival>=0:
+   if g.nearest()==guide.arrival:
+    _enter(g,guide.arrival)
+    return
+   guide.clear()
+   g.notice("未到达门口，请重新选择路线")
+  if g.auto_id>=0 and not guide.enter_on_arrival:
+   g.auto_id=-1
+   g.auto_scene=-1
   var moved=stage.walk(point,heading,axis,dt)
   if guide.destination>=0 and stage.travel=="bike" and moved[0]==point and axis.length_squared()>.01:
    # Lead the bike through a narrow corner, then resume the selected pace.
@@ -418,6 +439,11 @@ func tick(g,dt):
  stage.update(dt,point,facing,old!=point)
  town.update(g,self,dt)
  if not g.sim.with_ruby():neighbors.update(g,self,dt)
+ if mode=="walk" and not g.sim.with_ruby():
+  var spot=stage.district.river.nearby(point)
+  if spot!=river_spot:
+   river_spot=spot
+   if spot!="":g.venues.emit_event(g,"river_arrived",{"spot":spot,"point":point},-1)
  if mode=="detail":closeup.update(self,dt)
  frame_count+=1
  held_time+=g.get_process_delta_time()

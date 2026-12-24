@@ -53,7 +53,8 @@ func trip(i,j,style):
  f.stage.update(0.,f.point,0.,false,true)
  f.guide.start(g,f,j)
  if f.guide.destination!=j or f.stage.travel!=style:return false
- for step in 1800:
+ # The far bank adds a full canal crossing to the longest walks.
+ for step in 2400:
   var prev=f.point
   f.tick(g,.06)
   if f.point.distance_to(prev)>.42 or f.stage._blocked(f.point):return false

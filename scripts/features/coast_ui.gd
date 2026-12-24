@@ -76,9 +76,8 @@ func family_walk(g,f):
  if f.show_fps:
   g.card(g.rect(x,69,91,31),SEA,15,0)
   g.txt(f.fps_label(),x+45,84,14,g.PAPER,1,72)
- pill(g,r-99,16,99,"回小镇","town")
- pill(g,r-152,16,44,"","reset","compass")
- var eye=g.rect(r-206,16,44,44)
+ pill(g,r-44,16,44,"","reset","compass")
+ var eye=g.rect(r-98,16,44,44)
  g.card(eye,SEA,22,2,LINE)
  var center=eye.get_center()
  for sign_ in [-1,1]:
@@ -111,8 +110,11 @@ func menu(g,f):
  var h=385+extra
  g.origin=Vector2(g.margin,16)
  g.card(g.rect(0,0,w,h),g.quiet.SHEET,22,5)
- g.txt(f.stage.district.name_at(f.point),21,32,22)
- g.hit(g.rect(0,0,120,62),C+"menu")
+ var d=f.stage.district
+ var area=d.area_at(f.point)
+ if area!="":g.txt(area,21,18,13,g.TEAL)
+ g.txt(d.name_at(f.point),21,32 if area=="" else 39,22,g.INK,0,155)
+ g.hit(g.rect(0,0,178,62),C+"menu")
  g.pic("rain" if f.stage.rain else ("moon" if f.stage.hours==2 else "sun"),194,32,24)
  g.txt(g.sim.time_label() if f.preview<0 else SKY[f.stage.hours],239,31,16,g.SLATE,1,62)
  g.close_btn(282,12,C+"back")
@@ -132,9 +134,8 @@ func menu(g,f):
   var text=["步行","跑步","骑行" if g.s.bike else "去车行"][i]
   g.button(14+i*105,h-121,100,43,text,C+style,g.TEAL if f.stage.travel==style else g.MINT,"",16)
  g.ui.draw_line(g.origin+Vector2(19,h-72),g.origin+Vector2(w-19,h-72),Color("183a4329"),1)
- g.button(14,h-60,100,45,"拍照",C+"eye",g.PALE,"",16)
- g.button(119,h-60,100,45,"镜头复位",C+"reset",g.PALE,"",16)
- g.button(224,h-60,100,45,"原小镇",C+"town",g.PALE,"",16)
+ g.button(14,h-60,151,45,"拍照",C+"eye",g.PALE,"",16)
+ g.button(173,h-60,151,45,"镜头复位",C+"reset",g.PALE,"",16)
 
 func lodging(g):
  var w=600
@@ -175,7 +176,6 @@ func options(g,f):
  for i in f.STOPS.size():g.button(104+i*118,202,109,48,f.STOPS[i][0],C+"stop:"+str(i),g.PALE,"",16)
  g.txt("拖动环视，双指缩放。预览光线时，小镇时钟照常运行。",27,274,15,g.SLATE,0,542)
  g.button(24,301,147,45,"帧率  "+(f.fps_label() if f.show_fps else "关闭"),C+"fps",g.MINT if f.show_fps else g.PAPER,"",15)
- g.button(181,301,142,45,"回小镇",C+"town",g.PAPER,"house",16)
  g.button(388,301,190,45,"继续散步",C+"back",g.GOLD,"",17)
 
 func option(g,label,x,y,w,wrong,index,action="answer"):

@@ -19,16 +19,10 @@ def sha(stream):
         h.update(chunk)
     return h.hexdigest()
 
-def check_coast(app, enabled):
+def check_coast(app):
     # Follow Godot imports and remaps. A .glb.import or .gd.remap alone
     # does not guarantee its actual .scn or .gdc made it into the APK.
     files = set(app.namelist())
-    scripts = "assets/scripts/features/coast"
-    resources = "assets/assets/coast/"
-    if not enabled:
-        require(not any(k.startswith((scripts, resources)) for k in files),
-                "coast scripts or resources in the standard package")
-        return
     require(b"coast" in app.read("assets/project.binary"), "coast export feature")
     root = Path("assets/coast")
     assets = [p for p in root.rglob("*") if p.is_file() and
@@ -80,7 +74,7 @@ require(permissions == ["android.permission.RECORD_AUDIO"], "unexpected permissi
 require(digest(CACHE / "vosk.zip") == VOSK, "Vosk source archive")
 with zipfile.ZipFile(apk) as app, zipfile.ZipFile(CACHE / "vosk.zip") as model:
     require(len(app.namelist()) == len(set(app.namelist())), "duplicate entries")
-    check_coast(app, args.coast)
+    check_coast(app)
     for name in ("godot_android", "maplechat", "vosk", "jnidispatch", "c++_shared"):
         require(app.getinfo(f"lib/arm64-v8a/lib{name}.so").file_size > 0, name)
     for name in ("data/journeys.json", "data/lookup.json", "assets/Maple-learning-notices.txt",

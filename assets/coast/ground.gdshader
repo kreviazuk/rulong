@@ -12,6 +12,35 @@ uniform bool use_mirror=true;
 varying vec3 world;
 void vertex(){world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
 float rect(float x,float r){float d=max(fwidth(x),.002);return 1.-smoothstep(r-d*.52,r+d*.52,abs(x));}
+// Inlay colours multiply the individual stones, retaining their bevels and grain.
+vec3 theatre_tiles(vec2 p,float aa){
+ vec3 clay=vec3(.88,.38,.32);
+ vec3 brass=vec3(1.46,1.05,.48);
+ vec3 jade=vec3(.23,.50,.54);
+ vec3 cream=vec3(1.23,1.14,1.);
+ vec2 edge=vec2(13.,3.5)-abs(p+vec2(0.,.5));
+ float rim=min(edge.x,edge.y);
+ vec3 tint=mix(clay,cream,smoothstep(.51-aa,.51+aa,rim));
+ tint=mix(tint,brass,1.-smoothstep(.052-aa,.052+aa,abs(rim-.24)));
+ // Paired rows of lozenges flank the central star.
+ vec2 q=abs(p);
+ float diamond=abs(mod(q.x+.83,1.66)-.83)+abs(q.y-1.42);
+ float row=smoothstep(2.86,3.1,q.x)*(1.-smoothstep(11.96,12.15,q.x));
+ tint=mix(tint,clay,row*(1.-smoothstep(.39-aa,.39+aa,diamond)));
+ tint=mix(tint,brass,row*(1.-smoothstep(.21-aa,.21+aa,diamond)));
+ float r=length(p);
+ tint=mix(tint,jade,1.-smoothstep(2.45-aa,2.45+aa,r));
+ tint=mix(tint,brass,1.-smoothstep(.072-aa,.072+aa,abs(r-2.22)));
+ // Fold into eight sectors. Opposite facets catch different shades of gold.
+ vec2 axis=vec2(max(q.x,q.y),min(q.x,q.y));
+ vec2 diagonal=vec2(axis.x+axis.y,axis.x-axis.y)*.707107;
+ vec2 ray=axis.x>diagonal.x?axis:diagonal;
+ float star=ray.x*.37+ray.y;
+ vec3 facet=mix(brass,cream,step(0.,p.x*p.y*(axis.x-diagonal.x)*(q.x-q.y)));
+ tint=mix(tint,facet,1.-smoothstep(.73-aa,.73+aa,star));
+ tint=mix(tint,clay,1.-smoothstep(.41-aa,.41+aa,r));
+ return mix(tint,brass,1.-smoothstep(.26-aa,.26+aa,r));
+}
 void fragment(){
  vec2 uv=world.xz;
  vec2 s=uv*vec2(.205,.174);
@@ -63,12 +92,34 @@ void fragment(){
    // Cream walking lanes edged with warm clay setts and fine brass inlay.
    vec2 road=abs(mod(uv-vec2(32.,12.)+vec2(18.,15.),vec2(36.,30.))-vec2(18.,15.));
    float lane=min(road.x,road.y);
+   if(uv.y < -94.){
+    // Promenades follow the water, with openings to three footbridges.
+    float bridges=min(abs(uv.x-32.),min(abs(uv.x-86.),abs(uv.x-133.)));
+    float bank=abs(uv.y+126.);
+    float along=min(abs(bank-12.5),min(abs(uv.y+98.5),abs(uv.y+154.5)));
+    // The south grid (including x=140) meets the promenade on its centreline.
+    float bridge_end=uv.y> -126.?12.5:16.;
+    lane=min(along,bank<bridge_end?bridges:road.x);
+    if(uv.y>=-113.5&&uv.y<=-98.5)lane=min(lane,abs(uv.x-86.));
+   }else{
+    // Narrow cuts between buildings. Use the same trim as the main roads,
+    // scaled to each passage and joined to the nearest crossing.
+    if(uv.y>=-48.&&uv.y<=-18.)lane=min(lane,abs(uv.x-50.)*2.42);
+    if(uv.y>=-18.&&uv.y<=12.)lane=min(lane,abs(uv.x-86.)*2.42);
+    if(uv.x>=104.&&uv.x<=140.){
+     lane=min(lane,abs(uv.y+33.)*1.8);
+     if(uv.y>=-48.&&uv.y<=-18.)lane=min(lane,abs(uv.x-(uv.y< -33.?119.:122.))*2.6);
+    }
+   }
    vec2 park=abs(uv-vec2(86.,-33.));
    float green=smoothstep(.06,.22,min(14.0-park.x,11.0-park.y)-macro*.35)*smoothstep(1.74,1.93,min(park.x,park.y)-macro*.32);
    float inset=smoothstep(1.88,1.93,lane)-smoothstep(2.66,2.71,lane);
    c*=mix(vec3(1.04,.98,.89),vec3(.91,.56,.45),inset);
    c*=1.+.28*rect(lane-2.28,.048);
    c*=1.-.23*smoothstep(3.5,6.2,lane);
+   vec2 plaza=uv-vec2(50.,-63.);
+   float aa=clamp(max(fwidth(uv.x),fwidth(uv.y))*.55,.004,.29);
+   if(abs(plaza.x)<13.&&abs(plaza.y+.5)<3.5)c*=theatre_tiles(plaza,aa);
    c=mix(c,vec3(.195,.305,.069)*(.91+g*.7+f*.42+macro*.65),green);
    n=normalize(vec3(n.xy+green*nor.xy*.33,1.));
    wet*=1.-.77*green;

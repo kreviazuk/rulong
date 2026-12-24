@@ -51,10 +51,10 @@ func coast_menu():
  if not (await tap(H+"menu")):return false
  await frame()
  var options=g.hitboxes.map(func(box):return box[1])
- return check(H+"slots" not in options and H+"shops" in options and H+"town" in options,"coast menu actions")
+ return check(H+"slots" not in options and H+"shops" in options and H+"town" not in options,"coast menu actions")
 
 func solo_tour():
- if not (await tap("phone")) or not (await tap("app/coast")):return false
+ if not check(g.venues.coast.active,"start on the coast"):return false
  if not (await coast_menu()) or not (await tap(H+"shops")):return false
  if not (await tap(C+"exit_trade")):return false
  if not (await coast_menu()) or not (await tap(H+"shops")):return false
@@ -80,7 +80,9 @@ func solo_tour():
   check(restored.talks[11][0]==g.sim.talks[11][0] and Extra.info(restored.s,picked).due>0,"preserve cues and schedule")
   if not (await tap("back")):return false
  if not (await tap(C+"exit_trade")):return false
- if not (await coast_menu()) or not (await tap(H+"town")):return false
+ if not check(g.venues.coast.active and g.page=="screen/coast","exit to same coast"):return false
+ g.enter(0)
+ if not (await tap("site_more")) or not (await tap("close")):return false
  if not (await tap("phone")) or not (await tap("learning")):return false
  if not (await tap(C+"chat")) or not (await tap(C+"switch")):return false
  await snap("residents")

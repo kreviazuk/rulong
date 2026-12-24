@@ -82,7 +82,7 @@ func stroll(g):
 # Use the registry as the source of availability. Other apps fit into a new
 # tab automatically, without adding controls to the street or shifting slots.
 const SECTIONS=[
- ["常用",["map","app/coast","learning","app/jobs","bag","settings"]],
+ ["常用",["map","learning","app/jobs","bag","settings"]],
  ["生活",["app/rent","app/shop","app/bank","guide","friends","app/messages"]],
  ["记录",["diary","book","seasons","app/calendar","app/stories","logbook"]],
  ["出行",["app/motors","camera","scenic","bicycle","leave"]]]

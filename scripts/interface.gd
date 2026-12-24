@@ -299,7 +299,7 @@ func draw_bag():
  txt(sim.lease_label() if sim.housed() else "旅舍前三晚免费，第 4 天起每晚 $24",311,313,16,TEAL,1)
  button(23,338,185,46,"吃面包  +15 体力","eat",GOLD)
  button(218,338,212,46,"喝饮料  ×%d  +12 体力"%s.coffee,"sip",MINT,"cup",16)
- button(440,338,160,46,"返回小镇","close",TEAL)
+ button(440,338,160,46,"返回","close",TEAL)
 func draw_settings():
  panel(716,418,"设置与玩法","compass")
  button(423,12,217,46,("界面   " if sim.has_child() else "任务提示   ")+("简洁" if s.compact else "完整"),"compact",MINT if s.compact else PAPER)

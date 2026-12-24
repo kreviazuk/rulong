@@ -33,6 +33,10 @@ var effect_start=-100.
 var pantry_return="explore"
 
 func enter(id):
+ # Direct visits from a conversation can bypass the walking controller.
+ if venues.coast!=null and (venues.coast.active or (room>=0 and room!=id)):
+  venues.coast.close(self)
+  venues.coast.at_door(id)
  var resume=auto_scene==id
  auto_scene=-1
  super.enter(id)

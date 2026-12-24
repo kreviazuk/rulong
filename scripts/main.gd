@@ -22,8 +22,9 @@ func _ready():
  get_tree().auto_accept_quit=false
  get_tree().quit_on_go_back=false
  # In-editor previews can run beside the regular Mac game without sharing saves.
- var slot="user://maple-coast-v1.json" if "--coast" in flags and not OS.has_feature("coast") else Life.PATH
- var coast=OS.has_feature("coast") or "--coast" in flags
+ var slot="user://maple-coast-v1.json" if OS.has_feature("editor") and not OS.has_feature("coast") else Life.PATH
+ # Only the isolated legacy test harness still needs the original street.
+ var coast=not testing or "--coast" in flags or OS.has_feature("coast")
  # Smoke tests inject either a temporary pair of slots or an in-memory game.
  if coast and not testing:slots=preload("res://scripts/features/life_slots.gd").new(slot)
  if slots!=null:sim=slots.open_life()
@@ -31,7 +32,7 @@ func _ready():
  s=sim.s
  desired_zoom=quiet.zoom(s)
  distance=desired_zoom
- Extensions.configure(venues,sim)
+ Extensions.configure(venues,sim,coast)
  view=get_viewport().get_visible_rect().size
  build_town()
  setup_ui()
@@ -42,10 +43,10 @@ func _ready():
   display(Recovery.PAGE)
  else:
   venues.people.sync(self)
-  if venues.coast!=null and slots!=null:venues.coast.open(self)
+  if venues.coast!=null:venues.coast.open(self)
   if sim.fallback:notice("已从备用存档恢复进度")
  if "--tour" in flags:showcase.call_deferred()
- if "--smoke" in flags:print("Maple Bay ready ",placements.size()," sites, ",sim.talks.size()," decks")
+ if "--smoke" in flags:print("Maple Bay ready ",Life.KEY.size()," sites, ",sim.talks.size()," decks")
 func _notification(what):
  if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
   if sim!=null:
@@ -62,14 +63,24 @@ func clear_inputs():
  pinch_id=-1
  finger_axis=Vector2.ZERO
 func display(next):
+ # Empty pages still allow free movement indoors. Outdoors always belongs
+ # to Coast, including generic close/save and callbacks from other features.
+ if next=="" and room<0 and venues.coast!=null:
+  if page==Recovery.PAGE:return
+  if not venues.coast.active:
+   venues.coast.open(self)
+   return
+  next=venues.coast.PAGE
  if next.begins_with("screen/") and venues.screen_for(next).is_empty():return
  if (page in PAGES or page.begins_with("screen/")) and next not in PAGES and not next.begins_with("screen/"):end_scene()
- if page=="" and next!="":auto_scene=-1
+ if page=="" and next!="" and next!="screen/coast":auto_scene=-1
  scene_target=-1
  if next=="share":prepare_share()
  if next in ["shelf","guide","stock","basket","till"]:load_products()
  clear_inputs()
  stop_walk()
+ if venues.coast!=null and next==venues.coast.PAGE and venues.coast.guide.enter_on_arrival:
+  auto_id=venues.coast.guide.destination
  scenic=false
  site_expanded=false
  hello_until=0.
@@ -111,11 +122,15 @@ func speak(value):
   return
  DisplayServer.tts_speak(value,voices[0],80,1,.9,0,true)
 func navigate(id):
+ if id<0 or id>=Life.KEY.size():return
  if auto_scene!=id:auto_scene=-1
  if room==id:
   display("site")
   return
  if room>=0:leave_room()
+ if venues.coast!=null:
+  venues.coast.navigate(self,id)
+  return
  display("")
  if nearest()==id and pos.distance_to(doorstep(id))<2.8:
   enter(id)
@@ -244,18 +259,14 @@ func activity(op,i):
    map_return="site"
    display("map")
   "bus":
-   if room!=14:return
+   if room!=14 or i<0 or i>=Life.KEY.size():return
    if i==14:notice("你已经在车站了");return
    if not sim.pay(3):notice("车费不足");return
    sim.advance(10)
    sim.event("I took the bus across town.")
    leave_room()
-   pos=doorstep(i)
-   s.home=[pos.x,pos.y]
-   hero.node.position=at(pos)
-   camera_move(1,true)
+   arrive_outside(i)
    sim.save()
-   display("")
    notice("公交已到站   ·   "+Life.ZH[i])
   "exhibit":
    if s.last_rest!=s.day:
@@ -264,8 +275,18 @@ func activity(op,i):
     s.last_rest=s.day
     sim.save()
    display("exhibit")
-  "status":notice("在户外点击自行车按钮切换骑行。" if sim.has_child() else "点时间切换骑行或步行。在原小镇选「出行」。")
+  "status":notice("在户外点击自行车按钮切换骑行。" if sim.has_child() else "在海岸大道点时间切换骑行或步行。")
   "resultback":display(feedback_target)
+func arrive_outside(id):
+ if venues.coast!=null:
+  venues.coast.at_door(id)
+ else:
+  pos=doorstep(id)
+  s.home=[pos.x,pos.y]
+  hero.node.position=at(pos)
+  camera_move(1,true)
+ display("")
+
 func toggle_scenic():
  if page=="phone":display("")
  if page!="" and (page!="site" or site_expanded):return

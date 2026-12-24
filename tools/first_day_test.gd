@@ -44,7 +44,7 @@ func tap(id):
  printerr("Available: ",g.hitboxes.map(func(b):return b[1]))
  return check(false,"missing "+id)
 func arrive(place):
- for n in 480:
+ for n in 2400:
   if g.room>=0 or g.auto_id<0:break
   g._process(.066)
  return check(g.page=="site" and g.room==place,"walk to "+str(place))
@@ -78,13 +78,9 @@ func play():
  if not (await tap(H+"first_day")):return false
  await snap("plan")
  await tap("back")
- if not (await tap(H+"menu")) or not (await tap(H+"town")):return false
- await frame()
- check(g.hitboxes.size()<=2,"clean town HUD")
- await snap("town")
- if not (await tap("phone")):return false
- await snap("town_menu")
- if not (await tap("first_day")) or not (await tap(D+"job")) or not arrive(0):return false
+ check(g.world.get_child_count()==0 and g.placements.is_empty() and g.residents.is_empty(),"no second street")
+ if not (await tap(H+"menu")) or not (await tap(H+"first_day")):return false
+ if not (await tap(D+"job")) or not arrive(0):return false
  await snap("cafe")
  if not (await tap("apply")):return false
  await snap("interview")
@@ -111,7 +107,7 @@ func play():
  check(g.s.bread==1 and g.s.cash==549 and g.sim.quest()[0]==3 and Life.LifePath.bought_food(g.s),"confirmed once")
  var disk=Life.new(true,slot,true)
  check(disk.source=="primary" and disk.is_solo() and disk.s.cash==549 and disk.s.shift==1 and disk.quest()[0]==3,"resume the afternoon")
- if not (await tap("back")) or not (await tap("leave")) or not (await tap("phone")) or not (await tap("first_day")):return false
+ if not (await tap("back")) or not (await tap("leave")) or not (await tap(H+"menu")) or not (await tap(H+"first_day")):return false
  await snap("afternoon")
  if not (await tap(D+"inn")) or not arrive(3):return false
  if not (await tap("sleep")) or not (await tap("restnight")):return false

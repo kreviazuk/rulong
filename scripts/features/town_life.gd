@@ -33,6 +33,9 @@ func sync(g):
  if last==stamp:return
  var first=last==""
  last=stamp
+ if g.venues.coast!=null:
+  if first:g.venues.emit_event(g,"household_changed",{"parent":family})
+  return
  # A new game may finish choosing a household after the street is built.
  var has_ruby=not g.visitors.is_empty() and g.visitors[0].id==16
  if has_ruby!=family:

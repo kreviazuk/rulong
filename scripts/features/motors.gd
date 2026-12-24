@@ -78,7 +78,7 @@ func observe(g,_place,event,_details):
  else:panel(g)
 func tick(g,_dt):
  if walking_to>=0 and g.auto_id!=walking_to:walking_to=-1
- if g.room>=0:return
+ if g.room>=0 or g.venues.coast!=null:return
  var car=active(g)
  if car==parked_model and (car=="" or parked_place==parked(g)):return
  if is_instance_valid(parked_node):
@@ -205,16 +205,12 @@ func finish(g,place,segments,number):
  var before=parked(g)
  var m=state(g)
  if g.room>=0:g.leave_room()
- g.display("")
- g.pos=g.doorstep(place)
- g.hero.node.position=g.at(g.pos)
- g.s.home=[g.pos.x,g.pos.y]
  if g.s.bike:g.s.ride_on=false
+ g.arrive_outside(place)
  m.parked=place
  m.journeys=int(m.get("journeys",0))+1
  g.sim.advance(mini(30,segments+1))
  g.sim.event("I drove to "+g.sim.spoken_place(place)+".")
- g.camera_move(1.,true)
  g.venues.emit_event(g,"parked",{"from":before,"to":place,"segments":segments,"model":m.active},place)
  g.sim.save()
  origin_page=""

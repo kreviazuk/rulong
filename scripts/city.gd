@@ -199,6 +199,7 @@ func setup_lighting():
  fx_light.light_energy=.95
 func lighting():
  var outside=room<0
+ if outside and venues.coast!=null:return
  var hour=sky.current_time(s)/60.
  var weather=sky.weather(s)
  var season=sky.current_season(s)
@@ -247,6 +248,20 @@ func build_town():
  add_child(inside)
  inside.visible=false
  setup_lighting()
+ if venues.coast==null:_build_legacy_street()
+ else:world.visible=false
+ hero=person(0,self)
+ hero.node.visible=venues.coast==null
+ mount=model("bicycle",hero.node)
+ for z in [-.46,.55]:wheels.append(model("wheel",mount,Vector3(0,.266,z)))
+ mount.visible=cycling()
+ hero.node.position=at(pos)
+ hero.aim=.14
+ hero.node.rotation.y=.14
+ lighting()
+ camera_move(1,true)
+
+func _build_legacy_street():
  model("lagoon",world)
  model("island",world)
  horizon.install(self)
@@ -306,15 +321,6 @@ func build_town():
  pos=Vector2(s.home[0],s.home[1])
  nav_setup()
  if blocked(pos):pos=Vector2(1.8,3.15)
- hero=person(0,self)
- mount=model("bicycle",hero.node)
- for z in [-.46,.55]:wheels.append(model("wheel",mount,Vector3(0,.266,z)))
- mount.visible=cycling()
- hero.node.position=at(pos)
- hero.aim=.14
- hero.node.rotation.y=.14
- lighting()
- camera_move(1,true)
 
 func nav_setup():
  grid.region=Rect2i(-56,-46,113,98)
@@ -362,6 +368,10 @@ func stop_walk():
 func doorstep(i):return placements[i]+Vector2(.05,3.88)
 func nearest():
  if room>=0:return room
+ if venues.coast!=null:
+  var coast=venues.coast
+  if not coast.active or not is_instance_valid(coast.stage):return -1
+  return 0 if coast.at_cafe() else coast.stage.district.entrance(coast.point)
  var result=-1
  var best=3.32
  for i in placements.size():
@@ -378,6 +388,7 @@ func start_room(id):
  room=id
  world.visible=false
  inside.visible=true
+ hero.node.visible=true
  scene_room=model(venues.model_name(id),inside)
  town_art.finish(scene_room,town_art.cafe if id==0 else town_art.room)
  town_art.tabletop(inside,id)
@@ -399,8 +410,9 @@ func leave_room():
  stop_walk()
  pos=doorway
  room=-1
- world.visible=true
+ world.visible=venues.coast==null
  inside.visible=false
+ hero.node.visible=venues.coast==null
  for n in inside.get_children():n.queue_free()
  clerk=null
  kid=null
@@ -412,6 +424,7 @@ func leave_room():
  camera_move(1,true)
  lighting()
 func camera_move(dt,snap=false):
+ if room<0 and venues.coast!=null:return
  if visit_camera and room>=0:
   cam.position=Vector3(.18,2.23,7.36)
   cam.look_at(Vector3(0,.79,1.63))

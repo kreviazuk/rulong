@@ -4,7 +4,7 @@ extends RefCounted
 const SKY=preload("res://scripts/features/canopy_sky.gdshader")
 const CLOUDS=preload("res://scripts/features/canopy_clouds.gdshader")
 const COAST=preload("res://scripts/features/canopy_coast.gdshader")
-var dome=MeshInstance3D.new()
+var dome:MeshInstance3D
 var air=ShaderMaterial.new()
 var clouds=ShaderMaterial.new()
 var shore=ShaderMaterial.new()
@@ -12,6 +12,7 @@ var ocean
 var wind_speed=.01
 
 func install(g):
+ dome=MeshInstance3D.new()
  air.shader=SKY
  clouds.shader=CLOUDS
  shore.shader=COAST

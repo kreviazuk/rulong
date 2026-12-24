@@ -194,7 +194,7 @@ func tour():
    for said in [card.say]+card.variants:check(t.matches(store,card,said),"accept "+said)
    for said in [card.other,card.other2]:check(not t.matches(store,card,said),"reject "+said)
  var old_pos=g.pos
- if not (await tap("quick:coast")):return false
+ if not check(g.venues.coast.active,"start at coast"):return false
  await snap("street")
  if not (await tap(H+"shops")):return false
  if not check(f.mode=="shops" and not g.s.extensions.has("errands_en"),"read old save without mutation"):return false
@@ -206,8 +206,6 @@ func tour():
  await snap("owned")
  await tap(C+"exit_trade")
  if not check(g.page=="screen/coast" and g.venues.coast.active and g.pos==old_pos,"coast same spot"):return false
- await tap(H+"town")
- g.display("phone")
  f.open(g)
  await tap(C+"shops")
  await tap(C+"exit_trade")

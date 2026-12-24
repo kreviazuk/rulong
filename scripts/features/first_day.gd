@@ -39,7 +39,6 @@ func command(g,op):
   back(g)
   return
  if op not in ["job","bakery","market","home","inn"]:return
- if origin=="screen/coast":g.venues.coast.close(g)
  var place=g.Life.KEY.find(op) if op!="job" else g.Life.KEY.find(g.sim.careers.jobs[g.sim.careers.current()].place)
  g.navigate(place)
 

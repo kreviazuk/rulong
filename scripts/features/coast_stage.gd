@@ -91,7 +91,7 @@ func model(key,pos,ry=0.,sz=1.,role=0,variant=0.):
   if absf(pos.z)<9. and pos.x>10. and key in ["tree_a","planter","verge"]:near=22.5
   if quality<2 and (key.begins_with("tower") or key=="coastal_bush"):near=0.
   if quality==0 and absf(pos.z)>6. and key in ["palm_a","palm_b","tree_a","planter","verge","suv","coupe"]:near=0.
-  if near>0. and (role==1 or pos.z> -85.-near):
+  if near>0. and (role==1 or pos.z>district.river.LIMIT-near):
    distant.append([item,mesh_for(key),item.mesh,near])
  else:item.mesh=mesh_for(key)
  item.name=key
@@ -102,7 +102,7 @@ func model(key,pos,ry=0.,sz=1.,role=0,variant=0.):
  if key in ["bench","hydrant","menu","flowers","mast","verge","tea","signal","bistro","accents","planter","tree_a","coastal_bush","bicycle","wheel"]:
   item.visibility_range_end=[29.,46.,66.][quality]
  elif key in ["palm_a","palm_b"]:item.visibility_range_end=[76.,102.,154.][quality]
- if key in ["tower_a","tower_b","tower_c","gulls","shore","jetty","steelwork","sailboat"] or pos.z< -110.:
+ if key in ["tower_a","tower_b","tower_c","gulls","shore","jetty","steelwork","sailboat"] or pos.z<district.river.LIMIT-26.:
   item.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  # Small props contribute little to the low-resolution reflection.
  if quality==1 and key not in ["palm_a","palm_b","tower_a","tower_b","tower_c","shop","hotel","suv","coupe","sailboat","jetty","shore","mast","signal"]:
@@ -120,7 +120,7 @@ func model(key,pos,ry=0.,sz=1.,role=0,variant=0.):
   var radius=.37
   if key in ["palm_a","palm_b","tree_a"]:radius=.59
   if key in ["bicycle","bench","bistro","tea"]:radius=.82
-  if pos.z> -90. and pos.z<20.:
+  if pos.z>district.river.LIMIT-3. and pos.z<20.:
    var point=Vector2(pos.x,pos.z)
    obstacles.append([point,radius*radius])
    if key in ["palm_a","palm_b","tree_a","mast","signal"]:
@@ -383,7 +383,8 @@ func avenue():
  floorplate(Vector3(10.25,.15,-45),Vector2(7.5,426),2)
  floorplate(Vector3(-8.15,.15,-45),Vector2(3.3,426),2)
  floorplate(Vector3(-32,-.84,-142),Vector2(1450,1570),1)
- slab(Vector3(82.,-.61,-43),Vector3(183.,1.18,424.),pigment("7d7466"),2,false)
+ # The remaining foundation is built around the open canal in river.ground().
+ slab(Vector3(2.25,-.61,-43),Vector3(23.5,1.18,424.),pigment("7d7466"),2,false)
  for sign in [-1.,1.]:
   slab(Vector3(6.515*sign,.064,-45),Vector3(.143,.15,425.),pigment("aea590"),2,false)
   if sign<0:
@@ -443,7 +444,8 @@ func shops():
 
 func seafront():
  drizzle()
- model("shore",Vector3.ZERO,0.,1.,2)
+ # Keep the old skyline hedge behind the houses on Lantern Lane.
+ model("shore",Vector3(0.,0.,-11.),0.,1.,2)
  model("steelwork",Vector3.ZERO,0.,1.,0)
  model("jetty",Vector3(-36.45,.138,-31.54),0.,1.,5)
  model("jetty",Vector3(-64.46,.138,-83.54),0.,1.,5)
@@ -550,7 +552,10 @@ func _camera(point,heading,blend):
  var high=smoothstep(.06,.82,pitch)
  var front=(1.-smoothstep(2.3,6.5,absf(center.y)))*smoothstep(6.3,8.2,center.x)*(1.-smoothstep(11.6,15.,center.x))*smoothstep(.56,.98,-sin(angle))*smoothstep(3.7,6.45,lens)
  var portal=smoothstep(3.5,6.6,lens) if center.x>18. and district.entrance(center)>0 else 0.
- var eye=Vector3(center.x,1.39+high*.31+(.15 if absf(center.x)>6.49 else 0.)+1.12*front+.52*portal,center.y-.94*front)
+ # Lift the gaze to the rooftop signs, easing back down when leaving.
+ var plaza=1.-smoothstep(.8,4.,center.distance_to(district.SIDE_STOPS[0]))
+ var sign_lift=maxf(district.river.shop_focus(center),.72*plaza*smoothstep(.5,.9,cos(angle)))*smoothstep(5.,8.8,lens)
+ var eye=Vector3(center.x,1.39+sign_lift*1.37+high*.31+(.15 if absf(center.x)>6.49 else 0.)+1.12*front+.52*portal,center.y-.94*front)
  focus=focus.lerp(eye,blend)
  var ray=Vector3(sin(angle)*cos(pitch),sin(pitch),cos(angle)*cos(pitch))
  var back=lens
@@ -589,6 +594,8 @@ func _camera(point,heading,blend):
  if reflection:
   mirror.position=cam.position*Vector3(1,-1,1)
   if center.x< -6.5 and sin(angle)>.3:mirror.position.y-=1.68
+  elif center.x>district.river.BANK_START:
+   mirror.position.y-=1.68*(1.-smoothstep(12.,17.,absf(center.y-district.river.MID)))
   mirror.rotation=Vector3(-cam.rotation.x,cam.rotation.y,-cam.rotation.z)
   mirror.fov=cam.fov
  if shower and rain:shower.position=cam.position-cam.basis.z*10.
@@ -609,6 +616,7 @@ func update(dt,point,heading,moving,snap=false):
    var desired=info[1] if instance.position.distance_squared_to(cam.position)<cutoff*cutoff else info[2]
    if instance.mesh!=desired:instance.mesh=desired
  family.tick(dt,point,heading,moving,cam.position)
+ district.river.stroll(self,point,dt)
  var feet=point if family.show_pair else Vector2(10000.,10000.)
  if feet!=last_feet:
   last_feet=feet

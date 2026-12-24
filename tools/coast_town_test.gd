@@ -324,8 +324,6 @@ func collection():
  g.s.day-=1
 
 func tour():
- var town_pos=g.pos
- if not (await tap("quick:coast")):return false
  if not check(f.mode=="walk" and f.active and f.town.paths.size()==3,"coast with three residents"):return false
  var starts=[]
  for path in f.town.paths:starts.append(path.pos)
@@ -346,8 +344,8 @@ func tour():
  if not (await tap(C+"light:0")):return false
  if not (await crossing()):return false
  g.back()
- if not check(g.page=="" and not f.active and g.pos==town_pos and not root.disable_3d,"return to town"):return false
- if not (await tap("quick:coast")):return false
+ if not check(g.page==f.PAGE and f.active and f.mode=="options","stay on coast"):return false
+ g.back()
  if not (await recall(true)):return false
  g.back()
  collection()

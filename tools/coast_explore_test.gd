@@ -136,7 +136,10 @@ func clear_path(a,b):
 
 func survey():
  var district=f.stage.district
- check(district.buildings.size()==70 and district.plots.size()==52,"70 buildings with 52 registered plots")
+ var r=district.river
+ var added=r.FRONTAGES[0].size()+r.FRONTAGES[1].size()+r.BACK.size()+r.EAST_END.size()+r.WEST_END.size()
+ check(district.buildings.size()-added==69 and district.plots.size()==50,"69 buildings including theatre and 50 registered plots")
+ check(added==37,"37 riverside buildings")
  var venues=[]
  for plot in district.plots:
   if plot.id<0:
