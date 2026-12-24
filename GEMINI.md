@@ -1,6 +1,6 @@
 # Maple Bay · 枫叶湾
 
-Read HANDOFF.md and ROADMAP.md first. Coast 0.21.3 街角咖啡馆 starts or resumes a single life automatically. Existing family files are archived in place. Never restore the mode picker or add permanent shortcut rows. Walking uses the clock menu, a subtle joystick and at most one contextual action. The next proposed milestone is 0.22.0 城市的秘密. New side stories, minigames, romance and later family stages are plans.
+Read HANDOFF.md and ROADMAP.md first. Coast 0.21.3 街角咖啡馆 starts or resumes a single life automatically. Existing family files are archived in place. Never restore the mode picker or add permanent shortcut rows. Walking uses the clock menu, a subtle joystick and at most one contextual action. The confirmed next milestone is 0.21.4 自由探索小镇, before 0.22.0 城市的秘密. Connect the coast to the shopping street, residential area, park, beach and station. Support storefront entry and return, walking, running, cycling and residents following daily routines. Start with a round trip from the café to an existing shop on foot without using the town switch. New side stories, minigames, romance and later family stages are plans.
 
 Reply in concise Chinese. Work in this existing Godot 4.5.1 project and preserve local edits. Read only the relevant parts of README.md, EXTENSIONS.md and source. Do not scan large generated files or read keys, credentials, real saves or unrelated projects.
 
