@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+<defs><linearGradient id="train_sky" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#49c5f2"/><stop offset="100%" stop-color="#ffebbc"/></linearGradient><linearGradient id="train_metal" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff096"/><stop offset="100%" stop-color="#ee8c32"/></linearGradient><linearGradient id="train_sun" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff799"/><stop offset="100%" stop-color="#ffae38"/></linearGradient><linearGradient id="train_red" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff7662"/><stop offset="100%" stop-color="#db294b"/></linearGradient><linearGradient id="train_honey" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffbd63"/><stop offset="100%" stop-color="#cb682f"/></linearGradient><linearGradient id="train_sea" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#49dbcc"/><stop offset="100%" stop-color="#348bd7"/></linearGradient><linearGradient id="train_lawn" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#d2ed68"/><stop offset="100%" stop-color="#51b457"/></linearGradient></defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+<circle cx="120" cy="120" r="100" fill="url(#train_sky)"/>
+<circle cx="69" cy="91" r="24" fill="url(#train_sun)"/>
+<g transform="translate(49 111) rotate(0) scale(0.95)">
+<path d="M-18 6 C-28 6 -27 -4 -18 -5 Q-17 -13 -7 -12 C0 -26 18 -17 16 -5 C28 -5 29 6 18 6Z" fill="#fffef2"/>
+</g>
+<path d="M23.52 130 Q120 98 216.48 130 A97 97 0 0 1 23.52 130Z" fill="#339e8b"/>
+<path d="M23.52 130 Q120 130 216.48 130 A97 97 0 0 1 23.52 130Z" fill="url(#train_sea)"/>
+<rect x="46" y="144" width="14" height="3" rx="1.5" fill="#fffef2"/>
+<rect x="92.5" y="144" width="19" height="3" rx="1.5" fill="#fffef2"/>
+<rect x="150.5" y="144" width="11" height="3" rx="1.5" fill="#fffef2"/>
+<rect x="172.5" y="144" width="9" height="3" rx="1.5" fill="#fffef2"/>
+<path d="M39.42 174 Q120 174 200.58 174 A97 97 0 0 1 39.42 174Z" fill="#8a5d48"/>
+<path d="M49.86 187 Q120 187 190.14 187 A97 97 0 0 1 49.86 187Z" fill="#52b66e"/>
+<path d="M38 166 H202" fill="none" stroke="#263663" stroke-width="9"/>
+<path d="M38 164 H202" fill="none" stroke="#fde7a7" stroke-width="3"/>
+<circle cx="153" cy="71" r="6" fill="#d4eaf9"/>
+<circle cx="153" cy="67" r="6" fill="#fffef2"/>
+<circle cx="144" cy="58" r="10" fill="#d4eaf9"/>
+<circle cx="144" cy="54" r="10" fill="#fffef2"/>
+<circle cx="124" cy="49" r="14" fill="#d4eaf9"/>
+<circle cx="124" cy="45" r="14" fill="#fffef2"/>
+<circle cx="98" cy="49" r="17" fill="#d4eaf9"/>
+<circle cx="98" cy="45" r="17" fill="#fffef2"/>
+<circle cx="79" cy="54" r="12" fill="#d4eaf9"/>
+<circle cx="79" cy="50" r="12" fill="#fffef2"/>
+<rect x="59" y="88" width="66" height="61" rx="4" fill="url(#train_red)" stroke="#593045" stroke-width="4.5"/>
+<rect x="70" y="93" width="37" height="32" rx="5" fill="#fff5cf" stroke="#593045" stroke-width="4"/>
+<rect x="76" y="99" width="25" height="21" rx="4" fill="#72daec"/>
+<path d="M80 114 L90 104 M90 116 L97 109" fill="none" stroke="#fffef2" stroke-width="3.4"/>
+<rect x="49" y="76" width="80" height="14" rx="6" fill="#273c69" stroke="#593045" stroke-width="4"/>
+<path d="M57 80 H120" fill="none" stroke="#5b94bf" stroke-width="3"/>
+<rect x="122" y="94" width="15" height="20" rx="7" fill="url(#train_sun)" stroke="#593045" stroke-width="3"/>
+<path d="M144 82 L148 113 H166 L170 82Z" fill="#284364" stroke="#593045" stroke-width="4"/>
+<rect x="138" y="76" width="38" height="14" rx="4" fill="url(#train_sun)" stroke="#593045" stroke-width="4"/>
+<rect x="111" y="107" width="72" height="39" rx="11" fill="#168f9f" stroke="#593045" stroke-width="4"/>
+<rect x="117" y="115" width="52" height="8" rx="3" fill="#52dace"/>
+<rect x="164" y="104" width="15" height="39" rx="5" fill="url(#train_sun)" stroke="#593045" stroke-width="4"/>
+<circle cx="183" cy="114" r="10" fill="#ffcb4e" stroke="#593045" stroke-width="3"/>
+<circle cx="186" cy="112" r="5" fill="#fffef2"/>
+<path d="M57 135 H179 L193 155 H57Z" fill="#ed5941" stroke="#593045" stroke-width="4"/>
+<circle cx="84" cy="146" r="22" fill="#263663" stroke="#593045" stroke-width="4"/>
+<circle cx="84" cy="146" r="14.3" fill="#ffcb4e" stroke="#593045" stroke-width="3"/>
+<circle cx="84" cy="146" r="6.6" fill="#e34244"/>
+<circle cx="132" cy="149" r="17" fill="#263663" stroke="#593045" stroke-width="4"/>
+<circle cx="132" cy="149" r="11.05" fill="#ffcb4e" stroke="#593045" stroke-width="3"/>
+<circle cx="132" cy="149" r="5.1" fill="#e34244"/>
+<circle cx="165" cy="149" r="17" fill="#263663" stroke="#593045" stroke-width="4"/>
+<circle cx="165" cy="149" r="11.05" fill="#ffcb4e" stroke="#593045" stroke-width="3"/>
+<circle cx="165" cy="149" r="5.1" fill="#e34244"/>
+<path d="M84 146 L132 149 L165 149" fill="none" stroke="#593045" stroke-width="8"/>
+<path d="M84 146 L132 149 L165 149" fill="none" stroke="#fff5cf" stroke-width="3.5"/>
+<g transform="translate(110 195) rotate(0) scale(0.8)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fff5cf"/>
+</g>
+<circle cx="117.28" cy="188.6" r="1.52" fill="#fffef2"/>
+<circle cx="147" cy="184.46" r="2.7" fill="#fffef2"/>
+<circle cx="150.37" cy="186.91" r="2.7" fill="#fffef2"/>
+<circle cx="149.08" cy="190.86" r="2.7" fill="#fffef2"/>
+<circle cx="144.92" cy="190.86" r="2.7" fill="#fffef2"/>
+<circle cx="143.63" cy="186.91" r="2.7" fill="#fffef2"/>
+<circle cx="147" cy="188" r="2.4" fill="#ffcb4e"/>
+<circle cx="120" cy="120" r="99" fill="none" stroke="#593045" stroke-width="17"/>
+<circle cx="120" cy="120" r="99" fill="none" stroke="url(#train_metal)" stroke-width="12"/>
+<circle cx="120" cy="120" r="97" fill="none" stroke="#fff5cf" stroke-width="5"/>
+<path d="M33 66 Q56 29 97 20 M110 18 L123 17" fill="none" stroke="#fffef2" stroke-width="3"/>
+<circle cx="94" cy="217" r="2.6" fill="#593045"/>
+<circle cx="94" cy="216" r="2.2" fill="#fff5cf"/>
+<circle cx="83" cy="213" r="2.6" fill="#593045"/>
+<circle cx="83" cy="212" r="2.2" fill="#fff5cf"/>
+<circle cx="146" cy="217" r="2.6" fill="#593045"/>
+<circle cx="146" cy="216" r="2.2" fill="#fff5cf"/>
+<circle cx="157" cy="213" r="2.6" fill="#593045"/>
+<circle cx="157" cy="212" r="2.2" fill="#fff5cf"/>
+<circle cx="120" cy="218" r="11.3" fill="url(#train_metal)" stroke="#593045" stroke-width="2.7"/>
+<g transform="translate(120 217) rotate(0) scale(0.76)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fffef2" stroke="#c5762c" stroke-width="1.2"/>
+</g>
+<g transform="translate(49 49) rotate(0) scale(1.4)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fff692" stroke="#924329" stroke-width="1.4"/>
+</g>
+<circle cx="46" cy="46" r="2.3" fill="#fffef2"/>
+<g transform="translate(195 180) rotate(0) scale(1)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fffef2" stroke="#b26630" stroke-width="1.6"/>
+</g>
+</g>
+</svg>

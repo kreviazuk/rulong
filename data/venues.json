@@ -1,0 +1,151 @@
+{
+  "cafe": {
+    "model": "room0",
+    "kind": "errand",
+    "actions": []
+  },
+  "home": {
+    "model": "room1",
+    "kind": "kitchen",
+    "actions": []
+  },
+  "market": {
+    "model": "room2",
+    "kind": "market",
+    "actions": [
+      [
+        "两份快捷食材  $12",
+        "buy:0"
+      ],
+      [
+        "买一条面包  $5",
+        "buy:1"
+      ]
+    ]
+  },
+  "inn": {
+    "model": "room3",
+    "kind": "errand",
+    "actions": [
+      [
+        "歇一会儿  +20",
+        "rest"
+      ]
+    ]
+  },
+  "bakery": {
+    "model": "room4",
+    "kind": "errand",
+    "actions": [
+      [
+        "买一条面包  $5",
+        "buy:1"
+      ],
+      [
+        "买三条面包  $12",
+        "buy:2"
+      ]
+    ]
+  },
+  "clinic": {
+    "model": "room5",
+    "kind": "errand",
+    "actions": [
+      [
+        "在休息区小憩  +25",
+        "rest"
+      ]
+    ]
+  },
+  "school": {
+    "model": "room6",
+    "kind": "errand",
+    "actions": [
+      [
+        "亲子接话  ·  50 组",
+        "family"
+      ],
+      [
+        "亲子轮流说  ·  家长先问",
+        "duo"
+      ],
+      [
+        "查看表达手册",
+        "book"
+      ]
+    ]
+  },
+  "garage": {
+    "model": "room7",
+    "kind": "errand",
+    "actions": []
+  },
+  "bank": {
+    "model": "room8",
+    "kind": "errand",
+    "actions": [
+      [
+        "存入 $50",
+        "deposit"
+      ],
+      [
+        "取出 $50",
+        "withdraw"
+      ]
+    ]
+  },
+  "library": {
+    "model": "room9",
+    "kind": "errand",
+    "actions": [
+      [
+        "翻阅学习记录",
+        "book"
+      ],
+      [
+        "复习易错句",
+        "mistakes"
+      ]
+    ]
+  },
+  "florist": {
+    "model": "room10",
+    "kind": "errand",
+    "actions": [
+      [
+        "买一束花  $8",
+        "buy:4"
+      ]
+    ]
+  },
+  "diner": {
+    "model": "room11",
+    "kind": "errand",
+    "actions": [
+      [
+        "吃套餐  +45 体力  $16",
+        "buy:5"
+      ]
+    ]
+  },
+  "post": {
+    "model": "room12",
+    "kind": "errand",
+    "actions": []
+  },
+  "museum": {
+    "model": "room13",
+    "kind": "errand",
+    "actions": []
+  },
+  "station": {
+    "model": "room14",
+    "kind": "errand",
+    "actions": [
+      [
+        "乘公交车  ·  $3",
+        "ride"
+      ]
+    ]
+  }
+}

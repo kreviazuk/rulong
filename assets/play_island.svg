@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+<defs><linearGradient id="island_sky" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#29b5e2"/><stop offset="100%" stop-color="#e6ffff"/></linearGradient><linearGradient id="island_metal" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff096"/><stop offset="100%" stop-color="#ee8c32"/></linearGradient><linearGradient id="island_sun" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff799"/><stop offset="100%" stop-color="#ffae38"/></linearGradient><linearGradient id="island_red" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff7662"/><stop offset="100%" stop-color="#db294b"/></linearGradient><linearGradient id="island_honey" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffbd63"/><stop offset="100%" stop-color="#cb682f"/></linearGradient><linearGradient id="island_sea" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#49dbcc"/><stop offset="100%" stop-color="#348bd7"/></linearGradient><linearGradient id="island_lawn" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#d2ed68"/><stop offset="100%" stop-color="#51b457"/></linearGradient></defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+<circle cx="120" cy="120" r="100" fill="url(#island_sky)"/>
+<circle cx="162" cy="83" r="27" fill="url(#island_sun)"/>
+<g transform="translate(174 98) rotate(0) scale(1.18)">
+<path d="M-18 6 C-28 6 -27 -4 -18 -5 Q-17 -13 -7 -12 C0 -26 18 -17 16 -5 C28 -5 29 6 18 6Z" fill="#fffef2"/>
+</g>
+<g transform="translate(73 102) rotate(0) scale(0.82)">
+<path d="M-18 6 C-28 6 -27 -4 -18 -5 Q-17 -13 -7 -12 C0 -26 18 -17 16 -5 C28 -5 29 6 18 6Z" fill="#fffef2"/>
+</g>
+<path d="M23.05 123 Q120 121 216.95 123 A97 97 0 0 1 23.05 123Z" fill="url(#island_sea)"/>
+<rect x="46" y="131" width="14" height="3" rx="1.5" fill="#fffef2"/>
+<rect x="92.5" y="131" width="19" height="3" rx="1.5" fill="#fffef2"/>
+<rect x="150.5" y="131" width="11" height="3" rx="1.5" fill="#fffef2"/>
+<rect x="172.5" y="131" width="9" height="3" rx="1.5" fill="#fffef2"/>
+<rect x="46" y="170" width="14" height="3" rx="1.5" fill="#b7fff1"/>
+<rect x="92.5" y="170" width="19" height="3" rx="1.5" fill="#b7fff1"/>
+<rect x="150.5" y="170" width="11" height="3" rx="1.5" fill="#b7fff1"/>
+<rect x="172.5" y="170" width="9" height="3" rx="1.5" fill="#b7fff1"/>
+<ellipse cx="118" cy="157" rx="79" ry="25" fill="#befcf1"/>
+<ellipse cx="118" cy="151" rx="77" ry="26" fill="#e99747"/>
+<ellipse cx="118" cy="146" rx="76" ry="24" fill="#ffdf7f"/>
+<ellipse cx="132" cy="154" rx="43" ry="9" fill="#d89048"/>
+<path d="M64 148 Q91 117 82 76 L96 74 Q113 119 81 151Z" fill="url(#island_honey)" stroke="#593045" stroke-width="4"/>
+<path d="M82 126 L93 129 M88 108 L97 110" fill="none" stroke="#ad562b" stroke-width="4"/>
+<g transform="translate(89 79) rotate(-145) scale(0.69)">
+<path d="M0 0 Q31 -36 62 10 Q46 2 40 3 L35 -4 L34 4 Q18 2 0 7Z" fill="#6cd26b" stroke="#225653" stroke-width="4"/>
+</g>
+<g transform="translate(89 79) rotate(-94) scale(0.82)">
+<path d="M0 0 Q31 -36 62 10 Q46 2 40 3 L35 -4 L34 4 Q18 2 0 7Z" fill="#8cdd60" stroke="#225653" stroke-width="4"/>
+</g>
+<g transform="translate(89 79) rotate(-32) scale(0.96)">
+<path d="M0 0 Q31 -36 62 10 Q46 2 40 3 L35 -4 L34 4 Q18 2 0 7Z" fill="#38c680" stroke="#225653" stroke-width="4"/>
+</g>
+<g transform="translate(89 79) rotate(11) scale(0.87)">
+<path d="M0 0 Q31 -36 62 10 Q46 2 40 3 L35 -4 L34 4 Q18 2 0 7Z" fill="#149b69" stroke="#225653" stroke-width="4"/>
+</g>
+<g transform="translate(89 79) rotate(-182) scale(0.94)">
+<path d="M0 0 Q31 -36 62 10 Q46 2 40 3 L35 -4 L34 4 Q18 2 0 7Z" fill="#10aa70" stroke="#225653" stroke-width="4"/>
+</g>
+<g transform="translate(89 79) rotate(-227) scale(0.77)">
+<path d="M0 0 Q31 -36 62 10 Q46 2 40 3 L35 -4 L34 4 Q18 2 0 7Z" fill="#48c860" stroke="#225653" stroke-width="4"/>
+</g>
+<circle cx="82" cy="88" r="8" fill="#b76332" stroke="#593045" stroke-width="3"/>
+<circle cx="96" cy="88" r="8" fill="#d28342" stroke="#593045" stroke-width="3"/>
+<g transform="translate(143 135) rotate(-6) scale(1)">
+<path d="M-40 -12 V-32 Q-40 -49 -24 -49 H24 Q40 -49 40 -32 V-12Z" fill="#cd5c31" stroke="#593045" stroke-width="4"/>
+<rect x="-36" y="-37" width="72" height="27" rx="7" fill="#713741" stroke="#593045" stroke-width="3"/>
+<rect x="-24" y="-49" width="10" height="13" rx="1" fill="#ffcb4e" stroke="#593045" stroke-width="2.7"/>
+<rect x="16" y="-49" width="10" height="13" rx="1" fill="#ffcb4e" stroke="#593045" stroke-width="2.7"/>
+<circle cx="-28" cy="-14" r="9" fill="url(#island_sun)" stroke="#ac5729" stroke-width="2"/>
+<g transform="translate(-28 -14) rotate(0) scale(0.4)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fffef2"/>
+</g>
+<circle cx="1" cy="-27" r="9" fill="url(#island_sun)" stroke="#ac5729" stroke-width="2"/>
+<g transform="translate(1 -27) rotate(0) scale(0.4)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fffef2"/>
+</g>
+<circle cx="20" cy="-23" r="9" fill="url(#island_sun)" stroke="#ac5729" stroke-width="2"/>
+<g transform="translate(20 -23) rotate(0) scale(0.4)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fffef2"/>
+</g>
+<circle cx="30" cy="-14" r="9" fill="url(#island_sun)" stroke="#ac5729" stroke-width="2"/>
+<g transform="translate(30 -14) rotate(0) scale(0.4)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fffef2"/>
+</g>
+<circle cx="-14" cy="-22" r="9" fill="url(#island_sun)" stroke="#ac5729" stroke-width="2"/>
+<g transform="translate(-14 -22) rotate(0) scale(0.4)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fffef2"/>
+</g>
+<circle cx="8" cy="-15" r="9" fill="url(#island_sun)" stroke="#ac5729" stroke-width="2"/>
+<g transform="translate(8 -15) rotate(0) scale(0.4)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fffef2"/>
+</g>
+<path d="M-41 -9 H41 L36 21 H-36Z" fill="#be5537" stroke="#593045" stroke-width="4"/>
+<rect x="-27" y="-12" width="10" height="33" rx="1" fill="#ffcb4e" stroke="#593045" stroke-width="3"/>
+<rect x="17" y="-12" width="10" height="33" rx="1" fill="#ffcb4e" stroke="#593045" stroke-width="3"/>
+<rect x="-43" y="-14" width="86" height="9" rx="3" fill="#ffcb4e" stroke="#593045" stroke-width="3.4"/>
+<rect x="-10" y="-10" width="20" height="20" rx="4" fill="#ffcf3d" stroke="#593045" stroke-width="3.3"/>
+<circle cx="0" cy="0" r="4" fill="#593045"/>
+</g>
+<g transform="translate(186 81) rotate(0) scale(1.1)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fff5cf"/>
+</g>
+<circle cx="196.01" cy="72.2" r="2.09" fill="#fffef2"/>
+<g transform="translate(75 181) rotate(0) scale(0.6)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fff5cf"/>
+</g>
+<circle cx="80.46" cy="176.2" r="1.14" fill="#fffef2"/>
+<g transform="translate(130 68) rotate(0) scale(0.7)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fff5cf"/>
+</g>
+<path d="M98 189 h23 M135 194 h15" fill="none" stroke="#fffef2" stroke-width="4"/>
+<circle cx="120" cy="120" r="99" fill="none" stroke="#593045" stroke-width="17"/>
+<circle cx="120" cy="120" r="99" fill="none" stroke="url(#island_metal)" stroke-width="12"/>
+<circle cx="120" cy="120" r="97" fill="none" stroke="#fff5cf" stroke-width="5"/>
+<path d="M33 66 Q56 29 97 20 M110 18 L123 17" fill="none" stroke="#fffef2" stroke-width="3"/>
+<circle cx="94" cy="217" r="2.6" fill="#593045"/>
+<circle cx="94" cy="216" r="2.2" fill="#fff5cf"/>
+<circle cx="83" cy="213" r="2.6" fill="#593045"/>
+<circle cx="83" cy="212" r="2.2" fill="#fff5cf"/>
+<circle cx="146" cy="217" r="2.6" fill="#593045"/>
+<circle cx="146" cy="216" r="2.2" fill="#fff5cf"/>
+<circle cx="157" cy="213" r="2.6" fill="#593045"/>
+<circle cx="157" cy="212" r="2.2" fill="#fff5cf"/>
+<circle cx="120" cy="218" r="11.3" fill="url(#island_metal)" stroke="#593045" stroke-width="2.7"/>
+<g transform="translate(120 217) rotate(0) scale(0.76)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fffef2" stroke="#c5762c" stroke-width="1.2"/>
+</g>
+<g transform="translate(49 49) rotate(0) scale(1.4)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fff692" stroke="#924329" stroke-width="1.4"/>
+</g>
+<circle cx="46" cy="46" r="2.3" fill="#fffef2"/>
+<g transform="translate(195 180) rotate(0) scale(1)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fffef2" stroke="#b26630" stroke-width="1.6"/>
+</g>
+</g>
+</svg>

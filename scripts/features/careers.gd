@@ -1,0 +1,160 @@
+extends RefCounted
+
+# An activity owns its live shift, the board owns admission and a single-use receipt.
+const SHIFTS={
+ "cashier":preload("res://scripts/features/cashier.gd"),
+ "hotel":preload("res://scripts/features/hotel.gd"),
+ "taxi":preload("res://scripts/features/taxi.gd"),
+ "developer":preload("res://scripts/features/developer.gd")
+}
+const PAGE="screen/jobs"
+const CMD=PAGE+"/"
+var jobs
+var workers={}
+var selected=""
+var return_to=""
+var walking_to=-1
+var contract=0
+var running=""
+var receipt={}
+var offset=0
+
+func _init(catalog):jobs=catalog
+func register(v):
+ for key in jobs:
+  var job=jobs[key]
+  v.add_action(job.place,"jobs","职业  ·  "+job.title,open_at.bind(key))
+  if SHIFTS.has(key):
+   workers[key]=SHIFTS[key].new()
+   v.install(workers[key])
+ v.add_screen("jobs",draw,close,command)
+ v.add_app("jobs","职业中心","briefcase",show)
+ v.add_screen("payslip",draw_slip,show_again,slip_command)
+ v.occurred.connect(observe)
+
+func open_at(g,key):
+ selected=key
+ offset=jobs.keys().find(key)/5*5
+ return_to="site"
+ g.display(PAGE)
+func show(g):
+ if not jobs.has(selected):selected=g.sim.careers.current()
+ return_to=g.page
+ g.display(PAGE)
+func show_again(g):
+ g.display(PAGE)
+func close(g):
+ g.display(return_to)
+func observe(g,_place,event,_details):
+ if event=="entered" and walking_to>=0:
+  if g.room==walking_to:open_at(g,selected)
+  walking_to=-1
+func tick(g,_dt):
+ if walking_to>=0 and g.auto_id!=walking_to:walking_to=-1
+ if running!="" and g.page!="screen/shift."+running:running=""
+
+func command(g,op):
+ var c=g.sim.careers
+ if op.begins_with("role:"):
+  var key=op.trim_prefix("role:")
+  if jobs.has(key):selected=key
+  return
+ var job=jobs[selected]
+ var place=g.Life.KEY.find(job.place)
+ match op:
+  "listen":g.speak(job.en+". "+g.Life.EN[place]+".")
+  "more":
+   offset=(offset+5) if offset+5<jobs.size() else 0
+   selected=jobs.keys()[offset]
+  "practice":
+   if c.hired(selected):g.begin_exchange("hire",place,0,PAGE,-1,false,selected)
+  "go":
+   if g.room!=place:
+    walking_to=place
+    g.navigate(place)
+   elif not c.hired(selected):
+    if g.sim.late():g.notice("有点晚了，睡醒再来面试吧")
+    else:g.begin_exchange("hire",place,0,PAGE,-1,false,selected)
+   elif c.blocked()!="":g.notice(c.blocked())
+   elif selected=="barista":g.begin_shift()
+   elif workers.has(selected):
+    contract+=1
+    running=selected
+    workers[selected].start(g,c.level(selected),finish.bind(selected,contract))
+func finish(g,correct,total,key,number):
+ if number!=contract or running!=key or g.room!=g.Life.KEY.find(jobs[key].place):return
+ running=""
+ receipt=g.settle_shift(key,correct,total)
+ if receipt.is_empty():
+  g.display(PAGE)
+  g.notice("本班未能结算，请检查排班和体力")
+  return
+ g.display("screen/payslip")
+
+func draw(g):
+ var c=g.sim.careers
+ var job=jobs[selected]
+ var index=g.Life.KEY.find(job.place)
+ var r=c.record(selected)
+ var tier=c.level(selected)
+ var ready=c.hired(selected)
+ g.panel(844,466,"职业中心","briefcase")
+ g.txt(g.sim.day_label()+"    "+g.sim.time_label()+"     ·     今日班次 "+str(g.s.shift)+" / 2",757,34,17,g.TEAL,2,397)
+ for j in mini(5,jobs.size()-offset):
+  var k=jobs.keys()[offset+j]
+  var y=72+j*72
+  var active=k==selected
+  g.button(20,y,264,63,"",CMD+"role:"+k,g.TEAL if active else g.PAPER)
+  g.pic(jobs[k].icon,51,y+31,38)
+  g.txt(jobs[k].title,81,y+20,18,g.WHITE if active else g.INK)
+  g.txt(jobs[k].en,81,y+44,14,g.CREAM if active else g.SLATE,0,129)
+  g.txt("在职" if c.hired(k) else "招聘",269,y+31,15,g.GOLD if active else g.TEAL,2)
+ if jobs.size()>5:
+  g.button(24,425,256,32,"更多职位",CMD+"more",g.MINT,"",14)
+ else:g.txt("可兼任多份工作，职级各自保留",152,443,15,g.SLATE,1,261)
+ g.card(g.rect(302,72,521,280),g.PAPER,18,2)
+ g.txt(g.Life.ZH[index]+"   ·   "+g.Life.PEOPLE[index+1],324,103,23,g.INK,0,404)
+ g.txt(g.Life.EN[index],325,135,17,g.TEAL)
+ g.button(751,90,53,51,"",CMD+"listen",g.MINT,"sound")
+ g.txt(job.task,325,171,17,g.INK,0,478)
+ g.card(g.rect(319,198,486,53),g.NAVY,13,0)
+ g.txt("$"+str(c.base(selected))+" 起",337,224,21,g.GOLD)
+ g.txt("3 小时   ·   体力 18   ·   全对 +$9",786,224,17,g.CREAM,2,310)
+ for j in c.LEVELS.size():
+  var x=382+j*120
+  var done=ready and j<=tier
+  if j>0:g.card(g.rect(x-120,275,120,5),g.TEAL if done else g.PALE,2,0)
+  g.ui.draw_circle(g.origin+Vector2(x,277),10,g.TEAL if done else g.PALE,true,-1,true)
+  if done:g.ui.draw_circle(g.origin+Vector2(x,277),5,g.GOLD,true,-1,true)
+  g.txt(job.ranks[j],x,304,16,g.TEAL if done else g.SLATE,1,115)
+  g.txt(str(c.LEVELS[j])+" 分",x,330,14,g.SLATE,1,108)
+ var action="开始上班" if ready else "参加英语面试"
+ if g.room!=index:action="前往"+g.Life.ZH[index]
+ if ready:
+  g.button(303,391,172,55,"重练面试",CMD+"practice",g.PAPER)
+  g.button(485,391,337,55,action,CMD+"go",g.GOLD,"compass")
+  g.txt("已上 "+str(int(r.shifts))+" 班   ·   "+str(int(r.points))+" 分   ·   每班 1 分，全对得 2 分",560,371,15,g.TEAL,1,515)
+ else:
+  g.txt("先到工作地点，通过英语面试即可入职",560,380,15,g.SLATE,1)
+  g.button(303,399,519,50,action,CMD+"go",g.GOLD,"compass")
+
+func draw_slip(g):
+ var c=g.sim.careers
+ var key=receipt.job
+ var j=jobs[key]
+ var r=c.record(key)
+ g.panel(654,407,j.title+"   ·   下班啦",j.icon)
+ g.card(g.rect(22,72,610,135),g.NAVY,17,2)
+ g.txt("+$"+str(receipt.wage),56,119,40,g.GOLD)
+ g.txt("底薪 $"+str(receipt.wage-receipt.bonus)+"  +  奖金 $"+str(receipt.bonus),56,173,18,g.WHITE)
+ g.txt("首次答对 "+str(receipt.correct)+" / "+str(receipt.total),593,115,23,g.CREAM,2)
+ g.txt("钱包 $"+str(g.s.cash)+"   ·   "+g.sim.time_label(),593,172,17,g.WHITE,2)
+ var up="恭喜晋升为"+c.promoted(key)+"！下次底薪 $"+str(c.base(key)) if receipt.promoted else c.promoted(key)+"   ·   累计 "+str(r.points)+" 分   ·   上班 "+str(r.shifts)+" 次"
+ g.txt(up,327,239,22,g.TEAL,1,584)
+ g.txt(j.diary,307,289,18,g.INK,1,495)
+ g.button(563,268,52,44,"","screen/payslip/listen",g.MINT,"sound")
+ g.button(24,332,283,53,"职业中心","back",g.PAPER)
+ g.button(319,332,311,53,"继续逛逛","screen/payslip/site",g.GOLD,"house")
+func slip_command(g,op):
+ if op=="listen":g.speak(jobs[receipt.job].diary)
+ elif op=="site":g.display("site")

@@ -1,0 +1,424 @@
+# 《枫叶湾》场景扩展约定 · 0.20
+
+开发新版本先读[新会话交接](HANDOFF.md)和[版本路线图](ROADMAP.md)。下文记录截至 0.20.0「英语改变世界」已实现的接口。0.21 的人生模式仍处于规划阶段。
+
+给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
+
+## 英语改变世界 · 0.20.0
+
+- `coast.gd` 与 `learning.gd` 共用 `trade.gd`。海岸的「逛街」在原画面上打开 `shops`，选店后释放海岸视口，通过 `enter` 进入实际房间。亲子挑战沿用学习页的输入框、离线语音、取消和返回流程。练习和「到店试试」不能自动提交或付款。只有明确确认才能调用结账。
+- `trade_guards.gd` 和 `trade_parser.gd` 从玩家文字区分闲聊、取消、菜单、价格、购买和澄清。`conversation.gd` 只处理已支持的意图。模型回复不能作为命令，也不能改变报价。`trade_english.gd` 仅用于练习和已完成交易的学习归类。
+- `trade_follow.gd` 只在同一位店员刚报完价或玩家选择修改订单后解析追问，沿用未更改的数量和饮品属性。`examples` 生成当前可用短句。引用仅在对话内存中保留，不写存档。`checkout.revise` 先撤销待确认的订单，再把原请求副本交给输入框。新请求必须重新走报价和确认流程。
+- 六个房间沿用原编号 0、2、4、7、10、11。`trade_catalog.gd` 集中管理商品、数量、规格和价格。`trade_checkout.gd` 维护本次会话的待确认订单，每次结账重新报价并核实房间、店主、钱包和单车所有权。消费成功先清空订单，再发出 `english_purchase`，字段为 item、qty、paid、day。上层完成记忆与学习记录后保存。新增商店时同步检查原商店价格、背包效果、`trade_art.gd` 和 `trade_directory.gd` 的卡片布局。
+- `trade_phrases.gd` 按场所组织心愿。每条保留永久 id、Ruby 中英文提示、标准购买句和译文、两个不同的干扰句、两个等义变体。标准与变体必须得到相同的实际报价。记录标准表达使用 `shop-心愿id`，不保存玩家原始录音作为练习内容。
+- `trade_coach.gd` 读取 `extensions.errands_en[心愿id]`。level、due、last、lapses、weak、seen 分别记录复习等级、到期日、上次练习日、失误次数、是否待重练和是否独立答对。缺字段按新题处理。旧题库仍由 `learning_book.gd` 按原字段筛选到期项，`trade_priority.gd` 只负责排序。不得重排已发布的数字表达 ID。
+- 运行 `./build.sh --coast`。单独复测可用 `godot --headless --audio-driver Dummy -s tools/trade_test.gd -- --smoke --coast`。去掉 `--headless`，在 `--` 前加 `--disable-render-loop --fixed-fps 30 --resolution 1560x720`，末尾加 `--visual` 导出画面。另有 trade_parser、trade_follow、trade_phrases、trade_coach、trade_checkout、trade_english、trade_priority 七个独立测试脚本，名称均以 `_test.gd` 结尾。
+
+## 会生活的小镇 · 0.19.0
+
+- 海岸入口仍由 `coast.gd` 管理。`coast_town.gd` 在街道重建时通过 `attach` 重建居民节点，离开时通过 `detach` 释放引用。路线只在内存中运行。活动范围、时段和雨天停靠点由 `coast_route.gd` 定义。运行 `python3 -B tools/coast_study/make_residents.py` 后重新导入模型，沿用 12 骨架，右手持物，左手挥动。
+- `coast_stories.gd` 的 PEOPLE 与 EVENTS 按居民分组，每人四条，顺序为 any、morning、evening、rain。保留既有居民索引和故事 id。新增分组需同步提供模型、路线、`coast_badges.gd` 图标和 `coast_album.gd` 卡片布局。光线预览影响事件池，实际游戏时钟控制居民作息。选取和去重独立在 `coast_events.gd`。
+- `extensions.streetlife[故事id]` 保存首次完成的游戏日，旧档缺键视作未完成。首次完成调用 `learning.earn`，表达键为 `coast-故事id`。已学过的句子也会保存故事进度，不重复发奖。首次答对发出 `coast_encounter`，载荷包含 id、resident、day、total。复习、答错、取消、路过均不发送。
+- `coast_junction.gd` 控制车行绿灯、黄灯、全红清空、行人放行和清场。`coast_traffic.gd` 以不超过 0.05 秒的步长更新车辆，`coast_signals.gd` 同步两侧灯面。自动过街需要行人绿灯余量充足且没有车辆占用。调整路宽或步速时也要重新核算过街时间。站位与接话按钮在 `coast_town_ui.gd`。
+- `godot --headless --audio-driver Dummy -s tools/coast_town_test.gd -- --smoke --coast` 验证路线、事件池、触控、存档、复习和双向过街。实景验证时去掉 `--headless`，在 `--` 前加 `--disable-render-loop --fixed-fps 30`，在末尾加 `--visual`。打包用 `./build.sh --coast`。
+- `godot --headless --audio-driver Dummy -s tools/coast_traffic_stress.gd -- --smoke --coast` 可单独跑 36 组交通长测。它使用占位网格，检测车身间距、过街保护、灯面参数、绿灯恢复和车辆行程。
+- `tools/coast_route_test.gd` 在 72 组天气、时间、街坊和站位组合下，检查居民能否绕过站在停靠点的亲子并继续活动。该项已加入海岸打包流程。
+
+## 温馨的家 · 0.18.0
+
+- 入口在 `coast.gd` 的 `home` 命令。进入时释放街道视口，保留在海岸的落脚点、相机和时段。出门后重建街道，家中坐标和预览光线只在室内有效。复用 `coast` 导出特性与独立包名，正式包沿用原有场景。
+- 交互状态在 `scripts/features/coast_home.gd`。新增活动时在 `coast_home_book.gd` 的 ACTS 末尾追加稳定 id 和两套以上问答，沿用问句、中文、正确回答、中文、两个干扰项的顺序。同步补全 SPOTS 中的目标、两人站位、动作指令，`coast_home_stage.gd` 的 LAYERS 模型对，`coast_home_tokens.gd` 的图标和列表布局。修改家具位置时更新 `coast_home_nav.gd` 的碰撞区。
+- `extensions.hearth[活动id]` 只记最后完成的游戏日，缺失即未做。每个表达按 `hearth-活动id-轮次` 交给 `learning.earn` 去重并保存。不得重排旧轮次或改用新 id 重发奖励。答错、只答对、拖错和取消都不发奖励。首次完成当日活动后会发送 `home_activity` 事件，地点 home，数据包含 id、day 和 total。
+- 运行 `python3 -B tools/coast_study/make_home.py` 重建室内和居家版 Alex，再用 Godot 4.5.1 导入。三个区域分别由同目录的 `home_kitchen.py`、`home_lounge.py` 和 `home_bedroom.py` 生成。公共骨架和室内自由手臂的动画在 `coast_motion.gd`，室内材质在 `assets/coast/hearth.gdshader`。
+- `godot --headless --audio-driver Dummy -s tools/coast_home_test.gd -- --smoke --coast` 运行模拟触控、寻路、旧档、三日轮换和复习回归。去掉 `--headless`，添加 `--disable-render-loop --fixed-fps 30 --resolution 1440x720` 和用户参数 `--visual` 即可输出游戏截图至 `output/coast_018/game/`。打包用 `./build.sh --coast`。
+- `godot --headless --audio-driver Dummy -s tools/coast_traffic_stress.gd -- --smoke --coast` 可单独跑 36 组交通长测。它使用占位网格，检测车身间距、过街保护、灯面参数、绿灯恢复和车辆行程。
+- `tools/coast_route_test.gd` 在 72 组天气、时间、街坊和站位组合下，检查居民能否绕过站在停靠点的亲子并继续活动。该项已加入海岸打包流程。
+
+## 海岸大道 · 0.17.1 测试分支
+
+- `scripts/extensions.gd` 在导出特性 `coast` 或用户参数 `--coast` 存在时加载 `scripts/features/coast.gd`，通过场景注册表接管独立页面、输入和更新。普通包不包含该模块和海岸资源。游戏本体仍能通过 `./build.sh` 构建 0.16.1。
+- `coast_stage.gd` 持有自己的 SubViewport 和 World3D。离开后释放视口并恢复主世界渲染。海岸点位不写入 `s.home`。画质偏好独立保存到 `user://coast-preview.cfg`，Mac 试玩使用 `user://maple-coast-v1.json`，安卓通过包名隔离原存档。新增街区可复用 `door_exit` 事件识别玩家主动出门，自动导航仍由原地图处理。
+- `coast.gd` 的 `STOPS` 保存地点名、Alex 的 XZ 坐标、人物朝向、镜头方位和亲子题号。新增站点也要安排 `coast_ui.gd` 的按钮空间、检查两人的落脚点。亲子题沿用第 15 组对话、`sim.mastered`、`sim.mistake` 和 `reply` 事件。咖啡馆交易必须进入房间 0。其他商店按 0.20.0 的规则核实房间并二次确认。
+- 新模型放在 `assets/coast/mesh/`。通过 `coast_stage.gd` 中的 `model` 放置道具。在 `REDUCED` 配置切换距离时同步提供 `far_` 前缀网格。视口三档宽度为 896、1280、1920，后两档使用镜像相机。步行动画、牵手和避让在 `coast_motion.gd`，车流及避让在 `coast_traffic.gd`。桌面用 Forward+ 启动时，极致档额外启用间接光、环境光遮蔽、反射探针和辉光。安卓默认兼容渲染器。
+- 在项目根目录执行 `python3 -B tools/coast_study/make_actors.py` 可重建 `assets/coast/actors/` 的四个 GLB，然后用 Godot 重新导入。头型与表情、发型、服装和手部分别在 `faces.py`、`hairstyles.py`、`wardrobe.py`、`hands.py` 中生成。替换模型时沿用 `coast_motion.gd` 的 12 个骨名和握点，每个角色使用一张蒙皮网格和一个材质。UV.x 编码材质类别，UV.y 编码眼睑或发梢的位移权重，编码和解码分别见 `make_actors.py`、`assets/coast/actors.gdshader`。
+- `tools/coast_study/portraits.gd` 从运行中的海岸场景截取八个检查机位。预先创建目标目录，按 `-- --smoke 输出目录绝对路径 --coast` 传参，桌面运行使用 `--resolution 1280x720 --fixed-fps 30 --disable-render-loop`。将两组图分别写入 `output/coast_cast/before`、`output/coast_cast/after`，执行 `python3 -B tools/coast_study/compare.py --actors` 生成对比页和带原图的离线包。
+- 运行时只需要已导入的 `assets/coast` 和共享模型。美术源文件与[贴图许可说明](tools/coast_study/README.md)在 `tools/coast_study`。重制时运行 `godot --headless -s tools/coast_study/pack.gd`，按需运行同目录下的 `make_actors.py`、`distant.py`、`distant_plants.py`、`distant_vehicles.py`，随后运行 `godot --headless --import`。
+- 从项目根目录运行 `./build.sh --coast` 构建并校验测试包，`./build.sh --verify-coast` 只复验。快速回归用 `godot --headless --audio-driver Dummy -s tools/coast_test.gd -- --smoke --coast`。截图用 `godot --no-focus --audio-driver Dummy --disable-render-loop --fixed-fps 30 --resolution 1440x720 -s tools/coast_test.gd -- --smoke --coast --visual`。测桌面帧率用 `godot --no-focus --audio-driver Dummy --resolution 1280x640 -s tools/coast_bench.gd -- --smoke --coast`，不要固定帧率。
+
+## 小镇镜头与天空 · 0.16.1
+
+- `city.gd` 的 `camera_move` 使用 `orbit`、`desired_pitch`、`desired_zoom`。俯仰角使用弧度，正数朝下。进入临时街景预览时保存并还原这三项，室内独立取景。镜头和天空不写存档。
+- `scripts/features/horizon.gd` 的 `install` 创建天空、云层和远岛，`follow` 每帧跟随镜头，`apply` 读取现有气候参数并更新天空与海面材质。改美术布局后运行 `python3 -B art/horizon.py`，再用 Godot 导入 `clouds.glb` 和 `hills.glb`。海岸和岛屿固定在世界坐标里。
+- 新的户外前景道具可以调用 `track_foreground(node, Vector3(半宽, 高度, 半深))`，以底部中心为原点，节点为 `world` 的直接子节点。该接口在近景时控制可见性，节点离树时自动注销，不影响碰撞和交互。
+- 运行 `godot --headless --audio-driver Dummy -s tools/horizon_test.gd -- --smoke` 验证触控、遮挡和视角恢复。运行 `godot --no-focus --audio-driver Dummy --disable-render-loop --fixed-fps 30 --resolution 1170x540 -s tools/horizon_gallery.gd -- --smoke` 在 `output/horizon_*.png` 查看各时段和镜头限位，两个脚本均使用内存存档。
+
+## 英语足迹、旅行和资产
+
+沿用原来的场所菜单和手机分页。街景只保留原有操作按钮，学习入口放在游戏手机和表达手册里。新场所通过 `venue_actions.gd` 接入，`scripts/features/learning.gd` 负责注册场所动作和返回路径，`learning_ui.gd` 绘制学习页面。从旅行进入当地练习时保留目的地，退出练习后先回现场。
+
+| 模块 | 内容和状态 | 可监听的事件 |
+| --- | --- | --- |
+| `learning_book.gd` | `data/expressions.json` 的 25 个场景与 `extensions.learning` | 通过 `learning.earn` 记录额外表达，沿用去重和奖励检查 |
+| `estate.gd`、`estate_book.gd` | `extensions.estate` 保存地契、布置、菜地、宠物、餐厅和寻宝进度 | `estate_unlocked` 携带 `deed, count`，`estate_served` 携带 `dish, cash, served` |
+| `journey.gd`、`journey_stage.gd` | `data/journeys.json` 与 `extensions.journey.log`，每条印章存首次完成日和独立完成标志 | `journey_completed` 携带 `region, task, id, clean` |
+| `wardrobe.gd`、`wardrobe_style.gd` | `extensions.wardrobe.style` 只在确认穿着时写入，`soundscape.gd` 读取 `s.soundscape` | 更改场景后按保存的外观重建人物 |
+
+保留旧版 `s.book` 的编号。新题在 `known` 下用字符串编号 0 至 4999 存第一次掌握的游戏日。规则为「地点索引 × 200 + 题目索引」。发布后保持地点、题目顺序和每地容量不变。扩充新内容时先准备新编号或迁移逻辑。修改 `tools/make_expressions.py` 后重新生成，再运行 `python3 -B tools/check_expressions.py` 对照旧问答去重。
+
+自定义表达、Ruby 和旅行的额外奖励用 `bonus` 保存英文、中文和游戏日。学习状态还包括 `custom`、`reviews`、`saved`、`people`、`bookdays`。在 `Life.valid` 和对应模块内校验新增字段，允许旧存档缺少新字段。地契只能向上提升，避免因为内容更新导致已领资产消失。
+
+`conversation.gd` 处理角色记忆、意图和订单。模型只能输出对话文本。新增交互时在游戏逻辑中复核场所、价格、库存并让玩家确认。不要把模型生成的文字作为指令执行。`maple_voice.gd` 在 Android 调用 `MapleVoice`，在 Mac 使用包内的 `maplechat` 和 `voice/maplelisten`。退出、切换角色和中断录音时要取消未完成请求。
+
+### 构建和复测
+
+- `./build.sh` 使用 JDK 17、SDK 36、构建工具 35.0.0、NDK 28.2.13676358 和 CMake 3.22.1。[Godot Android 宿主](https://docs.godotengine.org/en/4.5/tutorials/platform/android/android_library.html) 和语音插件在 `native/`。首次构建由 `native/fetch.py` 下载固定版本并校验摘要。缓存位于 `.tools/voice/`。`native/package.py` 把游戏资源和模型放进宿主，按 16 KiB 对齐并沿用本地调试签名。
+- `./build.sh --verify-apk` 复查现有成品的签名、资源、权限、模型和包内数据，成功后写入 APK 同目录的 SHA-256 文件。保留缓存中的原始 Vosk 模型供逐文件比对。正式版覆盖升级只用 `dist/MapleBay-0.16.1.apk`。
+- `./mac.sh` 调用 `native/macvoice.sh` 和 `native/compile.sh mac` 生成助手，导出并签名，再用隔离存档启动。对话推理程序使用构建机器的处理器架构。
+- 基础测试在 `tools/learning_book_test.gd`、`learning_test.gd`、`estate_test.gd`、`journey_test.gd`、`wardrobe_test.gd`。在本机准备好模型后运行 `godot --headless --audio-driver Dummy -s tools/learning_test.gd -- --smoke --all --model` 可以覆盖键盘对话、一次真实推理、确认购买、自定义练习和奖励解锁。音频样本测试无法覆盖现场噪声和系统权限交互。
+- 可用旧存档副本运行 `godot --headless -s tools/upgrade_learning_test.gd -- --smoke /旧版备份目录/maple-bay-v1.json`。测试对原文件只读，使用隔离槽位学习 5000 条表达，逐档重载，并检查主存档损坏后的恢复。
+
+## Ruby 的成长之路
+
+`scripts/features/growing.gd` 注册 `screen/growing`、公寓和旅舍菜单。日常入口走 `screen/ruby/grow`。界面在 `growing_ui.gd`，逻辑在 `growth_book.gd`，加载时由 `Life.valid` 调用 `GrowthBook.valid`。新玩法可监听下面两个事件，不需要改动现有街景界面。
+
+| 事件 | 数据 | 何时发送 |
+| --- | --- | --- |
+| `birthday_celebrated` | `age, wish, tag` | 点完三支蜡烛并吹灭，记入成长册后 |
+| `growth_story_completed` | `age, story, tag, clean` | 第一次拼好整句并点「告诉 Ruby」后 |
+
+- `data/growing_up.json` 以年龄字符串为键。每章有标题 `title`、开场 `opening`、两种 `wishes` 和同下标、同兴趣的两个 `episodes`。选项和故事下标都从 0 开始。存档键如 `4-0`，已发布的年龄、下标和含义必须保持稳定。
+- 心愿包括 `en, zh, tag, reply, diary`。故事包括 `title, tag, ask, say, meaning, reply, tomorrow, diary`。双语台词用英文、中文组成的数组，日记用爸爸口吻的英文整句。按年龄，4 至 6 岁用 3 块、7 至 9 岁用 4 块、10 至 12 岁用 5 或 6 块英文短语，空格拼接后是一句完整的回应。
+- 两种记录都可加 `memory`。其中 `requires` 必须指向更小年龄的已有故事，`reply` 是完成该故事后启用的双语回应。生日结束时固定当时的 `echo`。回放仍使用原来的回应，重练故事则可提到后来补玩的内容。
+- `extensions.growth` 下的 `birthdays` 按顺序记录日期、选择和回忆标记，`party` 保存未完成的年龄、选择及点亮步数，`lessons` 保存故事首次完成日及是否曾独立答对。成长星和兴趣分从已有记录计算。添加新来源在 `GrowthBook.sources` 实现。只读浏览不会初始化存档。
+- `birthday_stage.gd` 的 `ORDERS` 规定每年的点灯顺序，步数与物理位置分离以便恢复。主持台和肖像共用一个独立视口，离开时释放。`RubyLook.dress` 和 `pin` 可重复应用到 `person(16,parent)`。固定机位调用 `style_ruby(actor,原机位比例)` 保留道具空间。
+- 运行 `python3 -B tools/check_growing.py dist/MapleBay-0.16.1.apk` 验证数据和包内副本。逻辑测试在 `tools/growth_book_test.gd`。完整模拟点击可运行 `godot --headless --audio-driver Dummy -s tools/growing_test.gd -- --smoke --all`。截图版使用 `godot --no-focus --disable-render-loop --fixed-fps 25 --resolution 1170x540 --audio-driver Dummy -s tools/growing_test.gd -- --smoke --visual --all`。测试创建独立存档，不会推进玩家进度。
+
+## 四季场景和活动
+
+- 游戏内天数从 1 开始。季节、周末、每日预报和时段天气统一由 `scripts/features/climate.gd` 提供。预览只改当前的 `sky` 实例。逻辑和日历从真实的日期与时间取值，避免预览触发事件。日照、窗灯、节日灯饰和植被材质由 `city.lighting()` 定期更新。另有 `weather_fx.gd` 处理飘落效果。新增模型可在 `canopy.gd` 或 `facades.gd` 的 `attach` 中按资源名匹配，只影响室外主场景。
+- `data/season_events.json` 用稳定 ID 关联地点和季节。每个故事有一条找物请求、三个物件、一条追问和两组回答。每组含英文和中文、Ruby 的双语回应、第一人称日记。物件数组首项是正确模型，运行时重新打乱顺序。增加物品时需同步 `season_visit.gd` 的 `NAMES`、模型和校验器。首日固定使用 `window_blooms`。
+- `season_book.gd` 管理活动顺序、存档检查与结算。每季有 3 个平日故事、1 个雨雪故事、1 个周末庆典。调整数量时同步修改日程分配、相册布局与测试。已发布 ID 和分支顺序应保持稳定。存档 `extensions.seasons` 的 `seed` 决定日程，`pending` 和 `item` 保留当天递物进度，`album` 用 `first`、`paths` 和 `last` 记录首次日期、两条分支的位掩码及上次选择。
+- `seasons.gd` 注册 `screen/season`。场所按钮复用 `add_action`，手记入口复用手机标题与日历。活动结束发出 `season_completed`，数据含 `id`、`branch`、`fresh` 和 `unlocked`。当天首次参与时 `fresh` 为真，回放解锁新回应时仅 `unlocked` 为真。回放不会替玩家完成当天任务。
+- 用 `python3 -B tools/check_seasons.py dist/MapleBay-0.16.1.apk` 校验数据。逻辑测试为 `tools/season_book_test.gd`，完整图形验证使用 `godot --no-focus --audio-driver Dummy --disable-render-loop --fixed-fps 25 --resolution 1170x540 -s tools/season_test.gd -- --smoke --visual --all`。测试用临时存档。
+
+## 只加一段任务
+
+13 个普通任务场所读取 `data/errands.json`。找到目标场所的数字编号，在 `jobs` 里追加一条即可。下面是咖啡馆的示例，未加入正式任务。
+
+```json
+{
+  "id": "cafe.morning_receipt",
+  "title": "早餐小票",
+  "steps": [
+    [1, "Print the breakfast receipt.", "打印早餐小票。", "The receipt is ready."],
+    [2, "Bring it to the round table.", "送到圆桌。", "Thanks for bringing it over!"]
+  ],
+  "carry": ["prop_slip"],
+  "end": "I brought a breakfast receipt to the round table."
+}
+```
+
+每步依次列出物件下标、英文指令、中文提示和完成反馈。`carry` 可选，第一个元素是在完成第一步后拿起的模型名，空字符串表示空手。模型文件放在 `assets/models/`。增加物件时，在 `spots` 末尾追加英文名、中文名和三维坐标。请保留已有物件的下标。
+
+- 已上线的任务 ID 保持唯一且稳定。调整显示顺序或改标题不改变 ID。彻底不同的任务用新 ID。
+- 进度按任务 ID 保存，界面按当前任务数统计。改变中途步骤后，保留相同的已走路线，最后一步需要实际执行。移除又恢复同一任务时保留首通记录。
+- `scripts/household.gd` 中的 `LEGACY_JOBS` 是 0.2.0 当时的任务顺序，供旧档转换使用。日常加任务不修改它。
+- 超市和厨房沿用各自的购物与烹饪规则。两处也能通过下节接口加独立物件和场所操作。
+
+## 增加职业、消息或独立玩法
+
+`data/venues.json` 用 `Life.KEY` 中的名称关联 15 个场所，记录室内模型、互动类型和固定菜单项。已有动态菜单在 `scripts/venue_actions.gd`。独立玩法写在 `scripts/features/`，实现 `register(venues)`，再把预加载脚本加入 `scripts/extensions.gd` 的 `FEATURES`。子模块由父模块调用 `venues.install(instance)`，避免重复安装。每个游戏实例单独初始化。
+
+| 需求 | 接口 | 用法 |
+|---|---|---|
+| 场所按钮 | `add_action(place,id,label,run,enabled)` | 回调接收 game，可选条件在显示与触发时都会检查。超过 5 项自动分页。 |
+| 可点击物件 | `add_object(place,id,en,zh,point,run,enabled)` | point 为室内 Vector3 坐标。进入实景时生成标签，走到物件旁才调用回调。 |
+| 居民问候 | `add_greeting(place,id,provider)` | 按注册顺序优先使用第一对非空的中英文，返回空数组保留后续问候。数组中英文在前。 |
+| 手机应用 | `add_app(id,label,icon,run,enabled)` | icon 使用 assets 下的 SVG 或 PNG 文件名，省略后缀。手机、地图和自由活动页可用 `venues.launch(game,id)` 打开已注册应用。 |
+| 未读角标 | `add_badge(app_id,count)` | count 接收 game 并返回待读数量，允许零。 |
+| 专用控制 | `tick(game,dt)` 和 `capture_input(game,event)` | 每帧主相机更新后调用 tick。输入回调先于通用输入执行，只有消费了事件才返回 true。 |
+| 户外提示 | `world_draw(game)` | 自由活动时在室外地点标记之后绘制。参考 motors.gd 的上车按钮，检查相机前后、屏幕边距和交互距离。 |
+| 独立页面 | `add_screen(id,paint,close,command)` | 用 `game.display("screen/"+id)` 打开。自定义按钮用 `screen/功能名/操作名`，返回键交给 close。 |
+| 英语语音 | `add_voice(id,run)` | 接收 game 和英文句子。已接管播放时返回 true，否则继续调用后续提供方及系统朗读。 |
+| 时间与行为 | `occurred.connect(callback)` | 回调依次接收 game、场所键、事件名、详情。默认取当前房间，室外为空串。发送时可显式传入场所编号。 |
+
+注册 ID 使用短英文名称，如 `jobs.barista`，避免斜杠和冒号。同一入口的重复注册会返回 false。可见条件、问候和绘制函数可能每帧执行，保持轻量，结算和奖励放在操作回调里。坐标或说明改变后用横屏检查触控区域。
+
+### 手机与页面
+
+0.16 共有 **15 个注册应用**。`venue_actions.gd` 的 `PHONE` 提供 6 个基础入口，其余按注册顺序为职业中心 `jobs`、居民消息 `messages`、日历 `calendar`、手机银行 `bank`、我的家园 `rent`、食材配送 `shop`、我的车库 `motors`、小镇故事 `stories` 和海风小铺 `stall`。`interface.gd` 的 `PHONE_CAPACITY` 为 15，第 16 项自动进入下一页。所有应用均可注册角标。完整模式用 5 列 3 行显示注册应用。简洁模式在手机侧栏按 4 列排布，固定显示 4 个家庭与任务入口以及今日建议。这 5 个入口不占用注册应用的分页名额。
+
+### 简洁界面与观景
+
+- 旧存档缺少 `compact` 字段时沿用 `life.gd` 的默认值 true。设置页切换后立即保存。观景、问候气泡、物品标注和场所菜单的展开状态只在当次使用期间有效。
+- 新场所操作继续使用 `add_action`。简洁模式展示 `choices_for` 的第一项，完整操作自动进入「更多」，仍可翻页。手机应用继续使用 `add_app`，新功能无需另画街道按钮。
+- 扩展的 `world_draw(game)` 在两种街道布局中都会调用。简洁模式将常驻入口留在手机里。需要即时操作时，参考 `motors.gd`，检查距离和寻路状态，再调用 `game.quiet.dock(game,98,"上车","quick:motors","cab",game.GOLD)`。观景模式不绘制操作区，也不保留点击区域。
+- 在项目目录运行 `godot --no-focus --audio-driver Dummy --disable-render-loop --fixed-fps 25 --resolution 1170x540 -s tools/quiet_ui_test.gd -- --smoke --visual`。把脚本名换为 `tools/explore_ui_test.gd` 可复验购物、厨房和各场所的物件标注。两套测试使用隔离进度。
+
+按 `R` 或手柄右肩键会向当前扩展页发送 `listen`。朗读用 `game.speak(text)`。记住打开页面的来源，返回时恢复原相机并释放临时节点、视口和回调。场所、手机和页面命令分别受当前场所或页面约束。
+
+参考正式模块 `scripts/features/meal_greetings.gd`，以及完整测试示例 `tools/sample_shift.gd`。后者关联了咖啡馆按钮、窗边排班表、Mia 的回应、手机页面和存档，仅在测试时注册。要开发新地图或全新的交互方式，仍需要相应模型、地图布局、寻路和玩法代码。
+
+## 职业、来信和生活服务
+
+1. 在 `data/careers.json` 追加稳定的职业 ID，字段参考 cashier。place 是场所键，ranks 是四个职级。面试的每行依次为英文问题、中文翻译、回答意图、正确答案和两个干扰选项。应用会打乱后三项。咖啡师另保留原场所入口。
+2. 在 `scripts/features/` 实现班次模块，向 `careers.gd` 的 SHIFTS 加入预加载脚本。模块自己在 register 注册 `shift.<职业ID>` 页面。职业中心调用 `start(game,rank,on_finish)`，级别范围是 0 到 3。完成时调用一次 `on_finish.call(game,correct,total)`，由职业中心统一结算和发事件。取消时清掉回调和临时相机，返回 `screen/jobs`。参考 cashier.gd 或 taxi.gd。
+3. `career_progress.gd` 统一处理班次上限、精力、底薪、晋升和旧版咖啡订单。经验存在 `extensions.careers`，每项保存完成班数、满分班数和积分。换职业或调整列表顺序时保留记录。hired、shift_completed、promoted 事件都包含 job。后两者另有 correct、total、wage、bonus、level、promoted。
+4. 在 `social.gd` 的 COLLEAGUES 中配置同事，在 `data/followups.json` 里添加班后复盘。普通邀请在 `data/social.json`，依次写发送者、场所、主题、中英文邀请（英文在前）、中英文反馈（英文在前）、英文日记和可选条件。支持 friend、cooked、bike、rented、rain、evening。消息按收到时的文本存档，social_visit 事件包含 sender 和邀请 ID。
+5. 新增配送、租约、银行功能时复用 `services.gd` 和既有账户、食材、存档接口。新资产图标放在 `assets/`。新增本地数据文件放在 `data/` 第一层，构建会检查打包版本是否与源文件一致。
+
+## 轿车、亲子出行和相册
+
+`motors.gd` 安装展厅、驾驶和亲子出行模块，`outings.gd` 再安装相册。手机车库和车行共用同一份车辆记录。
+
+- **加车型**。在 `showroom.gd` 的 `catalog` 使用稳定模型名，参考 `auto1` 填入英中名称、价格、优惠额、颜色、里程及车况和议价台词。模型放在 `assets/models/`。展厅、预览、街边停车、驾驶和相册统一用 `drive_street.gd` 的 `private_car(game,parent,model,point,scale_factor,angle)`。相册从展厅目录读取可用车型。新增车型时检查 `preview.gd` 对 `auto` 前缀的判断和展厅卡片宽度。
+- **加入驾驶**。车库 `screen/motors` 经 `screen/roads` 选址，`motors.begin(game,destination,family)` 检查车辆、距离和重复出发。`drive.start(game,origin,destination,model,on_finish)` 打开 `screen/drive`，起终点相同时自由兜风。回调 `on_finish.call(game,place,segments)` 给出实际停靠编号和已走路段数。取消返回 `-1`，零路段也不结算。由 `motors.finish` 统一更新角色、停靠点、时间和存档。扩展街道时同步检查 `city.gd` 的 `GRID`、`taxi_street.gd` 的路网和两套地图。
+- **加一站**。在 `data/outings.json` 追加稳定 ID。`place` 为场所键，`ask` 和 `question` 各用 `[英文, 中文]`，`reply` 依次为中文意图、正确英文回答、两个英文干扰项，`diary` 是英文日记。保留全部 15 个场所的覆盖。猜对地点后进入 `ride`，收到目标地点且路段数大于零的 `parked` 事件才进入 `reply`。每站首次完成获得 15 XP 和 3 点 Ruby 好感。
+- **相册**。车库的相册按钮打开 `screen/album`。相册按完成 ID 和首次记录的日期、车型重建明信片，建筑、台词和日记来自当前内容。复习不会替换首张记录。更改已上线条目会影响旧相册，另一个故事请用新 ID。
+
+## 房产和装修
+
+`services.gd` 安装 `housing.gd`，由后者安装 `decor.gd`。我的家园沿用 `screen/services`，签约用 `screen/deed`，布置房间用 `screen/decor`。
+
+- 用 `game.sim.housed()` 判断能否入住和装修，用 `owns_home()` 判断产权。报价由 `apartment_quote()` 计算押金、未住租金和现金、存款分摊。签约时传原报价给 `buy_home(quote)` 复核。租期结束仍保留家具和方案。
+- 在 `decor_layout.gd` 的 `FURNITURE` 添加家具 ID，字段依次为英文、中文、价格、宽、深。`BASE` 定义初始家具。位置为 12 × 9 网格上的 `[左侧格, 后侧格, 顺时针旋转次数]`，每次 90°。用 `clear()` 检查边界和重叠，地毯允许叠放。试摆不扣款，确认摆放才购买。
+- 在 `decor_room.gd` 的 `_furniture(id)` 实现模型，配色需同步 `THEMES` 和 `PALETTES`。加方位题要同步 `LESSONS` 与 `matches()`，检查 `hint_for()` 能找到解。家具每页 6 件，页数、末页按钮、缩略图图集和方位题总数都随内容自动变化。当前 21 件家具会生成 4 页，末页有 3 件。配色与存档槽各显示 3 项，扩充这两项时仍要调整 `draw_plans()`。
+
+## 小镇故事
+
+追加故事时复制 `data/stories.json` 中的 `newfriend`，替换故事键和两条路线。故事书每页 3 篇，纪念柜每页 12 件。按 ID 而非显示顺序保存进度。已上线的故事键、路线键和居民编号请勿复用或随意更换。新的故事可沿用其他篇的道具和路线名。
+
+| 字段 | 作用 |
+|---|---|
+| `title, en, start, who, intro` | 中英文标题、起点场所键、开场人物的 `Life.PEOPLE` 编号、人物开场白。双语字段均为英文在前。 |
+| `routes` | 恰好两个稳定的分支键。两条路线的决定、取物地点和目标物都要不同。 |
+| `choice, find, clue, items` | Alex 的决定、取物地点、线索、三个不同的模型名。正确物品放第一位，运行时自动打乱。模型用 `prop_*` 或 `food_*`，线索需与实际形状或颜色相符。 |
+| `end, to, ask, say, zh` | 目的地、收件人编号、对方的问题、玩家依次拼出的 3 或 4 个不同短语、回答中译。短语按一个空格连接，保留大小写和标点。每条路线的三站必须不同。 |
+| `reaction, after, diary` | 收件人的反应、下次去目的地时当地店员的问候、Alex 的第一人称英文日记。 |
+
+`stories.gd` 负责入口、寻路与接话，`story_book.gd` 校验阶段和场所后结算。独立物件台 `story_table.gd` 只返回确认或取消。对话用 `story_stage.gd` 的独立三维场景。复习和陈列用 `keepsakes.gd`。更新剧情会同步改变对应旧收藏中的台词。三维界面退出时释放视口，浏览和问候不修改游戏进度。
+
+## 海风小铺
+
+在 `data/stall_orders.json` 里复制一条订单并使用新的英文键。前三单由 `stall_ledger.gd` 里的 `START` 固定，共用开张赠送的六件货物。已开始的订单优先，其余按接待次数从少到多排列，次数相同时先选已解锁的较高等级。新增订单可直接参加排队。保留已发布的键和商品含义，避免旧玩家正在接待的顾客突然换单。
+
+| 字段 | 约定 |
+|---|---|
+| `who` | `Life.PEOPLE` 顾客编号，Alex 和 Ruby 在柜台工作。 |
+| `tier` | 1 至 3 级，每单总件数为该级或比该级多 1 件。第三级含改口、条件或按人数分配。 |
+| `line, ask, thanks` | 下单、追问、致谢各为英文和中文两个字符串。追问用问句，价格和找零由收银台生成。 |
+| `basket` | 最终装袋清单，键为 `apple, banana, bread, milk, juice, cake` 之一，每种 1 至 2 件。改口的要逐句核对最后数量。 |
+| `reply` | 依次填写中文意图、正确英文、两条不同的干扰项，进入问答后再打乱。 |
+
+`scripts/extensions.gd` 注册 `stall.gd`，入口有游戏手机、完整界面的街头、海滨车站和开店后的生鲜超市。`stall_ui.gd` 绘制柜台和账本，`stall_stage.gd` 负责三维摊位。页面 `screen/stall_pack` 用 `stall_packing.gd` 独立处理货架点选、拖动和提示。首次提示或装错提交时发出 `assisted`，主模块即时记下本单需要复习。其余界面归 `screen/stall`。返回时清理临时视口，保留订单阶段。
+
+进货单经 `quote` 和 `purchase` 核对库存版本、价格和可用现金。结算由 `stall_ledger.gd` 的 `settle` 核对阶段、订单键、累计单数、营业时段、库存和找零。实际接单限在车站，复习走临时订单，收入、库存与时间均不变。扩展商品时同步维护 `GOODS`、装袋台的 `IDS` 和 `UNITS`、商品模型、图标、货架与补货页布局。加一种配色需要同步两个配色表和账本里的 `THEMES`。
+
+## 海风外送
+
+小铺安装 `deliveries.gd`，复用同一个账本和装袋台，独立注册 `screen/delivery`、`screen/drop_table`。居民消息通过 `link_orders` 接入动态订单入口、标题与未读数。订单不占日常消息的 48 个会话名额，在小铺和消息页打开同一单时共享进度。每个场所都有 `delivery` 动作，通过地点与当前阶段判断是否展示。
+
+### 新增一张外送单
+
+复制 `data/deliveries.json` 的 `school_snack`，在末尾加新键。以键保存进度，已发布的键、场所、清单、放置点要保持兼容。按接待次数最少、同次数按配置顺序发单。第一单保留学校的示例，便于新玩家用两件赠品完成。集邮册每页 10 单。新增订单沿用现有地点就能自动得到插画、对话、复习和场所入口。
+
+| 字段 | 约定 |
+|---|---|
+| `title, place, who` | 中文短标题、送达地点键、`Life.PEOPLE` 收件人编号。海滨车站只负责打包。 |
+| `line, basket` | 双语点单和最终清单，沿用小铺商品键，单件数量 1 至 2，全单不超过 4 件。 |
+| `spot, drop` | 桌面目标和双语放置指令。`left` 花左、`front` 花前、`between` 花与书之间、`behind` 书后、`right` 书右。每种方位至少 6 个样例。 |
+| `ask, say, zh, thanks` | 双语问题、按正确顺序排列的 3 至 4 个不同英语短语、合句中译、双语回应。双语字段为英文在前的二元数组。 |
+
+`drop_table.gd` 只处理选点、拖动和确认。在独立的三维场景中用同一组坐标投影摆件和触控区，`paper_bag()` 缓存的网格同时用于街头人物、自行车和交接动画。复用 `story_stage.gd` 可以直接向实例的 `props` 注册自定义网格。增加地点时在 `parcel_art.gd` 增加邮票图案，增加放置方式时同步调整 `SPOTS`、圆垫布局、反馈和 `tools/check_deliveries.py`。
+
+`delivery_book.gd` 处理报价、库存优先级、扣费和结算。`start` 不扣钱，`seal` 再核对库存版本、预算与体力，打包成功才划走库存。批发补齐的缺货直接装袋。只有在目标地点才能从 `travel` 转到 `reply`。结算核对订单键、阶段、场所和累计单数，复习只更新对应邮票记录。营业账本的 `sold, clean` 仍为柜台订单数，`delivered, perfect_drops` 是当天实际外送和独立完成数量，旧存档按零处理。
+
+## Ruby 的日常和街坊
+
+`town_life.gd` 登记到 `FEATURES`，通过 `venues.people` 供街道、场所菜单和通讯录调用。在 `clock_changed`、`day_started`、`lease_signed`、`home_purchased` 时检查日期、时段和住房，更新街上人物的目的地。个人见面不改变柜台营业和传统问答。不要在其他模块直接改写街上人物的位置。通讯录、进店筛选和寻人使用同一份日程。
+
+### 写一段亲子日常
+
+`data/ruby_days.json` 按稳定的故事 ID 保存。当前为 7 天乘 3 个时段。可参照 `red_socks` 修改文案，每句双语台词是英文在前的二元数组。保持已发布的 ID 和房间对应关系，以便读回进度。
+
+| 字段 | 用法 |
+|---|---|
+| `day, room, title, item` | 周期内第几天、房间键、短标题和物件键。卧室 `bedroom`、活动室 `classroom`、起居室 `lounge` 各有七件物品。 |
+| `ask, hint, say, zh` | 求助、提示、按顺序拼成正确回答的短语数组以及合句中译。方位要和三维摆放一致。 |
+| `question` | 找到物品后 Ruby 的追问。 |
+| `together, solo` | 每条路线都有爸爸的 `line`、Ruby 当场的 `reaction` 和下一天的 `later`。选择改变亲密、快乐和独立。 |
+
+`ruby_book.gd` 负责选活动、地点、进度、成长和存档校验。开局第几天由首次实际开始的日期决定。时段从 08:00、12:00、18:00 开始。当日先看未完成进度，再看已完成记录，最后按周轮换。完成按实际完成日计，每个房间每天只结算一次。
+
+`ruby.gd` 处理导航、输入和事件，`ruby_ui.gd` 负责日程、位置回答、接话和成长册。独立房间 `ruby_room.gd` 通过 `start(game,row,callback,language)` 进入，回调接收游戏对象、是否完成和是否独立完成。用提示时立即发出 `assisted` 信号。添加物件时同步更新 `ITEMS`、`NAMES`、`prop()`、对应房间的 `_put()` 及 `tools/check_ruby.py` 的位置校验。成长册和对话桌复用同一网格。扩充到第二周时需同步调整周期、分页、统计分母和校验。
+
+### 给街坊加新话题
+
+`data/neighbors.json` 的键是 `Life.PEOPLE` 中的编号字符串。Alex 和 Ruby 不在此表中。每人有性格 `trait`、双语喜好 `like` 和六个 `agenda` 条目。先写工作日早、午、晚，再写周末早、午、晚。每项为场所键和活动短句。
+
+在 `events` 末尾追加唯一话题键和双语 `ask`，再加 `a`、`b` 两个分支，每条含玩家的 `say`、对方的 `reply` 和第二天的 `after`。保留旧键，按配置顺序轮换。一天内每人可聊一次。相同话题和选择的组合只在首次奖励，发放额外奖励前检查事件里的 `first`。昨天的聊天优先于昨天的送货致谢。旧的固定英语问答可通过通讯录内的「随口练习」进入。
+
+## Ruby 的小剧场
+
+`town_life.gd` 安装 `playhouse.gd`，公开 `game.venues.people.playhouse`。它只注册一个独立页面 `screen/playhouse`。游戏手机、剧场所在的美术馆、亲子日程、成长册和日记共用同一个控制器。美术馆首演使用场所编号 13。导航途中取消行走会清除待开演剧目。重演和回放直接打开独立舞台。
+
+### 剧本和场景
+
+`data/plays.json` 中的键同时标识布景、戏票和存档。每句双语台词均为英文在前的二元数组。剧目顺序与 `playhouse_book.gd` 的 `PLAYS` 以及 `playhouse_stage.gd` 的 `THEMES` 一致。保留已发布的键、幕序和结局顺序。
+
+| 字段 | 约定 |
+|---|---|
+| `title, name, intro` | 中文剧名、英文剧名和双语导语。 |
+| `together, solo` | 根据最近七天日常中的选择决定开场和玩法。未体验过亲子日常时用独立开场，不提过去。 |
+| `cues` | 三幕各一条。每条含物品键 `item`、落点 `spot`、双语指令 `ask`、三个有序的 `reply` 短语及其合句中译 `zh`。三件物品不能重复，左、中、右分别为 0、1、2，三个位置各用一次。 |
+| `question, endings` | 收尾问题和两种结局。每种分别写爸爸的 `line`、Ruby 的 `reaction` 和次日的 `later`。 |
+
+`playhouse_stage.gd` 使用独立的三维视口。调用 `compose(game,theme,items,placed,selected,finished)` 更新舞台，`placed` 为物件键到落点的字典。三处垫子的中心位于画幅宽度的 22%、50%、78%，高度约 78%。三维摆件和可拖动图标共用 `RubyRoom.prop()`。静态布景按层合并，活动纸偶单独驱动，谢幕彩纸使用 MultiMesh。离开时释放舞台和道具视口。
+
+同一剧目修改台词只需更新剧本。扩剧时还要实现新布景、在 `art/play_posters.py` 新增戏票图案并生成 SVG、维护 `PLAYS` 和 `THEMES`、校验解锁阈值，给目前单行七格的剧目单增加分页并调整统计分母。增加道具时同时维护房间道具表、网格、短名以及 `tools/check_plays.py` 用的词表。
+
+### 进度和回放
+
+`playhouse_book.gd` 独立处理解锁、开场角色、存档检查和首演结算。七日内每段亲子日常取最近一次正式选择，两种数量相同时按历史累计次数决定，再平手默认共同导演。剧目进度按 ID 分开保存。每幕对应一位星标，低位为第一幕。提示或确认错误会清除本幕星标，重演时合并新获得的星标和结局。仅首演会增加经验、亲密和游戏时间。
+
+回放按剧本和已收集结局重建舞台。导演和首演选择从存档读取，首演次日及之后才展示对应的后续。角色模式在轮到玩家时停止朗读，按「听听原句」后才显示台词或在只听模式下播放。回放不会变更游戏进度。
+
+## 事件与存档
+
+用 `game.venues.emit_event(game,event,details,index)` 发送事件。`details` 默认为空字典，省略 `index` 时取当前房间。小铺事件固定归入车站，在状态变更后、自动保存前发出。
+
+| 事件 | 场所 | 详情字段 |
+|---|---|---|
+| `play_started` | museum | `id, cast`，每出戏首次开演时发送 |
+| `play_cue` | museum | `id, act, clean`，首演完成一幕，幕号从 1 开始 |
+| `play_completed`、`play_replayed` | museum | `id, ending, first, new_ending, cast, stars, gained, xp, bond`，星标为三位掩码，gained 为补到的星数。回放不发送这些事件。 |
+| `ruby_started` | 旅舍、公寓或学校 | `id`，正式开始时发送一次 |
+| `ruby_found` | 活动所在地 | `id, item`，交对物品 |
+| `ruby_answered` | 活动所在地 | `id`，拼句成功 |
+| `ruby_completed` | 活动所在地 | `id, branch, first, clean, xp, bond, joy, independence`，成长项为本次实际增量 |
+| `ruby_reviewed` | 该活动对应地点 | `id, branch, clean`，成长册重练不会覆盖原选择 |
+| `neighbor_chat` | 约见地点 | `who, topic, path, first`，每名街坊每天最多一次 |
+| `delivery_accepted` | station | `id`，第一次开始装袋时触发，续单跳过 |
+| `delivery_packed` | station | `id, cost, spent`，整袋成本和本次补货支出 |
+| `delivery_placed` | 送达地点 | `id, spot`，只在实际交付时发出 |
+| `delivery_completed` | 送达地点 | `id, clean, first, price, cost, fee, tip, cash, total`，到账金额为 cash，total 为累计送达次数 |
+| `delivery_reviewed` | 订单目的地 | `id, clean`，仅复习，无营业收入 |
+| `stall_opened` | station | 首次领取库存时触发，详情为空 |
+| `stall_stocked` | station | `cart, cost, revision`，含核价时的库存版本 |
+| `stall_sale` | station | `id, amount, cost, tip, clean, sold`，单次营业额、成本、小费和累计单数 |
+| `stall_upgraded` | station | `level`，已升到的等级 |
+| `stall_reviewed` | station | `id, clean`，只记录练习结果 |
+| `story_chosen` | 起点 | `story, branch` |
+| `story_item` | 取物地点 | `story, branch, item`，确认收下后触发 |
+| `story_completed` | 目的地 | `story, branch, item, first, clean`，额外奖励请检查 `first` |
+| `story_reviewed` | 当前场所 | `code, clean`，仅复习，不重复结算旅行 |
+| `car_negotiated` | garage | `model, price, saving` |
+| `car_purchased`、`car_selected` | garage | 购车为 `model, price`，提车为 `model` |
+| `parked` | 实际停靠场所 | `from, to, segments, model`，其中起终点为数字编号 |
+| `outing_completed` | 出行目的地 | `id, first`，复习也会触发 |
+| `lease_signed` | home | 当面签约和我的家园共用 `game.sign_lease()`，成功才发送 `through`（租期截止日） |
+| `home_purchased` | home | `deposit, unused, price, cash, bank` |
+| `decor_challenge` | home | `id, first`，仅首通发送，奖励 5 XP |
+
+其他事件可搜索 `venues.emit_event` 和 `update_clock`。时钟按游戏内小时变化推送，长动作可以跨过多个小时，用 `from` 和 `to` 判断跨过的时间段。
+
+用 `game.sim.extension_state("功能名")` 取得独立字典。仅保存 JSON 数据，数字作下标前转为整数。旧档缺少新字段时给默认值，需要约束数据时同步更新 `life.gd` 的 `valid()`。确认操作后调用 `game.sim.save()`，避免在绘制或试摆期间写盘。展厅在保存后才发送事件，监听方若新增进度，需自行保存。
+
+| 存档分区 | 保留内容 |
+|---|---|
+| `extensions.playhouse` | `order` 按首演次序记录剧目键。`pending` 保存活动的 `id, i, phase, stars, cast, started, language, debut`。三个阶段为 `prop, say, end`。`record` 保存首演日期、结局、导演和首次体验标记，以及已收集的星标、结局和演出次数。 |
+| `extensions.ruby` | `anchor, total, solo` 是首个活动日、完成总次数、独立尝试总次数。`pending` 按房间保存阶段、语言和独立完成状态。`record` 按活动保存上次正式选择、日期、次数、重练次数、独立完成和待练状态。 |
+| `extensions.neighbors` | 按人物编号保存 `day, visits, topic, path` 和 `saved`，后者按话题与分支组合保存首次选择日期。 |
+| `extensions.deliveries` | `day, count, total, seen` 记录日期、当日与累计送达、已读订单。按订单键保存 `record` 下的最近一次送达成绩、日期、次数、复习次数与待练状态。`pending` 保留当前单的键、阶段、提示状态和语言选择，打包后还包括售价、成本和补货支出。 |
+| `extensions.stall` | 等级与配色、星星和单数、`stock, free, revision`、最近七个交易日的 `days`、每单接待次数与复习标记 `record`。进行中的 `pending` 只保存订单键、阶段和是否独立完成。 |
+| `extensions.stories` | `pending` 按故事保存 branch、found，`current` 跟踪最近路线，`collected` 按 story.branch 保存 day、clean、reviews，`last` 记录最近结局，`echo` 按地点记录最近问候。 |
+| `extensions.motors` | `owned, haggled, active, parked, journeys`。停车编号属于当前使用的车辆。 |
+| `extensions.outings` | `id, phase` 保存未完成阶段，`last, completed, memories` 保存进度和各站的 `day, car`。 |
+| `extensions.residence` | 产权 `owned, day, price`。租期仍在 `s.rent`，`s.home` 是户外坐标。 |
+| `extensions.decor` | `owned, placed, theme, completed, plans`。A、B、C 方案只保存布局与配色。 |
+
+### 示例 · 在美术馆停车后开放问路练习
+
+将以下脚本保存为 `scripts/features/museum_parking.gd` 并在 `FEATURES` 中预加载。事件回调收到的 `place` 是场所键。`motors.finish` 在发送 `parked` 后立即保存，因此这次解锁会随本次停车一起写盘。
+
+```gdscript
+extends RefCounted
+const ID="museum_parking"
+
+func register(v):
+ v.occurred.connect(observe)
+ v.add_action("museum",ID,"停车后问路",ask,available)
+
+func observe(g,place,event,_details):
+ if event=="parked" and place=="museum":
+  g.sim.extension_state(ID)["visited"]=true
+
+func available(g):
+ return g.s.extensions.get(ID,{}).get("visited",false)
+
+func ask(g):
+ g.speak("Where is the entrance to the museum?")
+```
+
+## 验证
+
+在项目目录下将 `GODOT` 设为本机 Godot 4.5.1 可执行文件路径。已导入资源后可先跑无头测试。`ownership_test` 覆盖真实入口、购车议价、取消与取车、亲子相册、租金抵扣房款和重读存档。无头测试按 `outings.json` 中的故事数量遍历并检查每一站。
+
+```sh
+python3 tools/verify.py
+python3 tools/check_stories.py
+python3 tools/check_stall.py
+python3 tools/check_deliveries.py
+python3 tools/check_ruby.py
+python3 tools/check_neighbors.py
+python3 -B tools/check_plays.py
+for suite in extensions_test showroom_test drive_test decor_test ownership_test story_stage_test story_table_test stories_test stall_stage_test stall_packing_test stall_ledger_test stall_test drop_table_test parcel_art_test delivery_book_test deliveries_test ruby_book_test ruby_room_test neighbors_test town_life_test playhouse_book_test playhouse_stage_test playhouse_test; do
+  "$GODOT" --headless --audio-driver Dummy -s "tools/$suite.gd" -- --smoke || exit 1
+done
+```
+
+故事图形测试默认覆盖第一篇的两条分支，加 `--all` 走完所有路线并检查重复通关。图形测试可检查横屏触控、相机恢复及窗口边距。完整构建用 `./build.sh`，还会校验配置、模型和 APK 内资源，执行旧版流程、存档兼容、任务增删和调序测试。
+
+```sh
+"$GODOT" --no-focus --audio-driver Dummy --resolution 1170x540 -s tools/ownership_test.gd -- --smoke --visual
+"$GODOT" --no-focus --audio-driver Dummy --resolution 1170x540 -s tools/stories_test.gd -- --smoke --visual --all
+"$GODOT" --no-focus --audio-driver Dummy --resolution 1170x540 -s tools/careers_test.gd -- --smoke --visual
+"$GODOT" --no-focus --audio-driver Dummy --resolution 1170x540 -s tools/extensions_test.gd -- --smoke --visual
+"$GODOT" --no-focus --audio-driver Dummy --resolution 1170x540 -s tools/scene_touch.gd -- --smoke --quick
+```
+
+若后台窗口暂停刷新，原有场景点击测试还可以在每个断言前主动绘制。以下命令使用相同的 90 次触摸流程。
+
+```sh
+"$GODOT" --no-focus --audio-driver Dummy --disable-render-loop --fixed-fps 25 --resolution 1170x540 -s tools/scene_touch.gd --quit-after 4500 -- --smoke --quick --draw-steps
+```
+
+小铺测试默认从手机和街头进入车站，经过两次扩建，接待到店亭的第一位顾客，验证复习、续单、误触、批发、跨日和返回原场所。加 `--all` 可遍历全部订单。
+
+```sh
+"$GODOT" --headless --audio-driver Dummy -s tools/stall_test.gd -- --smoke --all
+"$GODOT" --no-focus --audio-driver Dummy --disable-render-loop --fixed-fps 25 --resolution 1170x540 -s tools/stall_test.gd -- --smoke --visual
+```
+
+外送测试默认实际寻路到前三个地点，覆盖消息入口、读档续单、只听、重复提交、错误提示、集邮册和复习。加 `--all` 可跑满全部订单。图形测试额外模拟触摸，检查边界和同点连击。
+
+```sh
+"$GODOT" --headless --audio-driver Dummy -s tools/deliveries_test.gd -- --smoke --all
+"$GODOT" --no-focus --audio-driver Dummy --disable-render-loop --fixed-fps 25 --resolution 1170x540 -s tools/deliveries_test.gd -- --smoke --visual --all
+```
+
+家庭日程测试覆盖通讯录、原有练习、旅舍和学校的自动导航、等待确认、错误提示、读档、回忆、复习和相机恢复。加 `--all` 走完七天。测试使用独立临时存档。只用 `--smoke` 时不发出设备语音。
+
+```sh
+"$GODOT" --headless --audio-driver Dummy -s tools/town_life_test.gd -- --smoke --all
+"$GODOT" --no-focus --audio-driver Dummy --disable-render-loop --fixed-fps 25 --resolution 1170x540 -s tools/town_life_test.gd -- --smoke --visual --all
+"$GODOT" --no-focus --audio-driver Dummy --disable-render-loop --fixed-fps 25 --resolution 1000x500 -s tools/neighbors_test.gd -- --smoke --visual
+```
+
+小剧场默认测试第一出戏的完整首演和重演，`--all` 验证七出戏和全部结局。测试还覆盖拖动、错放、存档中断、语言切换、分角色回放及次日记忆。图形模式在 `output/v09_*.png` 留下截图。
+
+```sh
+python3 -B tools/check_plays.py dist/MapleBay-0.16.1.apk
+"$GODOT" --headless --audio-driver Dummy -s tools/playhouse_test.gd -- --smoke --all
+"$GODOT" --no-focus --audio-driver Dummy --disable-render-loop --fixed-fps 25 --resolution 1170x540 -s tools/playhouse_test.gd -- --smoke --visual --all
+```

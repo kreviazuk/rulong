@@ -1,0 +1,85 @@
+extends RefCounted
+
+# Only stable job keys are persisted. Rank and pay are derived from experience.
+const LEVELS=[0,3,8,16]
+const RAISES=[0,12,28,55]
+var jobs=JSON.parse_string(FileAccess.get_file_as_string("res://data/careers.json"))
+var s
+func _init(state):
+ s=state
+func valid(state):
+ var ext=state.get("extensions",{})
+ if not ext is Dictionary or not ext.get("careers",{}) is Dictionary:return false
+ var history=ext.get("careers",{})
+ for key in jobs:
+  if not history.has(key):continue
+  var info=history[key]
+  if not info is Dictionary:return false
+  for field in ["points","shifts","perfect"]:
+   var n=info.get(field)
+   if not (n is int or n is float) or not is_finite(n) or n<0 or n!=int(n):return false
+  if info.perfect>info.shifts or info.points!=info.shifts+info.perfect:return false
+ return true
+
+func data():
+ if not s.extensions.get("careers") is Dictionary:s.extensions.careers={}
+ return s.extensions.careers
+func hired(key):
+ if key=="barista":return s.employed
+ return jobs.has(key) and data().get(key) is Dictionary
+func record(key):
+ var prior=int(s.orders/3) if key=="barista" else 0
+ var saved=data().get(key)
+ if saved is Dictionary:return saved
+ # Old saves have three orders per completed café shift, with no accuracy history.
+ return {"points":prior,"shifts":prior,"perfect":0}
+func level(key):
+ var points=int(record(key).points)
+ for i in range(LEVELS.size()-1,0,-1):
+  if points>=LEVELS[i]:return i
+ return 0
+func base(key):return int(jobs[key].base)+RAISES[level(key)]
+func current():
+ var key=data().get("current","barista")
+ return key if jobs.has(key) and hired(key) else "barista"
+func promoted(key):
+ return jobs[key].ranks[level(key)]
+func hire(sim,key):
+ if not jobs.has(key) or hired(key):return false
+ data()[key]=record(key)
+ data().current=key
+ if key=="barista":s.employed=true
+ sim.reward(sim.KEY.find(jobs[key].place)+1,4)
+ sim.event(jobs[key].hire)
+ sim.advance(35,3)
+ sim.save()
+ return true
+func blocked():
+ if s.shift>=2:return "今天已经上过两班了，明天再来吧"
+ if s.time>1200:return "最晚 20:00 开班，请明早再来"
+ if s.energy<18:return "体力不足 18，吃点东西或休息一下"
+ return ""
+func finish(sim,key,correct,total):
+ if not hired(key) or not blocked().is_empty() or total<1 or correct<0 or correct>total:return {}
+ var r=record(key)
+ var was=level(key)
+ var bonus=roundi(9.0*correct/total)
+ var amount=base(key)+bonus
+ var perfect=correct==total
+ r.points=int(r.points)+(2 if perfect else 1)
+ r.shifts=int(r.shifts)+1
+ if perfect:r.perfect=int(r.perfect)+1
+ data()[key]=r
+ data().current=key
+ if key=="barista":s.orders+=total
+ s.shift+=1
+ s.pay+=amount
+ s.cash+=amount
+ s.xp+=roundi(15.0*correct/total)
+ sim.advance(180,18)
+ sim.reward(sim.KEY.find(jobs[key].place)+1,roundi(3.0*correct/total))
+ sim.event(jobs[key].diary)
+ var up=level(key)>was
+ if up:sim.event("I got a promotion at "+sim.EN[sim.KEY.find(jobs[key].place)]+".")
+ sim.save()
+ return {"job":key,"correct":correct,"total":total,"wage":amount,"bonus":bonus,"promoted":up,"level":level(key)}

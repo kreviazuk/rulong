@@ -1,0 +1,92 @@
+extends RefCounted
+# Phone services use the same inventory, prices, accounts and lease as the town.
+const PAGE="screen/services"
+const CMD=PAGE+"/"
+const APPS={
+ "bank":["手机银行","banking","Bay Bank",8,"I'd like to make a deposit.","我想存一笔钱。"],
+ "rent":["我的家园","keyring","Bayview Apartments",1,"Are utilities included in the rent?","房租里包含水电费吗？"],
+ "shop":["食材配送","grocery","Fresh Market",2,"Could you deliver the groceries today?","今天能送货吗？"]}
+const FEE=2
+var tab=""
+var housing=preload("res://scripts/features/housing.gd").new()
+func register(v):
+ v.install(housing)
+ v.add_action("home","residence","购买公寓  ·  布置房间",show.bind("rent"))
+ v.add_screen("services",draw,close,command)
+ for key in APPS:v.add_app(key,APPS[key][0],APPS[key][1],show.bind(key))
+func show(g,key):
+ tab=key
+ if tab=="rent":
+  housing.show(g)
+  return
+ if tab=="shop":g.load_products()
+ g.display(PAGE)
+func close(g):
+ if tab=="rent":housing.close(g)
+ else:g.display("phone")
+func command(g,op):
+ if tab=="rent":housing.command(g,op)
+ elif op=="listen":g.speak(APPS[tab][4])
+ elif op=="visit":g.navigate(APPS[tab][3])
+ elif tab=="bank" and op in ["deposit","withdraw"]:g.activate(op)
+ elif tab=="shop" and op=="order":order(g)
+ elif tab=="shop" and op=="cook":g.travel_scene(1)
+func cost(t):
+ var amount=FEE
+ for key in t.missing():amount+=t.GOODS[key][2]
+ return amount
+func order(g):
+ var t=g.sim.tasks
+ var items=t.missing()
+ if items.is_empty():return
+ for key in items:
+  if key in g.s.cart:
+   g.notice("清单中有商品已放进推车，请去超市结账或放回")
+   return
+ var amount=cost(t)
+ if not g.sim.pay(amount):
+  g.notice("现金不足，可以从银行取款")
+  return
+ g.s.food.append_array(items)
+ g.s.shop_started=true
+ g.sim.advance(20)
+ g.sim.event("I had groceries delivered for our next meal.")
+ g.sim.save()
+ g.venues.emit_event(g,"checkout",{"amount":amount,"delivery":true,"items":items,"card":false},2)
+ g.notice("食材已经送到，和 Ruby 去厨房吧")
+func draw(g):
+ if tab=="rent":
+  housing.draw(g)
+  return
+ var app=APPS[tab]
+ g.panel(704,432,app[0]+"   ·   "+app[2],app[1])
+ g.card(g.rect(22,71,660,84),g.NAVY,16,2)
+ g.txt(app[4],44,96,20,g.WHITE,0,539)
+ g.txt(app[5] if g.s.cn else app[2],44,131,16,g.MINT,0,534)
+ g.button(610,88,51,49,"",CMD+"listen",g.PAPER,"sound")
+ match tab:
+  "bank":
+   for i in 2:
+    var x=22+i*336
+    g.card(g.rect(x,172,324,102),g.PAPER,16,1)
+    g.txt(["现金   /   Cash","存款   /   Savings"][i],x+162,195,17,g.TEAL,1)
+    g.txt("$"+str([g.s.cash,g.s.bank][i]),x+162,239,30,g.INK,1)
+    g.button(x,289,324,51,["存入 $50   Deposit","取出 $50   Withdraw"][i],CMD+["deposit","withdraw"][i],g.MINT if i==0 else g.GOLD)
+  "shop":
+   var t=g.sim.tasks
+   var need=t.missing()
+   g.txt(t.menu()[1]+"    /    "+t.menu()[0],25,180,18,g.INK)
+   g.txt("现金 $"+str(g.s.cash),672,180,17,g.TEAL,2)
+   for i in t.menu()[2].size():
+    var key=t.menu()[2][i]
+    var x=22+i*223
+    g.card(g.rect(x,202,213,71),g.PAPER,15,1)
+    g.icon_product(key,x+35,237,59)
+    g.txt(t.GOODS[key][0],x+74,221,16,g.INK,0,122)
+    var status="已备好" if key not in need else ("推车内" if key in g.s.cart else "$"+str(t.GOODS[key][2]))
+    g.txt(t.GOODS[key][1]+"   "+status,x+74,251,16,g.TEAL,0,129)
+   if need.is_empty():g.button(22,290,660,52,"已备齐    ·    去共享厨房",CMD+"cook",g.GOLD)
+   elif t.missing(true).size()<need.size():g.txt("部分食材已在推车内，请先到超市结账或放回。",352,316,17,g.SLATE,1)
+   else:g.button(22,290,660,52,"补齐缺少的食材  $"+str(cost(t))+"   ·   含 $2 配送费   ·   20 分钟",CMD+"order",g.GOLD)
+ g.button(22,359,324,52,"返回手机","back",g.PAPER)
+ g.button(358,359,324,52,"前往"+g.Life.ZH[app[3]],CMD+"visit",g.TEAL,"map")

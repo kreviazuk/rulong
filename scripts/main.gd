@@ -1,0 +1,680 @@
+extends "res://scripts/shopping.gd"
+
+var testing=false
+var elapsed=0.0
+var held={}
+var joystick_id=-1
+var tap_id=-1
+var pressed_at=Vector2.ZERO
+var last_at=Vector2.ZERO
+var pressed_on=""
+var pinch_id=-1
+var pinch_last=Vector2.ZERO
+var dragged=false
+var last_weather=0
+var returned_from=""
+
+func _ready():
+ var flags=OS.get_cmdline_user_args()
+ testing="--smoke" in flags or "--tour" in flags
+ get_tree().auto_accept_quit=false
+ get_tree().quit_on_go_back=false
+ # In-editor previews can run beside the regular Mac game without sharing saves.
+ var slot="user://maple-coast-v1.json" if "--coast" in flags and not OS.has_feature("coast") else Life.PATH
+ sim=Life.new(not testing,slot)
+ s=sim.s
+ desired_zoom=quiet.zoom(s)
+ distance=desired_zoom
+ Extensions.configure(venues,sim)
+ view=get_viewport().get_visible_rect().size
+ build_town()
+ venues.people.sync(self)
+ setup_ui()
+ if venues.coast!=null and not testing:venues.coast.open(self)
+ if "--tour" in flags:showcase.call_deferred()
+ if "--smoke" in flags:print("Maple Bay ready ",placements.size()," sites, ",sim.talks.size()," decks")
+func _notification(what):
+ if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
+  if sim!=null:
+   clear_inputs()
+   sim.save()
+ elif what==NOTIFICATION_WM_GO_BACK_REQUEST:back()
+ elif what==NOTIFICATION_WM_CLOSE_REQUEST:
+  if sim!=null:sim.save()
+  get_tree().quit()
+func clear_inputs():
+ held.clear()
+ joystick_id=-1
+ tap_id=-1
+ pinch_id=-1
+ finger_axis=Vector2.ZERO
+func display(next):
+ if next.begins_with("screen/") and venues.screen_for(next).is_empty():return
+ if (page in PAGES or page.begins_with("screen/")) and next not in PAGES and not next.begins_with("screen/"):end_scene()
+ if page=="" and next!="":auto_scene=-1
+ scene_target=-1
+ if next=="share":prepare_share()
+ if next in ["shelf","guide","stock","basket","till"]:load_products()
+ clear_inputs()
+ stop_walk()
+ scenic=false
+ site_expanded=false
+ hello_until=0.
+ page=next
+ focus=-1
+ expires=0.
+ hitboxes.clear()
+ ui.queue_redraw()
+func back():
+ if scenic:
+  toggle_scenic()
+  return
+ if page=="site" and site_expanded:
+  activate("site_more")
+  return
+ var custom=venues.screen_for(page)
+ if not custom.is_empty():
+  custom.close.call(self)
+  return
+ if page in PAGES:
+  shopping_back()
+  return
+ match page:
+  "":display("settings")
+  "talk":
+   if sequence=="review":open_book(book_mode,true)
+   else:display(talk_origin)
+  "shift","sleep","result","exhibit":display("site" if room>=0 else "")
+  "map":display(map_return)
+  "diary","bag","settings","friends":display(returned_from if returned_from in ["phone","site"] else "")
+  "book":display(review_origin)
+  _:display("")
+func speak(value):
+ if testing:return
+ if venues.try_speech(self,value):return
+ var voices=DisplayServer.tts_get_voices_for_language("en")
+ if voices.is_empty():
+  notice("请先启用系统的英语语音包")
+  return
+ DisplayServer.tts_speak(value,voices[0],80,1,.9,0,true)
+func navigate(id):
+ if auto_scene!=id:auto_scene=-1
+ if room==id:
+  display("site")
+  return
+ if room>=0:leave_room()
+ display("")
+ if nearest()==id and pos.distance_to(doorstep(id))<2.8:
+  enter(id)
+ else:
+  walk_to(doorstep(id),id)
+  if path.is_empty():
+   auto_scene=-1
+   notice("这里暂时无法通行")
+func transact(i):
+ var cost=[12,5,12,180,8,16][i]
+ if i==3 and s.bike:return
+ if not sim.pay(cost):
+  notice("现金不足，试试去咖啡馆上班")
+  return
+ var info=["已购两份快捷食材，租房后可直接做饭。","买到了一个面包，打开背包即可食用。","买到了三个面包。","已购入自行车，出门即可骑行。","拿到一束鲜花，在其他店铺可以送人。","美味的晚餐恢复了体力。"][i]
+ match i:
+  0:
+   s.meals+=2
+   sim.event("I picked up groceries at the market.")
+  1:s.bread+=1
+  2:s.bread+=3
+  3:
+   s.bike=true
+   sim.event("I bought my first bike in Maple Bay.")
+  4:s.flowers+=1
+  5:
+   sim.advance(28,-45)
+   sim.event("I had dinner at Sunset Diner.")
+ sim.advance(6)
+ reward_toast(info)
+# Lease events have the same venue whether signed in person or through the phone.
+func sign_lease():
+ var prior=sim.housed()
+ var message=sim.rent()
+ if not prior and sim.housed():venues.emit_event(self,"lease_signed",{"through":s.rent},Life.KEY.find("home"))
+ return message
+func activity(op,i):
+ match op:
+  "intro":
+   if page=="site":hello_until=time+4.
+   say_english(greeting()[0])
+  "apply":begin_exchange("hire")
+  "work":begin_shift()
+  "mix":
+   if not check_result:mix[i/2]=i%2
+  "order":say_english(order_en)
+  "serve":serve()
+  "hint":hint=not hint
+  "talk","family","duo":
+   var place=site if op=="talk" else 15
+   begin_exchange("practice",place,int(s.count.get(str(place),0))%sim.talks[place].size(),"site",-1,op=="duo")
+  "answer":respond(i)
+  "listen":say_english(exchange[3 if parent_mode else 0])
+  "repeat":say_english(exchange[3])
+  "hide":
+   if not answer_ok:hidden=not hidden
+  "next":next_row()
+  "bargain":begin_exchange("haggle")
+  "rent":reward_toast(sign_lease())
+  "sleep":display("sleep")
+  "restnight":
+   var result=sim.sleep_at(site)
+   if result:
+    venues.emit_event(self,"day_started",{"day":s.day})
+    diary_id=s.diary.size()-1
+    returned_from="site"
+    display("diary")
+    notice("早安，第 "+str(s.day)+" 天开始了")
+    lighting()
+  "cook":
+   if s.meals<=0:
+    notice("这里需要快捷食材。自己选购的食材请拿去共享厨房。")
+    return
+   s.meals-=1
+   sim.advance(45,-40)
+   sim.event("I made a meal in my new kitchen.")
+   reward_toast("晚餐做好了，体力恢复 40 点。")
+  "eat":
+   if s.bread<=0:notice("背包里还没有面包")
+   elif s.energy>=100:notice("现在体力充沛，留着稍后再吃吧")
+   else:
+    s.bread-=1
+    sim.advance(4,-15)
+    sim.save()
+    notice("吃了一块面包，体力恢复 15 点")
+  "rest":
+   if s.energy>=100:notice("你已经休息好了");return
+   sim.advance(45,-20 if site==3 else -25)
+   reward_toast("休息了 45 分钟，精神好多了。")
+  "buy":transact(i)
+  "deposit":
+   if not sim.pay(50):notice("钱包里没有足够的现金");return
+   s.bank+=50
+   sim.event("I put some money into my savings account.")
+   sim.save()
+   notice("已存入 $50")
+  "withdraw":
+   if s.bank<50:notice("存款不足 $50");return
+   s.cash+=50
+   s.bank-=50
+   sim.save()
+   notice("已取出 $50")
+  "gift":
+   if s.flowers<=0:return
+   s.flowers-=1
+   sim.reward(site+1,8)
+   sim.event("I gave a friend some flowers.")
+   reward_toast("送出一束花，"+Life.PEOPLE[site+1]+" 好感增加 8。")
+  "accept":
+   if s.route>=0:return
+   if s.posts>=3:notice("今天的包裹都送完了");return
+   s.route=[9,6,7,4,11,8,10,5,0,13,14,3][(s.day*3+s.posts-3)%12]
+   reward_toast("Please take this parcel to "+Life.EN[s.route]+".")
+  "deliver":
+   if s.route!=site:return
+   s.route=-1
+   s.cash+=20
+   s.pay+=20
+   s.posts+=1
+   sim.advance(30,7)
+   sim.reward(site+1,3)
+   sim.event("I delivered a parcel and earned a little extra.")
+   reward_toast("送件成功！获得 $20 和 3 点好感。")
+  "ride":
+   ride=true
+   map_return="site"
+   display("map")
+  "bus":
+   if room!=14:return
+   if i==14:notice("你已经在车站了");return
+   if not sim.pay(3):notice("车费不足");return
+   sim.advance(10)
+   sim.event("I took the bus across town.")
+   leave_room()
+   pos=doorstep(i)
+   s.home=[pos.x,pos.y]
+   hero.node.position=at(pos)
+   camera_move(1,true)
+   sim.save()
+   display("")
+   notice("公交已到站   ·   "+Life.ZH[i])
+  "exhibit":
+   if s.last_rest!=s.day:
+    sim.advance(22,-18)
+    sim.event("I visited a local art exhibition.")
+    s.last_rest=s.day
+    sim.save()
+   display("exhibit")
+  "status":notice("在户外点击自行车按钮切换骑行。")
+  "resultback":display(feedback_target)
+func toggle_scenic():
+ if page!="" and (page!="site" or site_expanded):return
+ scenic=not scenic
+ clear_inputs()
+ focus=-1
+ hitboxes.clear()
+ ui.queue_redraw()
+func activate(id):
+ if scenic and id not in ["back","scenic"]:return
+ if "/" in id and venues.dispatch(self,id):return
+ var f=id.split(":")
+ var op=f[0]
+ var i=int(f[1]) if f.size()>1 else 0
+ if shopping_action(op,i):return
+ match op:
+  "scenic":toggle_scenic()
+  "site_more":
+   if page=="site" and s.compact:
+    site_expanded=not site_expanded
+    site_page=0
+    hello_until=0.
+    hitboxes.clear()
+    focus=-1
+    ui.queue_redraw()
+  "compact":
+   if page=="settings":
+    var default_lens=is_equal_approx(desired_zoom,quiet.zoom(s))
+    s.compact=not s.compact
+    if default_lens:desired_zoom=quiet.zoom(s)
+    sim.dirty=true
+    sim.save()
+  "back":back()
+  "close":display("")
+  "site":display("site")
+  "stop":
+   auto_scene=-1
+   display("")
+  "save":
+   sim.save()
+   display("")
+   notice("进度已保存在本机" if sim.saved else "保存失败")
+  "leave":
+   var from_room=room
+   leave_room()
+   display("")
+   if from_room>=0:venues.emit_event(self,"door_exit",{},from_room)
+  "use":
+   if room>=0:display("site")
+   elif nearest()>=0:enter(nearest())
+   else:navigate(sim.quest()[0])
+  "go":navigate(i)
+  "bicycle":
+   s.ride_on=not s.ride_on
+   sim.dirty=true
+  "camera":
+   orbit=.29
+   desired_pitch=DEFAULT_PITCH
+   desired_zoom=quiet.zoom(s)
+  "map":
+   map_return=page if page in ["phone","site"] else ""
+   ride=false
+   display("map")
+  "motor_map":
+   if page=="map" and not ride:venues.launch(self,"motors")
+  "page_site":
+   site_page+=i
+   focus=-1
+  "page_phone":
+   phone_page+=i
+   focus=-1
+  "quick":
+   if page!="" or f.size()!=2 or not venues.apps.has(f[1]):return
+   venues.launch(self,f[1])
+  "phone":
+   phone_page=0
+   display("phone")
+  "friends":venues.people.show(self)
+  "friends_here":
+   if page=="site" and room>=0:venues.people.show(self,true)
+  "friends_area":
+   if page=="friends":
+    venues.people.nearby=not venues.people.nearby
+    display("friends")
+  "friends_mode":
+   if page=="friends":
+    venues.people.practice=not venues.people.practice
+    display("friends")
+  "ruby":
+   if page in ["","phone","site","diary"]:venues.people.ruby.open(self)
+  "playhouse":
+   if page in ["phone","site","diary"]:venues.people.playhouse.open(self)
+  "sip":
+   if page=="bag":
+    if s.coffee<=0:notice("去咖啡馆和 Mia 自由对话，点杯饮料吧。")
+    elif s.energy>=100:notice("体力已满。")
+    else:
+     s.coffee-=1
+     s.energy=mini(100,s.energy+12)
+     sim.advance(2)
+     sim.save()
+  "wardrobe":
+   if page=="settings":venues.wardrobe.open(self)
+  "soundscape":
+   if page=="settings":
+    s.soundscape=(int(s.soundscape)+1)%3
+    sim.save()
+  "learning":
+   if page in ["phone","book"]:venues.learning.open(self)
+  "chat_here":
+   if page=="talk":venues.learning.chat_here(self,conversation)
+  "seasons":
+   if page=="phone":venues.seasons.open(self)
+  "diary","bag","settings":
+   returned_from=page
+   if op=="diary":diary_id=s.diary.size()
+   display(op)
+  "recall":
+   s.recall=not s.recall
+   sim.dirty=true
+  "cn":
+   s.cn=not s.cn
+   sim.dirty=true
+  "pace":
+   s.pace=not s.pace
+   sim.dirty=true
+  "journal":diary_id=posmod(diary_id+i,s.diary.size()+1)
+  "friend":
+   if page=="friends":venues.people.select(self,i)
+  "book":open_book()
+  "mistakes","learned":open_book(1 if op=="mistakes" else 0)
+  "turn":page_number=posmod(page_number+i,maxi(1,ceili(records_list.size()/5.0)))
+  "review","read":
+   var d=records_list[i].split("-")
+   if op=="read":speak(sim.talks[int(d[0])][int(d[1])][3])
+   else:begin_exchange("review",int(d[0]),int(d[1]),"book")
+  _:activity(op,i)
+func paint():
+ hitboxes.clear()
+ origin=Vector2.ZERO
+ air.draw(self)
+ if scenic:return
+ match page:
+  "":draw_hud()
+  "site":draw_site()
+  "talk":draw_talk()
+  "shift":draw_shift()
+  "book":draw_book()
+  "diary":draw_diary()
+  "result":draw_result()
+  "sleep":draw_sleep()
+  "map":draw_map()
+  "phone":draw_phone()
+  "settings":draw_settings()
+  "bag":draw_bag()
+  "friends":draw_friends()
+  "exhibit":
+   origin=Vector2.ZERO
+   card(rect(view.x/2-302,view.y-110,604,90),PAPER,22,5)
+   txt("The harbor at sunset    ·    海港黄昏",view.x/2-280,view.y-80,20,TEAL)
+   txt("Look at the light on the water.",view.x/2-280,view.y-46,18)
+   button(view.x/2+128,view.y-91,152,54,"继续参观","site",GOLD)
+  _:
+   var custom=venues.screen_for(page)
+   if custom.is_empty():draw_task_page()
+   else:custom.run.call(self)
+ if focus>=0 and focus<hitboxes.size() and page!="":
+  ui.draw_rect(hitboxes[focus][0].grow(1),Color("f39842"),false,4,true)
+ if expires>time or not sim.saved:
+  origin=Vector2.ZERO
+  var y=68 if page=="site" else view.y-127
+  card(rect(view.x/2-207,y,414,45),NAVY,20,4)
+  txt(message if sim.saved else "保存失败，请检查本机可用空间",view.x/2,y+22,17,WHITE,1,380)
+func handle_press(id,p,down):
+ if down:
+  if page=="" and not scenic and joystick_id<0 and p.distance_to(joy_origin())<(60 if s.compact else 78):
+   joystick_id=id
+   finger_axis=((p-joy_origin())/43).limit_length()
+   return
+  if tap_id>=0:
+   if (page=="" or sky.preview) and pinch_id<0:
+    pinch_id=id
+    pinch_last=p
+    dragged=true
+   return
+  tap_id=id
+  pressed_on=get_hit(p)
+  pressed_at=p
+  last_at=p
+  dragged=false
+  focus=-1
+  return
+ if id==joystick_id:
+  joystick_id=-1
+  finger_axis=Vector2.ZERO
+  return
+ if id==pinch_id:
+  pinch_id=-1
+  return
+ if id!=tap_id:return
+ if pinch_id>=0:
+  # Keep tracking the remaining finger whichever one lifted first.
+  tap_id=pinch_id
+  pinch_id=-1
+  last_at=pinch_last
+  pressed_on=""
+  return
+ tap_id=-1
+ if dragged:return
+ if scenic:
+  toggle_scenic()
+  return
+ if pressed_on!="":
+  if get_hit(p)==pressed_on:activate(pressed_on)
+  return
+ var minimal_site=page=="site" and s.compact and not site_expanded
+ var in_scene=(p.y>66 and p.y<view.y-81) if minimal_site else p.x<view.x-margin-380
+ if page=="site" and in_scene and pressed_at.distance_to(p)<=22:
+  if p.distance_to(cam.unproject_position(clerk.node.position+Vector3.UP))<48:activate("intro")
+  else:begin_scene()
+  return
+ if page=="explore" and pressed_at.distance_to(p)<=22:
+  scene_tap(p)
+  return
+ if page!="" or pressed_at.distance_to(p)>22:return
+ if room>=0 and p.y<view.y*.61:
+  if p.distance_to(cam.unproject_position(clerk.node.position+Vector3.UP))<52:display("site")
+  else:
+   begin_scene()
+   scene_tap(p)
+  return
+ if room<0 and talk_pedestrian(p):return
+ var hit_id=touch_scene(p)
+ if hit_id>=0:navigate(hit_id)
+func handle_drag(id,p):
+ if id==joystick_id:
+  finger_axis=((p-joy_origin())/43).limit_length()
+ elif id==pinch_id and tap_id>=0:
+  desired_zoom=clampf(desired_zoom+(last_at.distance_to(pinch_last)-last_at.distance_to(p))*.027,7.6,18.5)
+  pinch_last=p
+ elif id==tap_id:
+  if (page=="" or scenic or sky.preview) and (pressed_on=="" or sky.preview and pressed_on=="screen/season/restore"):
+   if pinch_id>=0:desired_zoom=clampf(desired_zoom+(last_at.distance_to(pinch_last)-p.distance_to(pinch_last))*.027,7.6,18.5)
+   elif dragged or p.distance_to(pressed_at)>9:
+    dragged=true
+    orbit-=(p.x-last_at.x)*.0075
+    if room>=0:orbit=clampf(orbit,-.48,.48)
+    else:desired_pitch=clampf(desired_pitch+(p.y-last_at.y)*.0036,MIN_PITCH,MAX_PITCH)
+  last_at=p
+func talk_pedestrian(p):
+ var best=34.0
+ var target_id=-1
+ for a in visitors+residents:
+  var point=a.node.position+Vector3.UP
+  if cam.is_position_behind(point) or not a.node.visible:continue
+  var delta=p.distance_to(cam.unproject_position(point))
+  if delta>=best:continue
+  var hidden_by_building=false
+  for building in signs:
+   if building[0].visible and building[1].intersects_segment(cam.position,point)!=null:
+    hidden_by_building=true
+    break
+  if hidden_by_building:continue
+  target_id=a.id
+  best=delta
+ if target_id<0:return false
+ venues.people.select(self,target_id)
+ return true
+func pad(key,down):
+ if not down:
+  held.erase(key)
+  return
+ if key=="back":
+  back()
+  return
+ if key=="scenic":
+  toggle_scenic()
+  return
+ if scenic:
+  if key=="confirm":toggle_scenic()
+  return
+ if key in ["left","right","up","down","q","e"]:
+  if page=="":held[key]=1
+  elif not hitboxes.is_empty():
+   var d=-1 if key=="left" or key=="up" else 1
+   if focus<0:focus=1 if hitboxes.size()>1 else 0
+   else:focus=posmod(focus+d,hitboxes.size())
+  return
+ if key=="confirm":
+  if page=="":activate("use")
+  elif focus>=0 and focus<hitboxes.size():activate(hitboxes[focus][1])
+  elif page=="site":activate(site_first())
+  elif page=="talk" and answer_ok:next_row()
+  elif page=="result":activate("resultback")
+  elif hitboxes.size()>1:focus=1
+ elif key=="sound" and page.begins_with("screen/"):activate(page+"/listen")
+ elif key=="sound" and page=="explore":say_english(instructions()[0])
+ elif key=="sound" and page=="talk":say_english(exchange[3 if answer_ok or parent_mode else 0])
+ elif key=="sound" and page=="shift":say_english(order_en)
+ elif page=="" and key in ["phone","map","book","settings"]:activate(key)
+func _input(e):
+ for feature in venues.inputs:
+  if feature.capture_input(self,e):return
+ if e is InputEventScreenTouch:handle_press(e.index,e.position,e.pressed)
+ elif e is InputEventScreenDrag:handle_drag(e.index,e.position)
+ elif e is InputEventMouseMotion and e.device!=-1:handle_drag(99,e.position)
+ elif e is InputEventMouseButton and e.device!=-1:
+  if e.button_index==MOUSE_BUTTON_LEFT:handle_press(99,e.position,e.pressed)
+  elif e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+   desired_zoom=clampf(desired_zoom+(.7 if e.button_index==MOUSE_BUTTON_WHEEL_DOWN else -.7),7.6,18.5)
+ elif e is InputEventKey and not e.echo:
+  var keys={KEY_UP:"up",KEY_W:"up",KEY_DOWN:"down",KEY_S:"down",KEY_A:"left",KEY_LEFT:"left",KEY_D:"right",KEY_RIGHT:"right",KEY_SPACE:"confirm",KEY_ENTER:"confirm",KEY_B:"back",KEY_ESCAPE:"back",KEY_X:"map",KEY_M:"map",KEY_Y:"phone",KEY_N:"book",KEY_Q:"q",KEY_E:"e",KEY_P:"settings",KEY_R:"sound",KEY_H:"scenic"}
+  if keys.has(e.keycode):pad(keys[e.keycode],e.pressed)
+ elif e is InputEventJoypadButton:
+  var keys={JOY_BUTTON_A:"confirm",JOY_BUTTON_B:"back",JOY_BUTTON_X:"map",JOY_BUTTON_Y:"phone",JOY_BUTTON_LEFT_SHOULDER:"book",JOY_BUTTON_RIGHT_SHOULDER:"sound",JOY_BUTTON_START:"settings",JOY_BUTTON_DPAD_LEFT:"left",JOY_BUTTON_DPAD_RIGHT:"right",JOY_BUTTON_DPAD_UP:"up",JOY_BUTTON_DPAD_DOWN:"down"}
+  if keys.has(e.button_index):pad(keys[e.button_index],e.pressed)
+func _process(delta):
+ var dt=clampf(delta,.0001,.067)
+ time+=dt
+ view=get_viewport().get_visible_rect().size
+ if OS.get_name()=="Android":
+  var safe=DisplayServer.get_display_safe_area()
+  var width=DisplayServer.screen_get_size().x
+  margin=maxf(21,7+view.x*maxi(safe.position.x,width-safe.end.x)/maxi(1,width))
+ if page=="" and not scenic:
+  sim.passive(dt)
+  var direction=Vector2(held.get("right",0)-held.get("left",0),held.get("down",0)-held.get("up",0))+finger_axis
+  orbit+=(held.get("q",0)-held.get("e",0))*dt*1.9
+  var ids=Input.get_connected_joypads()
+  if ids.size()>0:
+   var stick=Vector2(Input.get_joy_axis(ids[0],JOY_AXIS_LEFT_X),Input.get_joy_axis(ids[0],JOY_AXIS_LEFT_Y))
+   if stick.length()>.2:direction+=stick
+   var turn=Input.get_joy_axis(ids[0],JOY_AXIS_RIGHT_X)
+   if abs(turn)>.2:orbit-=turn*dt*2
+   var tilt=Input.get_joy_axis(ids[0],JOY_AXIS_RIGHT_Y)
+   if room<0 and abs(tilt)>.2:desired_pitch=clampf(desired_pitch+tilt*dt,MIN_PITCH,MAX_PITCH)
+  if room>=0:orbit=clampf(orbit,-.48,.48)
+  if direction.length()>.08:auto_scene=-1
+  move_player(dt,direction)
+  if arrived>=0:enter(arrived)
+ elif page=="explore":move_player(dt,Vector2.ZERO)
+ else:animate(hero,Vector2.ZERO,dt)
+ scene_tick(dt)
+ venues.update_clock(self)
+ street_tick(dt)
+ camera_move(dt)
+ for feature in venues.tickers:feature.tick(self,dt)
+ elapsed+=dt
+ if elapsed>.38:
+  elapsed=0
+  lighting()
+ if time-last_weather>4:
+  last_weather=time
+  if sim.dirty:sim.save()
+ ui.queue_redraw()
+
+func showcase():
+ await get_tree().create_timer(.45).timeout
+ await snap("town")
+ activate("use")
+ await snap("counter")
+ activate("close")
+ await snap("cafe")
+ activate("use")
+ activate("apply")
+ await snap("interview")
+ for i in 3:
+  respond(options.find(3))
+  next_row()
+ activate("resultback")
+ activate("work")
+ for j in 4:mix[j]=recipe[j]
+ await snap("latte")
+ activate("site")
+ activate("talk")
+ await snap("conversation")
+ respond(options.find(3))
+ await snap("spoken")
+ display("site")
+ activate("leave")
+ activate("map")
+ await snap("map")
+ display("")
+ enter(6)
+ activate("family")
+ await snap("family")
+ back()
+ activate("duo")
+ await snap("duo")
+ activate("leave")
+ activate("map")
+ activate("phone")
+ await snap("phone")
+ for i in 15:
+  if not ResourceLoader.exists("res://assets/models/room"+str(i)+".glb"):continue
+  enter(i)
+  display("")
+  await snap("room"+str(i))
+  leave_room()
+ s.bike=true
+ pos=Vector2(-7.2,2.68)
+ hero.node.position=at(pos)
+ hero.aim=1.12
+ hero.node.rotation.y=1.12
+ desired_zoom=7.6
+ camera_move(1,true)
+ await snap("cycle")
+ desired_zoom=11.7
+ s.bike=false
+ pos=Vector2(-8,25)
+ hero.node.position=at(pos)
+ orbit=PI+.32
+ camera_move(1,true)
+ await snap("bay")
+ pos=Vector2(-6,3.4)
+ hero.node.position=at(pos)
+ s.time=1230
+ orbit=-.28
+ lighting()
+ camera_move(1,true)
+ await snap("night")
+ get_tree().quit()
+func snap(label):
+ await get_tree().create_timer(.16).timeout
+ await RenderingServer.frame_post_draw
+ get_viewport().get_texture().get_image().save_png("res://output/"+label+".png")

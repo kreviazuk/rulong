@@ -1,0 +1,121 @@
+extends RefCounted
+
+const District=preload("res://scripts/features/coast_town_ui.gd")
+const C="screen/coast/"
+const SEA=Color("10293be6")
+const LIGHT=Color("fffcf3f4")
+const LINE=Color("ffffff47")
+const SKY=["白天","落日","雨夜"]
+const LEVEL=["流畅","高清","极致"]
+
+func pill(g,x,y,w,text,id,icon="",gold=false):
+ var box=g.rect(x,y,w,44)
+ g.card(box,g.GOLD if gold else SEA,22,2,LINE)
+ if icon!="":g.pic(icon,x+23,y+22,27)
+ if text!="":
+  var offset=14 if icon!="" else 0
+  g.txt(text,x+w*.5+offset,y+21,16,g.INK if gold else g.WHITE,1,w-18-offset*2)
+ g.hit(box,C+id)
+
+func draw(g,f):
+ g.ui.draw_texture_rect(f.stage.viewport.get_texture(),Rect2(Vector2.ZERO,g.view),false)
+ if f.mode=="photo":return
+ if District.overlay(g,f):return
+ if f.mode=="options":
+  options(g,f)
+  return
+ if f.mode!="walk":
+  practice(g,f)
+  return
+ var x=g.margin
+ var r=g.view.x-x
+ var y=g.view.y-72
+ var light=f.stage.hours
+ var box=g.rect(x,16,177,44)
+ g.card(box,SEA,22,2,LINE)
+ g.pic("rain" if f.stage.rain else ("moon" if light==2 else "sun"),x+23,38,27)
+ g.txt(g.sim.time_label() if f.preview<0 else SKY[light],x+66,37,17,g.PAPER,1,59)
+ g.ui.draw_line(Vector2(x+99,29),Vector2(x+99,47),LINE,1.)
+ g.txt(LEVEL[f.quality],x+127,37,16,g.PAPER,1,44)
+ g.ui.draw_polyline(PackedVector2Array([Vector2(x+151,36),Vector2(x+156,41),Vector2(x+161,36)]),g.WHITE,1.7,true)
+ g.hit(box,C+"menu")
+ pill(g,x+186,16,96,"回家","home","house",true)
+ pill(g,x+291,16,84,"街坊","people")
+ pill(g,x+384,16,84,"逛街","shops")
+ if f.show_fps:
+  g.card(g.rect(x,69,91,31),SEA,15,0)
+  g.txt(str(f.fps)+" FPS",x+45,84,14,g.PAPER,1,72)
+ pill(g,r-99,16,99,"回小镇","town")
+ pill(g,r-152,16,44,"","reset","compass")
+ var eye=g.rect(r-206,16,44,44)
+ g.card(eye,SEA,22,2,LINE)
+ var center=eye.get_center()
+ for sign_ in [-1,1]:
+  var stroke=PackedVector2Array()
+  for i in 21:
+   var u=i*.1-1.
+   stroke.append(center+Vector2(u*13,sign_*8.4*(1.-u*u)))
+  g.ui.draw_polyline(stroke,g.PAPER,2.,true)
+ g.ui.draw_circle(center,4.,g.PAPER,true,-1,true)
+ g.hit(eye,C+"eye")
+ g.quiet.stick(g)
+ if f.at_cafe():
+  pill(g,r-90,y,90,"进店","cafe","cup",true)
+  pill(g,r-195,y,96,"英语点单","order")
+  r-=204.
+ pill(g,r-117,y,117,"亲子英语","ruby","ruby",not f.at_cafe())
+
+ District.prompt(g,f,r-128,y)
+
+func options(g,f):
+ g.ui.draw_rect(Rect2(Vector2.ZERO,g.view),Color("06182b55"))
+ g.origin=Vector2((g.view.x-604.)*.5,(g.view.y-367.)*.5).round()
+ g.card(g.rect(0,0,604,367),LIGHT,26,6,g.PAPER,2)
+ g.txt("海岸大道",26,36,24)
+ g.txt("Coast Road",147,38,16,g.SLATE)
+ g.close_btn(544,15,C+"back")
+ g.txt("画质",27,104,17,g.SLATE)
+ for i in 3:g.button(104+i*157,80,148,48,LEVEL[i],C+"level:"+str(i),g.TEAL if i==f.quality else g.PAPER)
+ g.txt("光线",27,165,17,g.SLATE)
+ for i in 4:g.button(104+i*118,141,109,48,"随时间" if i==0 else SKY[i-1],C+"light:"+str(i-1),g.TEAL if i-1==f.preview else g.PAPER,"",16)
+ g.txt("散步",27,226,17,g.SLATE)
+ for i in f.STOPS.size():g.button(104+i*118,202,109,48,f.STOPS[i][0],C+"stop:"+str(i),g.PALE,"",16)
+ g.txt("拖动环视，双指缩放。预览光线时，小镇时钟照常运行。",27,274,15,g.SLATE,0,542)
+ g.button(24,301,147,45,"帧率  "+(str(f.fps)+" FPS" if f.show_fps else "关闭"),C+"fps",g.MINT if f.show_fps else g.PAPER,"",15)
+ g.button(181,301,142,45,"回小镇",C+"town",g.PAPER,"house",16)
+ g.button(388,301,190,45,"继续散步",C+"back",g.GOLD,"",17)
+
+func option(g,label,x,y,w,wrong,index,action="answer"):
+ var box=g.rect(x,y,w,64)
+ g.card(box,Color("ffd1b6") if wrong else g.PAPER,14,1)
+ var split=label.rfind(" ",floori(label.length()*.60))
+ if split<=0 or g.FONT.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x<w-16:
+  g.txt(label,x+w*.5,y+32,16,g.INK,1,w-18)
+ else:
+  g.txt(label.left(split),x+w*.5,y+21,16,g.INK,1,w-18)
+  g.txt(label.substr(split+1),x+w*.5,y+43,16,g.INK,1,w-18)
+ g.hit(box,C+action+":"+str(index))
+
+func practice(g,f):
+ var done=f.mode=="done"
+ var choose=f.mode=="child"
+ var h=330 if choose else 198
+ var line=g.sim.talks[15][f.row]
+ g.origin=Vector2((g.view.x-598.)*.5,g.view.y-h-20).round()
+ g.card(g.rect(0,0,598,h),SEA,23,4,LINE)
+ g.pic("ruby",35,32,37)
+ var label="家长先问，孩子接话"
+ if choose:label="轮到 Ruby 回答" if f.wrong<0 else "再听一遍，试试别的回答"
+ if done:label="已收进英语足迹" if f.fresh else "和 Ruby 一起复习了这句话"
+ g.txt(label,62,31,17,g.GOLD)
+ g.close_btn(540,11,C+"back")
+ g.txt(line[3 if done else 0],26,78,21,g.WHITE,0,536)
+ if g.s.cn:g.txt(line[2 if done else 1],26,109,16,g.MINT)
+ if choose:
+  for i in 3:
+   g.button(20,135+52*i,558,46,line[f.choices[i]],C+"answer:"+str(i),g.CORAL if f.wrong==i else g.PAPER,"",17)
+  g.txt("听问题",299,307,15,g.PAPER,1)
+  g.hit(g.rect(211,287,176,42),C+"listen")
+ else:
+  g.button(23,135,146,45,"再听一次",C+"listen",g.MINT,"sound",16)
+  g.button(348,135,226,45,"继续散步" if done else "轮到孩子回答",C+("back" if done else "child"),g.GOLD,"",17)

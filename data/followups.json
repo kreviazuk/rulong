@@ -1,0 +1,27 @@
+{
+ "barista":{
+  "ask":["A guest says the latte isn't what they ordered. What could you offer?","客人说拿铁和点的不一样。你可以怎么处理？"],
+  "options":[["I can check the order with them first.","我可以先跟客人核对订单。"],["I'll offer to remake it the way they asked.","我会主动按他们的要求重做。"]],
+  "feedback":[["Good idea. Repeat the order back before you start.","好主意。动手前先把订单复述给客人。"],["Thanks! Ask them to check the new drink before they go.","谢谢！请客人离开前确认一下新饮品。"]]
+ },
+ "cashier":{
+  "ask":["A shopper thinks their change is wrong. How can we check?","有位顾客觉得找零不对。我们怎么核实？"],
+  "options":[["I'll look at the receipt with them.","我会和顾客一起核对小票。"],["I'll count the change back to them out loud.","我会当面把找的零钱再数给顾客听。"]],
+  "feedback":[["Start with the amount they paid, then check the total.","先看实付金额，再核对商品总价。"],["Exactly. Counting aloud helps both of you catch a mistake.","对。大声数出来，双方都更容易发现错误。"]]
+ },
+ "taxi":{
+  "ask":["Two stops sound almost the same. How would you avoid a mix-up?","两个站名听起来很像。你会怎么避免弄混？"],
+  "options":[["I'd ask which street it's on.","我会问目的地在哪条街。"],["I'd show them the pin on the map before we leave.","我会在出发前给乘客看地图上的位置。"]],
+  "feedback":[["That helps. A nearby landmark can help too.","这样有用。附近的地标也能帮忙确认。"],["Great. Now both of you can see the exact stop.","很好。这样双方就都能看到准确的下车点。"]]
+ },
+ "hotel":{
+  "ask":["A guest asked for twin beds but got one double. What can we do?","客人要了双床房，却拿到了大床房。我们能做什么？"],
+  "options":[["I'll check the original reservation.","我去查一下原始预订。"],["I'll see if we can move them to a twin room.","我去看看能否换成双床房。"]],
+  "feedback":[["Check the requested bed type and the room we assigned.","核对客人要求的床型和我们分配的房间。"],["Room 204 is free. Please offer it to them.","204 房空着。请问问客人愿不愿意换过去。"]]
+ },
+ "developer":{
+  "ask":["How can we catch a mistake right at a cutoff next time?","下次怎样发现恰好在临界值上出现的错误？"],
+  "options":[["I'll double-check the wording with the team.","我会再和团队核对需求的措辞。"],["I'll test just below, at and just above the limit.","我会测试略低于、正好等于和略高于临界值的情况。"]],
+  "feedback":[["Yes. Ask whether the cutoff itself is included.","对。问清楚是否包含临界值本身。"],["Perfect. Let's keep those three cases in the test suite.","很好。把这三种情况都保留在测试集里吧。"]]
+ }
+}

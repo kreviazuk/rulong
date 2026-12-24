@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+<defs><linearGradient id="meadow_sky" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#47bff4"/><stop offset="100%" stop-color="#fffdd7"/></linearGradient><linearGradient id="meadow_metal" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff096"/><stop offset="100%" stop-color="#ee8c32"/></linearGradient><linearGradient id="meadow_sun" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff799"/><stop offset="100%" stop-color="#ffae38"/></linearGradient><linearGradient id="meadow_red" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff7662"/><stop offset="100%" stop-color="#db294b"/></linearGradient><linearGradient id="meadow_honey" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffbd63"/><stop offset="100%" stop-color="#cb682f"/></linearGradient><linearGradient id="meadow_sea" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#49dbcc"/><stop offset="100%" stop-color="#348bd7"/></linearGradient><linearGradient id="meadow_lawn" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#d2ed68"/><stop offset="100%" stop-color="#51b457"/></linearGradient></defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+<circle cx="120" cy="120" r="100" fill="url(#meadow_sky)"/>
+<path d="M41 133 Q41 54 120 54 Q199 54 199 133" fill="none" stroke="#ff5867" stroke-width="10"/>
+<path d="M50 133 Q50 63 120 63 Q190 63 190 133" fill="none" stroke="#ff9940" stroke-width="10"/>
+<path d="M59 133 Q59 72 120 72 Q181 72 181 133" fill="none" stroke="#ffe670" stroke-width="10"/>
+<path d="M68 133 Q68 81 120 81 Q172 81 172 133" fill="none" stroke="#6cde9b" stroke-width="10"/>
+<path d="M77 133 Q77 90 120 90 Q163 90 163 133" fill="none" stroke="#5a90ed" stroke-width="10"/>
+<g transform="translate(54 122) rotate(0) scale(1.42)">
+<path d="M-18 6 C-28 6 -27 -4 -18 -5 Q-17 -13 -7 -12 C0 -26 18 -17 16 -5 C28 -5 29 6 18 6Z" fill="#fffef2"/>
+</g>
+<g transform="translate(186 122) rotate(0) scale(1.26)">
+<path d="M-18 6 C-28 6 -27 -4 -18 -5 Q-17 -13 -7 -12 C0 -26 18 -17 16 -5 C28 -5 29 6 18 6Z" fill="#fffef2"/>
+</g>
+<g transform="translate(86 52) rotate(0) scale(0.8)">
+<path d="M-18 6 C-28 6 -27 -4 -18 -5 Q-17 -13 -7 -12 C0 -26 18 -17 16 -5 C28 -5 29 6 18 6Z" fill="#fffef2"/>
+</g>
+<g transform="translate(153 48) rotate(0) scale(0.9)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fff5cf"/>
+</g>
+<path d="M25.08 140 Q120 98 214.92 140 A97 97 0 0 1 25.08 140Z" fill="#56c790"/>
+<path d="M31.19 159 Q120 111 208.81 159 A97 97 0 0 1 31.19 159Z" fill="url(#meadow_lawn)"/>
+<ellipse cx="120" cy="177" rx="57" ry="8" fill="#60b459"/>
+<g transform="translate(106 84) rotate(-9) scale(0.94)">
+<g transform="scale(-1 1)">
+<path d="M5 9 H45 V53 H58 C83 53 83 86 60 86 H26 Q5 86 5 66Z" fill="url(#meadow_red)" stroke="#593045" stroke-width="4.5"/>
+<path d="M8 67 Q13 79 28 79 L62 79 Q73 75 73 65 Q77 84 59 84 H26 Q10 84 8 67" fill="#b31d46"/>
+<path d="M6 55 Q32 58 24 85 Q5 82 6 64Z" fill="#ffae60"/>
+<path d="M61 54 Q46 60 54 84 Q76 86 74 68 Q73 56 61 54" fill="#ffe393"/>
+<path d="M5 9 H45 V53 H58 C83 53 83 86 60 86 H26 Q5 86 5 66Z" fill="none" stroke="#593045" stroke-width="4.5"/>
+<rect x="0" y="0" width="50" height="23" rx="7" fill="#fffef2" stroke="#593045" stroke-width="4"/>
+<path d="M8 14 H42" fill="none" stroke="#ef5657" stroke-width="5"/>
+<path d="M13 30 V44" fill="none" stroke="#ffb68b" stroke-width="4"/>
+<g transform="translate(30 40) rotate(0) scale(0.9)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fffef2"/>
+</g>
+</g>
+</g>
+<g transform="translate(134 88) rotate(9) scale(0.94)">
+<path d="M5 9 H45 V53 H58 C83 53 83 86 60 86 H26 Q5 86 5 66Z" fill="url(#meadow_red)" stroke="#593045" stroke-width="4.5"/>
+<path d="M8 67 Q13 79 28 79 L62 79 Q73 75 73 65 Q77 84 59 84 H26 Q10 84 8 67" fill="#b31d46"/>
+<path d="M6 55 Q32 58 24 85 Q5 82 6 64Z" fill="#ffae60"/>
+<path d="M61 54 Q46 60 54 84 Q76 86 74 68 Q73 56 61 54" fill="#ffe393"/>
+<path d="M5 9 H45 V53 H58 C83 53 83 86 60 86 H26 Q5 86 5 66Z" fill="none" stroke="#593045" stroke-width="4.5"/>
+<rect x="0" y="0" width="50" height="23" rx="7" fill="#fffef2" stroke="#593045" stroke-width="4"/>
+<path d="M8 14 H42" fill="none" stroke="#ef5657" stroke-width="5"/>
+<path d="M13 30 V44" fill="none" stroke="#ffb68b" stroke-width="4"/>
+<g transform="translate(30 40) rotate(0) scale(0.9)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fffef2"/>
+</g>
+</g>
+<circle cx="49" cy="135.05" r="2.25" fill="#fffef2"/>
+<circle cx="51.81" cy="137.09" r="2.25" fill="#fffef2"/>
+<circle cx="50.73" cy="140.39" r="2.25" fill="#fffef2"/>
+<circle cx="47.27" cy="140.39" r="2.25" fill="#fffef2"/>
+<circle cx="46.19" cy="137.09" r="2.25" fill="#fffef2"/>
+<circle cx="49" cy="138" r="2" fill="#ffcb4e"/>
+<circle cx="71" cy="180.28" r="3.6" fill="#fffef2"/>
+<circle cx="75.49" cy="183.54" r="3.6" fill="#fffef2"/>
+<circle cx="73.77" cy="188.82" r="3.6" fill="#fffef2"/>
+<circle cx="68.23" cy="188.82" r="3.6" fill="#fffef2"/>
+<circle cx="66.51" cy="183.54" r="3.6" fill="#fffef2"/>
+<circle cx="71" cy="185" r="3.2" fill="#ffcb4e"/>
+<circle cx="157" cy="184.46" r="2.7" fill="#fffef2"/>
+<circle cx="160.37" cy="186.91" r="2.7" fill="#fffef2"/>
+<circle cx="159.08" cy="190.86" r="2.7" fill="#fffef2"/>
+<circle cx="154.92" cy="190.86" r="2.7" fill="#fffef2"/>
+<circle cx="153.63" cy="186.91" r="2.7" fill="#fffef2"/>
+<circle cx="157" cy="188" r="2.4" fill="#ffcb4e"/>
+<circle cx="131" cy="193.64" r="1.8" fill="#fffef2"/>
+<circle cx="133.24" cy="195.27" r="1.8" fill="#fffef2"/>
+<circle cx="132.39" cy="197.91" r="1.8" fill="#fffef2"/>
+<circle cx="129.61" cy="197.91" r="1.8" fill="#fffef2"/>
+<circle cx="128.76" cy="195.27" r="1.8" fill="#fffef2"/>
+<circle cx="131" cy="196" r="1.6" fill="#ffcb4e"/>
+<circle cx="187" cy="135.05" r="2.25" fill="#fffef2"/>
+<circle cx="189.81" cy="137.09" r="2.25" fill="#fffef2"/>
+<circle cx="188.73" cy="140.39" r="2.25" fill="#fffef2"/>
+<circle cx="185.27" cy="140.39" r="2.25" fill="#fffef2"/>
+<circle cx="184.19" cy="137.09" r="2.25" fill="#fffef2"/>
+<circle cx="187" cy="138" r="2" fill="#ffcb4e"/>
+<circle cx="120" cy="120" r="99" fill="none" stroke="#593045" stroke-width="17"/>
+<circle cx="120" cy="120" r="99" fill="none" stroke="url(#meadow_metal)" stroke-width="12"/>
+<circle cx="120" cy="120" r="97" fill="none" stroke="#fff5cf" stroke-width="5"/>
+<path d="M33 66 Q56 29 97 20 M110 18 L123 17" fill="none" stroke="#fffef2" stroke-width="3"/>
+<circle cx="94" cy="217" r="2.6" fill="#593045"/>
+<circle cx="94" cy="216" r="2.2" fill="#fff5cf"/>
+<circle cx="83" cy="213" r="2.6" fill="#593045"/>
+<circle cx="83" cy="212" r="2.2" fill="#fff5cf"/>
+<circle cx="146" cy="217" r="2.6" fill="#593045"/>
+<circle cx="146" cy="216" r="2.2" fill="#fff5cf"/>
+<circle cx="157" cy="213" r="2.6" fill="#593045"/>
+<circle cx="157" cy="212" r="2.2" fill="#fff5cf"/>
+<circle cx="120" cy="218" r="11.3" fill="url(#meadow_metal)" stroke="#593045" stroke-width="2.7"/>
+<g transform="translate(120 217) rotate(0) scale(0.76)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fffef2" stroke="#c5762c" stroke-width="1.2"/>
+</g>
+<g transform="translate(49 49) rotate(0) scale(1.4)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fff692" stroke="#924329" stroke-width="1.4"/>
+</g>
+<circle cx="46" cy="46" r="2.3" fill="#fffef2"/>
+<g transform="translate(195 180) rotate(0) scale(1)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fffef2" stroke="#b26630" stroke-width="1.6"/>
+</g>
+</g>
+</svg>

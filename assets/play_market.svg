@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+<defs><linearGradient id="market_sky" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffc162"/><stop offset="100%" stop-color="#fff2b0"/></linearGradient><linearGradient id="market_metal" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff096"/><stop offset="100%" stop-color="#ee8c32"/></linearGradient><linearGradient id="market_sun" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff799"/><stop offset="100%" stop-color="#ffae38"/></linearGradient><linearGradient id="market_red" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff7662"/><stop offset="100%" stop-color="#db294b"/></linearGradient><linearGradient id="market_honey" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffbd63"/><stop offset="100%" stop-color="#cb682f"/></linearGradient><linearGradient id="market_sea" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#49dbcc"/><stop offset="100%" stop-color="#348bd7"/></linearGradient><linearGradient id="market_lawn" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#d2ed68"/><stop offset="100%" stop-color="#51b457"/></linearGradient></defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+<circle cx="120" cy="120" r="100" fill="url(#market_sky)"/>
+<g transform="translate(69 79) rotate(0) scale(0.92)">
+<path d="M-18 6 C-28 6 -27 -4 -18 -5 Q-17 -13 -7 -12 C0 -26 18 -17 16 -5 C28 -5 29 6 18 6Z" fill="#fffef2"/>
+</g>
+<g transform="translate(173 77) rotate(0) scale(0.99)">
+<path d="M-18 6 C-28 6 -27 -4 -18 -5 Q-17 -13 -7 -12 C0 -26 18 -17 16 -5 C28 -5 29 6 18 6Z" fill="#fffef2"/>
+</g>
+<path d="M25.3 141 Q120 79 214.7 141 A97 97 0 0 1 25.3 141Z" fill="#79c664"/>
+<path d="M36.88 170 Q120 130 203.12 170 A97 97 0 0 1 36.88 170Z" fill="#318b69"/>
+<path d="M45.4 182 Q120 164 194.6 182 A97 97 0 0 1 45.4 182Z" fill="#f2b562"/>
+<ellipse cx="120" cy="190" rx="55" ry="10" fill="#ca7548"/>
+<rect x="62" y="93" width="116" height="52" rx="8" fill="#955041" stroke="#593045" stroke-width="4"/>
+<rect x="58" y="93" width="13" height="64" rx="3" fill="#f2ab4d" stroke="#593045" stroke-width="3"/>
+<rect x="169" y="93" width="13" height="64" rx="3" fill="#f2ab4d" stroke="#593045" stroke-width="3"/>
+<rect x="60" y="142" width="120" height="38" rx="8" fill="url(#market_honey)" stroke="#593045" stroke-width="4"/>
+<path d="M66 165 H173 M77 153 V170 M162 154 V170" fill="none" stroke="#b46837" stroke-width="4"/>
+<circle cx="79" cy="179" r="16" fill="#965340" stroke="#593045" stroke-width="4"/>
+<circle cx="79" cy="179" r="7" fill="#ffdb7a" stroke="#593045" stroke-width="3"/>
+<circle cx="161" cy="179" r="16" fill="#965340" stroke="#593045" stroke-width="4"/>
+<circle cx="161" cy="179" r="7" fill="#ffdb7a" stroke="#593045" stroke-width="3"/>
+<g transform="translate(98 121) rotate(0) scale(1)">
+<path d="M0 -9 L-3 -21" fill="none" stroke="#593045" stroke-width="4"/>
+<path d="M0 -15 Q5 -28 17 -25 Q17 -14 1 -14Z" fill="#67be59" stroke="#593045" stroke-width="2.8"/>
+<path d="M-1 -13 C-20 -23 -24 17 0 17 C21 17 22 -24 -1 -13Z" fill="#ef3f53" stroke="#593045" stroke-width="3.2"/>
+<ellipse cx="-7" cy="-4" rx="3.9" ry="5.4" fill="#fff5cf"/>
+</g>
+<g transform="translate(136 121) rotate(0) scale(1)">
+<path d="M0 -9 L-3 -21" fill="none" stroke="#593045" stroke-width="4"/>
+<path d="M0 -15 Q5 -28 17 -25 Q17 -14 1 -14Z" fill="#67be59" stroke="#593045" stroke-width="2.8"/>
+<path d="M-1 -13 C-20 -23 -24 17 0 17 C21 17 22 -24 -1 -13Z" fill="#88d348" stroke="#593045" stroke-width="3.2"/>
+<ellipse cx="-7" cy="-4" rx="3.9" ry="5.4" fill="#fff5cf"/>
+</g>
+<g transform="translate(71 134) rotate(0) scale(1)">
+<path d="M0 -9 L-3 -21" fill="none" stroke="#593045" stroke-width="4"/>
+<path d="M0 -15 Q5 -28 17 -25 Q17 -14 1 -14Z" fill="#67be59" stroke="#593045" stroke-width="2.8"/>
+<path d="M-1 -13 C-20 -23 -24 17 0 17 C21 17 22 -24 -1 -13Z" fill="#ffa525" stroke="#593045" stroke-width="3.2"/>
+<ellipse cx="-7" cy="-4" rx="3.9" ry="5.4" fill="#fff5cf"/>
+</g>
+<g transform="translate(104 135) rotate(0) scale(1)">
+<path d="M0 -9 L-3 -21" fill="none" stroke="#593045" stroke-width="4"/>
+<path d="M0 -15 Q5 -28 17 -25 Q17 -14 1 -14Z" fill="#67be59" stroke="#593045" stroke-width="2.8"/>
+<path d="M-1 -13 C-20 -23 -24 17 0 17 C21 17 22 -24 -1 -13Z" fill="#f8c827" stroke="#593045" stroke-width="3.2"/>
+<ellipse cx="-7" cy="-4" rx="3.9" ry="5.4" fill="#fff5cf"/>
+</g>
+<g transform="translate(135 135) rotate(0) scale(1)">
+<path d="M0 -9 L-3 -21" fill="none" stroke="#593045" stroke-width="4"/>
+<path d="M0 -15 Q5 -28 17 -25 Q17 -14 1 -14Z" fill="#67be59" stroke="#593045" stroke-width="2.8"/>
+<path d="M-1 -13 C-20 -23 -24 17 0 17 C21 17 22 -24 -1 -13Z" fill="#f74145" stroke="#593045" stroke-width="3.2"/>
+<ellipse cx="-7" cy="-4" rx="3.9" ry="5.4" fill="#fff5cf"/>
+</g>
+<g transform="translate(166 133) rotate(0) scale(1)">
+<path d="M0 -9 L-3 -21" fill="none" stroke="#593045" stroke-width="4"/>
+<path d="M0 -15 Q5 -28 17 -25 Q17 -14 1 -14Z" fill="#67be59" stroke="#593045" stroke-width="2.8"/>
+<path d="M-1 -13 C-20 -23 -24 17 0 17 C21 17 22 -24 -1 -13Z" fill="#8ad843" stroke="#593045" stroke-width="3.2"/>
+<ellipse cx="-7" cy="-4" rx="3.9" ry="5.4" fill="#fff5cf"/>
+</g>
+<rect x="48" y="144" width="144" height="12" rx="5" fill="#ffdc79" stroke="#593045" stroke-width="4"/>
+<path d="M46 91 L68 60 Q71 56 76 56 H164 Q169 56 172 60 L194 91Z" fill="url(#market_red)" stroke="#593045" stroke-width="4.4"/>
+<path d="M88 58 L75.6 92 H105.2 L108 58Z" fill="#fffef2"/>
+<path d="M128 58 L134.8 92 H164.4 L148 58Z" fill="#fffef2"/>
+<path d="M46.0 89 h29.6 v8 a14.8 13 0 0 1 -29.6 0Z" fill="#ee3e4a" stroke="#593045" stroke-width="3.5"/>
+<path d="M75.6 89 h29.6 v8 a14.8 13 0 0 1 -29.6 0Z" fill="#fffef2" stroke="#593045" stroke-width="3.5"/>
+<path d="M105.2 89 h29.6 v8 a14.8 13 0 0 1 -29.6 0Z" fill="#ee3e4a" stroke="#593045" stroke-width="3.5"/>
+<path d="M134.8 89 h29.6 v8 a14.8 13 0 0 1 -29.6 0Z" fill="#fffef2" stroke="#593045" stroke-width="3.5"/>
+<path d="M164.4 89 h29.6 v8 a14.8 13 0 0 1 -29.6 0Z" fill="#ee3e4a" stroke="#593045" stroke-width="3.5"/>
+<path d="M74 59 H162" fill="none" stroke="#fff4b5" stroke-width="4"/>
+<g transform="translate(124 40) rotate(0) scale(1)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fff5cf"/>
+</g>
+<circle cx="133.1" cy="32" r="1.9" fill="#fffef2"/>
+<g transform="translate(44 121) rotate(0) scale(0.7)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fff5cf"/>
+</g>
+<g transform="translate(196 115) rotate(0) scale(0.6)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fff5cf"/>
+</g>
+<circle cx="120" cy="120" r="99" fill="none" stroke="#593045" stroke-width="17"/>
+<circle cx="120" cy="120" r="99" fill="none" stroke="url(#market_metal)" stroke-width="12"/>
+<circle cx="120" cy="120" r="97" fill="none" stroke="#fff5cf" stroke-width="5"/>
+<path d="M33 66 Q56 29 97 20 M110 18 L123 17" fill="none" stroke="#fffef2" stroke-width="3"/>
+<circle cx="94" cy="217" r="2.6" fill="#593045"/>
+<circle cx="94" cy="216" r="2.2" fill="#fff5cf"/>
+<circle cx="83" cy="213" r="2.6" fill="#593045"/>
+<circle cx="83" cy="212" r="2.2" fill="#fff5cf"/>
+<circle cx="146" cy="217" r="2.6" fill="#593045"/>
+<circle cx="146" cy="216" r="2.2" fill="#fff5cf"/>
+<circle cx="157" cy="213" r="2.6" fill="#593045"/>
+<circle cx="157" cy="212" r="2.2" fill="#fff5cf"/>
+<circle cx="120" cy="218" r="11.3" fill="url(#market_metal)" stroke="#593045" stroke-width="2.7"/>
+<g transform="translate(120 217) rotate(0) scale(0.76)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fffef2" stroke="#c5762c" stroke-width="1.2"/>
+</g>
+<g transform="translate(49 49) rotate(0) scale(1.4)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fff692" stroke="#924329" stroke-width="1.4"/>
+</g>
+<circle cx="46" cy="46" r="2.3" fill="#fffef2"/>
+<g transform="translate(195 180) rotate(0) scale(1)">
+<path d="M0 -11 Q1 -2 9 0 Q1 2 0 11 Q-1 2 -9 0 Q-1 -2 0 -11Z" fill="#fffef2" stroke="#b26630" stroke-width="1.6"/>
+</g>
+</g>
+</svg>

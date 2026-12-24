@@ -1,0 +1,412 @@
+{
+  "4": {
+    "title": "小熊也要睡觉",
+    "opening": ["I'm four, Daddy! What should we do before bed?", "爸爸，我四岁啦！睡觉前咱们做什么呀？"],
+    "wishes": [
+      {
+        "en": "Let's make up a song just for you.",
+        "zh": "咱们编一首只属于你的歌吧。",
+        "tag": "art",
+        "reply": ["Can I sing the silly part?", "好笑的那段我能唱吗？"],
+        "diary": "I promised Ruby a song with a silly part."
+      },
+      {
+        "en": "How about helping Teddy feel safe tonight?",
+        "zh": "今晚咱们一起哄小熊安心睡觉，好吗？",
+        "tag": "kindness",
+        "reply": ["He likes it when I hold his paw.", "他喜欢我牵着他的小爪子。"],
+        "diary": "I watched Ruby hold Teddy's paw at the party."
+      }
+    ],
+    "episodes": [
+      {
+        "title": "刷牙小调",
+        "tag": "art",
+        "ask": ["Daddy, what can I hum while I brush?", "爸爸，刷牙时我可以哼什么呀？"],
+        "say": ["Let's hum", "the song", "about the moon."],
+        "meaning": "咱们哼那首月亮歌吧。",
+        "reply": ["Mmm! My toothbrush is dancing!", "唔唔！我的牙刷在跳舞！"],
+        "tomorrow": ["I hummed our moon song all the way to my back teeth!", "我哼着月亮歌，一直刷到了最后面的大牙！"],
+        "diary": "I hummed a moon song while Ruby brushed her teeth."
+      },
+      {
+        "title": "留一盏小灯",
+        "tag": "kindness",
+        "ask": ["Teddy's scared. Can we leave a light on?", "小熊害怕，咱们能留盏灯吗？"],
+        "say": ["I'll leave", "the little lamp", "on for him."],
+        "meaning": "我会给他留着那盏小灯。",
+        "reply": ["Look! He can see my face now.", "看！他现在能看见我的脸啦。"],
+        "tomorrow": ["Teddy slept all night with his little lamp on.", "开着小灯，小熊睡了整整一晚。"],
+        "diary": "I left the little lamp on for Ruby and Teddy."
+      }
+    ]
+  },
+  "5": {
+    "title": "幼儿园的颜色",
+    "opening": ["I'm five! What new things can I try at kindergarten?", "我五岁啦！在幼儿园能试试什么新鲜事呀？"],
+    "wishes": [
+      {
+        "en": "Let's look for tiny neighbors in the garden.",
+        "zh": "咱们去花园找找小小的邻居吧。",
+        "tag": "nature",
+        "reply": ["Even ones with lots of legs?", "好多条腿的那种也找吗？"],
+        "diary": "I invited Ruby to meet our tiniest garden neighbors."
+      },
+      {
+        "en": "What color would you like to mix all by yourself?",
+        "zh": "你想自己调出什么颜色呀？",
+        "tag": "art",
+        "reply": ["I want a color for sunsets!", "我想调一个晚霞的颜色！"],
+        "diary": "I asked Ruby what color she would mix for a sunset."
+      }
+    ],
+    "episodes": [
+      {
+        "title": "雨后的小路",
+        "tag": "nature",
+        "ask": ["Where can I find a snail after the rain?", "下过雨，我去哪里找蜗牛呀？"],
+        "say": ["Look under", "the big leaves", "by the swings."],
+        "meaning": "看看秋千旁边的大叶子底下。",
+        "reply": ["There's one! Its shell has stripes!", "有一只！它的壳上还有条纹！"],
+        "tomorrow": ["I showed my teacher the snail by the swings.", "我带老师看了秋千旁的那只蜗牛。"],
+        "diary": "I helped Ruby spot a striped snail near the swings."
+      },
+      {
+        "title": "橙色用完了",
+        "tag": "art",
+        "ask": ["We're out of orange paint. What can I do?", "橙色颜料用完了，怎么办呀？"],
+        "say": ["Try mixing", "a little red", "with yellow."],
+        "meaning": "试着往黄色里加一点红色。",
+        "reply": ["It's the color of my peach!", "和我的桃子一个颜色！"],
+        "tomorrow": ["I painted a peachy sky over our kindergarten.", "我给幼儿园画了一片桃子色的天空。"],
+        "diary": "I showed Ruby how to mix orange for her painting."
+      }
+    ]
+  },
+  "6": {
+    "title": "背上新书包",
+    "opening": ["I'm six, Daddy! How can I get ready for my first day of school?", "爸爸，我六岁啦！上学第一天要做什么准备呀？"],
+    "wishes": [
+      {
+        "en": "Think of a way to welcome a new classmate.",
+        "zh": "想想怎么欢迎新同学吧。",
+        "tag": "kindness",
+        "reply": ["I could save them a seat!", "我可以给新朋友留个座位！"],
+        "diary": "I heard Ruby's plan to save a seat for a new friend."
+      },
+      {
+        "en": "Let's see how much we can fit in your new backpack.",
+        "zh": "咱们看看你的新书包能装下多少东西吧。",
+        "tag": "science",
+        "reply": ["Can we fit my whole pencil case in there?", "我的文具盒能整个放进去吗？"],
+        "diary": "I agreed to try a packing puzzle with Ruby."
+      }
+    ],
+    "episodes": [
+      {
+        "title": "午餐时的空位",
+        "tag": "kindness",
+        "ask": ["There's a girl eating alone. What can I say?", "有个女孩自己吃午饭。我可以跟她说什么？"],
+        "say": ["Ask her", "if she'd like", "to sit with you."],
+        "meaning": "问问她愿不愿意和你一起坐。",
+        "reply": ["I'll tell her there's room by the window.", "我会告诉她窗边有空位。"],
+        "tomorrow": ["We sat by the window and counted three red cars!", "我俩坐在窗边，数到了三辆红色的车！"],
+        "diary": "I helped Ruby practice inviting a classmate to lunch."
+      },
+      {
+        "title": "装不下的尺子",
+        "tag": "science",
+        "ask": ["My ruler sticks out. How can I make it fit?", "尺子露在外面，怎么才能装进去呀？"],
+        "say": ["Try laying", "the ruler", "from corner to corner."],
+        "meaning": "试试把尺子从一个角斜着放到对角。",
+        "reply": ["It fits! Now I can zip it up!", "放下了！现在能拉上拉链了！"],
+        "tomorrow": ["I put my ruler in diagonally all by myself today.", "今天我自己就把尺子斜着装好了。"],
+        "diary": "I helped Ruby fit a long ruler into her school bag."
+      }
+    ]
+  },
+  "7": {
+    "title": "放学后的约定",
+    "opening": ["I'm seven! Can we do something together after school?", "我七岁啦！咱们放学后一起做点什么好吗？"],
+    "wishes": [
+      {
+        "en": "Pick a tree and we'll watch it change all year.",
+        "zh": "选棵树吧，咱们看看它一年里会怎么变。",
+        "tag": "nature",
+        "reply": ["I pick the maple by the school gate!", "我选校门口的那棵枫树！"],
+        "memory": {
+          "requires": "5-0",
+          "reply": ["The maple by the gate! Maybe we'll find another striped snail!", "校门口的枫树！说不定还能找到条纹蜗牛！"]
+        },
+        "diary": "I made plans with Ruby to follow a maple through the seasons."
+      },
+      {
+        "en": "What could we find out by watching a shadow?",
+        "zh": "盯着影子看，能有什么发现呢？",
+        "tag": "science",
+        "reply": ["Can we start with mine?", "可以先研究我的影子吗？"],
+        "diary": "I promised Ruby we would study her shadow after school."
+      }
+    ],
+    "episodes": [
+      {
+        "title": "树叶的名字",
+        "tag": "nature",
+        "ask": ["How can I tell which leaves came from our maple?", "我怎么知道哪些叶子是那棵枫树掉的？"],
+        "say": ["Compare", "their shapes", "with a leaf", "on the tree."],
+        "meaning": "把它们的形状和树上的一片叶子比一比。",
+        "reply": ["This one looks like a hand with five fingers!", "这片好像一只伸开五根手指的手！"],
+        "tomorrow": ["I found two more leaves shaped like little hands.", "我又找到了两片像小手的叶子。"],
+        "diary": "I helped Ruby match fallen leaves to a maple by the gate."
+      },
+      {
+        "title": "操场上的影子",
+        "tag": "science",
+        "ask": ["How can we tell if my shadow gets longer?", "怎么知道我的影子有没有变长呀？"],
+        "say": ["Mark", "the tip", "of your shadow", "with chalk."],
+        "meaning": "用粉笔在你影子的最远处做个记号。",
+        "reply": ["I'll stand on this crack again when we come back.", "回来时我还站在这条缝上。"],
+        "memory": {
+          "requires": "6-1",
+          "reply": ["Can I measure it with that ruler we squeezed into my backpack?", "能用咱们好不容易塞进书包的那把尺子量吗？"]
+        },
+        "tomorrow": ["My shadow reached past the chalk mark before dinner!", "晚饭前，我的影子伸到了粉笔线外面！"],
+        "diary": "I marked the end of Ruby's shadow on the playground."
+      }
+    ]
+  },
+  "8": {
+    "title": "一起分担",
+    "opening": ["I'm eight, Dad! How can I help with the party?", "爸爸，我八岁啦！办派对我能帮上什么忙？"],
+    "wishes": [
+      {
+        "en": "How about making music while we do our chores?",
+        "zh": "一边做家务一边玩音乐，怎么样？",
+        "tag": "art",
+        "reply": ["I bet we can make the kitchen sing!", "我觉得咱们能让厨房唱起歌来！"],
+        "diary": "I made a plan with Ruby to turn chores into music."
+      },
+      {
+        "en": "Let's take turns doing the jobs nobody wants.",
+        "zh": "咱们轮流做那些谁也不想做的活儿吧。",
+        "tag": "kindness",
+        "reply": ["Let's take turns cutting the cake too!", "咱们也轮流来切蛋糕吧！"],
+        "diary": "I agreed to share the messy jobs with Ruby."
+      }
+    ],
+    "episodes": [
+      {
+        "title": "餐桌节奏",
+        "tag": "art",
+        "ask": ["Can we make up a beat while we set the table?", "摆餐具的时候，咱们能编一段节奏吗？"],
+        "say": ["Try tapping", "your palm", "with the back", "of a wooden spoon."],
+        "meaning": "试试用木勺的背面轻敲手心。",
+        "reply": ["Tap, tap! Now it's your turn to clap.", "嗒、嗒！该你拍手啦。"],
+        "tomorrow": ["I taught my friend our table beat with two pencils.", "我用两支铅笔教会了朋友咱们的餐桌节奏。"],
+        "diary": "I clapped along to Ruby's wooden spoon beat."
+      },
+      {
+        "title": "谁来收拾",
+        "tag": "kindness",
+        "ask": ["My friend did all the cleanup. How can I help next time?", "朋友一个人收拾完了。下次我怎么帮忙？"],
+        "say": ["You could offer", "to wipe", "the table", "while she sweeps."],
+        "meaning": "你可以主动说，她扫地时你来擦桌子。",
+        "reply": ["I'll ask which job she'd like to do first.", "我先问问她想做哪份活儿。"],
+        "tomorrow": ["She picked the table, so I swept up the crumbs.", "她选了擦桌子，我就把面包屑扫干净了。"],
+        "diary": "I helped Ruby think of a fair way to split the cleanup."
+      }
+    ]
+  },
+  "9": {
+    "title": "厨房里的发现",
+    "opening": ["I'm nine! What can we try in the kitchen this year?", "我九岁啦！今年咱们在厨房试点什么新花样？"],
+    "wishes": [
+      {
+        "en": "Will you help me cut a recipe in half?",
+        "zh": "你愿意帮我把食谱的分量减半吗？",
+        "tag": "science",
+        "reply": ["Can we try it on the lemon cake?", "能拿柠檬蛋糕试试吗？"],
+        "diary": "I agreed to try a smaller lemon cake with Ruby."
+      },
+      {
+        "en": "Let's grow something we can use in the kitchen.",
+        "zh": "咱们种点能用来做饭的东西吧。",
+        "tag": "nature",
+        "reply": ["Fresh mint for our lemonade?", "种新鲜薄荷，放进柠檬水里？"],
+        "diary": "I put mint on our list of plants to grow together."
+      }
+    ],
+    "episodes": [
+      {
+        "title": "半份面粉",
+        "tag": "science",
+        "ask": ["What's half of three cups of flour, Dad?", "爸爸，三杯面粉的一半是多少？"],
+        "say": ["You'll need", "one full cup", "and another", "half cup."],
+        "meaning": "你需要一整杯，再加半杯。",
+        "reply": ["Oh! I just have to split the last cup in half!", "哦！只要把最后一杯分成两半就行了！"],
+        "tomorrow": ["I drew three cups and split the middle one in half.", "我画了三个杯子，把中间那个一分为二。"],
+        "diary": "I helped Ruby work out how much flour her cake needed."
+      },
+      {
+        "title": "薄荷的新家",
+        "tag": "nature",
+        "ask": ["Where should I put this mint cutting, Dad?", "爸爸，这根剪下来的薄荷枝放在哪儿好？"],
+        "say": ["Keep", "the bottom", "of the stem", "in water."],
+        "meaning": "让茎的下端一直泡在水里。",
+        "reply": ["I'll use a clear jar so I can watch the roots grow.", "我要用透明罐子，这样就能看着它生根了。"],
+        "memory": {
+          "requires": "7-1",
+          "reply": ["I'll mark the water level like we marked my shadow!", "我要像咱们给影子做记号那样，标出水位！"]
+        },
+        "tomorrow": ["I marked the water level on the mint jar this morning.", "今天早上我在薄荷罐上标出了水位。"],
+        "diary": "I helped Ruby set a mint cutting in a jar of water."
+      }
+    ]
+  },
+  "10": {
+    "title": "第一次上台",
+    "opening": ["I'm ten today! What could I do for our class show?", "今天我十岁啦！我能为班级演出做点什么呢？"],
+    "wishes": [
+      {
+        "en": "Your drawings could come to life onstage!",
+        "zh": "你画的角色可以在舞台上动起来呀！",
+        "tag": "art",
+        "reply": ["What if my moon fox could really move?", "要是我画的月亮狐狸真能动起来呢？"],
+        "memory": {
+          "requires": "5-1",
+          "reply": ["My moon fox could dance under that peachy sky I painted!", "月亮狐狸可以在我画的桃子色天空下跳舞！"]
+        },
+        "diary": "I offered to help Ruby bring her moon fox to the stage."
+      },
+      {
+        "en": "You could help everyone find a part in the show.",
+        "zh": "你可以帮每个人在演出里找个合适的活儿。",
+        "tag": "kindness",
+        "reply": ["Even if they don't want to be onstage?", "就算有人不想上台，也能参加吗？"],
+        "diary": "I talked with Ruby about all the jobs behind the scenes."
+      }
+    ],
+    "episodes": [
+      {
+        "title": "狐狸的尾巴",
+        "tag": "art",
+        "ask": ["How can I make the paper fox wag its tail?", "怎么才能让纸狐狸摇尾巴呢？"],
+        "say": ["Try tying", "one end", "of a string", "to the tip", "of its tail."],
+        "meaning": "试着把一根线的一端系在它的尾巴尖上。",
+        "reply": ["I can pull the other end from behind the curtain!", "我可以躲在幕布后面拉线的另一端！"],
+        "tomorrow": ["The little kids waved back when my fox wagged its tail.", "狐狸一摇尾巴，小朋友们就朝它挥手。"],
+        "diary": "I helped Ruby make a moving tail for her paper fox."
+      },
+      {
+        "title": "幕后的雨声",
+        "tag": "kindness",
+        "ask": ["My friend wants to help but hates the spotlight. Any ideas?", "朋友想帮忙，又不喜欢被大家盯着看。有什么办法吗？"],
+        "say": ["Ask him", "if he'd like", "to be", "in charge", "of the rain sounds."],
+        "meaning": "问问他愿不愿意负责雨声音效。",
+        "reply": ["We could shake some rice in a box!", "我们可以在盒子里装点米，摇一摇！"],
+        "memory": {
+          "requires": "8-0",
+          "reply": ["Remember our spoon beat? We could tap out the rain!", "还记得咱们的木勺节奏吗？可以敲出雨声来！"]
+        },
+        "tomorrow": ["His rain sounded so real that someone checked the window.", "他的雨声太像了，竟然有人往窗外看。"],
+        "diary": "I suggested a backstage role for Ruby's friend."
+      }
+    ]
+  },
+  "11": {
+    "title": "自己认路",
+    "opening": ["I'm eleven! How should I plan our next trip into town?", "我十一岁了！下次进镇，我该怎么规划行程呢？"],
+    "wishes": [
+      {
+        "en": "Can you map a route past your favorite tree?",
+        "zh": "你能画一条经过你最喜欢的树的路线吗？",
+        "tag": "nature",
+        "reply": ["I know a path from the maple to the library.", "我知道一条从枫树通往图书馆的小路。"],
+        "diary": "I asked Ruby to draw a route past her favorite tree."
+      },
+      {
+        "en": "Let's work out how long a bus trip really takes.",
+        "zh": "咱们算算坐一趟公交到底要多久吧。",
+        "tag": "science",
+        "reply": ["Should we count the walk to the stop too?", "走到车站的时间也算进去吗？"],
+        "diary": "I planned a bus trip with Ruby, starting at our front door."
+      }
+    ],
+    "episodes": [
+      {
+        "title": "岔路口",
+        "tag": "nature",
+        "ask": ["How can I remember where to turn on my walk to the library?", "自己走去图书馆时，怎么记住在哪儿拐弯呢？"],
+        "say": ["Look for", "the bench", "under the maple", "just before", "you turn left."],
+        "meaning": "左转之前，先找找枫树下的那张长椅。",
+        "reply": ["I'll put a little leaf at that corner on my map.", "我会在地图上那个拐角画一片小叶子。"],
+        "memory": {
+          "requires": "7-0",
+          "reply": ["I'll draw one of those hand-shaped leaves on my map.", "我要在地图上画一片咱们见过的那种像小手的枫叶。"]
+        },
+        "tomorrow": ["I found the bench and made it to the library on my own!", "我找到了长椅，自己走到图书馆了！"],
+        "diary": "I helped Ruby find a landmark for her first walk on her own."
+      },
+      {
+        "title": "别错过那班车",
+        "tag": "science",
+        "ask": ["How do I know when to leave home for the nine o'clock bus?", "想赶上九点的公交，我怎么知道几点出门？"],
+        "say": ["Add", "a few minutes", "to the time", "it takes", "to reach the stop."],
+        "meaning": "在走到车站需要的时间上，再多加几分钟。",
+        "reply": ["I'll time the walk with you before I go on my own.", "自己去之前，我先和你走一遍，计个时。"],
+        "tomorrow": ["The walk took seven minutes, so I left at eight fifty.", "走过去要七分钟，所以我八点五十就出门了。"],
+        "diary": "I timed the walk to the bus stop with Ruby."
+      }
+    ]
+  },
+  "12": {
+    "title": "写给未来的我",
+    "opening": ["I'm twelve, Dad. How do I figure out what I want to be?", "爸爸，我十二岁了。怎么才能知道自己将来想做什么？"],
+    "wishes": [
+      {
+        "en": "How about trying your hand at illustration?",
+        "zh": "要不要试着当一回插画师？",
+        "tag": "art",
+        "reply": ["Could I draw a whole picture book about a little bear?", "我能画一本关于小熊的绘本吗？"],
+        "memory": {
+          "requires": "4-0",
+          "reply": ["Can I turn our old moon song into a picture book?", "能把咱们以前的月亮歌画成绘本吗？"]
+        },
+        "diary": "I encouraged Ruby to illustrate her own picture book."
+      },
+      {
+        "en": "You could try being a teacher for a day.",
+        "zh": "你可以试着当一天老师。",
+        "tag": "kindness",
+        "reply": ["Could I help the younger kids with their reading?", "我能帮低年级的孩子练习阅读吗？"],
+        "diary": "I encouraged Ruby to try reading with a younger child."
+      }
+    ],
+    "episodes": [
+      {
+        "title": "绘本的第一页",
+        "tag": "art",
+        "ask": ["How can I show that the bear is scared without using words?", "不用文字，怎么画出小熊很害怕呢？"],
+        "say": ["Try drawing", "just his eyes", "peeking out", "from under", "the blanket."],
+        "meaning": "试着画他从毯子底下偷偷望出来，只露一双眼睛。",
+        "reply": ["I'll make his eyes really wide and leave the room dark.", "我想画一间漆黑的屋子，里面只有一双瞪大的眼睛。"],
+        "memory": {
+          "requires": "4-1",
+          "reply": ["I'll add the little lamp we used to leave on for Teddy.", "我还要画上以前给小熊留的那盏小灯。"]
+        },
+        "tomorrow": ["A little girl saw my drawing and wanted to hug the bear.", "一个小女孩看了我的画，说想抱抱那只小熊。"],
+        "diary": "I helped Ruby tell a story with just a pair of eyes."
+      },
+      {
+        "title": "小老师的第一课",
+        "tag": "kindness",
+        "ask": ["What if the girl I'm helping gets stuck on the first word?", "我辅导的小女孩第一个词就卡住了，怎么办？"],
+        "say": ["Give her", "a moment", "to try", "before", "you offer", "to read it together."],
+        "meaning": "先给她一点时间试试，再问她要不要一起读。",
+        "reply": ["I remember how long some words looked when I was six.", "我还记得六岁时，有些单词看起来好长啊。"],
+        "tomorrow": ["She read the whole page and asked if I could come back!", "她读完了整页，还问我能不能再来！"],
+        "diary": "I reminded Ruby to give her reading buddy time to try."
+      }
+    ]
+  }
+}

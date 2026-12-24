@@ -1,0 +1,513 @@
+{
+  "0": {
+    "spots": [
+      ["Pastry case","点心柜",-2.327,1.46,-0.62],
+      ["Register","收银机",1.296,1.396,-0.96],
+      ["Round table","圆桌",4.022,0.92,0.78]
+    ],
+    "jobs": [
+      {
+        "id":"cafe.birthday",
+        "title":"生日小惊喜",
+        "carry":["prop_cake"],
+        "steps":[
+          [0,"Pick a pastry with pink icing.","从点心柜挑一块粉色糖霜点心。","That one looks like a little cloud!"],
+          [2,"Set it on the round table on the right.","把点心放到右边的圆桌上。","It's a surprise for Ruby!"]
+        ],
+        "end":"I surprised Ruby with a birthday treat."
+      },
+      {
+        "id":"cafe.muffin",
+        "title":"加一份甜点",
+        "carry":["prop_slip","prop_cake"],
+        "steps":[
+          [2,"Take the order at the round table on the right.","去右边的圆桌听客人点单。","One latte and a muffin, please."],
+          [0,"Get a muffin from the pastry case.","从点心柜里拿一块松饼。","That's the last chocolate one."],
+          [1,"Ring up the latte and the muffin.","在收银机上结算拿铁和松饼。","All paid for. Keep the change!"]
+        ],
+        "end":"I took an order for a latte and a muffin."
+      },
+      {
+        "id":"cafe.receipt",
+        "title":"外带两杯咖啡",
+        "carry":["prop_slip"],
+        "steps":[
+          [1,"Print the receipt at the register.","在收银机上打印小票。","Two coffees to go. Here's the receipt."],
+          [2,"Give it to the couple at the round table.","把小票交给右边圆桌旁的两位客人。","Thanks! Our bus is nearly here."]
+        ],
+        "end":"I gave two customers their receipt."
+      }
+    ]
+  },
+  "3": {
+    "spots": [
+      ["Suitcase","行李箱",-3.816,0.82,-1.66],
+      ["Guest book","登记簿",-0.643,1.11,-1.05],
+      ["Red bench","红长椅",3.941,0.72,0.615]
+    ],
+    "jobs": [
+      {
+        "id":"inn.early_checkin",
+        "title":"提前到店",
+        "steps":[
+          [1,"Sign the guest book at the front desk.","在前台的登记簿上签名。","You're early. We're making up the room."],
+          [2,"Have a seat on the red bench on the right.","先在右边的红长椅上坐一会儿。","Your room is ready now!"]
+        ],
+        "end":"I checked in early and waited in the lobby."
+      },
+      {
+        "id":"inn.luggage",
+        "title":"行李认领",
+        "carry":["prop_bag","prop_bag"],
+        "steps":[
+          [0,"Read the tag on the suitcase on the left.","读一下左边行李箱上的姓名牌。","The tag says Lily."],
+          [1,"Look up Lily in the guest book.","去登记簿里查一下莉莉的名字。","She's in room six."],
+          [2,"Take her bag to the red bench on the right.","把箱子送到右边的红长椅旁。","There she is. Thank you!"]
+        ],
+        "end":"I helped Lily get her suitcase back."
+      },
+      {
+        "id":"inn.postcard",
+        "title":"落下的明信片",
+        "carry":["prop_slip"],
+        "steps":[
+          [2,"Find the postcard on the bench to your right.","找找右边长椅上的明信片。","It's a picture of the bay."],
+          [0,"Slip it into my suitcase on the left.","把它塞进我放在左边的行李箱里。","Now I can send it to Grandma."]
+        ],
+        "end":"I packed a postcard for Grandma."
+      }
+    ]
+  },
+  "4": {
+    "spots": [
+      ["Cupcakes","纸杯蛋糕",-4.038,1.335,1.73],
+      ["Counter","柜台",0.35,1.07,-1.03],
+      ["Bread rolls","小面包",4.038,1.23,1.73]
+    ],
+    "jobs": [
+      {
+        "id":"bakery.picnic",
+        "title":"野餐篮",
+        "carry":["food_bread","prop_cake"],
+        "steps":[
+          [2,"Take two rolls from the table on the right.","从右边的展示桌拿两个小面包。","These are still warm."],
+          [0,"Add a cupcake for dessert.","再加一个纸杯蛋糕当甜点。","The one with the cherry looks good."],
+          [1,"Ask for a paper bag at the counter.","去柜台要一个纸袋。","All packed for your picnic!"]
+        ],
+        "end":"I packed bread rolls and a cupcake for a picnic."
+      },
+      {
+        "id":"bakery.gift_box",
+        "title":"蛋糕礼盒",
+        "carry":["prop_cake"],
+        "steps":[
+          [0,"Choose a cupcake with a cherry on top.","选一个顶上有樱桃的纸杯蛋糕。","Lovely choice!"],
+          [1,"Have it boxed up at the counter.","请柜台把蛋糕装进盒子。","We tied a ribbon around the box."]
+        ],
+        "end":"I had a cupcake boxed up as a gift."
+      },
+      {
+        "id":"bakery.restock",
+        "title":"补满展示桌",
+        "carry":["food_bread"],
+        "steps":[
+          [1,"Pick up the fresh batch at the counter.","到柜台取刚烤好的那一批。","Here are six more rolls."],
+          [2,"Put them with the rolls on the right.","把它们放到右边的小面包旁。","The display looks full again."]
+        ],
+        "end":"I restocked the bread table."
+      }
+    ]
+  },
+  "5": {
+    "spots": [
+      ["Exam bed","检查床",-3.964,1.055,0.9],
+      ["Reception","接待处",0.35,1.07,-1.03],
+      ["Waiting area","候诊区",4.026,0.73,-0.16]
+    ],
+    "jobs": [
+      {
+        "id":"clinic.waiting_room",
+        "title":"候诊叫号",
+        "steps":[
+          [1,"Check in at reception.","先到接待处报到。","You're number eight."],
+          [2,"Wait on a green bench until your turn.","到绿色长椅那边等候叫号。","Number eight, please come in."],
+          [0,"Walk over to the exam bed.","走到检查床旁。","Hello! I'm Chloe. What's your name?"]
+        ],
+        "end":"I checked in and waited for my appointment."
+      },
+      {
+        "id":"clinic.teddy",
+        "title":"玩具熊回家",
+        "carry":["prop_teddy"],
+        "steps":[
+          [2,"Look for Ruby's teddy bear in the waiting area.","在候诊区找找露比的小熊。","It was under a bench!"],
+          [0,"Bring it to Ruby by the exam bed.","把小熊带给检查床旁的露比。","There you are, Teddy!"]
+        ],
+        "end":"I found Ruby's teddy bear at the clinic."
+      },
+      {
+        "id":"clinic.next_visit",
+        "title":"下一次见面",
+        "steps":[
+          [0,"Pick up your jacket by the exam bed.","从检查床旁拿上你的外套。","Don't forget your scarf, too!"],
+          [1,"Book your next visit at reception.","到接待处约好下次见面的时间。","See you next Tuesday!"]
+        ],
+        "end":"I made another appointment for Tuesday."
+      }
+    ]
+  },
+  "6": {
+    "spots": [
+      ["Open book","摊开的课本",-3.972,0.84,1.418],
+      ["Pencil cup","笔筒",1.064,1.235,-1.139],
+      ["Bookshelf","书架",3.944,1.21,-2.89]
+    ],
+    "jobs": [
+      {
+        "id":"school.illustration",
+        "title":"给故事画插图",
+        "carry":["prop_pencil"],
+        "steps":[
+          [1,"Take a green pencil from the cup.","从笔筒里拿一支绿色铅笔。","Green is perfect for leaves."],
+          [0,"Draw a tree in the open book on the left.","在左边摊开的课本上画一棵树。","Look! There's room for a bird's nest."]
+        ],
+        "end":"I drew a tree for our class story."
+      },
+      {
+        "id":"school.storybook",
+        "title":"帮同桌找书",
+        "carry":["prop_book"],
+        "steps":[
+          [2,"Find a storybook on the bookshelf.","去书架上找一本故事书。","Here's one about a little fox."],
+          [0,"Put it next to the open book on the left.","把它放在左边摊开的课本旁。","Now we can read together."]
+        ],
+        "end":"I shared a story about a fox with a classmate."
+      },
+      {
+        "id":"school.tidy_up",
+        "title":"下课收拾",
+        "carry":["prop_pencil","prop_book"],
+        "steps":[
+          [0,"Close the open book on the left.","合上左边摊开的课本。","Watch out for that loose pencil."],
+          [1,"Put the pencil back in the cup.","把铅笔放回笔筒。","That's where it belongs."],
+          [2,"Return the book to the bookshelf.","把书放回书架。","All tidy. See you tomorrow!"]
+        ],
+        "end":"I put away the books and pencils after class."
+      }
+    ]
+  },
+  "7": {
+    "spots": [
+      ["Red car","红色小汽车",-4.013,1.24,1.41],
+      ["Service desk","服务台",0.25,1.07,-1.034],
+      ["Toolbox","工具箱",4.053,1.245,1.83]
+    ],
+    "jobs": [
+      {
+        "id":"garage.bell",
+        "title":"修理车铃",
+        "carry":["prop_wrench"],
+        "steps":[
+          [2,"Find a small wrench in the toolbox.","从工具箱里找一把小扳手。","That one fits the bell."],
+          [1,"Bring it to Hugo at the service desk.","把扳手交给服务台的雨果。","Hear that? The bell works again!"]
+        ],
+        "end":"I helped Hugo fix a bicycle bell."
+      },
+      {
+        "id":"garage.keys",
+        "title":"认领车钥匙",
+        "carry":["prop_keys"],
+        "steps":[
+          [1,"Collect the keys at the service desk.","去服务台取车钥匙。","Try the key with the red tag."],
+          [0,"Unlock the red car.","打开红色小汽车的车锁。","Click! That's the right key."]
+        ],
+        "end":"I picked up the keys and unlocked the red car."
+      },
+      {
+        "id":"garage.tools",
+        "title":"收工清点",
+        "steps":[
+          [0,"Get the screwdriver from the red car.","从红色小汽车里取出螺丝刀。","It was on the passenger seat."],
+          [2,"Put it back in the toolbox.","把它放回工具箱。","Every tool is back in place."],
+          [1,"Tell Hugo at the desk you're done.","去服务台告诉雨果你收拾好了。","Thanks! Let's call it a day."]
+        ],
+        "end":"I put the tools away before the garage closed."
+      }
+    ]
+  },
+  "8": {
+    "spots": [
+      ["Vault door","金库门",-3.638,1.52,-1.86],
+      ["Counter","柜台",0.43,1.07,-1.03],
+      ["Blue bench","蓝长椅",3.986,0.65,-0.71]
+    ],
+    "jobs": [
+      {
+        "id":"bank.vault",
+        "title":"参观金库",
+        "steps":[
+          [0,"Find the round door with the golden wheel.","找到带金色转轮的圆门。","That's the old vault door."],
+          [1,"Ask Leo at the counter how old it is.","去柜台问利奥这扇门有多少年了。","It's been here for a hundred years!"]
+        ],
+        "end":"I saw a hundred-year-old vault door."
+      },
+      {
+        "id":"bank.visitors",
+        "title":"等候朋友",
+        "carry":["","prop_slip"],
+        "steps":[
+          [2,"Meet your friend by the blue bench.","在蓝色长椅旁和朋友碰面。","You're just in time for the tour."],
+          [1,"Get two visitor badges at the counter.","去柜台领取两张访客证。","Here are your badges."],
+          [0,"Join the group by the round vault door.","到圆形金库门旁和参观团会合。","Welcome to the oldest bank in town!"]
+        ],
+        "end":"I joined a bank tour with a friend."
+      },
+      {
+        "id":"bank.umbrella",
+        "title":"雨天送伞",
+        "carry":["prop_umbrella"],
+        "steps":[
+          [1,"Pick up the spare umbrella at the counter.","到柜台取备用雨伞。","It's pouring outside."],
+          [2,"Take it to the man on the blue bench.","把雨伞交给坐在蓝色长椅上的先生。","Now I can walk home. Thank you!"]
+        ],
+        "end":"I brought an umbrella to a man at the bank."
+      }
+    ]
+  },
+  "9": {
+    "spots": [
+      ["Bookshelf","书架",-3.744,1.38,-2.98],
+      ["Library desk","借阅台",-0.343,1.12,-1.008],
+      ["Reading lamp","阅读灯",4.391,1.39,0.015]
+    ],
+    "jobs": [
+      {
+        "id":"library.mystery",
+        "title":"借一本侦探小说",
+        "carry":["prop_book"],
+        "steps":[
+          [0,"Find a mystery novel on the left bookshelf.","在左边的书架上找一本侦探小说。","A missing diamond? Sounds exciting."],
+          [1,"Check it out at the library desk.","去借阅台办理借书手续。","It's due back in two weeks."]
+        ],
+        "end":"I borrowed a mystery novel from the library."
+      },
+      {
+        "id":"library.book_return",
+        "title":"关灯还书",
+        "carry":["prop_book"],
+        "steps":[
+          [2,"Turn off the reading lamp on the right.","关掉右边的阅读灯。","Thanks for saving energy."],
+          [1,"Drop off your book at the library desk.","把书归还到借阅台。","Right on time!"]
+        ],
+        "end":"I turned off the lamp and returned my book."
+      },
+      {
+        "id":"library.dinosaurs",
+        "title":"寻找恐龙",
+        "carry":["","prop_book"],
+        "steps":[
+          [1,"Ask at the desk for a book about dinosaurs.","到借阅台打听有没有恐龙书。","Try the bottom shelf on the left."],
+          [0,"Get the dinosaur book from the left bookshelf.","从左边的书架取下恐龙书。","Look at those enormous footprints!"],
+          [2,"Switch on the reading lamp on the right.","打开右边的阅读灯。","Now you can see all the tiny details."]
+        ],
+        "end":"I read a book about dinosaurs under a green lamp."
+      }
+    ]
+  },
+  "10": {
+    "spots": [
+      ["Bouquets","花束",-3.721,1.42,-1.52],
+      ["Pink counter","粉色柜台",0.42,1.07,-1.03],
+      ["Flowerpots","小盆花",4.053,1.38,1.385]
+    ],
+    "jobs": [
+      {
+        "id":"florist.teacher",
+        "title":"给老师的花",
+        "carry":["prop_flowers"],
+        "steps":[
+          [0,"Choose a bright bouquet from the left display.","从左边展示架挑一束鲜花。","Those yellow flowers look cheerful."],
+          [1,"Ask for a thank-you card at the pink counter.","去粉色柜台要一张感谢卡。","Your teacher will love it."]
+        ],
+        "end":"I picked out flowers and a card for my teacher."
+      },
+      {
+        "id":"florist.window",
+        "title":"窗台上的花",
+        "steps":[
+          [2,"Pick a small pot from the table on the right.","从右边小桌上挑一盆小花。","That pot will fit on a windowsill."],
+          [1,"Ask Daisy at the counter how to care for it.","去柜台问黛西这盆花怎么养。","It likes a sunny spot."]
+        ],
+        "end":"I chose a potted plant for my window."
+      },
+      {
+        "id":"florist.photos",
+        "title":"帮花店拍照",
+        "carry":["prop_camera","prop_camera"],
+        "steps":[
+          [1,"Get the shop camera at the pink counter.","到粉色柜台拿店里的相机。","We need two photos for the shop."],
+          [2,"Photograph the small pots on the right.","给右边的小盆花拍照。","What a lovely close-up!"],
+          [0,"Take a wide shot of the bouquets on the left.","给左边的花束拍一张全景照。","That's perfect for our new poster."]
+        ],
+        "end":"I took photos for the flower shop's new poster."
+      }
+    ]
+  },
+  "11": {
+    "spots": [
+      ["Left booth","左边卡座",-4.049,1.1,2.33],
+      ["Counter","吧台",0.2,1.07,-1.03],
+      ["Right booth","右边卡座",4.049,1.1,-0.24]
+    ],
+    "jobs": [
+      {
+        "id":"diner.syrup",
+        "title":"加点枫糖浆",
+        "steps":[
+          [1,"Pick up the syrup at the counter.","从吧台拿一瓶糖浆。","Careful, the cap is loose."],
+          [2,"Bring it to the booth on the right.","把它送到右边的卡座。","Just what my pancakes needed!"]
+        ],
+        "end":"I served maple syrup with pancakes."
+      },
+      {
+        "id":"diner.tea",
+        "title":"两桌下午茶",
+        "carry":["prop_slip","prop_slip"],
+        "steps":[
+          [0,"Take a dessert order at the left booth.","问问左边卡座的客人想吃什么甜点。","Two slices of pie, please."],
+          [2,"Ask the guests on the right about drinks.","问问右边的客人想喝什么。","A pot of tea for us, thanks."],
+          [1,"Give both orders to Oscar at the counter.","把两桌的订单交给吧台的奥斯卡。","Two slices of pie and a pot of tea!"]
+        ],
+        "end":"I took orders for pie and tea."
+      },
+      {
+        "id":"diner.reservation",
+        "title":"交换座位",
+        "carry":["prop_slip"],
+        "steps":[
+          [2,"Check the reservation at the right booth.","去右边的卡座核对预订。","That booth is booked for a family."],
+          [0,"Show the couple to the booth on the left.","带这对客人去左边的卡座。","This spot is nice and quiet. Thanks!"]
+        ],
+        "end":"I found a quiet booth for two guests."
+      }
+    ]
+  },
+  "12": {
+    "spots": [
+      ["PO boxes","邮政信箱",-4.053,1.53,-0.073],
+      ["Mail counter","邮政柜台",0.11,1.08,-1.03],
+      ["Packing table","打包台",4.016,1.18,0.54]
+    ],
+    "jobs": [
+      {
+        "id":"post.birthday",
+        "title":"取生日包裹",
+        "carry":["prop_slip"],
+        "steps":[
+          [0,"Check your PO box for a pickup slip.","看看邮政信箱里有没有取件单。","There's a parcel waiting for you."],
+          [1,"Give the slip to June at the counter.","把取件单交给柜台的琼。","A birthday gift from your cousins!"]
+        ],
+        "end":"I picked up a birthday parcel from my cousins."
+      },
+      {
+        "id":"post.gift",
+        "title":"寄一份礼物",
+        "carry":["prop_parcel"],
+        "steps":[
+          [2,"Wrap the gift at the packing table.","在打包台包好礼物。","That box is just the right size."],
+          [1,"Take the box to the counter to be weighed.","把箱子拿到柜台称重。","It's lighter than it looks!"]
+        ],
+        "end":"I wrapped a gift and had the parcel weighed."
+      },
+      {
+        "id":"post.pickup_slips",
+        "title":"分发取件单",
+        "carry":["prop_slip"],
+        "steps":[
+          [1,"Collect the new delivery slips at the counter.","到邮政柜台拿新到的取件单。","This one's for box twelve."],
+          [0,"Put the slip in PO box twelve.","把取件单放进十二号信箱。","Someone's in for a nice surprise."]
+        ],
+        "end":"I sorted pickup slips at the post office."
+      }
+    ]
+  },
+  "13": {
+    "spots": [
+      ["Cat statue","猫雕像",-3.989,2.37,0.85],
+      ["Guest book","留言簿",-0.567,1.13,-1.052],
+      ["Green vase","绿色花瓶",3.976,2.17,0.81]
+    ],
+    "jobs": [
+      {
+        "id":"museum.gold",
+        "title":"寻找金色细节",
+        "carry":["","prop_pencil"],
+        "steps":[
+          [2,"Look for a gold stripe on the green vase.","看看绿色花瓶上有没有金色条纹。","It goes all the way around!"],
+          [0,"Find the statue with two pointed ears.","找出那尊有两只尖耳朵的雕像。","A golden cat with a curling tail!"],
+          [1,"Sketch your favorite in the guest book.","在留言簿上画下你最喜欢的展品。","What a lovely sketch."]
+        ],
+        "end":"I sketched my favorite exhibit at the museum."
+      },
+      {
+        "id":"museum.tail",
+        "title":"猫咪的尾巴",
+        "carry":["prop_pencil"],
+        "steps":[
+          [0,"Look closely at the cat's tail.","仔细看看猫雕像的尾巴。","See how it curves up at the tip?"],
+          [1,"Describe its shape in the guest book.","在留言簿里描述尾巴的形状。","A question mark! I see it, too."]
+        ],
+        "end":"I wrote about a cat with a curly tail."
+      },
+      {
+        "id":"museum.riddle",
+        "title":"跟着留言找展品",
+        "carry":["prop_book"],
+        "steps":[
+          [1,"Read the last clue in the guest book.","读一读留言簿里的最后一条线索。","I'm green and hollow, with a gold rim."],
+          [2,"Find the exhibit that matches the clue.","找出符合线索的展品。","You found the vase!"]
+        ],
+        "end":"I solved a riddle about a green vase."
+      }
+    ]
+  },
+  "14": {
+    "spots": [
+      ["Route map","线路图",-3.63,2.03,-3.468],
+      ["Ticket desk","售票处",0.26,1.07,-1.03],
+      ["Yellow bag","黄色行李箱",3.669,1.1,1.625]
+    ],
+    "jobs": [
+      {
+        "id":"station.beach",
+        "title":"规划海边行程",
+        "carry":["","prop_slip"],
+        "steps":[
+          [0,"Trace the green line on the route map.","在线路图上沿绿色线路找一找。","It goes all the way to the beach."],
+          [1,"Ask about the next bus at the ticket desk.","在售票处问下一班车什么时候到。","You have ten minutes before it leaves."],
+          [2,"Grab your yellow bag from the bench.","从长椅上拿起黄色行李箱。","Ready for a day by the sea!"]
+        ],
+        "end":"I planned a bus trip to the beach."
+      },
+      {
+        "id":"station.lost_bag",
+        "title":"遗失的行李",
+        "steps":[
+          [2,"Look for a yellow bag on the bench.","在长椅上找一只黄色行李箱。","There's no name on the tag."],
+          [1,"Tell Ben at the ticket desk where it is.","到售票处告诉本，行李箱在哪儿。","Thanks. I'll call the lost and found."]
+        ],
+        "end":"I reported a lost bag at the station."
+      },
+      {
+        "id":"station.transfer",
+        "title":"帮游客换乘",
+        "carry":["prop_slip"],
+        "steps":[
+          [1,"Ask at the ticket desk about a transfer.","在售票处问一问如何换乘。","Change to the red line at the park."],
+          [0,"Show the visitor the red line on the map.","在线路图上指给游客看红色线路。","Now I know where to change buses!"]
+        ],
+        "end":"I helped a visitor find the right bus."
+      }
+    ]
+  }
+}

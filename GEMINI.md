@@ -1,0 +1,15 @@
+# Maple Bay · 枫叶湾
+
+Read HANDOFF.md and ROADMAP.md first. The latest implemented coast build is 0.20.0 英语改变世界. The next proposed milestone is 0.21.0 人生的起点. Begin with a solo first day and preserve family play for old saves. The later side stories, minigames, romance and family stages are plans.
+
+Reply in concise Chinese. Work in this existing Godot 4.5.1 project and preserve local edits. Read only the relevant parts of README.md, EXTENSIONS.md and source. Do not scan large generated files or read keys, credentials, real saves or unrelated projects.
+
+The active independent Android coast preview is 0.20.0. The regular build is 0.16.1. Keep them separate and retain compatibility with older saves. The installed 0.20.0 coast build and the 0.16.0 regular build have separate save data. Recheck device state before a requested install. Do not install to a device, publish, or overwrite a previous release unless expressly asked. Preserve simple landscape UI, original art, English learning and parent-child interactions. Keep extension points for new scenes.
+
+- For 0.20.0 see scripts/features/trade*.gd, learning.gd and conversation.gd. Follow-up edits and price references are ephemeral. All orders including revisions require explicit confirmation at the matching shop. Keep errands_en and shop- IDs stable. Use `"$GODOT" --headless --audio-driver Dummy -s tools/trade_test.gd -- --smoke --coast` for the full shopping and practice flow.
+- For 0.19.0 see coast_town.gd, coast_route.gd, coast_stories.gd, coast_events.gd and coast_junction.gd. Keep streetlife IDs and the coast- learning keys stable. Run `"$GODOT" --headless --audio-driver Dummy -s tools/coast_town_test.gd -- --smoke --coast`. See EXTENSIONS.md for the rendering and album hooks.
+- The 0.18.0 home is implemented in scripts/features/coast_home*.gd. Run `"$GODOT" --headless --audio-driver Dummy -s tools/coast_home_test.gd -- --smoke --coast` for its regression suite. Preserve hearth activity IDs and line ordering. See EXTENSIONS.md for art and test details.
+- Entry and gestures are in scripts/features/coast.gd. Look in coast_stage.gd for rendering, coast_motion.gd for walking and hand contact, coast_traffic.gd for vehicles and coast_ui.gd for UI.
+- The 0.17.1 actors have detailed faces, blinking, glances, linked hands and animated skirts. Edit the generators under tools/coast_study/ and run `python3 -B tools/coast_study/make_actors.py` only for actor geometry changes. Reimport changed assets with `"$GODOT" --headless --audio-driver Dummy --import`.
+- Coast regression test with an isolated save: `"$GODOT" --headless --audio-driver Dummy -s tools/coast_test.gd --quit-after 500 -- --smoke --coast`. Verify the log reports zero failures. For visuals use actual Godot viewport captures. Label desktop results separately from phone results.
+- If a new coast APK is requested, pick a new version and update the coast build and validation settings together before `./build.sh --coast`. The default build targets the regular game. Report changed files, tests and limitations briefly.

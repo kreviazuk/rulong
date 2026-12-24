@@ -1,0 +1,300 @@
+extends RefCounted
+
+const ID="shift.hotel"
+const PAGE="screen/"+ID
+const CMD=PAGE+"/"
+const CUSTOMERS=3
+const NUM=["zero","one","two","three","four","five","six"]
+const BED=["double","twin"]
+const BED_CN=["大床","双床"]
+const VIEW=["a garden view","a sea view"]
+const VIEW_CN=["花园景","海景"]
+var finish=Callable()
+var level=0
+var guest=0
+var correct=0
+var rooms=[]
+var wanted={}
+var selected=-1
+var nights=1
+var keys=1
+var breakfast=false
+var clean=true
+var translated=false
+var audio_only=false
+var stage=""
+var line=""
+var translation=""
+var problem=""
+var issued_at=0.0
+
+func register(venues):
+ venues.add_screen(ID,paint,close,command)
+
+func start(game,rank:int,on_finish:Callable):
+ finish=on_finish
+ level=clampi(rank,0,3)
+ guest=0
+ correct=0
+ translated=false
+ audio_only=false
+ wanted={}
+ new_arrival(game)
+
+func close(game):
+ finish=Callable()
+ stage=""
+ rooms=[]
+ wanted={}
+ game.display("screen/jobs")
+
+func nights_en(number):
+ return NUM[number]+(" night" if number==1 else " nights")
+
+func keys_en(number):
+ return NUM[number]+(" key card" if number==1 else " key cards")
+
+func room_name(room):
+ return BED_CN[room.bed]+"房  ·  "+VIEW_CN[room.view]
+
+func new_arrival(game):
+ reset_form()
+ var layout=randi_range(0,3)
+ if wanted.get("layout",-1)==layout:layout=(layout+randi_range(1,3))%4
+ wanted={"bed":layout%2,"view":layout/2,"layout":layout,
+  "nights":1 if level==0 else randi_range(1,2+level),
+  "keys":1 if level<2 else randi_range(1,2),
+  "breakfast":level==3 and randi_range(0,1)==1}
+ var rate=55+randi_range(0,5)*5
+ var choices=[0,1,2,3]
+ if level>=2:choices.append_array([layout,layout])
+ choices.shuffle()
+ var duplicate=0
+ var floor=(guest+1)*100
+ for i in choices.size():
+  var n=choices[i]
+  var price=randi_range(11,19)*5
+  var occupied=false
+  if n==layout:
+   price=rate
+   if duplicate==1:occupied=true
+   if duplicate==2:
+    occupied=level==2
+    price+=randi_range(2,6)*5
+   duplicate+=1
+  rooms.append({"bed":n%2,"view":n/2,"rate":price,"occupied":occupied})
+ rooms.shuffle()
+ for i in rooms.size():
+  rooms[i].number=floor+i+1
+ var type=BED[wanted.bed]+" room with "+VIEW[wanted.view]
+ line=["I'd like a %s.","Could I book a %s?","Do you have a %s?"][guest]%type
+ translation="想订一间"+VIEW_CN[wanted.view]+BED_CN[wanted.bed]+"房。"
+ if level>=1:
+  line+=" "+first_cap(nights_en(wanted.nights))
+  if level>=2:line+=", "+keys_en(wanted.keys)
+  line+=", please."
+  translation+="住 %d 晚。"%wanted.nights
+  if level>=2:translation+="要 %d 张房卡。"%wanted.keys
+ if level==3:
+  line="Your cheapest %s, please."%type
+  line+=" "+first_cap(nights_en(wanted.nights))+", "+keys_en(wanted.keys)
+  line+=", with breakfast." if wanted.breakfast else ", no breakfast."
+  translation="选最便宜的"+VIEW_CN[wanted.view]+BED_CN[wanted.bed]+"房，住 %d 晚，要 %d 张房卡，"%[wanted.nights,wanted.keys]
+  translation+="含早餐。" if wanted.breakfast else "不要早餐。"
+ stage="book"
+ game.display(PAGE)
+
+func first_cap(text):
+ return text.left(1).to_upper()+text.substr(1)
+
+func reset_form():
+ rooms=[]
+ selected=-1
+ nights=1
+ keys=1
+ breakfast=false
+ clean=true
+ problem=""
+
+func best_room():
+ var best=-1
+ for i in rooms.size():
+  var r=rooms[i]
+  if r.occupied or r.bed!=wanted.bed or r.view!=wanted.view:continue
+  if best<0 or r.rate<rooms[best].rate:best=i
+ return best
+
+func check_in(game):
+ if selected<0:
+  problem="先在左侧房态图选择空房"
+  return
+ var room=rooms[selected]
+ if room.bed!=wanted.bed:
+  problem="注意床型，double 是一张大床，twin 是两张单人床"
+ elif room.view!=wanted.view:
+  problem="再听一次，客人想看海还是花园？"
+ elif selected!=best_room():
+  problem="cheapest 指符合要求的空房中每晚价格最低的那间"
+ elif nights!=wanted.nights:
+  problem="入住晚数不对，再听一遍 nights 前面的数字"
+ elif keys!=wanted.keys:
+  problem="key card 是房卡，核对一下数量"
+ elif breakfast!=wanted.breakfast:
+  problem="再确认客人是否要早餐"
+ else:
+  if clean:correct+=1
+  stage="review"
+  issued_at=game.time
+  var room_en=NUM[room.number/100]+" oh "+NUM[room.number%100]
+  line=("Here's your key card" if keys==1 else "Here are your key cards")+" for room "+room_en+"."
+  line+=" Breakfast starts at seven." if breakfast else " Enjoy your stay!"
+  translation="这是您 "+str(room.number)+" 号房的房卡。"+("早餐七点开始。" if breakfast else "祝您入住愉快！")
+  problem=""
+  game.display(PAGE)
+  return
+ clean=false
+
+func command(game,op):
+ if stage=="" or game.page!=PAGE:return
+ if op=="listen":
+  game.say_english(line)
+  return
+ if op=="zh":
+  translated=not translated
+  return
+ if op=="audio":
+  audio_only=not audio_only
+  if audio_only:
+   translated=false
+   game.say_english(line)
+  return
+ if stage=="review":
+  if op!="next":return
+  guest+=1
+  if guest<CUSTOMERS:new_arrival(game)
+  else:
+   var done=finish
+   finish=Callable()
+   stage=""
+   if done.is_valid():done.call(game,correct,CUSTOMERS)
+   else:game.display("screen/jobs")
+  return
+ if op=="checkin":
+  check_in(game)
+  return
+ if op.begins_with("room:"):
+  var fragment=op.trim_prefix("room:")
+  if not fragment.is_valid_int():return
+  var i=int(fragment)
+  if i<0 or i>=rooms.size() or rooms[i].occupied:return
+  selected=i
+ elif op in ["night-","night+"] and level>=1:
+  nights=clampi(nights+(1 if op=="night+" else -1),1,2+level)
+ elif op in ["key-","key+"] and level>=2:
+  keys=clampi(keys+(1 if op=="key+" else -1),1,2)
+ elif op=="meal" and level>=3:
+  breakfast=not breakfast
+ else:return
+ problem=""
+
+func paint(g):
+ if stage=="":return
+ g.panel(876,468,"酒店前台    ·    第 %d / %d 位"%[guest+1,CUSTOMERS],"house")
+ g.txt("一次通过   %d"%correct,492,35,17,g.TEAL,2,138)
+ g.button(517,14,131,43,"显示英文" if audio_only else "只听英语",CMD+"audio",g.MINT if audio_only else g.PAPER,"",16)
+ g.button(658,14,137,43,"隐藏中文" if translated else "中文提示",CMD+"zh",g.MINT if translated else g.PAPER,"",16)
+ g.card(g.rect(20,69,836,82),g.PAPER,14,1)
+ var wrap=not audio_only and line.length()>67
+ if wrap:
+  var br=line.find(" ",line.length()/2)
+  g.txt(line.left(br),37,84,18,g.INK,0,733)
+  g.txt(line.substr(br+1),37,107,18,g.INK,0,733)
+ else:g.txt("点右边的喇叭听英语" if audio_only else line,37,94,21,g.INK,0,733)
+ var cue="从左侧选符合要求的空房，右侧核对入住信息。"
+ if stage=="review":cue="把房卡交给客人时，试着自己说一遍。"
+ g.txt(translation if translated else cue,37,132 if wrap else 128,16,g.SLATE,0,736)
+ g.button(783,82,57,54,"",CMD+"listen",g.GOLD,"sound")
+ draw_plan(g)
+ draw_registration(g)
+ var note=["默认住一晚，发放一张房卡","点加减号调整入住晚数","灰色房间已有人入住","比较房价，核对早餐和房卡数量"][level]
+ if stage=="review":note="一次通过，服务得分 +1" if clean else "已改正，继续练习"
+ g.txt(problem if problem!="" else note,26,423,18,g.CORAL if problem!="" else g.TEAL,0,500)
+ if stage=="book":g.button(540,398,316,53,"确认入住并发房卡",CMD+"checkin",g.TEAL)
+ else:g.button(540,398,316,53,"下一位客人" if guest<2 else "完成本班",CMD+"next",g.TEAL)
+
+func draw_plan(g):
+ var cols=2 if rooms.size()==4 else 3
+ var stride=246 if cols==2 else 164
+ g.card(g.rect(20,162,512,222),g.NAVY,16,2)
+ for i in rooms.size():
+  var room=rooms[i]
+  var x=32+(i%cols)*stride
+  var y=173+(i/cols)*104
+  var w=stride-6
+  var bg=g.MINT if selected==i else g.PAPER
+  if room.occupied:bg=Color("b7c7c4")
+  var active=not room.occupied and stage=="book"
+  g.button(x,y,w,97,"",CMD+"room:"+str(i) if active else "",bg)
+  g.txt(str(room.number),x+10,y+17,18,g.INK)
+  if room.occupied:g.txt("已住",x+w-9,y+17,16,g.SLATE,2)
+  else:g.txt("$%d / 晚"%room.rate,x+w-9,y+17,16,g.TEAL,2)
+  draw_room(g,x+w*.5,y+50,room)
+  g.txt(room_name(room),x+w*.5,y+79,16,g.SLATE if room.occupied else g.INK,1,w-12)
+
+func draw_room(g,x,y,room):
+ # One wide bed or two singles, beside a miniature sea/garden window.
+ var sea=room.view==1
+ var left=x-61
+ g.card(g.rect(left,y-14,43,29),Color("93dceb"),4,0)
+ g.ui.draw_circle(g.origin+Vector2(left+32,y-6),5,g.GOLD)
+ g.card(g.rect(left,y,43,14),Color("348eb2") if sea else Color("8ac151"),3,0)
+ if sea:
+  for j in 2:
+   g.ui.draw_line(g.origin+Vector2(left+6+j*10,y+4+j*5),g.origin+Vector2(left+23+j*10,y+4+j*5),g.WHITE,2,true)
+ else:
+  for j in 2:
+   var trunk=left+10+j*15
+   g.card(g.rect(trunk,y-1,3,11),Color("915832"),1,0)
+   g.ui.draw_circle(g.origin+Vector2(trunk+1,y-j*4),7-j,g.TEAL)
+ var beds=1+room.bed
+ for i in beds:
+  var bx=x-8+i*35
+  var w=65 if beds==1 else 30
+  g.card(g.rect(bx,y-14,w,29),Color("865441"),4,0)
+  g.card(g.rect(bx+2,y-11,w-4,23),Color("f4cb8a"),4,0)
+  for j in 3-beds:
+   g.card(g.rect(bx+5+j*29,y-11,w*.5-9 if beds==1 else 20,8),g.WHITE,3,0)
+  g.card(g.rect(bx+1,y-2,w-2,12),Color("f07462"),3,0)
+
+func draw_registration(g):
+ var edit=stage=="book"
+ var number="待选房" if selected<0 else str(rooms[selected].number)+" 号房"
+ g.card(g.rect(544,162,312,222),g.PAPER,14,2)
+ g.txt("入住单" if edit else "入住成功",561,183,18,g.TEAL)
+ g.txt(number,837,183,18,g.INK,2)
+ if not edit:
+  var motion=clampf((g.time-issued_at)/.40,0.,1.)
+  var offset=roundf((1.-motion)*(1.-motion)*34.)
+  g.origin.y+=offset
+  g.card(g.rect(558,208,284,101),g.TEAL,12,2)
+  g.txt("HARBOR INN",573,229,17,g.CREAM)
+  g.card(g.rect(559,249,282,19),g.NAVY,1,0)
+  g.txt("Room %d"%rooms[selected].number,573,288,22,g.WHITE)
+  g.txt("× "+str(keys),824,287,19,g.GOLD,2)
+  g.origin.y-=offset
+  if motion>.15:g.txt("%d 晚  ·  %s"%[nights,"含早餐" if breakfast else "无早餐"],700,343,20,g.TEAL,1)
+  return
+ for i in 2:
+  var y=205+i*52
+  g.txt("入住晚数" if i==0 else "房卡张数",560,y+21,16,g.SLATE)
+  var command_name="night" if i==0 else "key"
+  if level>i:
+   g.button(671,y,46,43,"-",CMD+command_name+"-",g.PALE,"",22)
+   g.button(789,y,46,43,"+",CMD+command_name+"+",g.PALE,"",22)
+  g.txt(str(nights if i==0 else keys),752,y+21,21,g.INK,1)
+ if level==3:
+  g.button(558,312,284,54,"早餐   ·   "+("已添加" if breakfast else "未添加"),CMD+"meal",g.MINT if breakfast else g.PALE)
+ else:
+  g.card(g.rect(558,312,284,54),g.PALE,12,0)
+  var charge="房费   $%d"%(rooms[selected].rate*nights) if selected>=0 else "选房后显示房费"
+  g.txt(charge,700,338,18,g.TEAL,1)

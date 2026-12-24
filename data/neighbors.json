@@ -1,0 +1,1959 @@
+{
+ "1": {
+  "trait": "细心的咖啡师",
+  "like": [
+   "I like drawing tiny things in milk foam.",
+   "我喜欢在奶泡上画小图案。"
+  ],
+  "agenda": [
+   [
+    "cafe",
+    "练习拉花"
+   ],
+   [
+    "market",
+    "挑新鲜水果"
+   ],
+   [
+    "bakery",
+    "搭配甜点"
+   ],
+   [
+    "florist",
+    "选桌花"
+   ],
+   [
+    "museum",
+    "看小幅画"
+   ],
+   [
+    "cafe",
+    "教拉花"
+   ]
+  ],
+  "events": {
+   "foam": {
+    "ask": [
+     "What should I draw on Ruby's hot chocolate?",
+     "给露比的热巧克力画个什么图案呢？"
+    ],
+    "a": {
+     "say": [
+      "A cat with long whiskers.",
+      "一只长胡须的猫。"
+     ],
+     "reply": [
+      "I'll use a toothpick for the whiskers.",
+      "我用牙签来画胡须。"
+     ],
+     "after": [
+      "Ruby named the little cat in her cup Pepper!",
+      "露比给杯子里的小猫取名叫胡椒！"
+     ]
+    },
+    "b": {
+     "say": [
+      "A smiling moon.",
+      "一弯笑眯眯的月亮。"
+     ],
+     "reply": [
+      "A little cocoa will make a lovely smile.",
+      "用点可可粉就能画出好看的笑脸。"
+     ],
+     "after": [
+      "Ruby drew me a moon just like the one in her cup.",
+      "露比照着杯子里的月亮给我画了一幅画。"
+     ]
+    }
+   },
+   "menu": {
+    "ask": [
+     "I've got room for one little picture on our new menu.",
+     "新菜单上还可以画个小图案。"
+    ],
+    "a": {
+     "say": [
+      "How about a tiny sailboat?",
+      "一艘小帆船怎么样？"
+     ],
+     "reply": [
+      "I'll put it on a wave of milk.",
+      "我让它乘着牛奶的浪花。"
+     ],
+     "after": [
+      "A sailor took a photo of our little menu boat.",
+      "一位水手拍下了菜单上的小船。"
+     ]
+    },
+    "b": {
+     "say": [
+      "Draw a leaf falling into a cup.",
+      "画片落进杯子的树叶吧。"
+     ],
+     "reply": [
+      "I'll paint it maple red.",
+      "我要把它涂成枫叶红。"
+     ],
+     "after": [
+      "Someone brought me a real leaf to match the menu!",
+      "有人带来了和菜单上一样的真树叶！"
+     ]
+    }
+   }
+  }
+ },
+ "2": {
+  "trait": "爱种菜的邻居",
+  "like": [
+   "I grow herbs on my windowsill.",
+   "我在窗台上种香草。"
+  ],
+  "agenda": [
+   [
+    "home",
+    "浇香草"
+   ],
+   [
+    "florist",
+    "挑新花盆"
+   ],
+   [
+    "diner",
+    "送香草"
+   ],
+   [
+    "market",
+    "买种子"
+   ],
+   [
+    "home",
+    "整理窗台"
+   ],
+   [
+    "library",
+    "借园艺书"
+   ]
+  ],
+  "events": {
+   "herbs": {
+    "ask": [
+     "My basil is ready to pick. What should we make?",
+     "我的罗勒可以摘了，做点什么呢？"
+    ],
+    "a": {
+     "say": [
+      "Let's make some pasta.",
+      "我们来做意面吧。"
+     ],
+     "reply": [
+      "I'll pick a few leaves for the sauce.",
+      "我摘几片叶子加到酱里。"
+     ],
+     "after": [
+      "Even the kids asked for more basil pasta.",
+      "连孩子们都想再吃点罗勒意面。"
+     ]
+    },
+    "b": {
+     "say": [
+      "Let's put it on a pizza.",
+      "把它放在披萨上吧。"
+     ],
+     "reply": [
+      "I'll add it just before we eat.",
+      "我会等到开吃前才放上去。"
+     ],
+     "after": [
+      "The basil on our pizza smelled amazing.",
+      "披萨上的罗勒闻起来特别香。"
+     ]
+    }
+   },
+   "garden": {
+    "ask": [
+     "How can I tell my new pots apart?",
+     "怎么区分这几个新花盆呢？"
+    ],
+    "a": {
+     "say": [
+      "Paint a picture on each one.",
+      "每个花盆都画个图案吧。"
+     ],
+     "reply": [
+      "I'll paint a mint leaf on the blue pot.",
+      "蓝盆上就画片薄荷叶。"
+     ],
+     "after": [
+      "Ruby spotted the mint pot from across the street.",
+      "露比在街对面就认出了薄荷盆。"
+     ]
+    },
+    "b": {
+     "say": [
+      "Put a name tag in each pot.",
+      "在每个盆里插个名牌。"
+     ],
+     "reply": [
+      "I've got some wooden sticks we can use.",
+      "我有些小木棍可以用。"
+     ],
+     "after": [
+      "My neighbor read the tags and asked for some thyme.",
+      "邻居看了名牌，来要了些百里香。"
+     ]
+    }
+   }
+  }
+ },
+ "3": {
+  "trait": "热心的摊主",
+  "like": [
+   "I love fruit that looks like an animal.",
+   "我喜欢长得像动物的水果。"
+  ],
+  "agenda": [
+   [
+    "market",
+    "摆水果"
+   ],
+   [
+    "station",
+    "接货"
+   ],
+   [
+    "market",
+    "收摊"
+   ],
+   [
+    "bakery",
+    "挑早饭"
+   ],
+   [
+    "school",
+    "教孩子认水果"
+   ],
+   [
+    "museum",
+    "看动物展"
+   ]
+  ],
+  "events": {
+   "pear": {
+    "ask": [
+     "Does this funny pear look like an animal to you?",
+     "你觉得这个奇怪的梨像动物吗？"
+    ],
+    "a": {
+     "say": [
+      "It looks like a little duck.",
+      "它像只小鸭子。"
+     ],
+     "reply": [
+      "I see the beak now!",
+      "我看到它的嘴了！"
+     ],
+     "after": [
+      "Our duck pear was the star of the fruit stand.",
+      "那只小鸭梨成了水果摊的明星。"
+     ]
+    },
+    "b": {
+     "say": [
+      "I see a seal with its nose up.",
+      "我看到一只仰着头的海豹。"
+     ],
+     "reply": [
+      "Turn it sideways. You're right!",
+      "把它横过来。还真是！"
+     ],
+     "after": [
+      "A little boy drew flippers on the seal's price tag.",
+      "小男孩在海豹梨的价签上画了鳍。"
+     ]
+    }
+   },
+   "basket": {
+    "ask": [
+     "I'm making a fruit animal for the school fair.",
+     "我要为学校义卖做只水果动物。"
+    ],
+    "a": {
+     "say": [
+      "Try a banana dolphin.",
+      "试试用香蕉做海豚。"
+     ],
+     "reply": [
+      "The stem can be its nose.",
+      "香蕉梗能当它的鼻子。"
+     ],
+     "after": [
+      "The banana dolphins were gone in ten minutes!",
+      "香蕉海豚十分钟就卖光了！"
+     ]
+    },
+    "b": {
+     "say": [
+      "An apple owl would be cute.",
+      "苹果猫头鹰会很可爱。"
+     ],
+     "reply": [
+      "I'll give it big round eyes.",
+      "我要给它一双圆圆的大眼睛。"
+     ],
+     "after": [
+      "The apple owl won a ribbon at the fair.",
+      "苹果猫头鹰在义卖会上得了奖。"
+     ]
+    }
+   }
+  }
+ },
+ "4": {
+  "trait": "爱收集故事的旅舍主人",
+  "like": [
+   "I save a postcard from every trip.",
+   "每次旅行我都留一张明信片。"
+  ],
+  "agenda": [
+   [
+    "inn",
+    "准备早餐"
+   ],
+   [
+    "post",
+    "寄明信片"
+   ],
+   [
+    "inn",
+    "接待旅客"
+   ],
+   [
+    "station",
+    "接朋友"
+   ],
+   [
+    "museum",
+    "找纪念品"
+   ],
+   [
+    "home",
+    "整理明信片"
+   ]
+  ],
+  "events": {
+   "card": {
+    "ask": [
+     "What should I put on the front of our postcard?",
+     "旅舍明信片的正面放什么好呢？"
+    ],
+    "a": {
+     "say": [
+      "A picture of the inn at night.",
+      "旅舍的夜景。"
+     ],
+     "reply": [
+      "The windows glow like stars.",
+      "窗户亮得像星星一样。"
+     ],
+     "after": [
+      "Our first night postcard is on its way to Paris.",
+      "第一张夜景明信片已经寄往巴黎。"
+     ]
+    },
+    "b": {
+     "say": [
+      "How about the view from the roof?",
+      "从屋顶看出去的景色怎么样？"
+     ],
+     "reply": [
+      "You can see the whole bay from there.",
+      "从那儿可以看见整片海湾。"
+     ],
+     "after": [
+      "A guest recognized her boat in the rooftop photo.",
+      "一位客人从屋顶的照片里认出了自己的船。"
+     ]
+    }
+   },
+   "travel": {
+    "ask": [
+     "Where should I display my postcard collection?",
+     "我的明信片收藏放哪里展示好呢？"
+    ],
+    "a": {
+     "say": [
+      "Hang them by the front desk.",
+      "挂在前台旁边。"
+     ],
+     "reply": [
+      "Guests can read them while they wait.",
+      "客人等候时就能看了。"
+     ],
+     "after": [
+      "Two guests met over a postcard at the front desk.",
+      "两位客人因为前台的明信片认识了。"
+     ]
+    },
+    "b": {
+     "say": [
+      "Keep them in an album by the fire.",
+      "放在壁炉边的相册里吧。"
+     ],
+     "reply": [
+      "Just the thing for a rainy day.",
+      "下雨天看再合适不过了。"
+     ],
+     "after": [
+      "A family spent all evening with the postcard album.",
+      "一家人看了整晚的明信片相册。"
+     ]
+    }
+   }
+  }
+ },
+ "5": {
+  "trait": "点子多的面包师",
+  "like": [
+   "I bake bread in all sorts of shapes.",
+   "我爱把面包烤成各种形状。"
+  ],
+  "agenda": [
+   [
+    "bakery",
+    "揉面团"
+   ],
+   [
+    "cafe",
+    "试新口味"
+   ],
+   [
+    "home",
+    "记下配方"
+   ],
+   [
+    "bakery",
+    "做点心"
+   ],
+   [
+    "library",
+    "翻食谱"
+   ],
+   [
+    "diner",
+    "交换配方"
+   ]
+  ],
+  "events": {
+   "rolls": {
+    "ask": [
+     "I'm baking rolls for a picnic. Any ideas?",
+     "我要烤些野餐面包，有什么点子？"
+    ],
+    "a": {
+     "say": [
+      "Make them look like rabbits.",
+      "做成兔子的样子吧。"
+     ],
+     "reply": [
+      "I'll give each roll two long ears.",
+      "每个面包都加上两只长耳朵。"
+     ],
+     "after": [
+      "The kids ate the rabbit ears first!",
+      "孩子们先把兔耳朵吃掉了！"
+     ]
+    },
+    "b": {
+     "say": [
+      "Could you make little turtles?",
+      "可以做小乌龟吗？"
+     ],
+     "reply": [
+      "I'll make a pattern on each shell.",
+      "我给每个龟壳都刻上花纹。"
+     ],
+     "after": [
+      "One turtle roll had a cracked shell, but it sold first!",
+      "一只龟壳裂了，结果那只面包最先卖掉！"
+     ]
+    }
+   },
+   "stars": {
+    "ask": [
+     "What shape should our new cookies be?",
+     "新饼干做成什么形状呢？"
+    ],
+    "a": {
+     "say": [
+      "Let's make stars for the night market.",
+      "给夜市做些星星吧。"
+     ],
+     "reply": [
+      "I'll dust them with sugar.",
+      "我要在上面撒点糖粉。"
+     ],
+     "after": [
+      "Our sugar stars sparkled under the market lights.",
+      "星星饼干在夜市的灯光下闪闪发亮。"
+     ]
+    },
+    "b": {
+     "say": [
+      "Let's make little boats.",
+      "我们做小船吧。"
+     ],
+     "reply": [
+      "A triangle of chocolate could be the sail.",
+      "三角巧克力能当船帆。"
+     ],
+     "after": [
+      "Someone lined up the cookie boats like a little fleet.",
+      "有人把小船饼干排成了一支舰队。"
+     ]
+    }
+   }
+  }
+ },
+ "6": {
+  "trait": "温柔的医生",
+  "like": [
+   "I keep puzzles in the waiting room.",
+   "我在候诊室里放了些拼图。"
+  ],
+  "agenda": [
+   [
+    "clinic",
+    "整理候诊室"
+   ],
+   [
+    "clinic",
+    "坐诊"
+   ],
+   [
+    "library",
+    "借拼图书"
+   ],
+   [
+    "florist",
+    "挑盆栽"
+   ],
+   [
+    "cafe",
+    "和朋友喝茶"
+   ],
+   [
+    "home",
+    "拼拼图"
+   ]
+  ],
+  "events": {
+   "pieces": {
+    "ask": [
+     "What kind of puzzle would make waiting more fun?",
+     "哪种拼图能让等候更有趣？"
+    ],
+    "a": {
+     "say": [
+      "One with lots of animals.",
+      "有很多动物的那种。"
+     ],
+     "reply": [
+      "We can find them one by one.",
+      "我们可以一起挨个找。"
+     ],
+     "after": [
+      "A little girl found every animal in the puzzle.",
+      "一个小女孩找到了拼图里的所有动物。"
+     ]
+    },
+    "b": {
+     "say": [
+      "A map of the town.",
+      "一张小镇地图。"
+     ],
+     "reply": [
+      "The children could look for their homes.",
+      "孩子们可以找找自己的家。"
+     ],
+     "after": [
+      "The town puzzle got everyone talking about home.",
+      "小镇拼图让大家聊起了自己的家。"
+     ]
+    }
+   },
+   "missing": {
+    "ask": [
+     "We lost a puzzle piece. Where should I look first?",
+     "一块拼图不见了，先去哪里找好呢？"
+    ],
+    "a": {
+     "say": [
+      "Check under the rug.",
+      "看看地毯下面。"
+     ],
+     "reply": [
+      "I'll lift the corner.",
+      "我去掀起一角。"
+     ],
+     "after": [
+      "You were right. The lost piece was under the rug.",
+      "你说对了，拼图就在地毯下面。"
+     ]
+    },
+    "b": {
+     "say": [
+      "Try the toy box.",
+      "找找玩具箱吧。"
+     ],
+     "reply": [
+      "Let's empty it together.",
+      "我们一起把它倒出来吧。"
+     ],
+     "after": [
+      "I found the puzzle piece inside a toy truck!",
+      "我在玩具卡车里找到了那块拼图！"
+     ]
+    }
+   }
+  }
+ },
+ "7": {
+  "trait": "有耐心的老师",
+  "like": [
+   "I like making puppets out of old socks.",
+   "我喜欢用旧袜子做手偶。"
+  ],
+  "agenda": [
+   [
+    "school",
+    "准备手工课"
+   ],
+   [
+    "school",
+    "带阅读小组"
+   ],
+   [
+    "home",
+    "做手偶"
+   ],
+   [
+    "library",
+    "找故事"
+   ],
+   [
+    "museum",
+    "带孩子看展"
+   ],
+   [
+    "school",
+    "排练手偶戏"
+   ]
+  ],
+  "events": {
+   "puppets": {
+    "ask": [
+     "What voice should I give my new sock puppet?",
+     "新做的袜子手偶用什么声音好呢？"
+    ],
+    "a": {
+     "say": [
+      "Try a squeaky little voice.",
+      "试试尖细的声音。"
+     ],
+     "reply": [
+      "Like a mouse asking for cheese?",
+      "像只讨奶酪的小老鼠？"
+     ],
+     "after": [
+      "The children copied the puppet's squeaky voice all day.",
+      "孩子们模仿手偶的尖嗓子模仿了一整天。"
+     ]
+    },
+    "b": {
+     "say": [
+      "Make it sound like a sleepy bear.",
+      "让它听起来像只困倦的小熊。"
+     ],
+     "reply": [
+      "I'll start with a big yawn.",
+      "先打个大哈欠吧。"
+     ],
+     "after": [
+      "The sleepy bear made the whole class yawn!",
+      "瞌睡熊逗得全班都打起了哈欠！"
+     ]
+    }
+   },
+   "show": {
+    "ask": [
+     "Our puppets need a stage. What could we use?",
+     "手偶需要一个舞台，用什么做呢？"
+    ],
+    "a": {
+     "say": [
+      "Cut a window in a cardboard box.",
+      "在纸箱上挖一扇窗吧。"
+     ],
+     "reply": [
+      "I'll find a big box after class.",
+      "我下课后去找个大箱子。"
+     ],
+     "after": [
+      "Our cardboard stage now has tiny curtains.",
+      "纸箱舞台现在有小幕布了。"
+     ]
+    },
+    "b": {
+     "say": [
+      "Hang a sheet between two chairs.",
+      "在两把椅子之间挂张床单。"
+     ],
+     "reply": [
+      "Perfect! We can hide behind it.",
+      "太好了！我们可以藏在后面。"
+     ],
+     "after": [
+      "Ruby made a puppet dance above the sheet.",
+      "露比在床单上方表演了手偶舞蹈。"
+     ]
+    }
+   }
+  }
+ },
+ "8": {
+  "trait": "爱动手的修车师",
+  "like": [
+   "I fix old bikes and collect bicycle bells.",
+   "我修旧自行车，还收集车铃。"
+  ],
+  "agenda": [
+   [
+    "garage",
+    "修自行车"
+   ],
+   [
+    "market",
+    "找零件"
+   ],
+   [
+    "station",
+    "试骑"
+   ],
+   [
+    "garage",
+    "整理工具"
+   ],
+   [
+    "school",
+    "教孩子修车"
+   ],
+   [
+    "cafe",
+    "见车友"
+   ]
+  ],
+  "events": {
+   "bell": {
+    "ask": [
+     "Which bell would you pick for my old bike?",
+     "你会给我的旧自行车选哪种铃？"
+    ],
+    "a": {
+     "say": [
+      "The one with a soft ring.",
+      "声音柔和的那个。"
+     ],
+     "reply": [
+      "I'll try it on the quiet path.",
+      "我去安静的小路上试试。"
+     ],
+     "after": [
+      "That soft bell sounds just like a wind chime.",
+      "那只轻柔的车铃听起来像风铃。"
+     ]
+    },
+    "b": {
+     "say": [
+      "The bright red one.",
+      "鲜红色的那个。"
+     ],
+     "reply": [
+      "It'll match the seat.",
+      "它和车座很搭。"
+     ],
+     "after": [
+      "My red bell caught everyone's eye on our ride.",
+      "骑车时，大家都注意到了我的红车铃。"
+     ]
+    }
+   },
+   "paint": {
+    "ask": [
+     "What should we paint on this bike helmet?",
+     "这个自行车头盔上画什么呢？"
+    ],
+    "a": {
+     "say": [
+      "A pair of wings.",
+      "一对翅膀。"
+     ],
+     "reply": [
+      "One on each side!",
+      "两边各画一只！"
+     ],
+     "after": [
+      "Ruby says my new wings make me look faster.",
+      "露比说新翅膀让我看起来骑得更快了。"
+     ]
+    },
+    "b": {
+     "say": [
+      "A trail of stars.",
+      "一串星星。"
+     ],
+     "reply": [
+      "I'll make them glow in the dark.",
+      "我要让它们在黑暗中发光。"
+     ],
+     "after": [
+      "My helmet lit up like the night sky.",
+      "头盔亮起来时就像夜空。"
+     ]
+    }
+   }
+  }
+ },
+ "9": {
+  "trait": "好奇的银行职员",
+  "like": [
+   "I collect coins with animals on them.",
+   "我收集有动物图案的硬币。"
+  ],
+  "agenda": [
+   [
+    "bank",
+    "整理硬币"
+   ],
+   [
+    "bank",
+    "接待客户"
+   ],
+   [
+    "museum",
+    "看钱币展"
+   ],
+   [
+    "market",
+    "逛旧货摊"
+   ],
+   [
+    "post",
+    "买纪念邮票"
+   ],
+   [
+    "library",
+    "查硬币图案"
+   ]
+  ],
+  "events": {
+   "coin": {
+    "ask": [
+     "Which animal should go on our town coin?",
+     "小镇纪念币上该印哪种动物？"
+    ],
+    "a": {
+     "say": [
+      "A dolphin jumping over a wave.",
+      "一只跃过浪花的海豚。"
+     ],
+     "reply": [
+      "Its tail could curve around the edge.",
+      "尾巴可以沿着边缘弯过来。"
+     ],
+     "after": [
+      "Kids keep tracing the dolphin on my coin sketch.",
+      "孩子们总爱描我硬币草图上的海豚。"
+     ]
+    },
+    "b": {
+     "say": [
+      "A seagull flying over the bay.",
+      "一只飞越海湾的海鸥。"
+     ],
+     "reply": [
+      "I'll give it wide wings.",
+      "我要给它画上宽宽的翅膀。"
+     ],
+     "after": [
+      "A sailor asked for a copy of the seagull sketch.",
+      "一位水手想要一份海鸥草图。"
+     ]
+    }
+   },
+   "display": {
+    "ask": [
+     "How should I sort the coins for our little exhibit?",
+     "小展览的硬币怎么分类好呢？"
+    ],
+    "a": {
+     "say": [
+      "Group them by animal.",
+      "按上面的动物分类吧。"
+     ],
+     "reply": [
+      "The birds can have their own shelf.",
+      "可以给鸟类单独放一层。"
+     ],
+     "after": [
+      "The bird coins filled two whole shelves!",
+      "鸟类硬币足足摆满了两层架子！"
+     ]
+    },
+    "b": {
+     "say": [
+      "Put the oldest ones first.",
+      "把最老的放在前面。"
+     ],
+     "reply": [
+      "I'll check the dates with a magnifying glass.",
+      "我要用放大镜核对年份。"
+     ],
+     "after": [
+      "The oldest coin in the display is older than the bank.",
+      "展柜里最老的硬币比银行还老呢！"
+     ]
+    }
+   }
+  }
+ },
+ "10": {
+  "trait": "爱推理的图书管理员",
+  "like": [
+   "I love a mystery with a good clue.",
+   "我爱读线索巧妙的推理故事。"
+  ],
+  "agenda": [
+   [
+    "library",
+    "整理书架"
+   ],
+   [
+    "library",
+    "主持读书会"
+   ],
+   [
+    "cafe",
+    "写谜题"
+   ],
+   [
+    "cafe",
+    "读推理小说"
+   ],
+   [
+    "inn",
+    "办猜谜会"
+   ],
+   [
+    "post",
+    "寄谜题卡"
+   ]
+  ],
+  "events": {
+   "clue": {
+    "ask": [
+     "Where should I hide the first clue for our book club?",
+     "读书会的第一条线索藏在哪儿好呢？"
+    ],
+    "a": {
+     "say": [
+      "Slip it inside a dictionary.",
+      "夹到词典里。"
+     ],
+     "reply": [
+      "I'll put it next to the word \"secret.\"",
+      "我把它放在“秘密”这个词旁边。"
+     ],
+     "after": [
+      "Ruby found your clue in the dictionary first!",
+      "露比最先在词典里找到了你出的线索！"
+     ]
+    },
+    "b": {
+     "say": [
+      "Tape it under a chair.",
+      "粘在椅子下面。"
+     ],
+     "reply": [
+      "I'll pick the chair by the window.",
+      "我就选窗边那把椅子。"
+     ],
+     "after": [
+      "We all laughed when the clue fell off the chair.",
+      "线索从椅子上掉下来时，大家都笑了。"
+     ]
+    }
+   },
+   "case": {
+    "ask": [
+     "Who took the last cookie in my mystery story?",
+     "我的推理故事里谁拿走了最后一块饼干？"
+    ],
+    "a": {
+     "say": [
+      "The cat with crumbs on its nose.",
+      "鼻子上沾着饼干屑的小猫。"
+     ],
+     "reply": [
+      "I'll leave a tiny paw print as a clue.",
+      "我会留个小爪印当线索。"
+     ],
+     "after": [
+      "A reader spotted the cat's paw print on page one.",
+      "有位读者在第一页就看到了猫爪印。"
+     ]
+    },
+    "b": {
+     "say": [
+      "The baker who came back for his hat.",
+      "回来拿帽子的面包师。"
+     ],
+     "reply": [
+      "I'll have him leave a trail of flour.",
+      "我要让他一路留下些面粉。"
+     ],
+     "after": [
+      "Nobody suspected the baker until they saw the flour.",
+      "大家看到面粉才开始怀疑面包师。"
+     ]
+    }
+   }
+  }
+ },
+ "11": {
+  "trait": "喜欢亮色的花艺师",
+  "like": [
+   "Sunflowers always cheer me up.",
+   "向日葵总能让我心情变好。"
+  ],
+  "agenda": [
+   [
+    "florist",
+    "修剪鲜花"
+   ],
+   [
+    "florist",
+    "包花束"
+   ],
+   [
+    "inn",
+    "布置大堂"
+   ],
+   [
+    "market",
+    "买丝带"
+   ],
+   [
+    "home",
+    "画花朵"
+   ],
+   [
+    "bakery",
+    "给朋友送花"
+   ]
+  ],
+  "events": {
+   "sun": {
+    "ask": [
+     "What goes well with these sunflowers?",
+     "这些向日葵配什么好看呢？"
+    ],
+    "a": {
+     "say": [
+      "Add a few tiny white flowers.",
+      "加几朵小白花吧。"
+     ],
+     "reply": [
+      "Like little stars around the sun!",
+      "就像太阳旁边的小星星！"
+     ],
+     "after": [
+      "A child called our yellow and white bouquet the sky.",
+      "有个孩子说我们的黄白花束就是天空。"
+     ]
+    },
+    "b": {
+     "say": [
+      "Tie them with a blue ribbon.",
+      "拿蓝丝带把花扎起来吧。"
+     ],
+     "reply": [
+      "Blue will make the yellow stand out.",
+      "蓝色能衬得黄色更鲜亮。"
+     ],
+     "after": [
+      "Someone ordered five bunches with blue ribbons!",
+      "有人订了五束系蓝丝带的花！"
+     ]
+    }
+   },
+   "gift": {
+    "ask": [
+     "How can I brighten up the reading corner?",
+     "怎样让阅读角看起来更明亮呢？"
+    ],
+    "a": {
+     "say": [
+      "Put yellow flowers by the window.",
+      "在窗边放些黄花。"
+     ],
+     "reply": [
+      "I know just the vase to use.",
+      "我知道该用哪个花瓶了。"
+     ],
+     "after": [
+      "The yellow flowers caught the morning sun.",
+      "早晨的阳光正好照在黄花上。"
+     ]
+    },
+    "b": {
+     "say": [
+      "Make colorful flower bookmarks.",
+      "做些彩色的花朵书签吧。"
+     ],
+     "reply": [
+      "I've been saving petals for that.",
+      "我一直在收集花瓣，就等着做书签呢。"
+     ],
+     "after": [
+      "Every reader took home a flower bookmark.",
+      "每位读者都带走了一张花朵书签。"
+     ]
+    }
+   }
+  }
+ },
+ "12": {
+  "trait": "喜欢分享的大厨",
+  "like": [
+   "I love a meal we can share.",
+   "我喜欢大家一起分着吃的饭。"
+  ],
+  "agenda": [
+   [
+    "market",
+    "采购食材"
+   ],
+   [
+    "diner",
+    "试新菜"
+   ],
+   [
+    "diner",
+    "准备晚餐"
+   ],
+   [
+    "cafe",
+    "吃早饭"
+   ],
+   [
+    "bakery",
+    "订面包"
+   ],
+   [
+    "inn",
+    "做分享晚餐"
+   ]
+  ],
+  "events": {
+   "supper": {
+    "ask": [
+     "What can I cook for a table of six?",
+     "六个人一起吃，我做点什么好呢？"
+    ],
+    "a": {
+     "say": [
+      "A big pot of soup.",
+      "煮一大锅汤。"
+     ],
+     "reply": [
+      "I'll put a basket of bread beside it.",
+      "我会在旁边放一篮面包。"
+     ],
+     "after": [
+      "They finished the whole pot of soup!",
+      "他们把整锅汤都喝光了！"
+     ]
+    },
+    "b": {
+     "say": [
+      "A plate of tiny sandwiches.",
+      "做一盘迷你三明治。"
+     ],
+     "reply": [
+      "Everyone can try a few kinds.",
+      "这样每个人都能尝到几种。"
+     ],
+     "after": [
+      "The egg sandwiches were the first to go.",
+      "鸡蛋三明治最先被吃光了。"
+     ]
+    }
+   },
+   "share": {
+    "ask": [
+     "How can we help new neighbors meet over dinner?",
+     "怎样让新邻居在晚餐时熟悉起来？"
+    ],
+    "a": {
+     "say": [
+      "Ask everyone to bring a dish.",
+      "请大家各带一道菜。"
+     ],
+     "reply": [
+      "I'll make room on the long table.",
+      "我来把长桌腾出来。"
+     ],
+     "after": [
+      "Everyone brought a dish and a story to share.",
+      "每个人都带来了一道菜和一个故事。"
+     ]
+    },
+    "b": {
+     "say": [
+      "Let people make dumplings together.",
+      "让大家一起包饺子。"
+     ],
+     "reply": [
+      "I'll get the filling ready.",
+      "我来把馅料准备好。"
+     ],
+     "after": [
+      "We laughed at all the funny shapes our dumplings took.",
+      "大家看着形状各异的饺子笑成一团。"
+     ]
+    }
+   }
+  }
+ },
+ "13": {
+  "trait": "爱写信的邮递员",
+  "like": [
+   "I draw little maps on my envelopes.",
+   "我爱在信封上画小地图。"
+  ],
+  "agenda": [
+   [
+    "post",
+    "分拣信件"
+   ],
+   [
+    "home",
+    "送信"
+   ],
+   [
+    "post",
+    "整理邮票"
+   ],
+   [
+    "museum",
+    "看老地图"
+   ],
+   [
+    "garage",
+    "修车灯"
+   ],
+   [
+    "station",
+    "画路线图"
+   ]
+  ],
+  "events": {
+   "letter": {
+    "ask": [
+     "What landmark should I draw on this envelope?",
+     "这个信封上该画哪个地标？"
+    ],
+    "a": {
+     "say": [
+      "The clock above the station.",
+      "车站顶上的钟。"
+     ],
+     "reply": [
+      "I'll draw the hands pointing to noon.",
+      "我把指针画在正午十二点。"
+     ],
+     "after": [
+      "My friend knew the station as soon as she saw the clock.",
+      "朋友一看到钟就认出了车站。"
+     ]
+    },
+    "b": {
+     "say": [
+      "The flowers outside the café.",
+      "咖啡馆门口的花。"
+     ],
+     "reply": [
+      "I'll draw a little bee, too.",
+      "我还要画一只小蜜蜂。"
+     ],
+     "after": [
+      "Mia asked for a copy of my café drawing!",
+      "米娅想要一张我画的咖啡馆！"
+     ]
+    }
+   },
+   "route": {
+    "ask": [
+     "Can you help me mark the path on this little map?",
+     "能帮我在小地图上标出路线吗？"
+    ],
+    "a": {
+     "say": [
+      "Use a row of red dots.",
+      "用一排红点吧。"
+     ],
+     "reply": [
+      "Like a little trail of berries!",
+      "就像一串小浆果！"
+     ],
+     "after": [
+      "Ruby followed the red dots all the way to the post office.",
+      "露比跟着红点一路走到了邮局。"
+     ]
+    },
+    "b": {
+     "say": [
+      "Draw arrows at each turn.",
+      "每个拐弯的地方都画个箭头。"
+     ],
+     "reply": [
+      "I'll draw the first one by the bakery.",
+      "第一个就画在面包房旁边。"
+     ],
+     "after": [
+      "Your arrows helped a visitor find the park.",
+      "你画的箭头帮游客找到了公园。"
+     ]
+    }
+   }
+  }
+ },
+ "14": {
+  "trait": "爱讲故事的讲解员",
+  "like": [
+   "I love spotting tiny details in paintings.",
+   "我喜欢找画里的小细节。"
+  ],
+  "agenda": [
+   [
+    "museum",
+    "布置画展"
+   ],
+   [
+    "museum",
+    "带团讲解"
+   ],
+   [
+    "florist",
+    "画花卉速写"
+   ],
+   [
+    "library",
+    "读画册"
+   ],
+   [
+    "station",
+    "画车站外景"
+   ],
+   [
+    "museum",
+    "做夜场讲解"
+   ]
+  ],
+  "events": {
+   "art": {
+    "ask": [
+     "What should we look for in this harbor painting?",
+     "在这幅海港画里找点什么好呢？"
+    ],
+    "a": {
+     "say": [
+      "Let's count the boats.",
+      "一起数数有几艘船。"
+     ],
+     "reply": [
+      "Don't miss the one behind the rocks.",
+      "别漏了岩石后面那艘。"
+     ],
+     "after": [
+      "We found a seventh boat in the distance!",
+      "我们在远处找到了第七艘船！"
+     ]
+    },
+    "b": {
+     "say": [
+      "Look for a face in the clouds.",
+      "找找云里有没有一张脸。"
+     ],
+     "reply": [
+      "I can almost see a smile.",
+      "我好像看到了一抹微笑。"
+     ],
+     "after": [
+      "Now everyone sees a smiling face in the clouds.",
+      "现在大家都能看到云里的笑脸了。"
+     ]
+    }
+   },
+   "tour": {
+    "ask": [
+     "How should I start our family tour?",
+     "亲子导览怎么开场好呢？"
+    ],
+    "a": {
+     "say": [
+      "Ask each child to pick a color.",
+      "让每个孩子选一种颜色。"
+     ],
+     "reply": [
+      "Then we'll look for it in every room.",
+      "然后我们去每个展厅找这种颜色。"
+     ],
+     "after": [
+      "One child found purple in every painting!",
+      "有个孩子在每幅画里都找到了紫色！"
+     ]
+    },
+    "b": {
+     "say": [
+      "Let them guess a painting's title.",
+      "请他们猜猜画的名字。"
+     ],
+     "reply": [
+      "I'll cover the label with my hand.",
+      "我会用手把标签挡住。"
+     ],
+     "after": [
+      "Their new titles were funnier than the real ones.",
+      "他们起的名字比原名还有趣。"
+     ]
+    }
+   }
+  }
+ },
+ "15": {
+  "trait": "守时的站务员",
+  "like": [
+   "I keep old train tickets in a scrapbook.",
+   "我把旧车票贴在剪贴簿里。"
+  ],
+  "agenda": [
+   [
+    "station",
+    "核对时刻表"
+   ],
+   [
+    "station",
+    "引导旅客"
+   ],
+   [
+    "garage",
+    "修站牌"
+   ],
+   [
+    "post",
+    "寄旧车票"
+   ],
+   [
+    "station",
+    "迎接新列车"
+   ],
+   [
+    "diner",
+    "和车友吃饭"
+   ]
+  ],
+  "events": {
+   "ticket": {
+    "ask": [
+     "Where should I put my very first train ticket?",
+     "我的第一张火车票该放在哪儿？"
+    ],
+    "a": {
+     "say": [
+      "On the first page of your scrapbook.",
+      "放在剪贴簿的第一页。"
+     ],
+     "reply": [
+      "I'll write the date right under it.",
+      "我把日期写在车票正下方。"
+     ],
+     "after": [
+      "My dad recognized the ticket on the first page.",
+      "爸爸认出了第一页上的那张车票。"
+     ]
+    },
+    "b": {
+     "say": [
+      "Next to a photo of the train.",
+      "放在火车照片旁边。"
+     ],
+     "reply": [
+      "I've got a photo from that very trip.",
+      "我正好有那次旅行的照片。"
+     ],
+     "after": [
+      "The train in the photo still runs on Sundays.",
+      "照片里的那列火车星期天还在运行。"
+     ]
+    }
+   },
+   "time": {
+    "ask": [
+     "How can I help Ruby remember our train time?",
+     "怎样帮露比记住发车时间？"
+    ],
+    "a": {
+     "say": [
+      "Draw a clock on her ticket.",
+      "在她的车票上画个钟。"
+     ],
+     "reply": [
+      "She can match it to the big clock.",
+      "她可以照着车站的大钟看。"
+     ],
+     "after": [
+      "Ruby checked both clocks and got there early!",
+      "露比对照了两只钟，早早就到了！"
+     ]
+    },
+    "b": {
+     "say": [
+      "Make up a little rhyme.",
+      "编一段顺口溜吧。"
+     ],
+     "reply": [
+      "Train at eight, don't be late!",
+      "八点开车，别迟到！"
+     ],
+     "after": [
+      "Everyone on the platform was saying our rhyme.",
+      "站台上的人都念起了我们的顺口溜。"
+     ]
+    }
+   }
+  }
+ },
+ "17": {
+  "trait": "爱听海浪的渔夫",
+  "like": [
+   "I love the sound of the sea in a shell.",
+   "我喜欢听贝壳里的海浪声。"
+  ],
+  "agenda": [
+   [
+    "market",
+    "送鲜鱼"
+   ],
+   [
+    "museum",
+    "分享贝壳"
+   ],
+   [
+    "diner",
+    "听海边故事"
+   ],
+   [
+    "inn",
+    "带朋友出游"
+   ],
+   [
+    "florist",
+    "装饰贝壳"
+   ],
+   [
+    "home",
+    "整理收藏"
+   ]
+  ],
+  "events": {
+   "shell": {
+    "ask": [
+     "Which shell should I take to school for show and tell?",
+     "我去学校做分享，该带哪个贝壳？"
+    ],
+    "a": {
+     "say": [
+      "The one that sounds like the sea.",
+      "能听到海浪声的那个。"
+     ],
+     "reply": [
+      "I'll let everyone have a listen.",
+      "我要让每个人都听听看。"
+     ],
+     "after": [
+      "The classroom went quiet when they heard the waves.",
+      "听到海浪声时，教室里安静极了。"
+     ]
+    },
+    "b": {
+     "say": [
+      "The tiny pink one.",
+      "小小的粉色贝壳。"
+     ],
+     "reply": [
+      "I'll bring a magnifying glass, too.",
+      "我还要带个放大镜。"
+     ],
+     "after": [
+      "The children counted six stripes on the pink shell.",
+      "孩子们在粉色贝壳上数出了六道条纹。"
+     ]
+    }
+   },
+   "shore": {
+    "ask": [
+     "What should I make with my smooth shells?",
+     "我能用这些光滑的贝壳做点什么？"
+    ],
+    "a": {
+     "say": [
+      "A frame for your fishing photo.",
+      "给钓鱼照片做个相框。"
+     ],
+     "reply": [
+      "I'll use the white ones for the corners.",
+      "四个角用白色贝壳。"
+     ],
+     "after": [
+      "My shell frame is hanging by the front door.",
+      "贝壳相框已经挂在门口了。"
+     ]
+    },
+    "b": {
+     "say": [
+      "A little boat with a paper sail.",
+      "一艘带纸帆的小船。"
+     ],
+     "reply": [
+      "I've got just the shell for the bottom.",
+      "我有个贝壳正适合做船底。"
+     ],
+     "after": [
+      "Our shell boat floated all the way across the tub.",
+      "贝壳小船从浴缸这头漂到了那头。"
+     ]
+    }
+   }
+  }
+ },
+ "18": {
+  "trait": "爱运动的跑者",
+  "like": [
+   "I like to run with a friend.",
+   "我喜欢和朋友一起跑步。"
+  ],
+  "agenda": [
+   [
+    "school",
+    "晨跑"
+   ],
+   [
+    "cafe",
+    "喝果汁"
+   ],
+   [
+    "market",
+    "挑水果"
+   ],
+   [
+    "school",
+    "带队热身"
+   ],
+   [
+    "market",
+    "准备补给"
+   ],
+   [
+    "garage",
+    "检查自行车"
+   ]
+  ],
+  "events": {
+   "run": {
+    "ask": [
+     "Where should we meet for our morning run?",
+     "我们晨跑在哪儿碰头？"
+    ],
+    "a": {
+     "say": [
+      "Meet me outside the bakery.",
+      "在面包房门口见吧。"
+     ],
+     "reply": [
+      "We'll follow the smell of fresh bread.",
+      "闻着面包香就能找到了。"
+     ],
+     "after": [
+      "We ended up having breakfast at the bakery.",
+      "结果我们就在面包房吃了早饭。"
+     ]
+    },
+    "b": {
+     "say": [
+      "Let's meet at the station clock.",
+      "车站的大钟下面见吧。"
+     ],
+     "reply": [
+      "We can start right on time.",
+      "这样我们就能准时出发。"
+     ],
+     "after": [
+      "We started running as the clock struck eight.",
+      "钟敲八下的时候，我们出发了。"
+     ]
+    }
+   },
+   "buddy": {
+    "ask": [
+     "My running buddy is new. How can I help her?",
+     "我的跑友刚开始跑步，我该怎么帮她？"
+    ],
+    "a": {
+     "say": [
+      "Let her set the pace.",
+      "让她来定速度。"
+     ],
+     "reply": [
+      "I'll stay right beside her.",
+      "我就跟在她身边。"
+     ],
+     "after": [
+      "My friend set the pace and finished her first lap!",
+      "朋友按自己的节奏跑完了第一圈！"
+     ]
+    },
+    "b": {
+     "say": [
+      "Take a walking break together.",
+      "一起走一会儿，休息一下。"
+     ],
+     "reply": [
+      "That'll give us time to chat.",
+      "这样我们就有时间聊天了。"
+     ],
+     "after": [
+      "We made plans for another run on our walking break.",
+      "我们边走边约好了下次跑步。"
+     ]
+    }
+   }
+  }
+ },
+ "19": {
+  "trait": "爱即兴演奏的乐手",
+  "like": [
+   "I turn everyday sounds into music.",
+   "我把生活里的声音编成音乐。"
+  ],
+  "agenda": [
+   [
+    "cafe",
+    "听咖啡豆声"
+   ],
+   [
+    "inn",
+    "排练新歌"
+   ],
+   [
+    "cafe",
+    "弹吉他"
+   ],
+   [
+    "garage",
+    "采集节奏"
+   ],
+   [
+    "diner",
+    "给朋友唱歌"
+   ],
+   [
+    "station",
+    "听火车声"
+   ]
+  ],
+  "events": {
+   "music": {
+    "ask": [
+     "What sound could start my new song?",
+     "我的新歌用什么声音开头呢？"
+    ],
+    "a": {
+     "say": [
+      "The sound of a spoon tapping a cup.",
+      "勺子轻敲杯子的声音。"
+     ],
+     "reply": [
+      "Mia can help me record that.",
+      "米娅可以帮我录下来。"
+     ],
+     "after": [
+      "People tapped their cups along with my song.",
+      "大家跟着我的歌敲起了杯子。"
+     ]
+    },
+    "b": {
+     "say": [
+      "The rattle of a passing train.",
+      "火车经过时的咔嗒声。"
+     ],
+     "reply": [
+      "That would give it a steady beat.",
+      "那会带来稳定的节拍。"
+     ],
+     "after": [
+      "Ben recognized the train in my song right away.",
+      "本一下子就听出了歌里的火车声。"
+     ]
+    }
+   },
+   "beat": {
+    "ask": [
+     "How can the kids join in without instruments?",
+     "孩子们没带乐器，怎么一起演奏呢？"
+    ],
+    "a": {
+     "say": [
+      "Have them clap twice.",
+      "让他们拍两下手。"
+     ],
+     "reply": [
+      "I'll sing in between the claps.",
+      "我在拍手的间隙唱。"
+     ],
+     "after": [
+      "The kids kept clapping all the way home!",
+      "孩子们回家路上还在拍手！"
+     ]
+    },
+    "b": {
+     "say": [
+      "They can tap their knees.",
+      "他们可以轻拍膝盖。"
+     ],
+     "reply": [
+      "Just like a little drum!",
+      "就像一面小鼓！"
+     ],
+     "after": [
+      "Ruby taught me a new beat by tapping her knees.",
+      "露比轻拍膝盖，教了我一段新节奏。"
+     ]
+    }
+   }
+  }
+ },
+ "20": {
+  "trait": "喜欢自然的画家",
+  "like": [
+   "I mix my own colors for every picture.",
+   "每幅画我都喜欢自己调色。"
+  ],
+  "agenda": [
+   [
+    "florist",
+    "观察花瓣"
+   ],
+   [
+    "library",
+    "翻画册"
+   ],
+   [
+    "museum",
+    "临摹风景"
+   ],
+   [
+    "station",
+    "画日出"
+   ],
+   [
+    "florist",
+    "给花束配色"
+   ],
+   [
+    "cafe",
+    "展出新画"
+   ]
+  ],
+  "events": {
+   "sky": {
+    "ask": [
+     "What color should I mix into this blue sky?",
+     "这片蓝天里该调入什么颜色？"
+    ],
+    "a": {
+     "say": [
+      "A touch of pink for sunrise.",
+      "加一点粉色，像日出那样。"
+     ],
+     "reply": [
+      "I'll try it near the horizon.",
+      "我在地平线附近试试。"
+     ],
+     "after": [
+      "That bit of pink made the whole sky glow.",
+      "那一点粉色让整片天空都亮了起来。"
+     ]
+    },
+    "b": {
+     "say": [
+      "Add some gray for a rainy day.",
+      "加点灰色，画个雨天。"
+     ],
+     "reply": [
+      "I'll paint a few umbrellas, too.",
+      "我还要画几把伞。"
+     ],
+     "after": [
+      "A child spotted her own umbrella in my rainy picture.",
+      "一个孩子在雨景画里认出了自己的伞。"
+     ]
+    }
+   },
+   "green": {
+    "ask": [
+     "I need a new shade of green. Any ideas?",
+     "我想调出一种新绿色，有什么主意？"
+    ],
+    "a": {
+     "say": [
+      "Look at the leaves after the rain.",
+      "看看雨后的树叶。"
+     ],
+     "reply": [
+      "I love that deep, shiny green.",
+      "我喜欢那种油亮的深绿色。"
+     ],
+     "after": [
+      "I named my newest green Rainy Morning.",
+      "我把新调的绿色取名叫雨后清晨。"
+     ]
+    },
+    "b": {
+     "say": [
+      "Try the color of a green apple.",
+      "试试青苹果的颜色。"
+     ],
+     "reply": [
+      "I'll mix in a little yellow.",
+      "我要调一点黄色进去。"
+     ],
+     "after": [
+      "That apple green is perfect for my spring picture.",
+      "那种苹果绿正适合我的春天主题画。"
+     ]
+    }
+   }
+  }
+ }
+}

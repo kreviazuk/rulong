@@ -1,0 +1,82 @@
+[
+ {
+  "name":"海滨度假区","title":"Coral Cove","person":"Skye","role":"海滩向导","actor":18,"icon":"play_island","ink":"087b97",
+  "tasks":[
+   ["Beach umbrella","沙滩伞","Where can we find some shade?","哪里能遮阳呀？","Let's sit under the beach umbrella.","我们坐到沙滩伞下面吧。","Perfect! The sand is cooler here.","太好了！这边的沙子凉快多了。"],
+   ["Sandcastle","沙堡","Can you put a flag on the tallest tower?","能给最高的塔插一面旗吗？","I'll put it on the sandcastle.","我来把它插在沙堡上。","Now we have our own little kingdom!","我们有自己的小王国啦！"],
+   ["Swim ring","泳圈","Which float looks like a giant doughnut?","哪个漂浮玩具像个大甜甜圈？","The striped swim ring looks like one.","那个条纹泳圈就很像。","I love those bright stripes!","我喜欢这些鲜艳的条纹！"]
+  ]
+ },
+ {
+  "name":"森林露营区","title":"Pine Lake","person":"Brooke","role":"营地领队","actor":19,"icon":"play_forest","ink":"216f54",
+  "tasks":[
+   ["Lantern","营灯","It's getting dark. Can you turn on the lantern?","天快黑了，能把营灯打开吗？","I'll switch it on by the tent.","我去把帐篷旁的灯打开。","Now I can see the trail on the map.","现在我能看清地图上的小路了。"],
+   ["Campfire","营火","Where should we toast the marshmallows?","我们应该在哪里烤棉花糖？","Let's toast them over the campfire.","我们在营火上烤吧。","Mine is turning golden brown!","我的已经烤成金黄色了！"],
+   ["Guitar","吉他","Could you play something while I sing?","我唱歌的时候，你能伴奏吗？","I'll play a tune on the guitar.","我来用吉他弹一首曲子。","I know this song! Let's sing together.","我会这首歌！一起唱吧。"]
+  ]
+ },
+ {
+  "name":"国际机场","title":"Bay International","person":"Dev","role":"值机员","actor":14,"icon":"airplane","ink":"335fb0",
+  "tasks":[
+   ["Suitcase","行李箱","Which bag would you like to check in?","您要托运哪件行李？","I'd like to check in my suitcase.","我想托运这个行李箱。","I'll attach a tag to the handle.","我给提手挂个行李牌。"],
+   ["Passport","护照","May I see your passport, please?","请出示您的护照好吗？","Here it is, open to the photo page.","给您，已经翻到照片页了。","Thanks. Your name matches the booking.","谢谢，姓名与预订信息一致。"],
+   ["Boarding pass","登机牌","Can you find the gate on your boarding pass?","能在登机牌上找到登机口吗？","It says Gate B on my boarding pass.","我的登机牌上写着 B 登机口。","That's right. Have a pleasant flight!","没错，祝您旅途愉快！"]
+  ]
+ },
+ {
+  "name":"动物园","title":"Bamboo Park","person":"Pia","role":"动物饲养员","actor":5,"icon":"panda","ink":"687724",
+  "tasks":[
+   ["Panda","大熊猫","Who would love a snack of fresh bamboo?","谁喜欢吃新鲜竹子当点心？","The panda is waiting for its bamboo.","熊猫在等它的竹子呢。","Look how it holds the stem with both paws!","瞧，它用两只前爪抱着竹竿呢！"],
+   ["Hippo","河马","Find the animal with the widest mouth.","找一找嘴巴最大的动物。","The hippo just gave a huge yawn.","那头河马刚打了个大哈欠。","Good eye! It likes to nap in the water.","眼力真好！它喜欢在水里打盹。"],
+   ["Giraffe","长颈鹿","Which animal can reach the highest leaves?","哪种动物够得着最高处的树叶？","The giraffe can reach them easily.","长颈鹿轻轻松松就能吃到。","It even has a long tongue to grab them!","它还有一条长长的舌头来卷树叶！"]
+  ]
+ },
+ {
+  "name":"游乐园","title":"Starbright Pier","person":"Jules","role":"巡游领队","actor":20,"icon":"play_stars","ink":"ae3a77",
+  "tasks":[
+   ["Popcorn","爆米花","Do you smell something buttery in that striped tub?","闻到那个条纹桶里的黄油香了吗？","It must be the freshly popped popcorn.","一定是刚出锅的爆米花。","Here's a tub for you to share.","给你一桶，和大家一起吃吧。"],
+   ["Star wand","星星棒","Can you wave a star to start the ride?","能挥动一颗星星，让摩天轮转起来吗？","I'll wave the star wand in the air.","我来挥挥手里的星星棒。","Look up! The wheel is spinning faster.","抬头看！摩天轮转得更快了。"],
+   ["Balloons","气球","Can you hold the balloons for the parade?","能帮巡游队伍拿一下气球吗？","I'll hold on tight to the strings.","我会紧紧抓住气球绳。","You can lead the parade with those!","你可以拿着它们走在队伍前面！"]
+  ]
+ },
+ {
+  "name":"综合医院","title":"Sunrise Hospital","person":"Hazel","role":"儿童区志愿者","actor":6,"icon":"sunrise","ink":"117c87",
+  "tasks":[
+   ["Teddy bear","泰迪熊","Which soft toy could a little visitor hug?","哪件软绵绵的玩具可以给小朋友抱抱？","This teddy bear is soft and cuddly.","这只泰迪熊摸起来软软的，抱着很舒服。","I think she'll love its little bow.","我想她会喜欢这个小蝴蝶结。"],
+   ["Storybook","故事书","Could you read to the children while they wait?","能在孩子们等候时读个故事吗？","Let's start with this picture book.","我们先读这本绘本吧。","Everyone wants to see the pictures!","大家都想看看插图呢！"],
+   ["Bouquet","花束","What could we put in the vase at reception?","前台的花瓶里可以放些什么？","These flowers would brighten up the desk.","这些花能给前台增添亮色。","The yellow ones are my favorite.","我最喜欢那些黄色的花。"]
+  ]
+ },
+ {
+  "name":"大学校园","title":"Elm College","person":"Max","role":"毕业生","actor":11,"icon":"cap","ink":"73479e",
+  "tasks":[
+   ["Diploma","毕业证书","Which paper has my degree on it?","哪张纸上写着我的学位？","Your diploma is tied with a ribbon.","你的毕业证书用丝带系着。","I can't believe I finally did it!","真不敢相信我终于毕业了！"],
+   ["Camera","相机","Could you take a photo of me on campus?","你能在校园里给我拍张照吗？","Smile and look at the camera!","笑一笑，看镜头！","That's going in my graduation album.","我要把这张放进毕业相册。"],
+   ["Graduation cap","学士帽","What can I toss into the air to celebrate?","我可以把什么抛向空中庆祝呢？","You can toss your graduation cap.","你可以把学士帽抛起来。","Catch it before it lands in the bushes!","快接住，别让它掉进灌木丛！"]
+  ]
+ },
+ {
+  "name":"乡村农场","title":"Clover Farm","person":"Kit","role":"果园主人","actor":12,"icon":"grocery","ink":"a95122",
+  "tasks":[
+   ["Carrots","胡萝卜","Can you pick a vegetable that grows underground?","能采一种长在地下的蔬菜吗？","I'll pull up a few carrots.","我来拔几根胡萝卜。","Brush the soil off before you pack them.","装起来之前先刷掉泥土。"],
+   ["Apples","苹果","Which fruit is ready to pick from the tree?","树上哪种水果可以采摘了？","The red apples look ripe to me.","我看红苹果已经熟了。","There's enough for an apple pie!","够做一个苹果派了！"],
+   ["Watering can","洒水壶","How can we water the seedlings gently?","怎样给幼苗轻轻地浇水呢？","Let's use the green watering can.","我们用绿色洒水壶吧。","Those tiny drops are just right.","这么细的小水滴正合适。"]
+  ]
+ },
+ {
+  "name":"繁华商业中心","title":"Neon Square","person":"Ari","role":"精品店店员","actor":10,"icon":"stand","ink":"3b459a",
+  "tasks":[
+   ["Shopping bag","购物袋","Would you like a bag for your purchases?","需要袋子装这些东西吗？","A small paper bag would be great.","给我一个小纸袋就好。","Here's one with sturdy handles.","这个袋子的提手很结实。"],
+   ["Watch","手表","What would you like to try on your wrist?","您想在手腕上试戴什么？","May I try on that gold watch?","我可以试戴那块金表吗？","Let me adjust the strap for you.","我帮您把表带调一下。"],
+   ["Sneaker","运动鞋","Which shoes would you like in a larger size?","哪款鞋您想试试大一号的？","Do you have these sneakers in a larger size?","这款运动鞋有大一号的吗？","I'll check the stockroom for you.","我去库房帮您看看。"]
+  ]
+ },
+ {
+  "name":"海外海洋馆","title":"Blue Reef · Sydney","person":"Finn","role":"海洋馆讲解员","actor":17,"icon":"aquarium","ink":"066689",
+  "tasks":[
+   ["Sea star","海星","Can you spot a creature with five arms?","能找到一个长着五条腕的生物吗？","That sea star has five arms.","那只海星有五条腕。","It looks like a little star on the sand.","就像沙地上的一颗小星星。"],
+   ["Sea turtle","海龟","Who carries a shell and swims with flippers?","谁背着壳，用鳍状肢游泳？","The sea turtle glides through the water.","海龟在水里滑行。","Watch it rise toward the surface.","看它慢慢游向水面。"],
+   ["Jellyfish","水母","Which creature looks like a floating umbrella?","哪个生物看起来像漂浮的雨伞？","That jellyfish looks like an umbrella.","那只水母像把雨伞。","Look at the tentacles trailing behind it!","看那些拖在后面的触手！"]
+  ]
+ }
+]

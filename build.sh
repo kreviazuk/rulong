@@ -1,0 +1,79 @@
+#!/bin/zsh
+set -eu
+cd "$(dirname "$0")"
+engine="${GODOT:-$PWD/../WordQuest/.tools/Godot.app/Contents/MacOS/Godot}"
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+apk="$PWD/dist/MapleBay-0.16.1.apk"
+game="$PWD/.tools/voice/maple-base.apk"
+preset=Android
+coast=false
+package_options=()
+extra_suites=()
+case "${1:-}" in
+  ""|--verify-apk) ;;
+  --coast|--verify-coast)
+    coast=true
+    apk="$PWD/dist/MapleBay-0.20.0-coast.apk"
+    game="$PWD/.tools/voice/maple-coast-base.apk"
+    preset="Android Coast"
+    package_options=(--coast)
+    extra_suites=(coast_test coast_home_test coast_town_test coast_route_test trade_parser_test trade_follow_test trade_phrases_test trade_coach_test trade_checkout_test trade_english_test trade_priority_test trade_test)
+    ;;
+  *) echo "Usage: ./build.sh [--verify-apk|--coast|--verify-coast]" >&2; exit 2 ;;
+esac
+mkdir -p dist output
+touch dist/.gdignore output/.gdignore
+function build_maple_game() {
+  python3 art/font.py
+  python3 tools/verify.py
+  python3 tools/check_errands.py
+  python3 tools/check_stories.py
+  python3 tools/check_stall.py
+  python3 tools/check_deliveries.py
+  python3 tools/check_ruby.py
+  python3 tools/check_neighbors.py
+  python3 -B tools/check_plays.py
+  python3 -B tools/check_seasons.py
+  python3 -B tools/check_growing.py
+  python3 -B tools/check_expressions.py
+  python3 -B native/fetch.py
+  native/compile.sh >output/chat-build.log 2>&1
+  (cd native && ./gradlew "-PmapleCoast=$coast" assembleDebug >../output/voice-build.log 2>&1)
+  "$engine" --headless --audio-driver Dummy --import >output/import.log 2>&1
+  "$engine" --headless --audio-driver Dummy --quit-after 500 -s tools/check.gd -- --smoke >output/check.log 2>&1
+  grep -E 'Maple Bay tests: .*failures=0' output/check.log
+  "$engine" --headless --audio-driver Dummy -s tools/household_test.gd -- --smoke >output/household.log 2>&1
+  grep -E 'Household tests: .*failures=0' output/household.log
+  "$engine" --headless --audio-driver Dummy -s tools/task_play.gd --quit-after 350 -- --smoke >output/task_play.log 2>&1
+  grep -E 'Full task play: .*failures=0' output/task_play.log
+  for suite in job_extensions_test extensions_test careers_test service_test social_test taxi_test showroom_test drive_test decor_test ownership_test story_stage_test story_table_test stories_test stall_stage_test stall_packing_test stall_ledger_test stall_test drop_table_test parcel_art_test delivery_book_test deliveries_test ruby_book_test ruby_room_test neighbors_test town_life_test playhouse_stage_test playhouse_book_test playhouse_test quiet_ui_test horizon_test explore_ui_test season_book_test season_test growth_book_test growing_test estate_test journey_test learning_book_test learning_test wardrobe_test "${extra_suites[@]}"; do
+    test_options=(--smoke)
+    if [[ "$suite" == coast_test || "$suite" == coast_home_test || "$suite" == coast_town_test || "$suite" == coast_route_test || "$suite" == trade_test ]]; then test_options+=(--coast); fi
+    "$engine" --headless --audio-driver Dummy -s "tools/$suite.gd" --quit-after 500 -- "${test_options[@]}" >"output/$suite.log" 2>&1
+    if grep -E 'SCRIPT ERROR|ERROR:|FAIL ' "output/$suite.log"; then exit 1; fi
+    grep -E 'failures=0$' "output/$suite.log"
+  done
+  "$engine" --headless --audio-driver Dummy --export-debug "$preset" "$game" >output/export.log 2>&1
+  python3 -B native/package.py "$game" "$apk" "${package_options[@]}"
+  if grep -E 'SCRIPT ERROR|ERROR:|FAIL ' output/{import,check,household,task_play,job_extensions_test,extensions_test,export}.log;then exit 1;fi
+}
+case "${1:-}" in
+  ""|--coast) build_maple_game ;;
+  --verify-apk|--verify-coast) test -s "$apk" ;;
+esac
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
+python3 -B native/check_apk.py "$apk" "${package_options[@]}"
+python3 tools/verify.py "$apk"
+python3 tools/check_errands.py "$apk"
+python3 tools/check_stories.py "$apk"
+python3 tools/check_stall.py "$apk"
+python3 tools/check_deliveries.py "$apk"
+python3 tools/check_ruby.py "$apk"
+python3 tools/check_neighbors.py "$apk"
+python3 -B tools/check_plays.py "$apk"
+python3 -B tools/check_seasons.py "$apk"
+python3 -B tools/check_growing.py "$apk"
+python3 -B tools/check_expressions.py "$apk"
+(cd dist && shasum -a 256 "${apk:t}" >"${apk:t}.sha256")
+ls -lh "$apk"

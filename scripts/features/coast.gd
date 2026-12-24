@@ -1,0 +1,374 @@
+extends RefCounted
+
+const PAGE="screen/coast"
+const CMD=PAGE+"/"
+const Stage=preload("res://scripts/features/coast_stage.gd")
+const Hud=preload("res://scripts/features/coast_ui.gd")
+const PREFS="user://coast-preview.cfg"
+# A stop has an arrival point, walking direction, camera bearing and an existing
+# family dialogue. Additional stops use the same controls and learning ledger.
+const STOPS=[
+ ["咖啡馆",Vector2(9.04,1.33),0.,-.245,7],
+ ["斑马线",Vector2(8.35,-28.55),1.57,1.43,13],
+ ["看帆船",Vector2(-8.59,-22.4),1.19,1.29,25],
+ ["海岸大道",Vector2(8.84,-46.),0.,.42,29],
+]
+var stage
+var home=preload("res://scripts/features/coast_home.gd").new()
+var hud=Hud.new()
+var town=preload("res://scripts/features/coast_town.gd").new()
+var mode="walk"
+var point=STOPS[0][1]
+var heading=0.
+var quality=1
+var preview=-1
+var visiting=false
+var active=false
+var restore_3d=false
+var loaded=false
+var lens_state=[]
+var next_point=null
+var row=0
+var choices=[]
+var wrong=-1
+var fresh=false
+var held_time=0.
+var frame_count=0
+var fps=0
+var show_fps=false
+
+func register(v):
+ v.coast=self
+ v.add_screen("coast",draw,back,command)
+ v.add_app("coast","海岸大道","play_island",open,available)
+ v.occurred.connect(observe)
+
+func available(g):return g.room<0
+
+func world_draw(g):
+ if g.room>=0 or g.auto_id>=0:return
+ var x=g.margin+(162 if g.s.compact else 417)
+ g.button(x,16,119,44,"海岸大道","quick:coast",g.GOLD,"play_island",16)
+
+func _preferences(g,save):
+ if g.testing:return
+ var file=ConfigFile.new()
+ if save:
+  file.set_value("video","quality",quality)
+  if file.save(PREFS)!=OK:g.notice("画质已切换，本次设置未能保存")
+ elif file.load(PREFS)==OK:
+  var stored=file.get_value("video","quality",1)
+  if stored is int and stored in [0,1,2]:quality=stored
+
+func open(g):
+ if g.room>=0 or active:return
+ if not loaded:
+  _preferences(g,false)
+  loaded=true
+ visiting=false
+ active=true
+ restore_3d=g.get_viewport().disable_3d
+ g.get_viewport().disable_3d=true
+ g.display(PAGE)
+ mode="walk"
+ rebuild(g)
+
+func rebuild(g):
+ if is_instance_valid(stage):release()
+ stage=Stage.new()
+ stage.compose(g,quality)
+ if lens_state.is_empty():reset_lens(0)
+ else:
+  stage.orbit=lens_state[0]
+  stage.elevation=lens_state[1]
+  stage.zoom=lens_state[2]
+ sync_light(g)
+ stage.update(0.,point,heading,false,true)
+ town.attach(g,self)
+ held_time=0.
+ frame_count=0
+
+func release():
+ if not is_instance_valid(stage):return
+ lens_state=[stage.orbit,stage.elevation,stage.zoom]
+ town.detach()
+ stage.release()
+ stage=null
+
+func close(g):
+ if not active:return
+ active=false
+ if mode=="home":home.release()
+ g.get_viewport().disable_3d=restore_3d
+ release()
+ next_point=null
+ g.display("")
+
+func observe(g,key,event,_details):
+ if not visiting:return
+ if event=="door_exit" and key=="cafe" and g.page=="" and g.room<0:
+  open(g)
+ elif event=="entered" or (event=="left" and g.page in ["map","phone"]):
+  visiting=false
+
+func reset_lens(index=-1):
+ stage.orbit=heading if index<0 else STOPS[index][3]
+ stage.elevation=.085 if index!=2 else .032
+ stage.zoom=5.9
+
+func jump(g,i):
+ if i<0 or i>=STOPS.size():return
+ point=STOPS[i][1]
+ heading=STOPS[i][2]
+ reset_lens(i)
+ stage.update(0.,point,heading,false,true)
+ show(g,"walk")
+
+func at_cafe():
+ return point.distance_squared_to(STOPS[0][1])<10.9 and point.x>=6.56
+
+func sync_light(g):
+ stage.traffic.rush=(g.s.time>=420 and g.s.time<540) or (g.s.time>=1020 and g.s.time<1140)
+ var t=preview
+ if t<0:
+  var mins=g.s.time
+  t=2 if mins<360 or mins>=1170 else (1 if mins>=1020 or mins<405 else 0)
+ stage.daylight(t,preview==2 or (preview<0 and g.sky.weather(g.s)=="小雨"))
+
+func show(g,state):
+ next_point=null
+ mode=state
+ stage.family.set_visible(mode!="photo")
+ g.display(PAGE)
+
+func leave_home(g):
+ home.release()
+ mode="walk"
+ g.display(PAGE)
+ rebuild(g)
+
+func back(g):
+ if mode=="home":
+  if home.mode=="roam":leave_home(g)
+  else:home.cancel(g)
+  return
+ if town.back(g,self):return
+ if mode=="walk":close(g)
+ else:show(g,"walk")
+
+func practice(g):
+ var nearest=0
+ for i in range(1,STOPS.size()):
+  if point.distance_squared_to(STOPS[i][1])<point.distance_squared_to(STOPS[nearest][1]):nearest=i
+ row=STOPS[nearest][4]
+ if absf(point.y+29.)<3.8:row=13
+ elif stage.rain:row=12
+ elif point.x< -6.5:row=25
+ elif nearest==0 and not at_cafe():row=17
+ choices=[3,4,5]
+ choices.shuffle()
+ wrong=-1
+ fresh=false
+ show(g,"ask")
+ listen(g)
+
+func listen(g):
+ var line=g.sim.talks[15][row]
+ g.speak(line[3 if mode=="done" else 0])
+
+func answer(g,index):
+ if mode!="child" or index not in [0,1,2]:return
+ var ok=choices[index]==3
+ if ok:
+  fresh=g.sim.mastered(15,row,16,wrong<0)
+  show(g,"done")
+  listen(g)
+ else:
+  wrong=index
+  g.sim.mistake(15,row)
+ g.venues.emit_event(g,"reply",{"deck":15,"row":row,"mode":"practice","correct":ok,"parent":false},6)
+
+func command(g,op):
+ if not active:return
+ if op=="back":
+  back(g)
+  return
+ if mode=="home":
+  home.command(g,op)
+  return
+ if town.command(g,self,op):return
+ if mode=="options":
+  if op=="fps":show_fps=not show_fps
+  if op=="town":close(g)
+  var parts=op.split(":")
+  if parts.size()!=2 or not parts[1].is_valid_int():return
+  var value=int(parts[1])
+  match parts[0]:
+   "stop":jump(g,value)
+   "light":
+    if value in [-1,0,1,2]:
+     preview=value
+     sync_light(g)
+     show(g,"walk")
+   "level":
+    if value in [0,1,2] and quality!=value:
+     quality=value
+     rebuild(g)
+     _preferences(g,true)
+  return
+ if mode in ["ask","child","done"]:
+  if op=="listen":listen(g)
+  if op=="child" and mode=="ask":show(g,"child")
+  if op in ["answer:0","answer:1","answer:2"]:answer(g,int(op.right(1)))
+  return
+ if mode!="walk":return
+ match op:
+  "home":
+   next_point=null
+   release()
+   mode="home"
+   home.open(g,quality,preview)
+  "shops":g.venues.learning.trade.open(g,g.venues.learning,true)
+  "menu":show(g,"options")
+  "eye":show(g,"photo")
+  "reset":reset_lens()
+  "town":close(g)
+  "ruby":practice(g)
+  "cafe","order":
+   if not at_cafe():return
+   close(g)
+   g.enter(0)
+   visiting=true
+   if op=="order":g.venues.learning.chat_here(g,0)
+
+func draw(g):
+ if not active:return
+ if mode=="home":home.draw(g)
+ else:hud.draw(g,self)
+
+func _axis(g,dt):
+ var dir=Vector2(g.held.get("right",0)-g.held.get("left",0),g.held.get("down",0)-g.held.get("up",0))+g.finger_axis
+ stage.orbit+=(g.held.get("q",0)-g.held.get("e",0))*dt*1.9
+ var pads=Input.get_connected_joypads()
+ if not pads.is_empty():
+  var id=pads[0]
+  var stick=Vector2(Input.get_joy_axis(id,JOY_AXIS_LEFT_X),Input.get_joy_axis(id,JOY_AXIS_LEFT_Y))
+  if stick.length()>.2:dir+=stick
+  var turn=Input.get_joy_axis(id,JOY_AXIS_RIGHT_X)
+  var tilt=Input.get_joy_axis(id,JOY_AXIS_RIGHT_Y)
+  if absf(turn)>.2:stage.orbit-=turn*dt*2.
+  if absf(tilt)>.2:stage.elevation=clampf(stage.elevation+tilt*dt,-.16,.94)
+ if dir.length()>.08:next_point=null
+ elif next_point!=null:
+  var diff=next_point-point
+  if diff.length()<.19:next_point=null
+  else:dir=diff.normalized().rotated(stage.angle)
+ return dir
+
+func tick(g,dt):
+ if not active or g.page!=PAGE:return
+ if mode=="home":
+  home.tick(g,dt)
+  return
+ stage.resize(g.view)
+ var old=point
+ if mode=="walk":
+  g.sim.passive(dt)
+  var moved=stage.walk(point,heading,_axis(g,dt),dt)
+  point=moved[0]
+  heading=moved[1]
+  if old==point:next_point=null
+ elif mode in ["wait","cross"]:town.cross_tick(g,self,dt)
+ sync_light(g)
+ stage.update(dt,point,heading,old!=point)
+ town.update(g,self,dt)
+ frame_count+=1
+ held_time+=g.get_process_delta_time()
+ if held_time>=.8:
+  fps=roundi(frame_count/held_time)
+  held_time=0.
+  frame_count=0
+
+func press(g,id,p,down):
+ if down:
+  if mode=="walk" and g.joystick_id<0 and p.distance_to(g.joy_origin())<60:
+   g.joystick_id=id
+   g.finger_axis=((p-g.joy_origin())/43.).limit_length()
+   return
+  if g.tap_id>=0:
+   if g.pinch_id<0 and g.pressed_on=="":
+    g.pinch_id=id
+    g.pinch_last=p
+    g.dragged=true
+   return
+  g.tap_id=id
+  g.focus=-1
+  g.pressed_at=p
+  g.last_at=p
+  g.dragged=false
+  g.pressed_on=g.get_hit(p)
+  return
+ if id==g.joystick_id:
+  g.joystick_id=-1
+  g.finger_axis=Vector2.ZERO
+ elif id==g.pinch_id:g.pinch_id=-1
+ elif id==g.tap_id:
+  g.tap_id=g.pinch_id
+  g.pinch_id=-1
+  if g.tap_id>=0:g.last_at=g.pinch_last
+  if g.dragged or p.distance_to(g.pressed_at)>20.:return
+  if g.pressed_on!="":
+   if g.pressed_on==g.get_hit(p):g.activate(g.pressed_on)
+  elif mode=="photo":back(g)
+  else:
+   var px=p*Vector2(stage.viewport.size)/g.view
+   var v=Plane(Vector3.UP,.15).intersects_ray(stage.cam.project_ray_origin(px),stage.cam.project_ray_normal(px))
+   if v!=null:next_point=point+(Vector2(v.x,v.z)-point).limit_length(15.)
+
+func drag(g,id,p):
+ if id==g.joystick_id:
+  g.finger_axis=((p-g.joy_origin())/43.).limit_length()
+  return
+ if id!=g.pinch_id and id!=g.tap_id:return
+ if g.pinch_id>=0:
+  var start=g.last_at.distance_to(g.pinch_last)
+  if id==g.pinch_id:g.pinch_last=p
+  else:g.last_at=p
+  stage.zoom=clampf(stage.zoom+(start-g.last_at.distance_to(g.pinch_last))*.019,3.,9.)
+ elif g.pressed_on=="" and (g.dragged or g.pressed_at.distance_to(p)>7.):
+  g.dragged=true
+  stage.orbit-=(p.x-g.last_at.x)*.0072
+  stage.elevation=clampf(stage.elevation+(p.y-g.last_at.y)*.0039,-.16,.94)
+  g.last_at=p
+
+func capture_input(g,e):
+ if not active or g.page!=PAGE:return false
+ if mode=="home":return home.capture_input(g,e)
+ if mode not in ["walk","photo"]:return false
+ if e is InputEventScreenTouch:press(g,e.index,e.position,e.pressed)
+ elif e is InputEventScreenDrag:drag(g,e.index,e.position)
+ elif e is InputEventMouseMotion and e.device!=-1:drag(g,99,e.position)
+ elif e is InputEventMouseButton and e.device!=-1:
+  if e.button_index==MOUSE_BUTTON_LEFT:press(g,99,e.position,e.pressed)
+  elif e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+   stage.zoom=clampf(stage.zoom+(.48 if e.button_index==MOUSE_BUTTON_WHEEL_DOWN else -.48),3.,9.)
+ elif e is InputEventKey and not e.echo:
+  var keys={KEY_W:"up",KEY_S:"down",KEY_A:"left",KEY_D:"right",KEY_RIGHT:"right",KEY_LEFT:"left",KEY_UP:"up",KEY_DOWN:"down",KEY_Q:"q",KEY_E:"e"}
+  if keys.has(e.keycode):
+   if e.pressed:g.held[keys[e.keycode]]=1
+   else:g.held.erase(keys[e.keycode])
+  elif e.pressed:
+   match e.keycode:
+    KEY_ESCAPE,KEY_B:back(g)
+    KEY_H:show(g,"walk" if mode=="photo" else "photo")
+    KEY_M,KEY_P,KEY_Y:show(g,"options")
+    KEY_R:reset_lens()
+    KEY_SPACE,KEY_ENTER:
+     if mode=="photo":back(g)
+     else:command(g,"cafe" if at_cafe() else "ruby")
+ elif e is InputEventJoypadButton and e.pressed:
+  if e.button_index==JOY_BUTTON_B or mode=="photo":back(g)
+  elif e.button_index==JOY_BUTTON_A:command(g,"cafe" if at_cafe() else "ruby")
+  elif e.button_index==JOY_BUTTON_X:command(g,"ruby")
+  else:show(g,"options")
+ return true

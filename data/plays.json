@@ -1,0 +1,254 @@
+{
+  "meadow": {
+    "title": "彩虹的脚丫", "name": "The Barefoot Rainbow",
+    "intro": ["Daddy, our rainbow is standing in a puddle!", "爸爸，咱们的彩虹站在水坑里呢！"],
+    "together": ["We made a great team last time. Let's direct this together!", "上次咱俩配合得真好。这场也一起导演吧！"],
+    "solo": ["I did it myself last time. Can I direct you today, Daddy?", "上次我自己做到了。爸爸，今天让我当导演好吗？"],
+    "cues": [
+      {
+        "item": "socks", "spot": 0,
+        "ask": ["Put the red socks on the left, Daddy. Those toes are cold!", "爸爸，把红袜子放左边。那边的脚趾冻坏啦！"],
+        "reply": ["These socks", "will keep", "your toes warm."], "zh": "穿上这双袜子，你的脚趾就暖和了。"
+      },
+      {
+        "item": "shoes", "spot": 2,
+        "ask": ["Now set the shoes on the right, by the other foot.", "现在把鞋子放右边，就在另一只脚旁边。"],
+        "reply": ["Can you", "wiggle your toes", "in there?"], "zh": "穿着鞋还能动动脚趾吗？"
+      },
+      {
+        "item": "teddy", "spot": 1,
+        "ask": ["Sit Teddy in the middle. He wants a ride!", "让熊熊坐在中间。他想搭个便车！"],
+        "reply": ["Hold on tight,", "little bear.", "Here we go!"], "zh": "小熊，抓紧啦。咱们出发！"
+      }
+    ],
+    "question": ["How can we get the rainbow to move?", "咱们怎么才能让彩虹动起来呀？"],
+    "endings": [
+      {
+        "line": ["Let's tickle its feet. One foot each!", "挠挠它的脚丫吧，咱俩一人挠一只！"],
+        "reaction": ["It jumped! Teddy landed in a fluffy cloud!", "它跳起来啦！熊熊落在了一朵软绵绵的云上！"],
+        "later": ["I found a bit of cloud in Teddy's ear this morning!", "今早我在熊熊耳朵里发现了一小团云！"]
+      },
+      {
+        "line": ["Let's march. You call out the steps!", "咱们踏步走，你来喊口令！"],
+        "reaction": ["Left, right, splash! Now we're all wearing mud socks!", "左，右，扑通！咱们都穿上泥袜子了！"],
+        "later": ["Daddy, can we march in puddles again? I'll wear boots!", "爸爸，还能去水坑里踏步吗？这回我穿雨靴！"]
+      }
+    ]
+  },
+  "forest": {
+    "title": "哄月亮睡觉", "name": "Bedtime for the Moon",
+    "intro": ["The whole forest is asleep, but the moon is wide awake.", "整片森林都睡了，可月亮还睁着大眼睛。"],
+    "together": ["We had fun together last time. Let's both be directors!", "上次咱俩一起玩得真开心。咱们一起当导演吧！"],
+    "solo": ["I tried it on my own last time. Let me lead this show!", "上次我自己试了试。这场戏让我来指挥吧！"],
+    "cues": [
+      {
+        "item": "book", "spot": 1,
+        "ask": ["Put the book in the middle so the moon can see.", "把书放在中间，好让月亮看得见。"],
+        "reply": ["Would you like", "a story", "about a fox?"], "zh": "你想听个狐狸的故事吗？"
+      },
+      {
+        "item": "milk", "spot": 0,
+        "ask": ["Put the milk on the left. The moon looks thirsty.", "把牛奶放在左边。月亮好像渴了。"],
+        "reply": ["Take a sip", "before I turn", "the page."], "zh": "趁我还没翻页，先喝一小口吧。"
+      },
+      {
+        "item": "teddy", "spot": 2,
+        "ask": ["Put Teddy on the right. He wants to listen, too.", "把熊熊放在右边。他也想听呢。"],
+        "reply": ["There's room", "for two", "under my blanket."], "zh": "我的毯子底下能躺两个人呢。"
+      }
+    ],
+    "question": ["Daddy, the moon is still awake. What else can we try?", "爸爸，月亮还没睡。咱们再试试什么呀？"],
+    "endings": [
+      {
+        "line": ["I'll hum a tune. You sing the words.", "我来哼曲子，你来唱词吧。"],
+        "reaction": ["Sleep tight, little moon. Oh! Daddy fell asleep first!", "小月亮，睡个好觉。咦，爸爸先睡着了！"],
+        "later": ["You snored through my whole song! Want to hear it now?", "我唱歌时你一直在打呼噜！现在想听吗？"]
+      },
+      {
+        "line": ["Let's count fireflies instead of sheep.", "这回不数羊，咱们数萤火虫吧。"],
+        "reaction": ["One, two, three... Shh! The moon just closed one eye.", "一，二，三……嘘！月亮刚闭上了一只眼。"],
+        "later": ["I drew three fireflies on the moon's pillow.", "我在月亮的枕头上画了三只萤火虫。"]
+      }
+    ]
+  },
+  "castle": {
+    "title": "龙宝宝出壳了", "name": "A Royal Egg",
+    "intro": ["Daddy, something is tapping inside the royal egg!", "爸爸，王宫的蛋里有东西在敲壳呢！"],
+    "together": ["You helped me last time. Will you direct this one with me?", "上次你帮了我。这次和我一起当导演好吗？"],
+    "solo": ["I did it on my own last time. I'll direct. You be the king!", "上次我自己做到了。这次我来导演，你演国王！"],
+    "cues": [
+      {
+        "item": "hat", "spot": 2,
+        "ask": ["Put the hat on the right. That's your crown, Daddy!", "把帽子放右边。爸爸，那是你的王冠！"],
+        "reply": ["Does my crown", "look a little", "crooked?"], "zh": "我的王冠是不是有点歪？"
+      },
+      {
+        "item": "ball", "spot": 1,
+        "ask": ["Set the ball in the middle. Pretend it's a dragon egg.", "把球放中间。咱们假装它是颗龙蛋。"],
+        "reply": ["I can hear", "a tiny voice", "inside the egg."], "zh": "我能听到蛋里有个小小的声音。"
+      },
+      {
+        "item": "pencil", "spot": 0,
+        "ask": ["Lay the pencil on the left. It's my magic wand!", "把铅笔放在左边。那是我的魔法棒！"],
+        "reply": ["One little wave", "and the shell", "cracks open!"], "zh": "轻轻一挥，蛋壳就裂开啦！"
+      }
+    ],
+    "question": ["The baby dragon is looking at you. What do you say?", "龙宝宝正看着你呢。你要对它说什么？"],
+    "endings": [
+      {
+        "line": ["Welcome, Your Majesty! This crown is yours.", "欢迎您，陛下！这顶王冠归您了。"],
+        "reaction": ["It climbed into the crown and curled up for a nap!", "它爬进王冠，蜷成一团睡着了！"],
+        "later": ["Our little king is still asleep in your hat!", "咱们的小国王还在你的帽子里睡觉呢！"]
+      },
+      {
+        "line": ["Can you teach me how to roar?", "你能教我怎么吼吗？"],
+        "reaction": ["Squeak! That's a mouse sound. Let's all squeak!", "吱！那是小老鼠的叫声。咱们一起吱吱叫吧！"],
+        "later": ["I tried my dragon roar at school. Everyone squeaked back!", "我在学校学小龙吼，大家也冲我吱吱叫！"]
+      }
+    ]
+  },
+  "market": {
+    "title": "云朵来买早餐", "name": "A Cloud Buys Breakfast",
+    "intro": ["We're open, Daddy! Look who's floating up to our shop.", "爸爸，开张啦！瞧瞧谁飘到咱们店门口了。"],
+    "together": ["We worked so well together. Let's both direct today!", "上次咱俩配合得真默契。今天一起当导演吧！"],
+    "solo": ["Last time I did it myself! I'll direct. You run the shop.", "上回是我自己完成的！我来导演，你来开店。"],
+    "cues": [
+      {
+        "item": "apple", "spot": 0,
+        "ask": ["Set the apple out on the left. Here comes a little cloud!", "把苹果摆在左边。一朵小云飘过来啦！"],
+        "reply": ["Good morning!", "Would you like", "a crunchy apple?"], "zh": "早上好！想来个脆脆的苹果吗？"
+      },
+      {
+        "item": "milk", "spot": 1,
+        "ask": ["Put the milk in the middle. She needs a drink, too.", "把牛奶放在中间。她还想喝点东西。"],
+        "reply": ["How about", "some milk", "with your apple?"], "zh": "吃苹果时配点牛奶怎么样？"
+      },
+      {
+        "item": "bag", "spot": 2,
+        "ask": ["Set the backpack on the right. She's in a hurry!", "把书包放右边。她还赶时间呢！"],
+        "reply": ["I'll pack", "your breakfast", "to go."], "zh": "我把早餐给你打包带走。"
+      }
+    ],
+    "question": ["She paid us with a raindrop! What should we do with it?", "她用一滴雨付了钱！咱们拿这滴雨做什么呢？"],
+    "endings": [
+      {
+        "line": ["Let's give that tiny seed a drink.", "来，给那颗小种子喝口水。"],
+        "reaction": ["A sprout! Maybe we'll have our own apple tree.", "发芽啦！说不定咱们会有自己的苹果树。"],
+        "later": ["I measured our sprout. It's as tall as my thumb!", "我量了量小芽，它和我的大拇指一样高！"]
+      },
+      {
+        "line": ["Let's make a swimming pool for an ant.", "咱们给蚂蚁做个游泳池吧。"],
+        "reaction": ["One tiny splash! Now there's a line of ants!", "小小的水花一溅！蚂蚁们都排起队了！"],
+        "later": ["The ants want a slide. Can we use a leaf?", "蚂蚁们想要滑梯。能用一片树叶做吗？"]
+      }
+    ]
+  },
+  "island": {
+    "title": "会笑的宝藏", "name": "The Giggling Treasure",
+    "intro": ["Ahoy, Daddy! I hear giggles under the sand.", "嘿，爸爸！我听见沙子底下有笑声。"],
+    "together": ["We shared the work last time. Let's direct together, mate!", "上次咱俩分工合作。这回一起导演吧，水手！"],
+    "solo": ["I did it on my own! I'll direct this time. Follow me, Daddy!", "上次我自己完成了！这次我来导演。跟我来，爸爸！"],
+    "cues": [
+      {
+        "item": "bag", "spot": 2,
+        "ask": ["Leave the backpack on the right. We'll need both hands.", "把书包放右边。得腾出两只手来。"],
+        "reply": ["I'll roll up", "my sleeves", "and start digging."], "zh": "我这就卷起袖子开挖。"
+      },
+      {
+        "item": "book", "spot": 0,
+        "ask": ["Put the book on the left. The map is inside!", "把书放左边。地图就在书里！"],
+        "reply": ["The map says", "to dig", "under a palm tree."], "zh": "地图上说，要在棕榈树下面挖。"
+      },
+      {
+        "item": "pencil", "spot": 1,
+        "ask": ["Put the pencil in the middle. Mark the spot with an X.", "把铅笔放中间。画个叉做记号吧。"],
+        "reply": ["There's a box", "right under", "the X!"], "zh": "叉号正下方有个箱子！"
+      }
+    ],
+    "question": ["The box is giggling! How do we get it to open?", "箱子在咯咯笑！怎么才能让它打开呢？"],
+    "endings": [
+      {
+        "line": ["Let's knock and ask nicely. May we come in?", "咱们敲敲门，礼貌地问问。可以进来吗？"],
+        "reaction": ["A tiny crab opened the lid. We're just in time for tea!", "小螃蟹打开了盖子。咱们正好赶上喝下午茶！"],
+        "later": ["That little crab sent us a thank-you note on a shell.", "昨天的小螃蟹在贝壳上写了封感谢信给咱们。"]
+      },
+      {
+        "line": ["Make your funniest face. I'll cross my eyes.", "做个最好笑的鬼脸吧。我来扮斗鸡眼。"],
+        "reaction": ["It laughed so hard the lid flew off! It's full of jokes!", "它笑得盖子都飞啦！里面装的全是笑话！"],
+        "later": ["I saved the silliest joke from the box for you.", "我把箱子里最逗的笑话留给你啦。"]
+      }
+    ]
+  },
+  "train": {
+    "title": "海边末班车", "name": "The Last Seaside Train",
+    "intro": ["All aboard! The last train leaves the beach in a minute.", "请上车！离开海滩的末班车还有一分钟发车。"],
+    "together": ["We did it together before. Let's direct this play together!", "上次咱俩一起完成了。这出火车戏也一起导演吧！"],
+    "solo": ["I tried it myself last time. I'll direct. You drive the train!", "上次我自己试了。这回我来导演，你开火车！"],
+    "cues": [
+      {
+        "item": "teddy", "spot": 1,
+        "ask": ["Seat Teddy in the middle. He's our first passenger!", "让熊熊坐在中间。他是咱们的第一位乘客！"],
+        "reply": ["Can I see", "your ticket,", "please?"], "zh": "请让我看一下您的车票，好吗？"
+      },
+      {
+        "item": "shoes", "spot": 2,
+        "ask": ["Line up the shoes on the right. Someone forgot them!", "把鞋子在右边摆好。有人把它们落下啦！"],
+        "reply": ["Whose shoes", "are these", "by the door?"], "zh": "门边这双鞋是谁的？"
+      },
+      {
+        "item": "apple", "spot": 0,
+        "ask": ["Put the apple on the left. It rolled out of a shoe!", "把苹果放左边。它刚从鞋里滚出来！"],
+        "reply": ["Look, there's", "a little worm", "in the apple!"], "zh": "瞧，苹果里有条小虫！"
+      }
+    ],
+    "question": ["The worm wants to go home. Where should we stop?", "小虫想回家了。咱们该在哪儿停车呢？"],
+    "endings": [
+      {
+        "line": ["Next stop, Apple Tree Station!", "下一站，苹果树站！"],
+        "reaction": ["His whole family is waving from a big green apple!", "他全家都在一个大青苹果里冲咱们挥手呢！"],
+        "later": ["The worms sent us tickets for a ride on a caterpillar!", "小虫一家给咱们寄来了毛毛虫列车的车票！"]
+      },
+      {
+        "line": ["Try the shoe shop. Maybe those are his shoes.", "去鞋店试试。那双鞋说不定就是他的。"],
+        "reaction": ["He lives in one shoe and rents the other to a snail!", "他住在一只鞋里，另一只租给了蜗牛！"],
+        "later": ["I checked my shoes for snails before I put them on!", "今天穿鞋前，我特地看看里面有没有蜗牛！"]
+      }
+    ]
+  },
+  "stars": {
+    "title": "星星的小帆船", "name": "A Sailboat for a Star",
+    "intro": ["Daddy, a little star fell into the sea. Let's sail out!", "爸爸，一颗小星星掉进海里啦。咱们出海吧！"],
+    "together": ["You and I made a good team. Shall we direct together?", "上次咱俩配合得不错。这回也一起导演好吗？"],
+    "solo": ["I did it by myself before. My turn to direct! Ready, Daddy?", "上次我自己做到了。轮到我导演啦！爸爸，准备好没？"],
+    "cues": [
+      {
+        "item": "hat", "spot": 0,
+        "ask": ["Set the hat on the left. Turn it into a little boat!", "把帽子放左边。把它变成一艘小船吧！"],
+        "reply": ["Hop in,", "little star.", "I'll take you home."], "zh": "小星星，快上船，我送你回家。"
+      },
+      {
+        "item": "socks", "spot": 2,
+        "ask": ["Hang the socks on the right. They'll be our sails.", "把袜子挂在右边。它们就是咱们的船帆。"],
+        "reply": ["Here comes", "the wind", "we were waiting for!"], "zh": "咱们等的风来啦！"
+      },
+      {
+        "item": "ball", "spot": 1,
+        "ask": ["Float the ball in the middle. That's our full moon.", "让球飘在中间。它就是咱们的圆月亮。"],
+        "reply": ["The moon", "is lighting", "our way."], "zh": "月亮正给咱们照路。"
+      }
+    ],
+    "question": ["We're under the moon. How do we get the star back up?", "到月亮下面了。怎么把星星送回天上呢？"],
+    "endings": [
+      {
+        "line": ["Let's blow a bubble big enough to carry her.", "咱们吹个能托住她的大泡泡吧。"],
+        "reaction": ["Up, up, pop! She's back with her friends!", "飞呀，飞呀，啪！她回到朋友们身边啦！"],
+        "later": ["I blew a bubble this morning. It had a rainbow inside!", "我早晨吹了个泡泡，里面有一道彩虹！"]
+      },
+      {
+        "line": ["Ask the moon to lower a ladder.", "请月亮放下一架梯子吧。"],
+        "reaction": ["She climbed up and left the ladder down for us!", "她爬上去后，特意把梯子留给咱们了！"],
+        "later": ["Can we climb up tonight and have a picnic on the moon?", "今晚咱们爬上去，在月亮上野餐好吗？"]
+      }
+    ]
+  }
+}
