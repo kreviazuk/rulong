@@ -1,0 +1,210 @@
+extends RefCounted
+
+# The same timetable and character IDs drive the directory, interiors and streets.
+# Keep the route independent from the rig so a quality change never restarts a walk.
+const Life=preload("res://scripts/life.gd")
+const Portrait=preload("res://scripts/features/coast_neighbor_portrait.gd")
+const REACH=2.5
+const DISTANCE=[20.,30.,42.]
+const GAPS=[-1.45,1.45,-3.55,3.55]
+
+class Walker:
+ var pos:Vector2
+ var aside=Vector2.ZERO
+ var yaw=0.
+ var anchor:Vector2
+ var stroll:Vector2
+ var facing=0.
+ var route=[]
+ var walking=false
+ var gesture="look"
+ var pause=0.
+ var elapsed=0.
+ var greeting=false
+ var wave=0.
+
+var paths={}
+var actors={}
+var stamp=-1
+
+func attach(g,c):
+ _schedule(g,c.stage.district,true)
+ update(g,c,0.)
+
+func detach():
+ actors.clear()
+
+func _nearest(values,x):
+ var nearest=values[0]
+ for n in values:
+  if absf(x-n)<absf(x-nearest):nearest=n
+ return nearest
+
+# A shop has one clear lane to its nearest street. Leave the entrance free
+# and stand on the corresponding side of that street, facing passers-by.
+func _stop(p,district,place,slot):
+ if place==0:
+  p.anchor=Vector2(district.XS[0],-12.-slot*2.15)
+  p.stroll=Vector2(0,-1.)
+  p.facing=PI*.5
+  return
+ var door=district.door(place)
+ var z=_nearest(district.ZS,door.y)
+ var side=signf(door.y-z)
+ var gap=GAPS[slot%GAPS.size()]
+ p.anchor=Vector2(door.x+gap,z+side*1.12)
+ p.stroll=Vector2(signf(gap)*1.02,0.)
+ p.facing=0. if side>0 else PI
+
+# Two horizontal streets need only one north/south leg. Mid-journey changes
+# of plan finish the current crossing before turning onto the new street.
+func _route(d,p):
+ var at=p.pos-p.aside
+ var end=p.anchor
+ var from_z=_nearest(d.ZS,at.y)
+ var to_z=_nearest(d.ZS,end.y)
+ var avenue=d.XS[0]
+ var vertical=absf(from_z-at.y)>1.6
+ var x=_nearest(d.XS,at.x if vertical else (at.x+end.x)*.5)
+ if end.x==avenue:
+  if vertical and x==avenue:return [end]
+  to_z=from_z
+ elif vertical and x==avenue:from_z=to_z
+ var lane=signf(end.x-at.x)*.59
+ var route=[]
+ if from_z!=to_z or vertical:
+  if not vertical:route.append(Vector2(x,from_z+lane))
+  if x!=avenue:x+=signf(from_z-to_z)*.59
+  route.append(Vector2(x,to_z+lane))
+ if end.x==avenue:route.append(Vector2(avenue,to_z+lane))
+ route.append(end)
+ return route
+
+func _schedule(g,district,arriving=false):
+ var agenda=g.venues.people.neighbors
+ var next=g.s.day*3+agenda.slot(g)
+ if next==stamp:return
+ stamp=next
+ var used={}
+ for key in agenda.catalog:
+  var id=int(key)
+  if id==1:continue # Mia welcomes people on the terrace.
+  var place=Life.KEY.find(agenda.place(g,id))
+  if place<0:continue
+  var p=paths.get_or_add(id,Walker.new())
+  var old=p.anchor
+  var slot=used.get(place,0)
+  used[place]=slot+1
+  _stop(p,district,place,slot)
+  if arriving:
+   p.pos=p.anchor
+   p.aside=Vector2.ZERO
+   p.yaw=p.facing
+   p.route.clear()
+  elif p.anchor!=old:p.route=_route(district,p)
+  p.pause=5.+fposmod(id*2.39,12.)
+
+func _advance(p,id,c,dt):
+ p.pos-=p.aside
+ var delta=c.point-p.pos
+ var near=delta.length_squared()<9.
+ if near and not p.greeting:p.wave=1.26
+ p.greeting=near
+ p.wave-=dt
+ p.walking=false
+ var yaw=p.facing
+ if not near and p.route.is_empty():
+  p.pause-=dt
+  if p.pause<=0.:
+   p.route=[p.anchor+p.stroll if p.pos==p.anchor else p.anchor]
+   p.pause=6.+fposmod(id*3.74,10.)
+ var stop=near and (p.route.is_empty() or p.wave>0.)
+ if near and not stop and delta.length_squared()<.9:
+  stop=delta.dot(p.route.front()-p.pos)>0.
+ if stop:
+  if delta.length_squared()>.01:yaw=atan2(-delta.x,-delta.y)
+ elif not p.route.is_empty():
+  var target=p.route.front()
+  var next=p.pos.move_toward(target,dt*(1.26+.12*(id%4)))
+  var step=next-p.pos
+  if step.length_squared()>.000001:
+   yaw=atan2(-step.x,-step.y)
+   p.walking=true
+  p.pos=next
+  if p.pos==target:p.route.pop_front()
+ # Step sideways to let Alex pass without pushing the resident off their
+ # route. Return to the same path when the pedestrian or bike has gone by.
+ var gap=p.pos-c.point
+ var yield_to=Vector2.ZERO
+ if gap.length_squared()<1.12:
+  var side=Vector2(cos(c.heading),-sin(c.heading))
+  if gap.dot(side)<0.:side=-side
+  yield_to=side*maxf(0.,.85-gap.dot(side))
+  if c.stage._blocked(p.pos+yield_to):yield_to=-yield_to
+ if p.aside!=yield_to:
+  var move=p.aside.move_toward(yield_to,dt*4.)
+  p.aside=Vector2.ZERO if c.stage._blocked(p.pos+move) else move
+  p.walking=true
+ p.pos+=p.aside
+ p.yaw=lerp_angle(p.yaw,yaw,1.-exp(-dt*8.))
+ p.gesture="walk" if p.walking else ("wave" if p.wave>0. else "look")
+
+func _spawn(stage,id):
+ var skin=stage.mat(7,.23*id)
+ skin.set_shader_parameter("hour",stage.hours)
+ var name="neighbor_"+str(id)
+ var scene=load("res://assets/coast/actors/mini_"+name+".glb")
+ var actor=stage.family._spawn(stage,scene,name,skin)
+ actor.lane=id
+ actor.phase=fposmod(id*.39,1.)
+ if stage.quality==0:
+  for mesh in actor.body.find_children("*","MeshInstance3D",true,false):
+   mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ actors[id]=actor
+ return actor
+
+func update(g,c,dt):
+ var stage=c.stage
+ _schedule(g,stage.district)
+ var lens=Vector2(stage.cam.position.x,stage.cam.position.z)
+ var radius=DISTANCE[stage.quality]
+ var portrait=c.mode in ["meet","heard","detail"]
+ for id in paths:
+  var p=paths[id]
+  if dt>0. and c.mode in ["walk","photo","cross","wait"]:_advance(p,id,c,dt)
+  var dist=lens.distance_squared_to(p.pos)
+  var actor=actors.get(id)
+  # No skeletal work beyond the visible street. Keep hidden models cached
+  # until the viewport closes so a return trip avoids reloading the mesh.
+  if portrait or dist>radius*radius or dist<.85:
+   if actor:actor.body.visible=false
+   continue
+  p.elapsed+=dt
+  if actor and actor.body.visible and dt>0. and p.elapsed<(.12 if dist>400. else (.06 if dist>100. else 0.)):continue
+  if not actor:actor=_spawn(stage,id)
+  actor.body.visible=true
+  stage.family.resident(actor,p,p.elapsed,false,0.)
+  # The three coastal visitors carry gifts. Townsfolk have two free arms.
+  stage.family._swing_arm(actor,stage.family.R_ARM,cos(TAU*(actor.phase-.03)) if p.walking else 0.,1.)
+  p.elapsed=0.
+
+func nearby(c):
+ var nearest=-1
+ var range_sq=REACH*REACH
+ for id in paths:
+  var dist=c.point.distance_squared_to(paths[id].pos)
+  if dist<range_sq:
+   range_sq=dist
+   nearest=id
+ return nearest
+
+func label(id):
+ return "和 "+Life.PEOPLE[id]+" 聊聊" if paths.has(id) else ""
+
+func _present(g,id):
+ var c=g.venues.coast
+ return c!=null and c.active and c.mode=="walk" and paths.has(id) and c.point.distance_squared_to(paths[id].pos)<REACH*REACH
+
+func chat(g,c,id):
+ if g.page!=c.PAGE or not _present(g,id) or nearby(c)!=id:return
+ g.venues.people.neighbors.profile(g,id,_present,Portrait.new())

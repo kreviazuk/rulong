@@ -47,6 +47,22 @@ void fragment(){
   }else if(v.r>.47 && !like(v,vec3(242,232,199))){met=.875;rough=.19+b*.13;}
   else if(v.b>.18){met=.31;rough=.372;}
  }else if(role==2){
+  // Town façades use the linear swatches from art/houses.py.
+  if(variant>.5){
+   vec3 ink=c*255.;
+   float glass=min(min(distance(ink,vec3(5.,20.,38.)),distance(ink,vec3(15.,70.,101.))),min(distance(ink,vec3(46.,150.,153.)),distance(ink,vec3(92.,190.,180.))));
+   c=mix(c,vec3(dot(c,vec3(.30,.56,.14))),.15);
+   c*=vec3(.94,.88,.79)*(.94+g*.28+b*.15)*(.67+.33*smoothstep(.045,.72,p.y));
+   if(glass<3.6){
+    float slats=smoothstep(.25,.48,fract(uv.x*3.6));
+    glow=vec3(1.,.54,.21)*(.07+dark*(.76+.21*slats));
+    rough=.27;
+   }else if(p.y>3.54 && abs(NORMAL.y)>.16){
+    float row=fract(6.5*p.y+.10*cos((p.x+p.z)*25.));
+    c*=.84+.16*smoothstep(.0,.19,row)+.07*sin((p.x+p.z)*25.);
+   }
+   if(variant>1.5)c*=vec3(.93,.97,.92);
+  }else
   // architectural lights share one palette across the waterfront
   if(like(v,vec3(255,66,125))){glow=vec3(1.,.018,.14)*(dark*6.1+.075);}
   else if(like(v,vec3(74,255,242))){glow=vec3(.009,.834,1.)*(dark*4.781+.088);}

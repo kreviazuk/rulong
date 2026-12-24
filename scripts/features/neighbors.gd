@@ -8,7 +8,8 @@ const FAMILY_TOPICS={1:"foam",2:"garden",7:"show",8:"paint",10:"clue",13:"route"
 static var deliveries=JSON.parse_string(FileAccess.get_file_as_string("res://data/deliveries.json"))
 static var sales=JSON.parse_string(FileAccess.get_file_as_string("res://data/stall_orders.json"))
 static var catalog=JSON.parse_string(FileAccess.get_file_as_string("res://data/neighbors.json"))
-var stage=preload("res://scripts/features/story_stage.gd").new()
+var indoor=preload("res://scripts/features/story_stage.gd").new()
+var stage=indoor
 var origin=""
 var who=-1
 var mode=""
@@ -21,6 +22,7 @@ var cn=true
 var audio=false
 var blocked_at=Vector2.ZERO
 var blocked_until=0.
+var street_near=Callable()
 
 func register(v):
  v.add_screen("neighbors",draw,close,command)
@@ -85,7 +87,7 @@ func show(g,next):
  blocked_at=g.pressed_at
  blocked_until=g.time+.26
  # A conversation that spans noon still ends where it started.
- var backdrop=g.venues.key_at(g.room) if mode=="result" else place(g,who)
+ var backdrop=stage.stage_place if mode=="result" else place(g,who)
  stage.compose(g,backdrop,who,"",mode=="result")
  g.display(PAGE)
 func capture_input(g,e):
@@ -96,9 +98,12 @@ func capture_input(g,e):
 func tick(g,dt):
  if walking>=0 and g.auto_id!=walking:walking=-1
  if g.page==PAGE:stage.tick(g,dt)
-func profile(g,person_id):
+func profile(g,person_id,near_check=Callable(),portrait=null):
  if not catalog.has(str(person_id)):return
- if g.page!=PAGE:origin=g.page
+ if g.page!=PAGE:
+  origin=g.page
+  street_near=near_check
+  stage=portrait if portrait else indoor
  who=int(person_id)
  cn=g.s.cn
  audio=false
@@ -110,7 +115,9 @@ func close(g):
   show(g,"profile")
  else:
   stage.release()
+  stage=indoor
   mode=""
+  street_near=Callable()
   g.display(origin)
 func entered(g,_where,kind,_data):
  if walking<0 or kind!="entered":return
@@ -120,11 +127,14 @@ func entered(g,_where,kind,_data):
  origin="site"
  if home(g)==destination and not finished(g) and int(g.s.time)+MINUTES<=1439:ask(g)
  else:profile(g,who)
+func present(g):
+ if g.room>=0:return g.room==home(g)
+ return street_near.is_valid() and street_near.call(g,who)
 func visit(g):
  if finished(g) or int(g.s.time)+MINUTES>1439:return
- if g.room==home(g):
+ if present(g):
   ask(g)
- else:
+ elif street_near.is_null():
   stage.release()
   walking=home(g)
   g.navigate(walking)
@@ -140,9 +150,10 @@ func ask(g):
  g.speak(event().ask[0])
 func answer(g,choice):
  if mode!="ask" or hidden or choice not in ["a","b"]:return
- if g.room!=home(g) or finished(g) or int(g.s.time)+MINUTES>1439:
+ if not present(g) or finished(g) or int(g.s.time)+MINUTES>1439:
   profile(g,who)
   return
+ var venue=home(g)
  path=choice
  var row=previous(g,who)
  var saved=row.get("saved",{}).duplicate()
@@ -155,8 +166,9 @@ func answer(g,choice):
   g.s.xp+=5
   g.sim.reward(who,3)
  g.sim.advance(MINUTES)
- g.sim.event("I chatted with "+name(g)+" at "+g.Life.EN[g.room]+".")
- g.venues.emit_event(g,"neighbor_chat",{"who":who,"topic":topic,"path":path,"first":fresh})
+ var where=" at "+g.Life.EN[venue] if g.room>=0 else " on a walk"
+ g.sim.event("I chatted with "+name(g)+where+".")
+ g.venues.emit_event(g,"neighbor_chat",{"who":who,"topic":topic,"path":path,"first":fresh},venue)
  g.sim.save()
  if audio:cn=false
  audio=false
@@ -263,7 +275,7 @@ func draw_profile(g,bio):
  var message="聊 10 分钟，明天再来听听后续。"
  if done:message="今天聊过了，明天再来听听后续吧。"
  elif late:message="今晚来不及聊了，明天再约吧。"
- elif g.room!=current:message="去"+g.Life.ZH[current]+"见 "+name(g)+"    ·    聊天 10 分钟"
+ elif not present(g):message="去"+g.Life.ZH[current]+"见 "+name(g)+"    ·    聊天 10 分钟"
  g.txt(message,645,355,17,g.TEAL,1,509)
  var split=not memory.is_empty()
  if split:g.button(383,387,196,60,"回听上次对话",CMD+"replay",g.PAPER,"book",17)
@@ -271,8 +283,9 @@ func draw_profile(g,bio):
  if done or late:
   g.button(x,387,907-x,60,"明天见",CMD+"close",g.MINT,"sun")
  else:
-  var go="和 "+name(g)+" 聊聊" if g.room==current else "前往"+g.Life.ZH[current]
-  g.button(x,387,907-x,60,go,CMD+"go",g.GOLD,"chat" if g.room==current else "compass")
+  var here=present(g)
+  var go="和 "+name(g)+" 聊聊" if here else "前往"+g.Life.ZH[current]
+  g.button(x,387,907-x,60,go,CMD+"go",g.GOLD,"chat" if here else "compass")
 
 func draw_choices(g):
  var r=event()

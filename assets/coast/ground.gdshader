@@ -33,7 +33,15 @@ void fragment(){
   n=normalize(vec3(d*.82+d2*.118,1.));
   c=vec3(.025,.198,.226)*(.791+.54*macro);
   wet=.982;refl=.32;
- }else if(kind==2){
+ }else if(kind==4){
+  // Small warm dunes, wind ripples and a dark band of damp sand by the tide.
+  float crest=sin(uv.x*24.+uv.y*5.+2.*macro+1.8*g);
+  float tide=smoothstep(0.,4.4,uv.x+44.+macro*2.+.22*sin(uv.y));
+  c=mix(vec3(.28,.216,.146),vec3(.765,.573,.324),tide);
+  c*=1.+.19*g+.14*f+.24*macro+.038*crest;
+  n=normalize(vec3(nor.xy*.12+vec2(crest*.051,.0),1.));
+  wet=.12*humidity+.5*(1.-tide);
+ }else if(kind==2||kind==3){
   // Broken courses of pale, hand-set stone, with worn bevels and damp joints.
   vec2 tile=uv*vec2(1.78,1.14);
   tile.y+=mod(floor(tile.x),2.)*.5;
@@ -48,7 +56,23 @@ void fragment(){
   vec2 bevel=sign(fract(tile)-.5)*step(edge.yx,edge.xy).yx*corner;
   n=normalize(vec3(nor.xy*.089+.20*bevel,1.));
   c*=.73+.27*smoothstep(.03,.75,abs(uv.x-6.59));
-  c*=.69+.31*smoothstep(.14,1.46,12.94-uv.x);
+  if(kind==2){
+   float gate=1.-smoothstep(3.1,4.7,abs(mod(uv.y+33.,30.)-15.));
+   c*=.69+.31*max(gate,smoothstep(.14,1.46,12.94-uv.x));
+  }else{
+   // Cream walking lanes edged with warm clay setts and fine brass inlay.
+   vec2 road=abs(mod(uv-vec2(32.,12.)+vec2(18.,15.),vec2(36.,30.))-vec2(18.,15.));
+   float lane=min(road.x,road.y);
+   vec2 park=abs(uv-vec2(86.,-33.));
+   float green=smoothstep(.06,.22,min(14.0-park.x,11.0-park.y)-macro*.35)*smoothstep(1.74,1.93,min(park.x,park.y)-macro*.32);
+   float inset=smoothstep(1.88,1.93,lane)-smoothstep(2.66,2.71,lane);
+   c*=mix(vec3(1.04,.98,.89),vec3(.91,.56,.45),inset);
+   c*=1.+.28*rect(lane-2.28,.048);
+   c*=1.-.23*smoothstep(3.5,6.2,lane);
+   c=mix(c,vec3(.195,.305,.069)*(.91+g*.7+f*.42+macro*.65),green);
+   n=normalize(vec3(n.xy+green*nor.xy*.33,1.));
+   wet*=1.-.77*green;
+  }
   wet*=.76+.11*macro;
  }else{
   float x=uv.x, z=uv.y;

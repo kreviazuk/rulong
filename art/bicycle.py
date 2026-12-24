@@ -65,7 +65,7 @@ def mudguard(m,z,start,stop):
     for s in (-1,1):
         m.beam((.061*s,R,z),(.044*s,R+.284*cos(a),z+.284*sin(a)),.009,METAL,5)
 
-def drivetrain(m):
+def drivetrain(m, parked):
     # Chain, chainwheel and cream-coloured guard.
     for s in (-1,1):
         m.beam((.062,R+s*.049,-.46),(.062,.247+s*.092,.189),.009,INK,5)
@@ -74,6 +74,8 @@ def drivetrain(m):
         m.cyl((x,y,z),r,t,c,14,rot=(0,0,90))
     m.beam((.073,R+.051,-.46),(.073,.339,.189),.016,CREAM,6)
     m.beam((-.094,.247,.189),(.095,.247,.189),.021,METAL,7)
+    # The rideable model has separate cranks and pedals in coast_cycle.gd.
+    if not parked:return
     for s in (-1,1):
         v=(s*.086,.213,.186+s*.074)
         m.beam((s*.086,.247,.189),v,.016,METAL,6)
@@ -117,7 +119,7 @@ def basket(m):
     m.box((0,.981,.823),(.055,.055,.006),GOLD,rot=(0,0,45))
     m.box((0,.941,.823),(.011,.053,.006),GOLD)
 
-def frame():
+def frame(parked=True):
     m=Model()
     mudguard(m,FRONT[2],-79,44)
     mudguard(m,REAR[2],-86,62)
@@ -161,9 +163,15 @@ def frame():
     for z in (-.627,-.313):
         m.box((0,.595,z),(.199,.020,.026),GREEN)
     m.box((0,.569,-.635),(.098,.051,.039),RED,bevel=.011)
-    drivetrain(m)
+    drivetrain(m, parked)
     basket(m)
     return m
 
 if __name__=='__main__':
-    print('bicycle',frame().save('bicycle'),'wheel',wheel().save('wheel'))
+    import sys
+    if '--coast' in sys.argv:
+        import mesh
+        mesh.out=mesh.out.parent / 'coast' / 'mesh'
+        print('rider_frame',frame(parked=False).save('rider_frame'))
+    else:
+        print('bicycle',frame().save('bicycle'),'wheel',wheel().save('wheel'))

@@ -4,6 +4,8 @@ extends RefCounted
 # Each walker owns one skeleton. Mesh and surface resources stay shared.
 const ACTORS = "res://assets/coast/actors/"
 const SPAN = .90
+const Cycle=preload("res://scripts/features/coast_cycle.gd")
+const RUN_STRIDE=1.50
 # Palm centres in art/people.py. Ruby's bind pose is scaled to 80%.
 const LEFT_PALM = Vector3(-.268,.594,-.009)*.8
 const RIGHT_PALM = Vector3(.268,.594,-.009)
@@ -43,6 +45,8 @@ var clock:=.0
 var miniature:=true
 var idle:=.0
 var idle_turn:=.0
+var travel_style:="walk"
+var cycle:Cycle
 
 func _spawn(stage:Node3D,scene:PackedScene,key:String,material:Material)->Actor:
  var a:=Actor.new()
@@ -78,6 +82,10 @@ func _spawn(stage:Node3D,scene:PackedScene,key:String,material:Material)->Actor:
  return a
 
 func setup(stage:Node3D, surface:ShaderMaterial, walker_materials:Array, level:int, pedestrians=true, adult_scene="", with_ruby=true):
+ if is_instance_valid(cycle):
+  cycle.queue_free()
+  cycle=null
+ travel_style="walk"
  for group in [family,crowd]:
   for a in group:
    if is_instance_valid(a.body):
@@ -122,6 +130,7 @@ func setup(stage:Node3D, surface:ShaderMaterial, walker_materials:Array, level:i
 # Switching the start preview should not teleport people in the background.
 func set_companion(stage:Node3D,surface:ShaderMaterial,with_ruby:bool):
  if with_ruby and family.size()==1:
+  set_travel("walk")
   var ruby:=_spawn(stage,load(ACTORS+("mini_ruby.glb" if miniature else "ruby.glb")),"ruby",surface)
   ruby.body.visible=show_pair
   family.append(ruby)
@@ -134,8 +143,31 @@ func set_companion(stage:Node3D,surface:ShaderMaterial,with_ruby:bool):
 
 func set_visible(val:bool):
  show_pair=val
+ if cycle:cycle.visible=val and travel_style=="bike"
  for a in family:
   if is_instance_valid(a.body):a.body.visible=val
+
+# The game owns the bike and speed flags. Only change the solo outdoor pose.
+func set_travel(style:String):
+ if style not in ["walk","run","bike"] or not miniature or family.size()!=1:return
+ if style==travel_style:return
+ var a:=family[0]
+ if style=="bike" and not cycle:
+  cycle=Cycle.new()
+  cycle.build(a.body.get_parent())
+ if style=="bike" or travel_style=="bike":
+  # Move the shoes outside the chain guard and restore the original stance on foot.
+  for leg in [L_LEG,R_LEG]:
+   var joint:=a.bone[leg]
+   var rest:=a.rig.get_bone_rest(joint).origin
+   if style=="bike":rest.x=signf(rest.x)*Cycle.WIDTH
+   a.rig.set_bone_pose_position(joint,rest)
+ travel_style=style
+ if cycle:cycle.visible=show_pair and style=="bike"
+ if style=="bike":_ride(a,0.)
+ else:
+  a.rig.set_bone_pose_rotation(a.bone[ROOT],Quaternion.IDENTITY)
+  _pose(a,pace,true,true,0.,0.,style=="run")
 
 # Share the actual footprint with the camera, traffic and nearby walkers.
 func companion_offset(heading:float)->Vector2:
@@ -151,28 +183,79 @@ func _foot(phase:float,stride:float,amount:float)->Vector3:
  var z:=.28-.56*t*t*(3.-2.*t)+.44*t*(1.-t)*(1.-2.*t)
  return Vector3(z*span,.113*span*wave*wave,-.39*amount*sin(TAU*t)*wave)
 
-func _solve_leg(a:Actor,index:int,foot:Vector3):
+func _running_foot(phase:float,amount:float)->Vector3:
+ # Shorter stance leaves two airborne intervals per stride.
+ if phase<=.3:return Vector3((phase-.15)*RUN_STRIDE*amount,0.,0.)
+ var t:=(phase-.3)/.7
+ var z:=.15-.3*t*t*(3.-2.*t)+.3*t*(1.-t)*(1.-2.*t)
+ var lift:=.218*sin(PI*t)*(1.+.24*sin(TAU*t))
+ return Vector3(z*RUN_STRIDE,lift,-.54*sin(TAU*t)*sin(PI*t))*amount
+
+func _solve_leg(a:Actor,index:int,foot:Vector3,lean:float=0.):
  # Two segment sagittal IK. Rotate the knee back and cancel its angle at
  # the ankle so the sole stays flat in stance.
  var height:=a.thigh+a.shin+a.bob-foot.y
  var cosine:=(height*height+foot.x*foot.x-a.thigh*a.thigh-a.shin*a.shin)/(2.*a.thigh*a.shin)
  var bend:=acos(clampf(cosine,-1.,1.))
  var hip:=atan2(-foot.x,height)+atan2(a.shin*sin(bend),a.thigh+a.shin*cos(bend))
- a.rig.set_bone_pose_rotation(a.bone[index],Quaternion(Vector3.RIGHT,hip))
+ a.rig.set_bone_pose_rotation(a.bone[index],Quaternion(Vector3.RIGHT,hip-lean))
  a.rig.set_bone_pose_rotation(a.bone[index+1],Quaternion(Vector3.RIGHT,-bend))
  a.rig.set_bone_pose_rotation(a.bone[index+2],Quaternion(Vector3.RIGHT,foot.z-hip+bend))
 
-func _pose(a:Actor,amount:float,free_left:bool,free_right:bool,look:float,tilt:float=0.):
- var left:=_foot(a.phase,a.stride,amount)
- var right:=_foot(fposmod(a.phase+.5,1.),a.stride,amount)
+func _torso(a:Actor,lean:float):
+ var pivot:=a.rig.get_bone_rest(a.bone[L_LEG]).origin.y*Vector3.UP
+ var bend:=Quaternion(Vector3.RIGHT,lean)
+ a.rig.set_bone_pose_rotation(a.bone[ROOT],bend)
+ a.rig.set_bone_pose_position(a.bone[ROOT],pivot-bend*pivot+Vector3.UP*a.bob)
+
+func _ride(a:Actor,travel:float):
+ cycle.advance(a.body,travel)
+ var lean:=-.19
+ a.bob=.182
+ _torso(a,lean)
+ # Each ankle is above and behind the ball of the shoe on its pedal.
+ for i in 2:
+  var pedal:=cycle.pedals[i].position
+  _solve_leg(a,L_LEG if i==0 else R_LEG,Vector3(pedal.z+.092,pedal.y+.017,0.),lean)
+ # Symmetric bars let us solve both elbows in the same plane.
+ var hip:=a.rig.get_bone_rest(a.bone[R_LEG]).origin
+ var shoulder:=hip+(a.shoulder-hip).rotated(Vector3.RIGHT,lean)+Vector3.UP*a.bob
+ var reach:=Vector2(shoulder.z-Cycle.GRIP.z,shoulder.y-Cycle.GRIP.y)
+ var upper:=-a.rig.get_bone_rest(a.bone[R_ARM+1]).origin.y
+ var forearm:=-a.reach.y-upper
+ var lower:=Vector2(forearm,a.reach.z).length()
+ var angle:=acos(clampf((reach.length_squared()-upper*upper-lower*lower)/(2.*upper*lower),-1.,1.))
+ var swing:=atan2(reach.x,reach.y)-atan2(lower*sin(angle),upper+lower*cos(angle))
+ for arm in [L_ARM,R_ARM]:
+  a.rig.set_bone_pose_rotation(a.bone[arm],Quaternion(Vector3.RIGHT,swing-lean))
+  a.rig.set_bone_pose_rotation(a.bone[arm+1],Quaternion(Vector3.RIGHT,angle+atan2(a.reach.z,forearm)))
+ a.rig.set_bone_pose_rotation(a.bone[HEAD],Quaternion(Vector3.UP,.054*sin(clock))*Quaternion(Vector3.RIGHT,-lean+.012*sin(clock*2.)))
+
+func _pose(a:Actor,amount:float,free_left:bool,free_right:bool,look:float,tilt:float=0.,running:bool=false):
+ var opposite:=fposmod(a.phase+.5,1.)
+ var left:=_running_foot(a.phase,amount) if running else _foot(a.phase,a.stride,amount)
+ var right:=_running_foot(opposite,amount) if running else _foot(opposite,a.stride,amount)
  var h:=a.thigh+a.shin
  # Lower hips only as much as the more extended leg requires.
  a.bob=minf(left.y+sqrt(h*h-left.x*left.x),right.y+sqrt(h*h-right.x*right.x))-h-.006*amount
- a.rig.set_bone_pose_position(a.bone[ROOT],Vector3.UP*a.bob)
- _solve_leg(a,L_LEG,left)
- _solve_leg(a,R_LEG,right)
+ var lean:=-.107*amount if running else 0.
+ if running:
+  var height:=.036-.122*smoothstep(.0,.186,absf(fposmod(a.phase+.35,.5)-.25))
+  a.bob=minf(a.bob,height*amount)
+  _torso(a,lean)
+ else:a.rig.set_bone_pose_position(a.bone[ROOT],Vector3.UP*a.bob)
+ _solve_leg(a,L_LEG,left,lean)
+ _solve_leg(a,R_LEG,right,lean)
  var pitch:=tilt+.033*cos(TAU*a.phase*2.)*amount+.018*sin(clock*1.82)
- a.rig.set_bone_pose_rotation(a.bone[HEAD],Quaternion(Vector3.UP,look)*Quaternion(Vector3.RIGHT,pitch))
+ a.rig.set_bone_pose_rotation(a.bone[HEAD],Quaternion(Vector3.UP,look)*Quaternion(Vector3.RIGHT,pitch-lean))
+ if running:
+  var swing:=cos(TAU*(a.phase+.10))*amount
+  for arm in [L_ARM,R_ARM]:
+   var side:=-1. if arm==L_ARM else 1.
+   var angle:=.70*swing*side-.33*amount
+   a.rig.set_bone_pose_rotation(a.bone[arm],Quaternion(Vector3.RIGHT,angle)*Quaternion(Vector3.BACK,.105*side))
+   a.rig.set_bone_pose_rotation(a.bone[arm+1],Quaternion(Vector3.RIGHT,.114+1.1*amount))
+  return
  if miniature:
   # At phase zero the left foot lands and the right hand leads. Splay the
   # sleeves clear of the backpack, and keep palms outside the pocket seams.
@@ -279,8 +362,13 @@ func tick(dt:float,point:Vector2,heading:float,moving:bool,camera_position:Vecto
   a.ground=.15*smoothstep(6.48,6.61,absf(at.x))
   a.body.position=Vector3(at.x,a.ground,at.y)
   a.body.rotation.y=heading
-  var advance:=minf(travel+turn*(.11 if i==0 else .65),dt*a.stride*2.18)
-  a.phase=fposmod(a.phase+advance/a.stride,1.)
+  if travel_style=="bike":
+   _ride(a,travel)
+   continue
+  var run:=travel_style=="run"
+  var stride:=RUN_STRIDE if run else a.stride
+  var advance:=minf(travel+turn*(.11 if i==0 else .65),dt*stride*(2.9 if run else 2.18))
+  a.phase=fposmod(a.phase+advance/stride,1.)
   if show_pair:
    if family.size()==1:
     # Look down the street now and then. The feet turn less than the head.
@@ -288,7 +376,7 @@ func tick(dt:float,point:Vector2,heading:float,moving:bool,camera_position:Vecto
     var toward:=angle_difference(heading,signf(at.x)*PI*.5)
     a.body.rotation.y+=clampf(toward,-.72,.72)*idle_turn
     var look:=.10*sin(clock*1.17)+clampf(toward*.43,-.53,.53)*idle_turn
-    _pose(a,pace,true,true,look,.046*idle_turn)
+    _pose(a,pace,true,true,look,.046*idle_turn,run)
     continue
    # Ruby looks up first. Alex answers a moment later, dipping his chin.
    var glance:=smoothstep(.64,.98,sin((clock-(.27 if i==0 else 0.))*.817))

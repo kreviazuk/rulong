@@ -15,7 +15,9 @@ var mia
 var garden=preload("res://scripts/features/coast_garden.gd").new()
 var welcome={"pos":Vector2(12.25,-.45),"yaw":1.76,"walking":false,"gesture":"wave"}
 var lens_filter:ShaderMaterial
-const HOUSES=["inn","bakery","home","library","florist","diner","market","museum"]
+const HOUSES=["inn","bakery","home","library","florist","diner","market","museum","clinic","garage","school","post","bank","station","fountain","hedge"]
+var district=preload("res://scripts/features/coast_district.gd").new()
+var travel="walk"
 var signals=preload("res://scripts/features/coast_signals.gd").new()
 var family=Motion.new()
 var viewport:SubViewport
@@ -82,6 +84,7 @@ func model(key,pos,ry=0.,sz=1.,role=0,variant=0.):
  if REDUCED.has(key):
   item.mesh=mesh_for("far_"+key)
   var near=REDUCED[key]*[.6,.84,1.9][quality]
+  if pos.x>18.:near*=[.42,.81,.86][quality]
   if absf(pos.z)<9. and pos.x>10. and key in ["tree_a","planter","verge"]:near=22.5
   if quality<2 and (key.begins_with("tower") or key=="coastal_bush"):near=0.
   if quality==0 and absf(pos.z)>6. and key in ["palm_a","palm_b","tree_a","planter","verge","suv","coupe"]:near=0.
@@ -114,7 +117,7 @@ func model(key,pos,ry=0.,sz=1.,role=0,variant=0.):
   var radius=.37
   if key in ["palm_a","palm_b","tree_a"]:radius=.59
   if key in ["bicycle","bench","bistro","tea"]:radius=.82
-  if pos.z> -90. and pos.z<16.:
+  if pos.z> -90. and pos.z<20.:
    var point=Vector2(pos.x,pos.z)
    obstacles.append([point,radius*radius])
    if key in ["palm_a","palm_b","tree_a","mast","signal"]:
@@ -160,6 +163,7 @@ func compose(g,level):
  avenue()
  shops()
  seafront()
+ district.setup(self)
  traffic.setup(self,quality)
  signals.setup(self)
  set_companion(g.sim.with_ruby())
@@ -372,16 +376,18 @@ func avenue():
  floorplate(Vector3(10.25,.15,-45),Vector2(7.5,426),2)
  floorplate(Vector3(-8.15,.15,-45),Vector2(3.3,426),2)
  floorplate(Vector3(-32,-.84,-142),Vector2(1450,1570),1)
- slab(Vector3(23.,-.61,-43),Vector3(65.,1.18,424.),pigment("7d7466"),2,false)
+ slab(Vector3(82.,-.61,-43),Vector3(183.,1.18,424.),pigment("7d7466"),2,false)
  for sign in [-1.,1.]:
   slab(Vector3(6.515*sign,.064,-45),Vector3(.143,.15,425.),pigment("aea590"),2,false)
   if sign<0:
-   slab(Vector3(-9.453,.273,-45),Vector3(.475,.55,425.),pigment("b9ad9a"))
-   for h in [.83,1.085]:
-    slab(Vector3(-9.453,h,-45),Vector3(.058,.06,425.),pigment("7c8a8e"))
+   for span in [Vector2(-257.5,-52.),Vector2(-44.,167.5)]:
+    var z=(span.x+span.y)*.5
+    slab(Vector3(-9.453,.273,z),Vector3(.475,.55,span.y-span.x),pigment("b9ad9a"))
+    for h in [.83,1.085]:
+     slab(Vector3(-9.453,h,z),Vector3(.058,.06,span.y-span.x),pigment("7c8a8e"))
    add_rails()
  # Broadleaf shade on the promenade, with a clear lane by the crossing.
- for z in [16.,-10.,-17.,-24.,-35.,-45.,-53.,-66.,-76.,-88.,-105.,-121.]:
+ for z in [16.,-10.,-14.9,-24.,-35.,-45.,-53.,-66.,-76.,-88.,-105.,-121.]:
   for side in [-1.,1.]:
    var at=Vector3(7.28*side,.15,z+(.55 if side<0 else 0.))
    model("tree_a",at,rng.randf_range(0,TAU),rng.randf_range(1.15,1.49),3)
@@ -390,32 +396,24 @@ func avenue():
  for j in [2.,-15.8,-32.16,-54.4]:
   model("bench",Vector3(-8.6,.151,j),PI*.5)
   if j<0:model("hydrant",Vector3(6.965,.151,j-6.))
- # Small painted houses replace the skyline. Gaps frame gardens and the bay.
- var homes=["florist","home","inn","bakery","library","diner","market","museum"]
- for k in range(-2,12):
-  var z=-k*9.85
-  if k==0:continue
-  var x=16.3+rng.randf_range(-.46,.26)
-  var size=rng.randf_range(1.05,1.29)
-  model(homes[posmod(k+1,homes.size())],Vector3(x,.15,z),-PI/2,size,2)
-  model("tree_a",Vector3(13.05,.15,z-4.6),k*.38,1.35,3)
-  model("verge",Vector3(12.81,.15,z-4.56),-PI/2,1.,3)
-  if k>0:
-   bulb(Vector3(12.63,2.4,z),"ffb46c",5.47,4.7)
-   model("planter",Vector3(12.82,.71,z+1.72),-PI/2,1.,3)
- for k in range(-3,13):
-  var z=-k*10.8
-  model(homes[posmod(k+4,homes.size())],Vector3(29.,-.06,z),-PI/2,rng.randf_range(1.13,1.62),2)
-  model("tree_a",Vector3(21.,.14,z+1.82),k,1.96,3)
+ # Keep the first row behind the promenade, leaving the four street mouths open.
+ for i in 5:
+  var z=[23.,-32.5,-63.,-92.,-103.][i]
+  district.house(self,"cottage"+str(i),Vector2(16.24,z),-PI/2,1.16)
+  for side in [-1.,1.]:
+   model("tree_a",Vector3(13.1,.15,z+side*5.6),z,1.38,3)
+   model("verge",Vector3(12.96,.15,z+side*5.51),-PI/2,1.,3)
+  bulb(Vector3(12.63,2.4,z),"ffb46c",5.47,4.7)
  for i in 10:
   model("tree_a",Vector3(12.-i*3,.08,-120.+rng.randf_range(-4.,3.)),i,2.25,3)
 
 func shops():
  var ctr=Vector3(15.04,.15,0)
  var turn=-PI/2
- model("shop",ctr,turn,1.135,4)
- model("accents",ctr,turn,1.135,3)
- var cycle=Vector3(8.87,.151,3.69)
+ var cafe=model("shop",ctr,turn,1.135,4)
+ var trim=model("accents",ctr,turn,1.135,3)
+ district.buildings.append([AABB(Vector3(12.56,0.,-4.),Vector3(5.5,7.,8.)),cafe,trim])
+ var cycle=Vector3(10.1,.151,3.69)
  model("bicycle",cycle,-.28)
  for d in [-.46,.55]:
   model("wheel",cycle+Vector3(0,.266,d).rotated(Vector3.UP,-.28),-.28)
@@ -493,8 +491,12 @@ func add_rails():
  var batch=MultiMesh.new()
  batch.transform_format=MultiMesh.TRANSFORM_3D
  batch.mesh=post
- batch.instance_count=60
- for i in 60:batch.set_instance_transform(i,Transform3D(Basis.IDENTITY,Vector3(-9.453,.79,(12-i)*3.41)))
+ var posts=[]
+ for i in 60:
+  var z=(12-i)*3.41
+  if absf(z+48.)>=4.:posts.append(z)
+ batch.instance_count=posts.size()
+ for i in posts.size():batch.set_instance_transform(i,Transform3D(Basis.IDENTITY,Vector3(-9.453,.79,posts[i])))
  var fence=MultiMeshInstance3D.new()
  fence.multimesh=batch
  fence.material_override=pigment("90979d")
@@ -502,7 +504,7 @@ func add_rails():
  add_child(fence)
 
 func _blocked(p):
- if p.x< -9.02 or p.x>11.67 or p.y< -82. or p.y>7.:return true
+ if not district.contains(p):return true
  for item in obstacles:
   if item[0].distance_squared_to(p)<item[1]:return true
  for box in clip_boxes:
@@ -511,12 +513,21 @@ func _blocked(p):
 
 func can_stand(p,heading):
  traffic.offset=family.companion_offset(heading)
- return not (_blocked(p) or (traffic.offset!=Vector2.ZERO and _blocked(p+traffic.offset)) or traffic.blocks(p))
+ if _blocked(p) or traffic.blocks(p):return false
+ if traffic.offset!=Vector2.ZERO:return not _blocked(p+traffic.offset)
+ if travel=="bike":
+  # The parked frame is cosmetic. The moving bike probes both axles so
+  # neither wheel slips through walls, benches or stopped cars on a turn.
+  var axis=Vector2(sin(heading),cos(heading))
+  for wheel in [p-axis*.55,p+axis*.46]:
+   if _blocked(wheel) or traffic.blocks(wheel):return false
+ return true
 
 func walk(point,heading,axis,dt):
  if axis.length()<=.1:return [point,heading]
  var v=axis.limit_length().rotated(-angle)
- var step=v*dt*2.68
+ var speed=6.7 if travel=="bike" else (4.5 if travel=="run" else 2.68)
+ var step=v*minf(dt,.067)*speed
  var turn=lerp_angle(heading,atan2(-v.x,-v.y),1.-exp(-dt*12.))
  # Let the pair step away from a curb even when turning would put Ruby in a tree.
  for yaw in [turn,heading]:
@@ -530,13 +541,14 @@ func _camera(point,heading,blend):
  lens=lerpf(lens,zoom,blend)
  var center=point+family.companion_offset(heading)*(.42/Motion.SPAN)
  var high=smoothstep(.06,.82,pitch)
- var front=(1.-smoothstep(2.3,6.5,absf(center.y)))*smoothstep(6.3,8.2,center.x)*smoothstep(.56,.98,-sin(angle))*smoothstep(3.7,6.45,lens)
- var eye=Vector3(center.x,1.39+high*.31+(.15 if absf(center.x)>6.49 else 0.)+1.12*front,center.y-.94*front)
+ var front=(1.-smoothstep(2.3,6.5,absf(center.y)))*smoothstep(6.3,8.2,center.x)*(1.-smoothstep(11.6,15.,center.x))*smoothstep(.56,.98,-sin(angle))*smoothstep(3.7,6.45,lens)
+ var portal=smoothstep(3.5,6.6,lens) if center.x>18. and district.entrance(center)>0 else 0.
+ var eye=Vector3(center.x,1.39+high*.31+(.15 if absf(center.x)>6.49 else 0.)+1.12*front+.52*portal,center.y-.94*front)
  focus=focus.lerp(eye,blend)
  var ray=Vector3(sin(angle)*cos(pitch),sin(pitch),cos(angle)*cos(pitch))
  var back=lens
- if ray.x>0.:back=minf(back,(11.94-focus.x)/ray.x)
- if ray.x<0.:back=minf(back,(-10.3-focus.x)/ray.x)
+ if ray.x>0. and center.x<11.8 and absf(center.y)<6.:back=minf(back,(11.94-focus.x)/ray.x)
+ if ray.x<0. and center.x>=-9.02 and absf(center.y+48.)>4.:back=minf(back,(-10.3-focus.x)/ray.x)
  # Reframe the family when the shop wall forces the camera forward.
  var clearance=1.-smoothstep(2.,5.,back)
  focus.y-=blend*.51*clearance
@@ -547,8 +559,12 @@ func _camera(point,heading,blend):
  if absf(cam.position.x)<6.55 and cam.position.y<2.12:cam.position.y=2.12
  cam.look_at(focus)
  if lens_filter:lens_filter.set_shader_parameter("focus_m",maxf(.52,cam.position.distance_to(focus)+front*.66))
+ district.sight(cam.position,eye-Vector3.UP*.54)
  var end=Vector2(cam.position.x,cam.position.z)
  for pair in trees:
+  if pair[1].distance_squared_to(center)>144.:
+   if not pair[0].visible:pair[0].visible=true
+   continue
   var sight=Geometry2D.get_closest_point_to_segment(pair[1],center,end)
   pair[0].visible=(sight.distance_squared_to(pair[1])>.28 and end.distance_squared_to(pair[1])>.88) or cam.position.y>9.
  # Cull a car only while its roof or windscreen obstructs the line of sight.
@@ -584,7 +600,7 @@ func update(dt,point,heading,moving,snap=false):
  if feet!=last_feet:
   last_feet=feet
   mat(10).set_shader_parameter("footprint",feet)
-  mat(12).set_shader_parameter("footprint",feet)
+  for role in [12,13,14]:mat(role).set_shader_parameter("footprint",feet)
  mia.body.visible=point.distance_squared_to(welcome.pos)<580.
  welcome.gesture="wave" if fmod(seconds,8.5)<2.5 and point.distance_squared_to(welcome.pos)<36. else "look"
  family.resident(mia,welcome,dt,false,0.)

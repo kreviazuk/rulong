@@ -14,11 +14,11 @@ case "${1:-}" in
   ""|--verify-apk) ;;
   --coast|--verify-coast)
     coast=true
-    apk="$PWD/dist/MapleBay-0.21.3-coast.apk"
+    apk="$PWD/dist/MapleBay-0.21.4-coast.apk"
     game="$PWD/.tools/voice/maple-coast-base.apk"
     preset="Android Coast"
     package_options=(--coast)
-    extra_suites=(coast_test coast_home_test coast_town_test coast_route_test trade_parser_test trade_follow_test trade_phrases_test trade_coach_test trade_checkout_test trade_english_test trade_priority_test trade_test life_path_test first_day_test coast_solo_test town_solo_test trade_solo_test terrace_test)
+    extra_suites=(coast_test coast_home_test coast_town_test coast_route_test trade_parser_test trade_follow_test trade_phrases_test trade_coach_test trade_checkout_test trade_english_test trade_priority_test trade_test life_path_test first_day_test coast_solo_test town_solo_test trade_solo_test terrace_test coast_explore_test coast_cycle_test coast_neighbors_test coast_travel_test coast_guide_test)
     ;;
   *) echo "Usage: ./build.sh [--verify-apk|--coast|--verify-coast]" >&2; exit 2 ;;
 esac
@@ -49,7 +49,7 @@ function build_maple_game() {
   grep -E 'Full task play: .*failures=0' output/task_play.log
   for suite in job_extensions_test extensions_test careers_test service_test social_test taxi_test showroom_test drive_test decor_test ownership_test story_stage_test story_table_test stories_test stall_stage_test stall_packing_test stall_ledger_test stall_test drop_table_test parcel_art_test delivery_book_test deliveries_test ruby_book_test ruby_room_test neighbors_test town_life_test playhouse_stage_test playhouse_book_test playhouse_test quiet_ui_test horizon_test explore_ui_test season_book_test season_test growth_book_test growing_test estate_test journey_test learning_book_test learning_test wardrobe_test "${extra_suites[@]}"; do
     test_options=(--smoke)
-    if [[ "$suite" == coast_test || "$suite" == coast_home_test || "$suite" == coast_town_test || "$suite" == coast_route_test || "$suite" == trade_test || "$suite" == first_day_test || "$suite" == terrace_test || "$suite" == *_solo_test ]]; then test_options+=(--coast); fi
+    if [[ "$suite" == coast_*test || "$suite" == trade_test || "$suite" == first_day_test || "$suite" == terrace_test || "$suite" == *_solo_test ]]; then test_options+=(--coast); fi
     "$engine" --headless --audio-driver Dummy -s "tools/$suite.gd" --quit-after 500 -- "${test_options[@]}" >"output/$suite.log" 2>&1
     if grep -E 'SCRIPT ERROR|ERROR:|FAIL ' "output/$suite.log"; then exit 1; fi
     grep -E 'failures=0$' "output/$suite.log"

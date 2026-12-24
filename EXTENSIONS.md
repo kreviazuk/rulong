@@ -1,8 +1,31 @@
 # 《枫叶湾》场景扩展约定 · 0.21
 
-开发新版本先读[新会话交接](HANDOFF.md)和[版本路线图](ROADMAP.md)。下文记录截至 0.21.3「街角咖啡馆」已实现的接口。
+开发新版本先读[新会话交接](HANDOFF.md)和[版本路线图](ROADMAP.md)。下文记录截至 0.21.4「自由探索小镇」已实现的接口。
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
+
+## 自由探索小镇 · 0.21.4
+
+**新店先选地块。** `coast_district.gd` 使用 X、Z 平面，向东 X 增大，向北 Z 减小。四条横街的 Z 为 12、−18、−48、−78，纵向通路的 X 为 9、32、68、104、140。玩家和镜头仍由 `coast_stage.gd` 控制。街区与海岸共用同一个视口、天气、主角和时钟。
+
+1. 从 `district.plots` 选择 `id == -1` 的记录。每个地址包含 X、横街 Z、街侧，−1 代表北侧，1 代表南侧。当前 52 个地块中 38 个空闲。公园占用的 4 个位置未生成地块。另有 17 栋外围布景和原咖啡馆。预留房屋无商店招牌。
+2. 已有花店在 `ENTRIES[10] = [23., -18., -1.]`。迁址时保持 ID 不变，修改地址，`door()` 生成落点，`entrance()` 检查距离，`house()` 建立墙体和遮挡。新增场所仍需遵循下文室内模型、商家、场景和原小镇注册约定。勿复用已发布编号。扩充可进门的场所时也要更新 `coast_guide.gd` 的地图标签和公园、沙滩的本地目标编号，避免重叠。
+3. 进店经 `coast._enter()` 调用游戏原有的 `enter()`。只响应同一场所的 `door_exit`。正常离开时恢复海岸位置、角度和缩放。同一个场所追加活动时用 `add_action`，沿路事件可监听 `entered`、`door_exit` 和 `neighbor_chat`。保持选择和支付在原有确认流程里。
+4. `coast_guide.gd` 按需建半米网格，用建筑与道具碰撞框规划路段。主路两端由 `coast_town.gd` 的信号灯状态机衔接。带路和摇杆最终都经 `stage.walk()`，骑行同时检查前后轮。加街道时同步检查 `contains()`、网格边界和开口、地图投影、地面着色器以及 `coast_explore_test` 的巡检范围。
+5. `coast_neighbors.gd` 从 `neighbors.gd` 读取日程、地点和原居民 ID，按视距使用人物骨骼。街上选择答案时再次校验距离，使用原有每日结算和隔日回忆。街头对话使用 `coast_neighbor_portrait.gd`，旧小镇仍用原舞台。
+
+**资源重建**　有修改时从项目根目录运行对应命令。公园和沙滩通过带图形设备的 Godot 烘焙，保留花丛实例变换、灯光和碰撞信息。合批后的场景随包分发，手机不需要在每次出门时重建花朵和遮阳伞。
+
+```sh
+python3 -B tools/coast_study/make_rowhouses.py
+python3 -B tools/coast_study/make_shop_garden.py
+python3 -B tools/coast_study/make_neighbors.py
+python3 -B art/bicycle.py --coast
+"$GODOT" --rendering-method gl_compatibility --audio-driver Dummy -s tools/coast_study/pack_district.gd
+"$GODOT" --headless --audio-driver Dummy --import
+```
+
+五组回归已接入海岸构建。分别用 `coast_explore_test` 核对触控往返、买花和 15 个入口，`coast_guide_test` 核对 17 个目的地、带路与接手，`coast_cycle_test` 核对关节和踏板，`coast_travel_test` 核对购车、速度、画质和重启，`coast_neighbors_test` 核对日程、街聊和奖励。参数为 `-- --smoke --coast`，图形设备可追加 `--visual`。桌面截图留在 `output/coast_0214/`。
 
 ## 安卓镜头 · 0.21.3
 

@@ -68,7 +68,7 @@ tool = Path(os.environ["ANDROID_HOME"]) / "build-tools/35.0.0"
 subprocess.run([tool / "zipalign", "-c", "-P", "16", "4", apk], check=True)
 badging = subprocess.check_output([tool / "aapt", "dump", "badging", apk], text=True)
 if args.coast:
-    package, code, version, label = "com.ubes.maplebay.coast", 26, "0.21.3", "枫叶湾·海岸"
+    package, code, version, label = "com.ubes.maplebay.coast", 27, "0.21.4", "枫叶湾·海岸"
 else:
     package, code, version, label = "com.ubes.maplebay", 17, "0.16.1", "枫叶湾"
 require(f"package: name='{package}' versionCode='{code}' versionName='{version}'" in badging,

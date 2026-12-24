@@ -21,6 +21,9 @@ func draw(g,f):
  g.ui.draw_texture_rect(f.stage.viewport.get_texture(),Rect2(Vector2.ZERO,g.view),false)
  if f.mode in ["photo","detail"]:return
  if District.overlay(g,f):return
+ if f.mode=="guide":
+  f.guide.draw(g,f)
+  return
  if f.mode=="menu":
   menu(g,f)
   return
@@ -40,8 +43,14 @@ func draw(g,f):
    g.txt(f.fps_label(),g.margin+165,38,14,g.PAPER,1,65)
   g.quiet.stick(g)
   var action=f.nearby()
-  if action=="cafe":g.quiet.action_button(g,"进咖啡馆",C+action,"cup")
+  if action=="stop":g.quiet.action_button(g,"停止前往"+f.guide.NAMES[f.guide.destination],C+action,"compass")
+  elif action=="cafe":g.quiet.action_button(g,"进咖啡馆",C+action,"cup")
   elif action=="cross":g.quiet.action_button(g,"过马路",C+action)
+  elif action.begins_with("door:"):
+   var id=int(action.get_slice(":",1))
+   g.quiet.action_button(g,"进"+g.Life.ZH[id],C+action)
+  elif action.begins_with("neighbor:"):
+   g.quiet.action_button(g,f.neighbors.label(int(action.get_slice(":",1))),C+action,"chat")
   elif action.begins_with("meet:"):
    var who=int(action.get_slice(":",1))
    g.quiet.action_button(g,"和 "+f.town.Data.PEOPLE[who].name+" 聊聊",C+action,"chat")
@@ -90,7 +99,7 @@ func family_walk(g,f):
  District.prompt(g,f,r-128,y)
 
 const SHORTCUTS=[
- ["town","回小镇","map"],["people","街坊","chat"],["shops","逛街","grocery"],
+ ["guide","街区地图","map"],["people","街坊","chat"],["shops","逛街","grocery"],
  ["lodging","住宿","house"],["english","日常英语","book"],["settings","画面与散步","compass"]
 ]
 
@@ -99,10 +108,10 @@ func menu(g,f):
  var cafe=f.at_cafe()
  var extra=58 if today or cafe else 0
  var w=338
- var h=328+extra
+ var h=385+extra
  g.origin=Vector2(g.margin,16)
  g.card(g.rect(0,0,w,h),g.quiet.SHEET,22,5)
- g.txt("海岸大道",21,32,22)
+ g.txt(f.stage.district.name_at(f.point),21,32,22)
  g.hit(g.rect(0,0,120,62),C+"menu")
  g.pic("rain" if f.stage.rain else ("moon" if f.stage.hours==2 else "sun"),194,32,24)
  g.txt(g.sim.time_label() if f.preview<0 else SKY[f.stage.hours],239,31,16,g.SLATE,1,62)
@@ -118,9 +127,14 @@ func menu(g,f):
   g.pic(item[2],x+50,y+25,30)
   g.txt(item[1],x+50,y+58,15,g.INK,1,90)
   g.hit(box,C+item[0])
+ for i in 3:
+  var style=["walk","run","bike"][i]
+  var text=["步行","跑步","骑行" if g.s.bike else "去车行"][i]
+  g.button(14+i*105,h-121,100,43,text,C+style,g.TEAL if f.stage.travel==style else g.MINT,"",16)
  g.ui.draw_line(g.origin+Vector2(19,h-72),g.origin+Vector2(w-19,h-72),Color("183a4329"),1)
- g.button(14,h-60,151,45,"拍照取景",C+"eye",g.PALE,"",16)
- g.button(173,h-60,151,45,"镜头复位",C+"reset",g.PALE,"",16)
+ g.button(14,h-60,100,45,"拍照",C+"eye",g.PALE,"",16)
+ g.button(119,h-60,100,45,"镜头复位",C+"reset",g.PALE,"",16)
+ g.button(224,h-60,100,45,"原小镇",C+"town",g.PALE,"",16)
 
 func lodging(g):
  var w=600

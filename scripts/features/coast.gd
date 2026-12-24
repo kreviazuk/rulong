@@ -31,7 +31,10 @@ var point=STOPS[0][1]
 var heading=0.
 var quality=1
 var preview=-1
-var visiting=false
+var visiting=""
+var running=false
+var guide=preload("res://scripts/features/coast_guide.gd").new()
+var neighbors=preload("res://scripts/features/coast_neighbors.gd").new()
 var active=false
 var restore_3d=false
 var loaded=false
@@ -75,7 +78,7 @@ func open(g):
  if not loaded:
   _preferences(g,false)
   loaded=true
- visiting=false
+ visiting=""
  active=true
  restore_3d=g.get_viewport().disable_3d
  g.get_viewport().disable_3d=true
@@ -93,8 +96,10 @@ func rebuild(g):
   stage.elevation=lens_state[1]
   stage.zoom=lens_state[2]
  sync_light(g)
+ _travel(g)
  stage.update(0.,point,heading,false,true)
  town.attach(g,self)
+ if not g.sim.with_ruby():neighbors.attach(g,self)
  held_time=0.
  frame_count=0
  fps=0
@@ -105,6 +110,7 @@ func fps_label():
 func release():
  if not is_instance_valid(stage):return
  lens_state=[stage.orbit,stage.elevation,stage.zoom]
+ neighbors.detach()
  town.detach()
  stage.release()
  stage=null
@@ -112,6 +118,7 @@ func release():
 func close(g):
  if not active:return
  active=false
+ guide.clear()
  if mode=="home":home.release()
  g.get_viewport().disable_3d=restore_3d
  release()
@@ -119,11 +126,11 @@ func close(g):
  g.display("")
 
 func observe(g,key,event,_details):
- if not visiting:return
- if event=="door_exit" and key=="cafe" and g.page=="" and g.room<0:
+ if visiting=="":return
+ if event=="door_exit" and key==visiting and g.page=="" and g.room<0:
   open(g)
  elif event=="entered" or (event=="left" and g.page in ["map","phone"]):
-  visiting=false
+  visiting=""
 
 func reset_lens(index=-1):
  stage.orbit=heading if index<0 else STOPS[index][3]
@@ -172,6 +179,7 @@ func back(g):
   if home.mode=="roam":leave_home(g)
   else:home.cancel(g)
   return
+ if mode in ["wait","cross"]:guide.clear()
  if town.back(g,self):return
  if mode=="walk":close(g)
  else:show(g,"walk")
@@ -220,11 +228,17 @@ func practice_action(g):
 # Keep touch, Enter and the gamepad on the same nearby action. A resident
 # specifically visited from the album takes precedence over a nearby shop.
 func nearby():
+ if guide.destination>=0:return "stop"
  var i=town.greeting
  if town.near(self,i) and town.greet_time>0. and town.offers[i]>=0:return "meet:"+str(i)
  if town.curb(self):return "cross"
- var best=5.76 if at_cafe() else 26.
- var action="cafe" if at_cafe() else ""
+ var door=stage.district.entrance(point)
+ if door>=0:return "door:"+str(door)
+ var neighbor=neighbors.nearby(self)
+ if neighbor>=0 and not at_cafe():return "neighbor:"+str(neighbor)
+ if at_cafe():return "cafe"
+ var best=26.
+ var action=""
  for person in town.paths.size():
   if town.offers[person]<0:continue
   var gap=point.distance_squared_to(town.paths[person].pos)
@@ -238,6 +252,7 @@ func primary(g):
  return nearby()
 
 func menu(g):
+ guide.clear()
  show(g,"options" if g.sim.with_ruby() else "menu")
 
 func command(g,op):
@@ -253,7 +268,24 @@ func command(g,op):
    close(g)
    g.navigate(3 if op=="inn" else 1)
   return
+ if mode=="guide":
+  if op.begins_with("route:") and op.substr(6).is_valid_int():guide.start(g,self,int(op.substr(6)))
+  return
  if mode=="menu":
+  if op=="guide":
+   show(g,"guide")
+   return
+  if op in ["walk","run","bike"]:
+   if op=="bike" and not g.s.bike:
+    guide.start(g,self,7)
+    return
+   running=op=="run"
+   if g.s.bike:
+    g.s.ride_on=op=="bike"
+    g.sim.dirty=true
+   show(g,"walk")
+   _travel(g)
+   return
   if op=="settings":
    show(g,"options")
    return
@@ -290,10 +322,17 @@ func command(g,op):
   if op in ["answer:0","answer:1","answer:2"]:answer(g,int(op.right(1)))
   return
  if mode!="walk":return
+ if op.begins_with("door:") or op.begins_with("neighbor:"):
+  if g.sim.with_ruby() or op!=nearby():return
+  var id=int(op.get_slice(":",1))
+  if op.begins_with("door:"):_enter(g,id)
+  else:neighbors.chat(g,self,id)
+  return
  if op==practice_action(g):
   practice(g)
   return
  match op:
+  "stop":guide.clear()
   "home":
    if not g.sim.with_ruby():return
    next_point=null
@@ -309,10 +348,21 @@ func command(g,op):
   "town":close(g)
   "cafe","order":
    if not at_cafe():return
-   close(g)
-   g.enter(0)
-   visiting=true
+   _enter(g,0)
    if op=="order":g.venues.learning.chat_here(g,0)
+
+func _enter(g,id):
+ close(g)
+ g.enter(id)
+ if g.room==id:visiting=g.venues.key_at(id)
+
+func _travel(g):
+ var style="walk"
+ if not g.sim.with_ruby() and mode not in ["detail","wait","cross"]:
+  if g.cycling():style="bike" if guide.dismount<=0. else "walk"
+  elif running:style="run"
+ stage.travel=style
+ stage.family.set_travel(style)
 
 func draw(g):
  if not active:return
@@ -331,7 +381,10 @@ func _axis(g,dt):
   var tilt=Input.get_joy_axis(id,JOY_AXIS_RIGHT_Y)
   if absf(turn)>.2:stage.orbit-=turn*dt*2.
   if absf(tilt)>.2:stage.elevation=clampf(stage.elevation+tilt*dt,-.16,.94)
- if dir.length()>.08:next_point=null
+ if dir.length()>.08:
+  next_point=null
+  guide.clear()
+ elif guide.destination>=0:return guide.advance(g,self,dt)
  elif next_point!=null:
   var diff=next_point-point
   if diff.length()<.19:next_point=null
@@ -344,18 +397,27 @@ func tick(g,dt):
   home.tick(g,dt)
   return
  stage.resize(g.view)
+ _travel(g)
  var old=point
  if mode=="walk":
   g.sim.passive(dt)
-  var moved=stage.walk(point,heading,_axis(g,dt),dt)
+  var axis=_axis(g,dt)
+  var moved=stage.walk(point,heading,axis,dt)
+  if guide.destination>=0 and stage.travel=="bike" and moved[0]==point and axis.length_squared()>.01:
+   # Lead the bike through a narrow corner, then resume the selected pace.
+   guide.dismount=1.
+   _travel(g)
+   moved=stage.walk(point,heading,axis,dt)
   point=moved[0]
   heading=moved[1]
   if old==point:next_point=null
+  if mode=="walk":guide.progress(g,old.distance_squared_to(point)>.00001,dt)
  elif mode in ["wait","cross"]:town.cross_tick(g,self,dt)
  sync_light(g)
  var facing=1.10 if mode=="detail" and closeup.table<0 else heading
  stage.update(dt,point,facing,old!=point)
  town.update(g,self,dt)
+ if not g.sim.with_ruby():neighbors.update(g,self,dt)
  if mode=="detail":closeup.update(self,dt)
  frame_count+=1
  held_time+=g.get_process_delta_time()
@@ -396,6 +458,7 @@ func press(g,id,p,down):
    if g.pressed_on==g.get_hit(p):g.activate(g.pressed_on)
   elif mode in ["photo","detail"]:back(g)
   else:
+   if mode=="walk":guide.clear()
    var px=p*Vector2(stage.viewport.size)/g.view
    if mode=="walk" and closeup.pick(self,px):
     show(g,"detail")
@@ -457,6 +520,10 @@ func capture_input(g,e):
     KEY_H:show(g,"walk" if mode=="photo" else "photo")
     KEY_M,KEY_P,KEY_Y:menu(g)
     KEY_R:reset_lens()
+    KEY_X:
+     if not g.sim.with_ruby():
+      guide.clear()
+      show(g,"guide")
     KEY_SPACE,KEY_ENTER:
      if mode=="photo":back(g)
      else:command(g,primary(g))

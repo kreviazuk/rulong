@@ -264,7 +264,7 @@ func activity(op,i):
     s.last_rest=s.day
     sim.save()
    display("exhibit")
-  "status":notice("在户外点击自行车按钮切换骑行。" if sim.has_child() else "在小镇点时间，选「出行」切换骑车或步行。")
+  "status":notice("在户外点击自行车按钮切换骑行。" if sim.has_child() else "点时间切换骑行或步行。在原小镇选「出行」。")
   "resultback":display(feedback_target)
 func toggle_scenic():
  if page=="phone":display("")
