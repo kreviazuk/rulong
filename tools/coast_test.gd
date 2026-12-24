@@ -168,7 +168,7 @@ func tour(old):
  check(g.s.book["15-13"]==1,"stale answer")
  await tap(C+"back")
  var t=f.stage.traffic
- check(t.blocks(Vector2(5.16,-3.46)),"parked car")
+ check(t.blocks(Vector2(5.16,-10.5)) and not t.blocks(Vector2(5.16,-3.46)),"parked car")
  check(not f.stage.can_stand(Vector2(12.,4.),0.) and not f.stage.can_stand(Vector2(-9.4,0.),0.),"street limits")
  # If someone steps in front of a car already beyond the line, hold all red
  # until it clears. It is allowed to finish clearing before the next green.

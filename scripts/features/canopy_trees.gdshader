@@ -1,6 +1,7 @@
 shader_type spatial;
-render_mode diffuse_lambert, specular_disabled;
+render_mode diffuse_lambert, specular_disabled, cull_disabled;
 
+uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
 uniform bool hedge;
 uniform bool pine;
 uniform bool winter;
@@ -9,9 +10,11 @@ uniform vec3 lower_leaf;
 uniform vec3 middle_leaf;
 uniform vec3 upper_leaf;
 varying float cap;
+varying vec2 uv_leaf;
 const vec3 SNOW = vec3(.63,.74,.85);
 
 void vertex() {
+ uv_leaf=vec2(VERTEX.x+.53*VERTEX.z,VERTEX.y-.61*VERTEX.z);
  // The Y-only bend keeps the hard-edged triangles of each crown joined.
  float h = smoothstep(0.1, hedge ? 1.3 : 4.3, VERTEX.y);
  vec2 world = (MODEL_MATRIX * vec4(VERTEX,1.0)).xz;
@@ -24,7 +27,12 @@ void vertex() {
  // have a lower green channel than the foliage of any of the five trees.
  cap = -1.;
  if (COLOR.g > .15) {
-  float tint = hedge ? .25+.6*h : smoothstep(.18,.54,COLOR.g);
+  vec3 radial=normalize(VERTEX-vec3(0.,hedge?.32:2.46,0.));
+  if(!pine && COLOR.a>.5) NORMAL=normalize(mix(NORMAL,radial,.53));
+  float tint = hedge ? .12+.44*h : smoothstep(.18,.54,COLOR.g);
+  if (COLOR.a<.5) {
+   tint=clamp(.21*radial.y+smoothstep(.12,.59,COLOR.g)*.73+.12,.07,1.);
+  }
   vec3 leaf = mix(lower_leaf,middle_leaf,min(1.,2.*tint));
   leaf = mix(leaf,upper_leaf,max(0.,2.*tint-1.));
   if (hedge && COLOR.r>.8) {
@@ -39,11 +47,16 @@ void vertex() {
    float snow = smoothstep(.18,.62,NORMAL.y+.27*(h-.55));
    leaf = mix(leaf,SNOW,snow);
   }
+  if (!pine && COLOR.a>.5) leaf*=.89;
   COLOR.rgb = leaf;
+ } else {
+  COLOR.rgb=sqrt(COLOR.rgb)*.80;
  }
 }
 
 void fragment() {
- ALBEDO = mix(COLOR.rgb,SNOW,smoothstep(-.018,.018,cap));
+ float mottling=texture(grain,uv_leaf*.75).r-.5;
+ float twigs=texture(grain,uv_leaf*1.87).r-.5;
+ ALBEDO = mix(COLOR.rgb,SNOW,smoothstep(-.018,.018,cap))*(1.+mottling*.39+twigs*.23);
  ROUGHNESS = .92;
 }

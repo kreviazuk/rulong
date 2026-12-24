@@ -2,17 +2,21 @@
 
 [新会话交接](HANDOFF.md) · [版本路线图](ROADMAP.md) · [扩展约定](EXTENSIONS.md)
 
-**海岸版 0.21.1「人生的起点」** 只保留人生模式。第一次打开游戏，早上八点，Alex 带着 500 美元独自来到海岸大道。你可以进咖啡馆找份工作，也可以沿着海边随便走走。
+**海岸版 0.21.2「街角咖啡馆」** 只保留人生模式。第一次打开游戏，早上八点，Alex 带着 500 美元独自来到海岸大道。你可以进咖啡馆找份工作，也可以沿着海边随便走走。
 
-![第一天早晨的海岸大道，Godot 桌面实渲](docs/screenshots/coast_0211/arrival.png)
+![第一天早晨的海岸大道，Godot 桌面实渲](docs/screenshots/coast_0212/arrival.png)
+
+在咖啡馆门前，轻点穿黄外套的 [Alex](docs/screenshots/coast_0212/portrait.png) 看他的表情，点窗边的 [小圆桌](docs/screenshots/coast_0212/brunch.png) 看咖啡拉花和草莓蛋糕。再点一下画面回到原地。两处近景都能直接从街景打开，看完不会扣钱或触发点单。
+
+想看灯串和湿石砖上的倒影，点左上角时间，打开「画面与散步」，选择「光线」下的[雨夜](docs/screenshots/coast_0212/lanterns.png)。选「随时间」恢复正常。高清和极致都有近景虚化，流畅档保留模型和操作。
 
 ## 从海岸出发
 
 **看左上角的时间。** 点一下就能打开菜单，点外面收起。左下角摇杆控制行走。靠近咖啡馆、街坊或斑马线时，右下角会出现当前能做的事。拖动画面环视，双指缩放。
 
-- [海岸菜单](docs/screenshots/coast_0211/coast_menu.png) 里可以看「初到小镇」、找住宿、逛街、学英语或回小镇。在「画面与散步」里调画质、光线，也可以换个地点散步。
-- [小镇](docs/screenshots/coast_0211/town.png) 也从时间进入[菜单](docs/screenshots/coast_0211/town_menu.png)。常用页有地图、海岸大道、英语足迹、职业中心、背包和设置。其他功能按生活、记录和出行分组。
-- [进店](docs/screenshots/coast_0211/cafe.png) 后，右下角直接开始主要活动。点左上角「更多」可以看其他活动，点「出门」离开。
+- [海岸菜单](docs/screenshots/coast_0212/coast_menu.png) 里可以看「初到小镇」、找住宿、逛街、学英语或回小镇。在「画面与散步」里调画质、光线，也可以换个地点散步。
+- [小镇](docs/screenshots/coast_0212/town.png) 也从时间进入[菜单](docs/screenshots/coast_0212/town_menu.png)。常用页有地图、海岸大道、英语足迹、职业中心、背包和设置。其他功能按生活、记录和出行分组。
+- [进店](docs/screenshots/coast_0212/cafe.png) 后，右下角直接开始主要活动。点左上角「更多」可以看其他活动，点「出门」离开。
 
 **旧版升级**会自动接着已有的人生档玩。原来只玩过家庭模式的玩家会从独立的新人生开始。旧家庭进度和备份保留在本机，海岸版不再提供切换入口。遇到无法读取的进度会暂停保存，请检查存储空间或恢复备份后重试。
 
@@ -23,7 +27,7 @@
 3. **找住处**。从海岸菜单点「住宿」去港湾旅舍或海景公寓。旅舍前三晚免费。公寓周租 80 美元，首次入住另付 80 美元押金，也可以用英语议价。睡觉后，日记会记下当天的经历。
 4. **随处逛逛**。首日建议可以跳过。街坊、过街、六店购物、四季天气和共享厨房都有单人玩法。恋爱、结婚和生育尚未开放。
 
-以上截图均来自 Godot 桌面实渲。Mac 上双击 [试玩海岸大道.command](试玩海岸大道.command)。也可用 Godot 4.5.1 导入 `project.godot`，运行 `godot -- --coast`。直接运行默认工程会进入常规版。安卓海岸版安装包在本机 `dist/MapleBay-0.21.1-coast.apk`，包名为 `com.ubes.maplebay.coast`。
+以上截图均来自 Godot 桌面实渲。Mac 上双击 [试玩海岸大道.command](试玩海岸大道.command)。也可用 Godot 4.5.1 导入 `project.godot`，运行 `godot -- --coast`。直接运行默认工程会进入常规版。安卓海岸版安装包在本机 `dist/MapleBay-0.21.2-coast.apk`，包名为 `com.ubes.maplebay.coast`。
 
 海岸版使用 `./build.sh --coast` 构建，`./build.sh --verify-coast` 核验。本机已配置目标设备时，可用 [安装海岸版.command](安装海岸版.command) 升级已有海岸版。它在安装前备份存档，安装后核对文件和 APK。下文的 `dist/` 和 `output/` 路径指本地构建产物，不随源码分发。
 

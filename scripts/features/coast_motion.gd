@@ -4,8 +4,9 @@ extends RefCounted
 # Each walker owns one skeleton. Mesh and surface resources stay shared.
 const ACTORS = "res://assets/coast/actors/"
 const SPAN = .90
-const LEFT_PALM = Vector3(-.439,.768,.007)
-const RIGHT_PALM = Vector3(.456,.772,.006)
+# Palm centres in art/people.py. Ruby's bind pose is scaled to 80%.
+const LEFT_PALM = Vector3(-.268,.594,-.009)*.8
+const RIGHT_PALM = Vector3(.268,.594,-.009)
 const ROOT = 0
 const HEAD = 1
 const L_LEG = 2
@@ -24,7 +25,6 @@ class Actor:
  var phase:=.0
  var bob:=.0
  var arm_base:=Vector2.ZERO
- var arm_gain:=Vector2.ONE
  var lane:=.0
  var speed:=.0
  var delay:=.0
@@ -40,6 +40,9 @@ var last_point:=Vector2.INF
 var last_heading:=.0
 var pace:=.0
 var clock:=.0
+var miniature:=true
+var idle:=.0
+var idle_turn:=.0
 
 func _spawn(stage:Node3D,scene:PackedScene,key:String,material:Material)->Actor:
  var a:=Actor.new()
@@ -59,24 +62,19 @@ func _spawn(stage:Node3D,scene:PackedScene,key:String,material:Material)->Actor:
    instance.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  a.thigh=-a.rig.get_bone_rest(a.bone[L_LEG+1]).origin.y
  a.shin=-a.rig.get_bone_rest(a.bone[L_LEG+2]).origin.y
- a.stride=(a.thigh+a.shin)*1.43
+ a.stride=(a.thigh+a.shin)*(1.90 if miniature else 1.43)
  match key:
   "alex":
    a.shoulder=a.rig.get_bone_rest(a.bone[R_ARM]).origin
    a.reach=RIGHT_PALM-a.shoulder
-   a.arm_base.x=.41
+   if not miniature:a.arm_base.x=.41
   "ruby":
    a.shoulder=a.rig.get_bone_rest(a.bone[L_ARM]).origin
    a.reach=LEFT_PALM-a.shoulder
-   a.arm_base.y=.35
    a.phase=.50
-   a.stride=.762
-  "walker_a":
-   a.arm_base=Vector2(.41,-.54)
-  "walker_b":
-   a.stride=.944
-   a.arm_base=Vector2(.34,.0)
-   a.arm_gain.y=.13
+   if not miniature:
+    a.arm_base.y=.35
+    a.stride=.762
  return a
 
 func setup(stage:Node3D, surface:ShaderMaterial, walker_materials:Array, level:int, pedestrians=true, adult_scene="", with_ruby=true):
@@ -90,13 +88,16 @@ func setup(stage:Node3D, surface:ShaderMaterial, walker_materials:Array, level:i
  last_point=Vector2.INF
  pace=0.
  clock=0.
- var source=adult_scene if adult_scene!="" else ACTORS+"alex.glb"
+ idle=0.
+ idle_turn=0.
+ miniature=adult_scene==""
+ var source=ACTORS+"mini_alex.glb" if miniature else adult_scene
  var alex:=_spawn(stage,load(source),"alex",surface)
  family.append(alex)
  alex.body.visible=show_pair
  set_companion(stage,surface,with_ruby)
  if not pedestrians:return
- var models=[load(ACTORS+"walker_a.glb"),load(ACTORS+"walker_b.glb")]
+ var models=[load(ACTORS+"mini_walker_a.glb"),load(ACTORS+"mini_walker_b.glb")]
  # Three separate streams. Keep one lane on the narrow waterfront walk.
  var lanes:=[8.72,9.72,-8.43]
  var starts:=[-7.4,-18.5,-5.6]
@@ -121,7 +122,7 @@ func setup(stage:Node3D, surface:ShaderMaterial, walker_materials:Array, level:i
 # Switching the start preview should not teleport people in the background.
 func set_companion(stage:Node3D,surface:ShaderMaterial,with_ruby:bool):
  if with_ruby and family.size()==1:
-  var ruby:=_spawn(stage,load(ACTORS+"ruby.glb"),"ruby",surface)
+  var ruby:=_spawn(stage,load(ACTORS+("mini_ruby.glb" if miniature else "ruby.glb")),"ruby",surface)
   ruby.body.visible=show_pair
   family.append(ruby)
   var alex:=family[0]
@@ -170,15 +171,27 @@ func _pose(a:Actor,amount:float,free_left:bool,free_right:bool,look:float,tilt:f
  a.rig.set_bone_pose_position(a.bone[ROOT],Vector3.UP*a.bob)
  _solve_leg(a,L_LEG,left)
  _solve_leg(a,R_LEG,right)
- var swing:=sin(TAU*(a.phase-.03))*amount
  var pitch:=tilt+.033*cos(TAU*a.phase*2.)*amount+.018*sin(clock*1.82)
  a.rig.set_bone_pose_rotation(a.bone[HEAD],Quaternion(Vector3.UP,look)*Quaternion(Vector3.RIGHT,pitch))
+ if miniature:
+  # At phase zero the left foot lands and the right hand leads. Splay the
+  # sleeves clear of the backpack, and keep palms outside the pocket seams.
+  var lead:=cos(TAU*(a.phase-.03))*amount
+  if free_left:_swing_arm(a,L_ARM,-lead,-1.)
+  if free_right:_swing_arm(a,R_ARM,lead,1.)
+  return
+ var swing:=sin(TAU*(a.phase-.03))*amount
  if free_left:
   a.rig.set_bone_pose_rotation(a.bone[L_ARM],Quaternion(Vector3.RIGHT,a.arm_base.x-.397*swing))
   a.rig.set_bone_pose_rotation(a.bone[L_ARM+1],Quaternion(Vector3.RIGHT,-.154-.083*swing))
  if free_right:
-  a.rig.set_bone_pose_rotation(a.bone[R_ARM],Quaternion(Vector3.RIGHT,a.arm_base.y+a.arm_gain.y*.397*swing))
-  a.rig.set_bone_pose_rotation(a.bone[R_ARM+1],Quaternion(Vector3.RIGHT,a.arm_gain.y*.122*(1.+swing)))
+  a.rig.set_bone_pose_rotation(a.bone[R_ARM],Quaternion(Vector3.RIGHT,a.arm_base.y+.397*swing))
+  a.rig.set_bone_pose_rotation(a.bone[R_ARM+1],Quaternion(Vector3.RIGHT,.122*(1.+swing)))
+
+func _swing_arm(a:Actor,index:int,lead:float,side:float):
+ var pose:=Quaternion(Vector3.RIGHT,.58*lead)*Quaternion(Vector3.BACK,.081*side)
+ a.rig.set_bone_pose_rotation(a.bone[index],pose)
+ a.rig.set_bone_pose_rotation(a.bone[index+1],Quaternion(Vector3.RIGHT,.114+.105*lead))
 
 func _join_hands():
  # Intersect the two shoulder reach circles. Solving in the pair's local
@@ -257,6 +270,9 @@ func tick(dt:float,point:Vector2,heading:float,moving:bool,camera_position:Vecto
  last_point=point
  last_heading=heading
  pace=move_toward(pace,1. if moving or turn>.007 else .0,dt*7.)
+ idle=idle+dt if pace==0. and family.size()==1 else 0.
+ var target:=smoothstep(.28,.94,cos((idle-4.6)*.78))
+ idle_turn=lerpf(idle_turn,target,1.-exp(-dt*9.))
  for i in family.size():
   var a:=family[i]
   var at:=point if i==0 else child
@@ -267,8 +283,12 @@ func tick(dt:float,point:Vector2,heading:float,moving:bool,camera_position:Vecto
   a.phase=fposmod(a.phase+advance/a.stride,1.)
   if show_pair:
    if family.size()==1:
-    _pose(a,pace,true,false,.07*sin(clock*1.17))
-    _free_arm(a,i,pace,0.)
+    # Look down the street now and then. The feet turn less than the head.
+    # Keep the player's actual walking direction and the camera independent.
+    var toward:=angle_difference(heading,signf(at.x)*PI*.5)
+    a.body.rotation.y+=clampf(toward,-.72,.72)*idle_turn
+    var look:=.10*sin(clock*1.17)+clampf(toward*.43,-.53,.53)*idle_turn
+    _pose(a,pace,true,true,look,.046*idle_turn)
     continue
    # Ruby looks up first. Alex answers a moment later, dipping his chin.
    var glance:=smoothstep(.64,.98,sin((clock-(.27 if i==0 else 0.))*.817))
@@ -315,6 +335,12 @@ func resident(a:Actor,route,dt:float,portrait:bool,face:float):
   glance=.039
   nod=-.085+.041*sin(clock*3.1)
  _pose(a,gait,true,false,glance*sin(clock*1.11+a.lane),nod)
+ if a.body.name=="mia":
+  a.rig.set_bone_pose_rotation(a.bone[R_ARM],Quaternion(Vector3.RIGHT,.12))
+ else:
+  # The flower cone, parcel and sketchbook sit on the crook of the arm.
+  a.rig.set_bone_pose_rotation(a.bone[R_ARM],Quaternion(Vector3.RIGHT,.55))
+  a.rig.set_bone_pose_rotation(a.bone[R_ARM+1],Quaternion(Vector3.RIGHT,1.10))
  var wave=route.gesture=="wave" and not portrait
  a.delay=move_toward(a.delay,1. if wave else 0.,dt*3.8)
  if a.delay>0.:

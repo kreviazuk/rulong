@@ -4,7 +4,7 @@ var Life=load("res://scripts/life.gd")
 const D="screen/first_day/"
 const H="screen/coast/"
 const L="screen/learning/"
-const OUT="res://output/coast_0211/game/"
+const OUT="res://output/coast_0212/game/"
 var slot="user://qa-arrival-%d-%d.json"%[OS.get_process_id(),Time.get_ticks_usec()]
 var slots=load("res://scripts/features/life_slots.gd").new(slot)
 var g

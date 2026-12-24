@@ -5,6 +5,7 @@ uniform sampler2D bump:hint_normal,repeat_enable,filter_linear_mipmap_anisotropi
 uniform sampler2D grain:repeat_enable,filter_linear_mipmap;
 uniform sampler2D planar:source_color,repeat_disable,filter_linear;
 uniform int hour;
+uniform vec2 footprint=vec2(10000.);
 uniform int kind;
 uniform float humidity;
 uniform bool use_mirror=true;
@@ -33,13 +34,22 @@ void fragment(){
   c=vec3(.025,.198,.226)*(.791+.54*macro);
   wet=.982;refl=.32;
  }else if(kind==2){
-  vec2 q=abs(fract(uv*vec2(.699,.57))-.5);
-  float line=rect(min(q.x,q.y),.0036);
-  c=vec3(.258,.235,.215)*(.864+g*.849+f*.46+macro*.728)*mix(1.,.27,line);
-  n=normalize(vec3(nor.xy*.56,1.));
-  c*=.74+.26*smoothstep(.01,.047,min(q.x,q.y));
-  c*=.565+clamp(a.g,.0,.3)*1.9+.2*smoothstep(.09,1.,abs(uv.x-6.91));
-  wet*=.58;
+  // Broken courses of pale, hand-set stone, with worn bevels and damp joints.
+  vec2 tile=uv*vec2(1.78,1.14);
+  tile.y+=mod(floor(tile.x),2.)*.5;
+  vec2 edge=.5-abs(fract(tile)-.5);
+  vec2 key=floor(tile);
+  float hue=fract(sin(dot(key,vec2(41.3,3.76)))*347.39);
+  float lip=min(edge.x,edge.y*1.54);
+  float grout=smoothstep(.003,.014+fwidth(lip)*.54,lip);
+  float corner=1.-smoothstep(.01,.034,lip);
+  c=mix(vec3(.322,.261,.202),vec3(.488,.411,.329),hue);
+  c*=(.93+g*.33+f*.149+macro*.29)*mix(.49,1.,grout);
+  vec2 bevel=sign(fract(tile)-.5)*step(edge.yx,edge.xy).yx*corner;
+  n=normalize(vec3(nor.xy*.089+.20*bevel,1.));
+  c*=.73+.27*smoothstep(.03,.75,abs(uv.x-6.59));
+  c*=.69+.31*smoothstep(.14,1.46,12.94-uv.x);
+  wet*=.76+.11*macro;
  }else{
   float x=uv.x, z=uv.y;
   float lane=rect(abs(x)-.111,.043);
@@ -59,13 +69,20 @@ void fragment(){
  vec2 sc=vec2(SCREEN_UV.x,1.-SCREEN_UV.y);
  float view=1.-clamp(dot(NORMAL,VIEW),0.,1.);
  float fres=pow(view,4.);
- vec2 warp=kind==1?n.xy*.245:(nor.xy*.019+vec2(g,macro)*.013)*(1.029-wet*.55);
+ vec2 warp=kind==1?n.xy*.245:(nor.xy*.012+vec2(g,macro)*.011)*(1.029-wet*.55);
  vec3 reflected=vec3(0.);
  if(use_mirror)reflected=texture(planar,clamp(sc+warp,vec2(.001),vec2(.999))).rgb;
  float factor=use_mirror?wet*(.106+.59*fres+refl):0.;
  if(kind==0){
   c*=.494+.506*smoothstep(.02,.338,6.54-abs(uv.x));
   c*=.865+g*.24+f*.116;
+ }
+ if(kind!=1){
+  vec2 feet=(uv-footprint)*vec2(.82,1.);
+  float contact=1.-smoothstep(.03,.47,length(feet));
+  if(kind==2)contact+=1.-smoothstep(.03,.39,distance(uv,vec2(12.25,-.45)));
+  c*=1.-.54*contact;
+  factor*=1.-.67*contact;
  }
  ALBEDO=c*mix(1.,.29,wet)*(1.-factor*.72);
  EMISSION=reflected*factor*(hour==2?1.82:1.19);

@@ -24,6 +24,7 @@ const SOLO_LESSONS=[
 var stage
 var home=preload("res://scripts/features/coast_home.gd").new()
 var hud=Hud.new()
+var closeup=preload("res://scripts/features/coast_closeup.gd").new()
 var town=preload("res://scripts/features/coast_town.gd").new()
 var mode="walk"
 var point=STOPS[0][1]
@@ -126,10 +127,13 @@ func observe(g,key,event,_details):
 
 func reset_lens(index=-1):
  stage.orbit=heading if index<0 else STOPS[index][3]
- # A centred solo walker otherwise obscures Zoe at the morning flower stand.
- if index==0 and stage.family.family.size()==1:stage.orbit=-.50
- stage.elevation=.085 if index!=2 else .032
- stage.zoom=5.9
+ # From the curb, frame the whole terrace with the player beside the entrance.
+ var terrace=index==0 and stage.family.family.size()==1
+ if terrace:
+  stage.orbit=-1.49
+  heading=1.02
+ stage.elevation=.121 if terrace else (.085 if index!=2 else .032)
+ stage.zoom=8.74 if terrace else 5.9
 
 func jump(g,i):
  if i<0 or i>=STOPS.size():return
@@ -151,9 +155,10 @@ func sync_light(g):
  stage.daylight(t,preview==2 or (preview<0 and g.sky.weather(g.s)=="小雨"))
 
 func show(g,state):
+ if mode=="detail":closeup.leave(stage)
  next_point=null
  mode=state
- stage.family.set_visible(mode!="photo")
+ stage.family.set_visible(mode!="photo" and (mode!="detail" or closeup.table<0))
  g.display(PAGE)
 
 func leave_home(g):
@@ -348,8 +353,10 @@ func tick(g,dt):
   if old==point:next_point=null
  elif mode in ["wait","cross"]:town.cross_tick(g,self,dt)
  sync_light(g)
- stage.update(dt,point,heading,old!=point)
+ var facing=1.10 if mode=="detail" and closeup.table<0 else heading
+ stage.update(dt,point,facing,old!=point)
  town.update(g,self,dt)
+ if mode=="detail":closeup.update(self,dt)
  frame_count+=1
  held_time+=g.get_process_delta_time()
  if held_time>=.8:
@@ -387,9 +394,12 @@ func press(g,id,p,down):
   if g.dragged or p.distance_to(g.pressed_at)>20.:return
   if g.pressed_on!="":
    if g.pressed_on==g.get_hit(p):g.activate(g.pressed_on)
-  elif mode=="photo":back(g)
+  elif mode in ["photo","detail"]:back(g)
   else:
    var px=p*Vector2(stage.viewport.size)/g.view
+   if mode=="walk" and closeup.pick(self,px):
+    show(g,"detail")
+    return
    var v=Plane(Vector3.UP,.15).intersects_ray(stage.cam.project_ray_origin(px),stage.cam.project_ray_normal(px))
    if v!=null:next_point=point+(Vector2(v.x,v.z)-point).limit_length(15.)
 
@@ -423,6 +433,11 @@ func capture_input(g,e):
   if (e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_M,KEY_P,KEY_Y]) or (e is InputEventJoypadButton and e.pressed and e.button_index in [JOY_BUTTON_START,JOY_BUTTON_Y]):
    back(g)
    return true
+ if mode=="detail":
+  if e is InputEventScreenTouch:press(g,e.index,e.position,e.pressed)
+  elif e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and e.device!=-1:press(g,99,e.position,e.pressed)
+  elif (e is InputEventKey or e is InputEventJoypadButton) and e.pressed:back(g)
+  return true
  if mode not in ["walk","photo"]:return false
  if e is InputEventScreenTouch:press(g,e.index,e.position,e.pressed)
  elif e is InputEventScreenDrag:drag(g,e.index,e.position)

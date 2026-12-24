@@ -10,6 +10,10 @@ varying vec3 ref;
 bool like(vec3 col,vec3 c){return distance(col*255.,c)<6.1;}
 void vertex(){
  w=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+ if(role==3 && VERTEX.y>.41 && COLOR.g>COLOR.r*1.13){
+  float sway=sin(TIME*1.26+dot(w.xz,vec2(.68,.32)))+.34*sin(TIME*3.+dot(w,vec3(2.1,1.74,2.36)));
+  VERTEX.xz+=vec2(.023,.015)*smoothstep(.48,4.6,VERTEX.y)*sway;
+ }
  p=VERTEX;
  ref=clamp(COLOR.rgb,vec3(.0),vec3(1.));
 }
@@ -67,7 +71,32 @@ void fragment(){
  }else if(role==3){
   c*=.87+.357*g+.175*b;
   rough=.536;
-  if(v.g>v.r*.88&&v.g>v.b*1.15){BACKLIGHT=c*.53; c*=vec3(.98,.93,.84);}
+  if(v.g>v.r*.88&&v.g>v.b*1.15){
+   float tip=smoothstep(1.46,4.4,p.y);
+   c*=mix(vec3(.31,.42,.27),vec3(.78,.91,.63),tip);
+   c*=(.78+.27*smoothstep(.15,1.8,length(p.xz)));
+   BACKLIGHT=c*.21;
+  }else{c*=.8;}
+ }else if(role==8){
+  // The table mesh contains two-sided leaves and daisies. Keep a consistent
+  // normal on both copies, including where a petal curls over.
+  if(dot(NORMAL,VIEW)<0.)NORMAL=-NORMAL;
+  bool oak=p.y>.69 && p.y<.742 && v.r>v.g*1.26;
+  if(oak){
+   float streak=texture(grain,p.xz*vec2(1.3,32.)).r-.5;
+   c*=vec3(.87,.75,.69)*(.86+.5*streak+.112*b);
+   rough=.49;
+  }else if(like(v,vec3(189,208,204))){
+   c*=.63;
+   met=.47;
+   rough=.29;
+  }else{
+   bool glaze=like(v,vec3(109,151,147))||like(v,vec3(252,248,235))||like(v,vec3(122,185,179));
+   rough=glaze?.34:.72;
+   c*=.84+.057*b;
+   glow+=c*vec3(.105,.062,.039);
+   if(glaze)glow+=vec3(.21,.19,.15)*pow(max(dot(NORMAL,normalize(vec3(-.65,.46,.63))),0.),29.);
+  }
  }else{
   c*=.861+g*.535+b*.23;
   if(role==6 && v.g>v.r*1.1 && v.b>v.r*1.06){
@@ -76,7 +105,28 @@ void fragment(){
   }
   if((role==5&&like(v,vec3(255,241,193)))||(role==4&&like(v,vec3(255,223,148))))glow=vec3(1.,.674,.33)*(.24+dark*7.1);
   if(like(v,vec3(57,255,152)))glow=vec3(.02,3.,1.17);
-  if(role==4 && p.z>1.13&&p.z<1.8&&p.y>.72&&p.y<2.59&&abs(p.x)>1.)glow+=ref*vec3(.285,.141,.048);
+  if(role==4){
+   float ax=abs(p.x);
+   bool interior=p.z>.315 && p.z<1.81 && p.y>.61 && p.y<2.58 && ax>.88 && ax<2.85;
+   if(interior){
+    float pools=1.-smoothstep(.06,.81,length(vec2(abs(ax-1.86)-.50,p.y-1.97)));
+    vec2 pane=vec2(w.z,w.y)*.45 + VIEW.xy;
+    float reflected=smoothstep(.37,.71,texture(grain,pane*.86).r);
+    glow+=ref*vec3(.48,.244,.113)*(.80+.4*pools+dark*.37)+vec3(.034,.052,.065)*reflected;
+    c*=.53;
+   }
+   if(p.z>2.04 && p.y>2.3 && p.y<2.967){
+    c*=v.r<v.g?vec3(.35,.43,.32):vec3(.91,.85,.74);
+    if(p.y<2.50)c*=.38;
+   }
+   if(p.z>1.84&&p.z<2.095){
+    float ash=texture(grain,vec2(p.x*3.,p.y*.41)).r-.5;
+    c*=.84+.21*ash;
+    c*=1.-.48*smoothstep(2.1,2.77,p.y)*(1.-smoothstep(2.77,3.03,p.y));
+   }
+   if(p.y>3.95&&p.z<2.30&&v.r>v.g*1.24)c*=vec3(1.18,.91,.83);
+   c*=.64+.36*smoothstep(.0,.37,p.y);
+  }
   if(role==4 && p.z>2.08&&p.y>3.1&&v.r>.87)glow=ref*.96*dark;
   if(role==5&&abs(v.r-v.b)<.073){met=.57;rough=.39;}
  }

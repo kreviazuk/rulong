@@ -1,8 +1,15 @@
 # 《枫叶湾》场景扩展约定 · 0.21
 
-开发新版本先读[新会话交接](HANDOFF.md)和[版本路线图](ROADMAP.md)。下文记录截至 0.21.1「人生的起点」已实现的接口。
+开发新版本先读[新会话交接](HANDOFF.md)和[版本路线图](ROADMAP.md)。下文记录截至 0.21.2「街角咖啡馆」已实现的接口。
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
+
+## 街角咖啡馆 · 0.21.2
+
+- 海岸人物用 `tools/coast_study/make_mini_actors.py` 和 `mini_detail.py` 生成。保留 `coast_motion.gd` 的 12 根骨骼名称、身高比例和手部锚点，街坊的手持物跟随前臂。眼睛用曲面局部坐标，材质编号和眨眼逻辑对照 `assets/coast/actors.gdshader`。小镇人物在 `town_art.gd` 处理，常规版不能依赖海岸目录。
+- 从项目根目录运行 `python3 tools/coast_study/make_garden.py` 重建花园，运行 `python3 tools/coast_study/make_mini_actors.py` 重建人物。仅在修改对应造型时需要。随后用 Godot 重新导入。路灯来自 `tools/cafe_study/lamp.glb`，茶桌模型见 `tools/cafe_film/tea.py`。移动物件时同时检查碰撞、灯光和远近模型。
+- 桌子节点由 `coast_stage.gd` 注册。`coast.gd` 的散步输入先判断按钮、摇杆、拖动和双指手势，再把点按换算为子视口像素。`coast_closeup.gd` 从场景射线选择角色和桌子，使用角色位置或茶桌局部坐标取景。近景状态 `detail` 隐藏界面、暂停行走和计时，离开时恢复视角。新增观察点应保留这些行为，结算交易仍走店内确认流程。
+- 高清与极致启用独立的 `terrace_lens.gdshader`，流畅档跳过。深度换算依赖相机裁剪面 0.075 米和 530 米。观察镜头只作用于主视口，镜像相机排除镜头效果。运行 `tools/terrace_test.gd` 检查昼夜、单人状态、两侧桌位、视角恢复和画质切换。
 
 ## 人生的起点 · 0.21.1
 

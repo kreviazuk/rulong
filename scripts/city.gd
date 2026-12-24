@@ -13,8 +13,9 @@ var inside=Node3D.new()
 var cam=Camera3D.new()
 var key_light=DirectionalLight3D.new()
 var env=Environment.new()
-var canopy=preload("res://scripts/features/canopy.gd").new()
-var facades=preload("res://scripts/features/facades.gd").new()
+var town_art=preload("res://scripts/features/town_art.gd").new()
+var canopy=preload("res://scripts/features/canopy.gd").new(town_art.grain)
+var facades=preload("res://scripts/features/facades.gd").new(town_art.grain)
 var sky=Life.Climate.new()
 var horizon=preload("res://scripts/features/horizon.gd").new()
 var source={}
@@ -73,6 +74,7 @@ func model(key,parent,point=Vector3.ZERO,scale_factor=1.0,ang=0.0):
  obj.scale=Vector3.ONE*scale_factor
  obj.rotation.y=ang
  if parent==world:
+  if key in ["bench","fountain","sailboat"] or key.begins_with("auto"):town_art.finish(obj,town_art.timber)
   canopy.attach(key,obj)
   facades.attach(key,obj)
   if NEAR_PROPS.has(key):track_foreground(obj,NEAR_PROPS[key])
@@ -104,17 +106,7 @@ func person(id,parent):
  var n=Node3D.new()
  parent.add_child(n)
  var footprint=MeshInstance3D.new()
- var disk=CylinderMesh.new()
- disk.top_radius=.38
- disk.bottom_radius=.38
- disk.height=.009
- disk.radial_segments=16
- var shadowmat=StandardMaterial3D.new()
- shadowmat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
- shadowmat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
- shadowmat.albedo_color=Color(.10,.13,.19,.24)
- disk.material=shadowmat
- footprint.mesh=disk
+ footprint.mesh=town_art.footprint
  footprint.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  footprint.scale.z=.72
  n.add_child(footprint)
@@ -134,6 +126,7 @@ func person(id,parent):
  if id==16:n.scale=Vector3.ONE*.79
  if id==0:n.scale=Vector3.ONE*1.08
  var actor={"rig":rig,"node":n,"parts":parts,"id":id,"phase":0.0,"amount":0.0,"aim":0.0}
+ if parent in [world,inside,self]:town_art.dress(actor)
  if id==16 and parent in [world,inside]:style_ruby(actor)
  if id==0 and venues.wardrobe!=null:venues.wardrobe.apply(self,actor)
  return actor
@@ -190,7 +183,7 @@ func setup_lighting():
  key_light.shadow_normal_bias=1.35
  key_light.shadow_bias=.18
  key_light.shadow_opacity=.79
- key_light.directional_shadow_max_distance=46
+ key_light.directional_shadow_max_distance=31
  key_light.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
  key_light.light_color=Color("fff1d4")
  key_light.light_energy=1.28
@@ -220,25 +213,25 @@ func lighting():
   horizon.apply(hour,sunset,season,cloud,wind,night,dusk,morning)
   facades.apply(season,weather,night,sky.festival(s))
   var progress=clampf((hour-8.)/10.,0.,1.)
-  var elevation=29.+30.*sin(progress*PI)
+  var elevation=37.+23.*sin(progress*PI)
   key_light.rotation_degrees=Vector3(-lerpf(elevation,48.,night),lerpf(-49.,63.,progress),0)
-  key_light.shadow_opacity=lerpf(.74,.25,cloud)*(1.-night*.55)
-  key_light.light_color=Color("fffaeb").lerp(Color("ffe3b5"),morning).lerp(Color("ff9349"),dusk).lerp(Color("99beff"),night)
-  key_light.light_energy=lerpf(.63-.35*cloud,.23,night)
-  env.ambient_light_color=Color("edf4ff").lerp(Color("bed1e1"),cloud).lerp(Color("f9bfbd"),dusk*.68).lerp(Color("7b94cd"),night)
-  env.ambient_light_energy=lerpf(.60,.46,night)
+  key_light.shadow_opacity=lerpf(.84,.32,cloud)*(1.-night*.55)
+  key_light.light_color=Color("fff1d8").lerp(Color("ffeacb"),morning).lerp(Color("ffb974"),dusk).lerp(Color("99beff"),night)
+  key_light.light_energy=lerpf(.472-.243*cloud,.205,night)
+  env.ambient_light_color=Color("d9e5ff").lerp(Color("c9d5e4"),cloud).lerp(Color("dbbbcf"),dusk*.60).lerp(Color("7b94cd"),night)
+  env.ambient_light_energy=lerpf(.452+.09*cloud,.395,night)
   env.background_color=Color("88cedf").lerp(Color("97b3ca"),cloud).lerp(Color("ffa277"),dusk).lerp(Color("203559"),night)
  else:
   key_light.rotation_degrees=Vector3(-47,-33,0)
-  key_light.shadow_opacity=.79
-  key_light.light_energy=.48
-  key_light.light_color=Color("fff4da")
-  env.ambient_light_color=Color("edf4ff")
-  env.ambient_light_energy=.66
-  env.background_color=Color("629893")
+  key_light.shadow_opacity=.72
+  key_light.light_energy=.31
+  key_light.light_color=Color("ffebce")
+  env.ambient_light_color=Color("ffece3")
+  env.ambient_light_energy=.475
+  env.background_color=Color("3b6361")
  fx_light.visible=room>=0 or night>.12
  fx_light.position=Vector3(0,4,1.6) if room>=0 else at(pos+Vector2(.5,1),3.3)
- fx_light.light_energy=.65 if room>=0 else night*1.6
+ fx_light.light_energy=.255 if room>=0 else night*1.15
  for lamp in streetlights:
   lamp.visible=night>.12 and room<0 and two(lamp.position).distance_squared_to(pos)<165
   lamp.light_energy=1.65*night
@@ -386,6 +379,8 @@ func start_room(id):
  world.visible=false
  inside.visible=true
  scene_room=model(venues.model_name(id),inside)
+ town_art.finish(scene_room,town_art.cafe if id==0 else town_art.room)
+ town_art.tabletop(inside,id)
  clerk=person(id+1,inside)
  clerk.node.position=Vector3(0,.065,-2.03)
  if id in [1,6] and sim.has_child():
@@ -433,8 +428,11 @@ func camera_move(dt,snap=false):
   # Ease in behind the player when the camera levels out. Keep the original
   # framing untouched at the default angle and keep the lens above the street.
   var high=smoothstep(.03,DEFAULT_PITCH,angle)
-  radius=distance*lerpf(.54,1.,high)
-  var eye=clampf(radius*.31,1.36,2.08)
+  # At the nearest pinch, frame Alex at eye level. Distant and overhead
+  # views keep the full reach of the original lens.
+  var close=1.-smoothstep(7.6,10.5,distance)
+  radius=distance*lerpf(.54-.15*close,1.,high)
+  var eye=clampf(radius*.31,1.36-.19*close,2.08)
   look=at(pos,lerpf(eye,2.12 if s.compact else 1.76,high))
  target=target.lerp(look,fade)
  cam.position=target+Vector3(sin(yaw)*cos(angle),sin(angle),cos(yaw)*cos(angle))*radius

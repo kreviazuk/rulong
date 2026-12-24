@@ -1,8 +1,16 @@
 # 《枫叶湾》新会话交接
 
-**海岸版 0.21.1 只保留人生模式。** 单身开局或直接续玩。旧家庭档和备份留在本机，没有选模式或换档入口。不要在后续版本重新加回。画面优先，走路时只显示左上角的时间菜单、半透明摇杆和至多一个附近动作。
+**海岸版 0.21.2「街角咖啡馆」只保留人生模式。** 单身开局或直接续玩。旧家庭档和备份留在本机，没有选模式或换档入口。不要在后续版本重新加回。画面优先，走路时只显示左上角的时间菜单、半透明摇杆和至多一个附近动作。
 
 [版本路线图](ROADMAP.md) · [玩法与实渲截图](README.md) · [扩展接口](EXTENSIONS.md) · [Gemini 协作](GEMINI.md)
+
+## 当前画面和试玩
+
+玩家选定咖啡馆的白天、雨夜、人物特写和桌面静物四张样片作为美术方向。保留微缩玩偶的比例、发束、脸颊、眼神和织物细节，街道以红瓦、绿篷、花木和暖灯为主。样片来自 Blender，见本机 `output/cafe_film/`。本版在 Godot 场景里实时渲染，桌面效果和操作见 [README](README.md)。后续对比请注明设备及渲染环境。
+
+- 单人站在咖啡馆附近，轻点 Alex 或任一张窗前小桌可看特写。再次点屏幕或返回键退出，位置、镜头和操作恢复。近景不推进人生进度。
+- 海岸角色沿用骨骼动作。小镇和店内采用独立的角色与材质处理。家庭体验屋保留旧资源。Ruby 只在原有家庭逻辑允许时出现。
+- 调整造型后先在白天和雨夜检查脸部、领口、眨眼和遮挡，再测三档画质。桌面截图不能代替手机流畅度检查。
 
 ## 下一步
 
@@ -10,7 +18,7 @@
 
 后续家庭内容随人生进展开放。保留横屏触控、观景、中文辅助与日常英语。每阶段完成后更新文档，提交代码，再按用户要求覆盖安装到指定手机并展示。推送需要另有授权。
 
-## 0.21.1 试玩要点
+## 人生模式和旧版升级
 
 - **启动**。沿用 0.21.0 的两个文件位置，自动找到已有的人生进度。若只有家庭档，原位保留，在空位开新人生。不可读取的文件不能当成空位，有有效人生备份时优先恢复。缺少可用人生档又无法安全新建时，暂停自动保存并提示重试。
 - **第一天**。Alex 带着 500 美元独自走上海岸。点时间，再点「初到小镇」可以去面试、上班、买食物、找住处。可以换职业、闲逛、租房或免费住旅舍。当天完成英语交易会勾选购物建议，隔天不再显示首日入口。
@@ -23,6 +31,7 @@
 | --- | --- |
 | 启动与存档 | `scripts/main.gd`、`scripts/life.gd`、`scripts/features/save_recovery.gd`、`life_path.gd`、`life_slots.gd`。保留旧主档文件名和 .bak，区分开局、伴侣、育儿、同行者 |
 | 画面与操作 | `quiet_ui.gd`、`interface.gd`、`play.gd`、`coast_ui.gd`、`coast.gd`。海岸和小镇共用时间菜单按钮、摇杆和情境操作样式 |
+| 人物与镜头 | `coast_motion.gd`、`coast_stage.gd`、`coast_garden.gd`、`coast_closeup.gd`、`town_art.gd`，资源生成和测试见 [扩展约定](EXTENSIONS.md) |
 | 第一天 | `first_day.gd`、`Life.quest()`、`career_progress.gd`、`venues.gd`。新场所和活动使用注册接口，成功交易才发出 `english_purchase` |
 | 街道与家庭 | `coast*.gd` 负责海岸、街坊、动作和家务，`town_life.gd` 负责小镇日程。亲子资格用 `sim.has_child()`，同行用 `sim.with_ruby()` |
 | 学习 | `learning*.gd`、`trade*.gd`、`conversation.gd`。个人题目保留原编号，英文对话只生成草稿，付款需在对应店内确认 |
@@ -30,18 +39,20 @@
 
 ## 运行、测试和安装
 
-在现有项目根目录工作，先看 `git status -sb`。使用 Godot 4.5.1，Mac 可双击 [试玩海岸大道.command](试玩海岸大道.command)。默认工程为常规版 0.16.1。海岸版包名 `com.ubes.maplebay.coast`，版本 0.21.1，versionCode 24，和常规版分开存档。
+在现有项目根目录工作，先看 `git status -sb`。使用 Godot 4.5.1，Mac 可双击 [试玩海岸大道.command](试玩海岸大道.command)。默认工程为常规版 0.16.1。海岸版包名 `com.ubes.maplebay.coast`，版本 0.21.2，versionCode 25，和常规版分开存档。
 
 ```sh
 export GODOT="${GODOT:-godot}"
 "$GODOT" --headless --audio-driver Dummy --import
-for suite in life_path_test first_day_test coast_solo_test town_solo_test trade_solo_test coast_test coast_home_test coast_town_test trade_test; do
+for suite in life_path_test first_day_test coast_solo_test town_solo_test trade_solo_test terrace_test coast_test coast_home_test coast_town_test trade_test; do
   "$GODOT" --headless --audio-driver Dummy --quit-after 500 -s "tools/$suite.gd" -- --smoke --coast || break
 done
+"$GODOT" --disable-render-loop --fixed-fps 30 --resolution 1560x720 --rendering-method gl_compatibility --audio-driver Dummy --quit-after 500 -s tools/terrace_test.gd -- --smoke --coast --visual
 "$GODOT" -- --coast
 ```
 
-- 0.21.1 的 60 组回归通过。1280×640、1560×720 桌面实渲各通过 88 项。自动渲染关闭时，测试应在每次新建海岸后至少渲染一帧再卸载，避免重建场景时产生 GL 纹理释放提示。
-- 首日测试包括直接开局、菜单、面试、上班、购物、过夜、重启、旧档保护和错误恢复。用 0.16.0、0.16.1、0.17.0、0.17.1、0.18.0、0.19.0、0.20.0、0.21.0 的游戏资源生成隔离样例，核对升级后的人生进度和原家庭档、备份。实渲截图区分桌面与手机。
+- 0.21.2 的 61 组回归通过。1280×640 和 1560×720 两种尺寸的桌面实渲均通过街景 37 项、首日 88 项检查。桌面运行 `terrace_test.gd` 和 `first_day_test.gd` 并加上 `--visual` 可在 `output/coast_0212/` 留下街景和首日截图。自动渲染关闭时，测试应在每次新建海岸后至少渲染一帧再卸载，避免重建场景时产生 GL 纹理释放提示。
+- 0.21.2 已验证 APK 签名与内容。从成品包提取游戏资源后，首日 76 项、街景 26 项、九个旧版本的升级样例和双档恢复检查通过。使用同一台 Mac 和同一视口重拍，白天、雨夜、Alex、茶桌四张 PNG 与源码运行结果逐字节一致。这项检查不覆盖安卓硬件性能。
+- 首日测试包括直接开局、菜单、面试、上班、购物、过夜、重启、旧档保护和错误恢复。用 0.16.0、0.16.1、0.17.0、0.17.1、0.18.0、0.19.0、0.20.0、0.21.0、0.21.1 的游戏资源生成隔离样例，核对升级后的人生进度和原家庭档、备份。实渲截图区分桌面与手机。
 - 构建用 `./build.sh --coast`，核验用 `./build.sh --verify-coast`。对齐构建脚本、海岸导出预设、原生版本、APK 校验、试玩和安装脚本。已授权的本机升级用 [安装海岸版.command](安装海岸版.command)，检查设备、备份现有存档、备用档和旧选择记录、覆盖安装、开游戏前核对存档和 APK。原 [安装枫叶湾.command](安装枫叶湾.command) 只用于常规版。
 - 可用 `./Gemini开发枫叶湾.command --check` 查看当次可用性，按独立文件分工和回归。不要将真实进度、设备标识、凭据或个人信息交给模型或提交到仓库。

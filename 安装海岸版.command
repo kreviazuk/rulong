@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/Library/Android/sdk/platform-tools:$PATH"
 umask 077
 package=com.ubes.maplebay.coast
-version=0.21.1
+version=0.21.2
 apk="MapleBay-$version-coast.apk"
 function coast_stop() { print -u2 -- "$1"; exit 1; }
 [[ -s .tools/install-device ]] || coast_stop '本机尚未设置 .tools/install-device，请在其中填写目标设备的 ADB 序列号。'
@@ -39,8 +39,8 @@ function coast_verify() {
 (cd dist && shasum -a 256 -c "$apk.sha256")
 current="$(coast_version)"
 case "$current" in
-  0.17.0|0.17.1|0.18.0|0.19.0|0.20.0|0.21.0|"$version") ;;
-  *) coast_stop '此脚本只升级已有的 0.17.0 至 0.21.1 海岸版。';;
+  0.17.0|0.17.1|0.18.0|0.19.0|0.20.0|0.21.0|0.21.1|"$version") ;;
+  *) coast_stop '此脚本只升级已有的 0.17.0 至 0.21.2 海岸版。';;
 esac
 coast_idle
 backup="$(mktemp -d "$PWD/.tools/before-coast-$version.XXXXXX")"

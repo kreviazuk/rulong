@@ -91,7 +91,7 @@ func setup(stage:Node3D,quality:int):
    car.cruise=7.7+.51*lane+.2*sin(i*2.6)
    car.speed=car.cruise
  # Keep the bicycle, curb and both ends of the pedestrian crossing clear.
- _add(stage,Vector2(5.16,-3.46),0.,false,.91)
+ _add(stage,Vector2(5.16,-10.5),0.,false,.91)
  _add(stage,Vector2(-5.12,-46.4),0.,true,0.)
  if quality>=1:
   _add(stage,Vector2(-5.12,6.8),0.,true,0.)

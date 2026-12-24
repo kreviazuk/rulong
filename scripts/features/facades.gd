@@ -4,6 +4,8 @@ extends RefCounted
 # The material reads the linear 8-bit vertex palette from art/houses.py and bay.py.
 const SURFACE="""
 shader_type spatial;
+render_mode diffuse_burley;
+uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
 uniform float lamps = 0.0;
 uniform float frost = 0.0;
 varying vec3 emission;
@@ -19,37 +21,61 @@ void vertex(){
  local=VERTEX;
  slope=NORMAL.y;
  emission=vec3(0.);
- if (lamps>0.0){
-  vec3 color=COLOR.rgb*255.0;
-  if (matches(color,vec3(5.,20.,38.)) || matches(color,vec3(211.,62.,14.))) {
-   emission=vec3(.97,.38,.09);
-  }else if (matches(color,vec3(15.,70.,101.)) || matches(color,vec3(255.,157.,38.))) {
-   emission=vec3(1.,.64,.205);
-  }else if (matches(color,vec3(46.,150.,153.)) || matches(color,vec3(255.,235.,94.))) {
-   emission=vec3(1.,.82,.385);
-  }else if (matches(color,vec3(92.,190.,180.)) || matches(color,vec3(255.,203.,74.))) {
-   emission=vec3(1.,.88,.59);
-  }else if (matches(color,vec3(255.,239.,125.)) || matches(color,vec3(255.,199.,48.))) {
-   emission=vec3(1.,.89,.47);
-  }
-  if (emission.r>0.0) {
-   COLOR.rgb*=1.-.85*lamps;
-   emission*=lamps;
-  } else if(VERTEX.z>2.0 && VERTEX.y>2.46 && NORMAL.z>.95 && color.r>250.0 && color.g>202.0) {
-   // Cream-coloured sign lettering stays legible after sunset.
-   emission=vec3(.40,.30,.16)*lamps;
-  }
+ vec3 color=COLOR.rgb*255.0;
+ vec3 c=pow(max(COLOR.rgb,vec3(.0005)),vec3(.49));
+ c=mix(c,vec3(dot(c,vec3(.3,.57,.13))),.245);
+ // Dark wood trim and aged pine signs. Preserve the exact glass swatches
+ // before converting the linear GLB palette to the display colour space.
+ if (matches(color,vec3(5.,20.,38.)) || matches(color,vec3(211.,62.,14.))) {
+  emission=vec3(.81,.405,.19);
+ }else if (matches(color,vec3(15.,70.,101.)) || matches(color,vec3(255.,157.,38.))) {
+  emission=vec3(.98,.645,.332);
+ }else if (matches(color,vec3(46.,150.,153.)) || matches(color,vec3(255.,235.,94.))) {
+  emission=vec3(1.,.84,.54);
+ }else if (matches(color,vec3(92.,190.,180.)) || matches(color,vec3(255.,203.,74.))) {
+  emission=vec3(1.,.90,.68);
+ }else if (matches(color,vec3(255.,239.,125.)) || matches(color,vec3(255.,199.,48.))) {
+  emission=vec3(1.,.91,.61);
  }
+ if (emission.r>0.0) {
+  float window=.125+.81*lamps;
+  if(VERTEX.z>1.87 && abs(VERTEX.x)>.78 && VERTEX.y<2.43 && c.b>c.r) window+=.115*(1.-lamps);
+  c*=1.-window;
+  emission*=window;
+ } else if(VERTEX.z>2.0 && VERTEX.y>2.46 && NORMAL.z>.95 && color.r>250.0 && color.g>202.0) {
+  emission=vec3(.70,.56,.39)*(.10+.9*lamps);
+ }
+ COLOR.rgb=c;
 }
 void fragment() {
+ vec2 q=vec2(local.x+.57*local.z,local.y-.65*local.z);
+ float grain_w=texture(grain,q*vec2(.43,4.4)).r-.5;
+ float fleck=texture(grain,q*1.7).r-.5;
+ float wear=.08*grain_w+.06*fleck;
  vec3 tone=COLOR.rgb;
+ float shade=.63+.37*smoothstep(.0,.46,local.y);
+ if (local.z>1.78 && local.z<2.13) {
+  float awning=1.-smoothstep(.02,.67,abs(local.y-2.65));
+  shade*=1.-.26*awning;
+ }
+ if(slope>.38 && slope<.99 && local.y>3.59) {
+  // Narrow curved terracotta courses wrap around both roof pitches.
+  vec2 tiles=vec2((local.x+local.z)*3.8,local.y*6.9);
+  float bend=.5+.5*cos(tiles.x*6.28318);
+  float row=fract(tiles.y+.16*bend);
+  float seam=smoothstep(.0,.19,row)*(1.-smoothstep(.84,1.,row));
+  float visible=1.-smoothstep(.23,.70,fwidth(tiles.x));
+  shade*=1.+visible*(.14*bend+.265*seam-.246);
+  wear+=.14*fleck;
+ }
  if(frost>0.0 && slope>.36 && local.y>3.55) {
   float bank=smoothstep(.36,.67,slope);
-  vec3 snow=mix(vec3(.39,.52,.70),vec3(.61,.73,.87),bank);
+  vec3 snow=mix(vec3(.53,.62,.77),vec3(.74,.82,.91),bank);
   tone=mix(tone,snow,frost*(.55+.45*bank));
  }
- ALBEDO=tone;
- ROUGHNESS=.89;
+ ALBEDO=tone*(shade+wear);
+ ROUGHNESS=.81;
+ SPECULAR=.18;
  EMISSION=emission;
 }
 """
@@ -104,8 +130,9 @@ func _shader(code):
  material.shader.code=code
  return material
 
-func _init():
+func _init(grain=null):
  _surface=_shader(SURFACE)
+ _surface.set_shader_parameter("grain",grain)
  _halo=_shader(HALO)
  _fair=_shader(FAIR)
  _glow=QuadMesh.new()
@@ -131,11 +158,14 @@ func attach(key,obj):
   _halos.append(_mesh(obj,_glow,Vector3(0,3.13,0)))
   _poles.append(_mesh(obj,null,Vector3(-.49,2.28,.04)))
  else:
+  if key=="cafe":
+   for side in [-1.,1.]:
+    _halos.append(_mesh(obj,_glow,Vector3(side*2.99,1.91,2.41)))
   var offset=EAVES[key]
   _garlands.append(_mesh(obj,_string,Vector3(0,offset.x,offset.y)))
 
 func apply(season:int,_weather:String,night:float,festival:bool):
- var brightness=smoothstep(.04,.8,night)
+ var brightness=smoothstep(.012,.68,night)
  for mat in [_surface,_halo,_fair]:mat.set_shader_parameter("lamps",brightness)
  _surface.set_shader_parameter("frost",1. if season==3 else 0.)
  for glow in _halos:glow.visible=brightness>.01

@@ -4,8 +4,16 @@ extends Node3D
 const HERE="res://assets/coast/"
 const Traffic=preload("res://scripts/features/coast_traffic.gd")
 const Motion=preload("res://scripts/features/coast_motion.gd")
-const WIDTH=[896,1280,1920]
+const WIDTH=[896,1600,1920]
+const DEFAULT_FOV=44.6
+var tables=[]
+var last_feet=Vector2.INF
 var traffic=Traffic.new()
+var mia
+var garden=preload("res://scripts/features/coast_garden.gd").new()
+var welcome={"pos":Vector2(12.25,-.45),"yaw":1.76,"walking":false,"gesture":"wave"}
+var lens_filter:ShaderMaterial
+const HOUSES=["inn","bakery","home","library","florist","diner","market","museum"]
 var signals=preload("res://scripts/features/coast_signals.gd").new()
 var family=Motion.new()
 var viewport:SubViewport
@@ -60,7 +68,7 @@ func texture(key):
 
 func mesh_for(key):
  if not library.has(key):
-  var path=("res://assets/models/" if key in ["wheel","bicycle","sailboat"] else HERE+"mesh/")+key+".glb"
+  var path=("res://assets/models/" if key in HOUSES or key in ["wheel","bicycle","sailboat"] else HERE+"mesh/")+key+".glb"
   var art=load(path).instantiate()
   var piece=art if art is MeshInstance3D else art.find_children("*","MeshInstance3D",true,false)[0]
   library[key]=piece.mesh
@@ -72,8 +80,9 @@ func model(key,pos,ry=0.,sz=1.,role=0,variant=0.):
  if REDUCED.has(key):
   item.mesh=mesh_for("far_"+key)
   var near=REDUCED[key]*[.6,.84,1.9][quality]
+  if absf(pos.z)<9. and pos.x>10. and key in ["tree_a","planter","verge"]:near=22.5
   if quality<2 and (key.begins_with("tower") or key=="coastal_bush"):near=0.
-  if quality==0 and key in ["palm_a","palm_b","tree_a","planter","verge","suv","coupe"]:near=0.
+  if quality==0 and absf(pos.z)>6. and key in ["palm_a","palm_b","tree_a","planter","verge","suv","coupe"]:near=0.
   if near>0. and (role==1 or pos.z> -85.-near):
    distant.append([item,mesh_for(key),item.mesh,near])
  else:item.mesh=mesh_for(key)
@@ -91,9 +100,13 @@ func model(key,pos,ry=0.,sz=1.,role=0,variant=0.):
  if quality==1 and key not in ["palm_a","palm_b","tower_a","tower_b","tower_c","shop","hotel","suv","coupe","sailboat","jetty","shore","mast","signal"]:
   item.layers=4
  if quality<2 and key in ["tree_a","verge","planter","coastal_bush","bistro","signal","menu","wheel","jetty","gulls"]:item.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ if key=="tree_a" and absf(pos.z)<9. and pos.x<17.:
+  item.layers=1
+  item.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
  if key in ["flowers","accents","tea","hydrant","steelwork"]:
   item.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-  if key!="steelwork":item.visibility_range_end=[8.,15.,32.][quality]
+  if key!="steelwork":item.visibility_range_end=[17.,21.,32.][quality]
+  if key=="tea":item.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON
  if key=="sailboat":floated.append([item,pos.y])
  if key in ["palm_a","palm_b","tree_a","mast","signal","hydrant","menu","bench","bicycle","bistro","tea"]:
   var radius=.37
@@ -120,7 +133,7 @@ func compose(g,level):
  cam=Camera3D.new()
  cam.near=.075
  cam.far=530.
- cam.fov=54.
+ cam.fov=DEFAULT_FOV
  add_child(cam)
  cam.current=true
  if quality>0:
@@ -146,6 +159,26 @@ func compose(g,level):
  traffic.setup(self,quality)
  signals.setup(self)
  set_companion(g.sim.with_ruby())
+ mia=family._spawn(self,load("res://assets/coast/actors/mini_mia.glb"),"mia",mat(7,4.))
+ mia.delay=.9
+ if quality>0:install_lens()
+
+func install_lens():
+ # Post-process only the main lens, never the water reflection or UI.
+ var sheet=MeshInstance3D.new()
+ var quad=QuadMesh.new()
+ quad.size=Vector2(2,2)
+ sheet.mesh=quad
+ sheet.layers=4
+ sheet.extra_cull_margin=64.
+ sheet.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ lens_filter=ShaderMaterial.new()
+ lens_filter.shader=shader("terrace_lens")
+ lens_filter.render_priority=126
+ lens_filter.set_shader_parameter("high",quality==2)
+ sheet.material_override=lens_filter
+ cam.add_child(sheet)
+ sheet.position.z=-.3
 
 func set_companion(with_ruby):
  if family.family.is_empty():
@@ -250,7 +283,7 @@ func setup_sky():
  env.fog_sky_affect=.02
  env.fog_sun_scatter=.034
  env.adjustment_enabled=true
- env.adjustment_contrast=1.078 if advanced else .997
+ env.adjustment_contrast=1.078 if advanced else 1.04
  env.adjustment_saturation=1.234 if advanced else 1.01
  if advanced:
   env.glow_enabled=true
@@ -292,7 +325,8 @@ func setup_sky():
  # Avoid shadow-map stripes on curved skin in the close cascade.
  sun.shadow_bias=.07
  sun.shadow_normal_bias=1.35
- sun.shadow_blur=1.6
+ sun.shadow_blur=2.35
+ sun.shadow_opacity=.94
  add_child(sun)
 
 func daylight(t,wet):
@@ -302,21 +336,23 @@ func daylight(t,wet):
  lamp_clock=0.
  if shower:shower.visible=rain
  if probe:probe.origin_offset=Vector3(0.,0.,.102+.01*t)
- var az=[-1.788,-.41,-1.07][t]
- var height=[.839,.086,.46][t]
+ var az=[-2.22,-.87,-1.07][t]
+ var height=[.94,.31,.55][t]
  sky_mat.set_shader_parameter("clouds",load(HERE+"sky"+str(t)+".res"))
  sky_mat.set_shader_parameter("azimuth",az)
  sky_mat.set_shader_parameter("hour",t)
  sun.look_at(-Vector3(sin(az)*cos(height),sin(height),-cos(az)*cos(height)),Vector3.UP)
- sun.light_color=Color(["ffeed2","ffb871","93bfff"][t])
- sun.light_energy=[3.264,2.42,.492][t] if advanced else [2.023,1.84,.328][t]
- env.ambient_light_color=Color(["aecaf1","b2b2e5","818ecd"][t])
- env.ambient_light_energy=[.503,.437,.194][t] if advanced else [.339,.392,.223][t]
+ sun.light_color=Color(["ffebcf","ffae72","9eb8ff"][t])
+ sun.light_energy=[3.264,2.42,.492][t] if advanced else [1.61,1.21,.29][t]
+ env.ambient_light_color=Color(["ccdaee","d8b5a6","a7a3c8"][t])
+ env.ambient_light_energy=[.503,.437,.194][t] if advanced else [.318,.326,.206][t]
  env.ambient_light_sky_contribution=.0
- env.tonemap_exposure=[.932,.818,1.045][t] if advanced else [.747,.93,1.138][t]
- env.fog_light_color=Color(["a7c9e5","e7868c","4866a2"][t])
+ env.tonemap_exposure=[.932,.818,1.045][t] if advanced else [.753,.885,1.014][t]
+ env.fog_light_color=Color(["c5dacd","ef9a8d","54528f"][t])
  env.fog_light_energy=[1.04,.735,.43][t]
- env.fog_density=[.00193,.00253,.00376][t]
+ env.fog_density=[.0024,.0036,.0042][t]
+ garden.daylight(t,wet)
+ if lens_filter:lens_filter.set_shader_parameter("hour",t)
  env.glow_intensity=[.11,.143,.29][t]
  for m in mats.values():
   m.set_shader_parameter("hour",t)
@@ -339,71 +375,59 @@ func avenue():
    for h in [.83,1.085]:
     slab(Vector3(-9.453,h,-45),Vector3(.058,.06,425.),pigment("7c8a8e"))
    add_rails()
- for z in [11.6,-6.55,-11.25,-25.89,-32.9,-44.,-55.,-67.,-77.,-91.,-103.,-121.,-137.,-149.]:
-  for s in [-1.,1.]:
-   if s>0 and z==-11.25:continue
-   var at=Vector3(7.4*s,.143,z+s*rng.randf_range(-1.4,1.4))
-   if z==-6.55 and s>0:at.z=-4.28
-   var p=rng.randf_range(.87,1.26)
-   model("palm_a" if p>.965 else "palm_b",at,rng.randf_range(0,6.28),p,3)
-   if z>-80.:
-    slab(at+Vector3.UP*.026,Vector3(1.33,.057,1.35),pigment("5a4936"))
-    if z<0. and (quality!=0 or s>0):model("coastal_bush",at,.98*p,.684,3)
- for k in range(-1,7):
-  var side=-1. if k%2==1 else 1.
-  var z=-21.1*k-5.52
-  model("mast",Vector3(6.78*side,.151,z),0. if side>0 else PI,1.,5)
-  bulb(Vector3(3.74*side,7.86,z),"ffc78d",13.1,17.)
- for z in [-30.8,-85.]:
-  model("signal",Vector3(6.81,.15,z),0.,1.,5)
+ # Broadleaf shade on the promenade, with a clear lane by the crossing.
+ for z in [16.,-10.,-17.,-24.,-35.,-45.,-53.,-66.,-76.,-88.,-105.,-121.]:
+  for side in [-1.,1.]:
+   var at=Vector3(7.28*side,.15,z+(.55 if side<0 else 0.))
+   model("tree_a",at,rng.randf_range(0,TAU),rng.randf_range(1.15,1.49),3)
+   if side>0:model("coastal_bush",at,.34,.57,3)
+ for z in [-30.8,-85.]:model("signal",Vector3(6.81,.15,z),0.,1.,5)
  for j in [2.,-15.8,-32.16,-54.4]:
   model("bench",Vector3(-8.6,.151,j),PI*.5)
-  model("hydrant",Vector3(6.965,.151,j-6.))
- for i in range(44):
-  var z=rng.randf_range(-271.,-193.)
-  var x=-306.+i*13.14
-  if x< -68. and x> -159.:continue
-  var s=rng.randf_range(.485,1.156)
-  if x> -42. and x<19.:s*=.473
-  if quality<2 and absf(x)>65. and i%2:continue
-  model("tower_"+["a","b","c"][i%3],Vector3(x,-.54,z),rng.randf_range(-.13,.13),s,2)
- slab(Vector3(-244.,-.498,-239.),Vector3(185.,1.46,148.),pigment("8b826c"))
- slab(Vector3(136.,-.498,-239.),Vector3(402.,1.46,148.),pigment("8b826c"))
- for k in range(12):
-  var z=21.-k*16.92
-  model("tower_"+["c","a","b"][k%3],Vector3(33.+rng.randf_range(-3.,7.),-.14,z),-PI/2,rng.randf_range(.53,1.05),2)
- for z in [-17.,-64.,-97.,23.6]:
-  model("hotel",Vector3(20.46,.15,z),-PI/2,1.,2)
-  for d in [-1.861,1.861]:
-   bulb(Vector3(12.47,2.936,z+d),"ffb469",6.3,4.47)
-  for y in [4.15,8.35,12.49]:
-   bulb(Vector3(12.43,y,z),"ff1970",4.7,3.8)
-  for d in [-6.,6.]:
-   bulb(Vector3(13.,4.,z+d),"16efff",4.,3.1)
+  if j<0:model("hydrant",Vector3(6.965,.151,j-6.))
+ # Small painted houses replace the skyline. Gaps frame gardens and the bay.
+ var homes=["florist","home","inn","bakery","library","diner","market","museum"]
+ for k in range(-2,12):
+  var z=-k*9.85
+  if k==0:continue
+  var x=16.3+rng.randf_range(-.46,.26)
+  var size=rng.randf_range(1.05,1.29)
+  model(homes[posmod(k+1,homes.size())],Vector3(x,.15,z),-PI/2,size,2)
+  model("tree_a",Vector3(13.05,.15,z-4.6),k*.38,1.35,3)
+  model("verge",Vector3(12.81,.15,z-4.56),-PI/2,1.,3)
+  if k>0:
+   bulb(Vector3(12.63,2.4,z),"ffb46c",5.47,4.7)
+   model("planter",Vector3(12.82,.71,z+1.72),-PI/2,1.,3)
+ for k in range(-3,13):
+  var z=-k*10.8
+  model(homes[posmod(k+4,homes.size())],Vector3(29.,-.06,z),-PI/2,rng.randf_range(1.13,1.62),2)
+  model("tree_a",Vector3(21.,.14,z+1.82),k,1.96,3)
+ for i in 10:
+  model("tree_a",Vector3(12.-i*3,.08,-120.+rng.randf_range(-4.,3.)),i,2.25,3)
 
 func shops():
- for z in [0.,-34.,-44.,-78.,12.]:
-  var ctr=Vector3(15.04,.15,z)
-  var turn=-PI/2
-  model("shop",ctr,turn,1.135,4)
-  if z==0:
-   model("accents",ctr,turn,1.135,3)
-   model("bicycle",Vector3(7.496,.151,2.314),-.885)
-   if quality==2:model("flowers",Vector3(7.496,1.248,2.314)+Vector3(0,0,.58).rotated(Vector3.UP,-.885),.056,.562,3)
-   for d in [-.46,.55]:
-    model("wheel",Vector3(7.496,.417,2.314)+Vector3(0,0,d).rotated(Vector3.UP,-.885),-.885)
-   model("menu",Vector3(11.18,.157,-.216),turn+.55)
-  for s in [-1.,1.]:
-   model("planter",Vector3(12.47,.85,z+2.13*s),turn,1.1,3)
-   model("tea" if z==0 and quality==2 else "bistro",Vector3(11.33,.15,z+s*2.31),turn+s*.28,1.)
-   bulb(Vector3(12.182,2.24,z+3.42*s),"ffb869",5.,4.5)
-   bulb(Vector3(13.34,1.99,z+2.12*s),"ffbc76",3.2,4.)
-  model("tree_a",Vector3(11.98,.15,z+4.24),.07,1.33,3)
-  model("verge",Vector3(11.98,.16,z+4.24),turn,1.,3)
- for z in [-28.,-50.,-54.,-107.,-116.,-122.,-143.,-158.]:
-  model("palm_b",Vector3(10.57,.15,z),.67,1.285,3)
- for z in [-4.,-83.,-54.,12.]:
-  model("palm_a",Vector3(11.97,.15,z),.15,1.35,3)
+ var ctr=Vector3(15.04,.15,0)
+ var turn=-PI/2
+ model("shop",ctr,turn,1.135,4)
+ model("accents",ctr,turn,1.135,3)
+ var cycle=Vector3(8.87,.151,3.69)
+ model("bicycle",cycle,-.28)
+ for d in [-.46,.55]:
+  model("wheel",cycle+Vector3(0,.266,d).rotated(Vector3.UP,-.28),-.28)
+ if quality>0:model("flowers",cycle+Vector3(0,1.097,.58).rotated(Vector3.UP,-.28),.056,.46,3)
+ model("menu",Vector3(11.11,.157,-1.02),turn+.23)
+ for s in [-1.,1.]:
+  model("planter",Vector3(12.47,.85,2.13*s),turn,1.1,3)
+  tables.append(model("tea",Vector3(11.33,.15,s*2.55),turn+s*.20,1.04,8))
+  bulb(Vector3(12.182,2.24,3.42*s),"ffb869",5.,4.15)
+  bulb(Vector3(13.34,1.99,2.12*s),"ffbe74",3.2,4.)
+  model("tree_a",Vector3(11.97,.15,s*4.84),.71*s,1.41,3)
+  model("tree_a",Vector3(15.86,.15,s*5.22),.25*s,1.68,3)
+  model("tree_a",Vector3(11.78,.15,s*7.05),.11*s,1.4,3)
+  model("tree_a",Vector3(10.79,.15,s*8.96),2.03*s,1.53,3)
+  model("coastal_bush",Vector3(11.7,.15,s*6.26),1.4*s,1.2,3)
+  model("tree_a",Vector3(19.83,.15,s*3.74),s,1.71,3)
+ garden.setup(self)
  for j in range(8):
   model("sailboat",Vector3(rng.randf_range(-110.,-37.),-.82,rng.randf_range(-143.,34.)),rng.randf_range(0.,PI),rng.randf_range(.9,2.3))
 
@@ -430,10 +454,6 @@ func seafront():
   slab(Vector3(11.33,.664,z),Vector3(1.136,.071,2.728),pigment("f4d6ae"))
   for s in [-1.,1.]:
    model("coastal_bush",Vector3(11.34,.681,z+.55*s),s*.84,.735,3)
- for s in [-1.,1.]:
-  var entrance=Vector3(11.674,2.22,-17.+2.84*s)
-  bulb(entrance,"ff3072",5.93,5.193)
-  bulb(entrance+Vector3(1.01,3.29,2.21*s),"32e7ff",5.489,6.871)
  bulb(Vector3(8.378,2.263,2.864),"ffc17e",4.8,3.048)
  for z in [-.015,-34.,-44.]:
   bulb(Vector3(11.13,2.793,z),"ffd99c",6.052,4.387)
@@ -445,6 +465,7 @@ func drizzle():
  streak.size=Vector3(.0028,.132,.0028)
  var material=ShaderMaterial.new()
  material.shader=shader("drizzle")
+ material.render_priority=127
  streak.material=material
  var multi=MultiMesh.new()
  multi.transform_format=MultiMesh.TRANSFORM_3D
@@ -504,7 +525,8 @@ func _camera(point,heading,blend):
  lens=lerpf(lens,zoom,blend)
  var center=point+family.companion_offset(heading)*(.42/Motion.SPAN)
  var high=smoothstep(.06,.82,pitch)
- var eye=Vector3(center.x,1.46+high*.31+(.15 if absf(center.x)>6.49 else 0.),center.y)
+ var front=(1.-smoothstep(2.3,6.5,absf(center.y)))*smoothstep(6.3,8.2,center.x)*smoothstep(.56,.98,-sin(angle))*smoothstep(3.7,6.45,lens)
+ var eye=Vector3(center.x,1.39+high*.31+(.15 if absf(center.x)>6.49 else 0.)+1.12*front,center.y-.94*front)
  focus=focus.lerp(eye,blend)
  var ray=Vector3(sin(angle)*cos(pitch),sin(pitch),cos(angle)*cos(pitch))
  var back=lens
@@ -519,6 +541,7 @@ func _camera(point,heading,blend):
  if back<2.25:cam.position.y=maxf(cam.position.y,focus.y+.52)
  if absf(cam.position.x)<6.55 and cam.position.y<2.12:cam.position.y=2.12
  cam.look_at(focus)
+ if lens_filter:lens_filter.set_shader_parameter("focus_m",maxf(.52,cam.position.distance_to(focus)+front*.66))
  var end=Vector2(cam.position.x,cam.position.z)
  for pair in trees:
   var sight=Geometry2D.get_closest_point_to_segment(pair[1],center,end)
@@ -552,6 +575,14 @@ func update(dt,point,heading,moving,snap=false):
    var desired=info[1] if instance.position.distance_squared_to(cam.position)<cutoff*cutoff else info[2]
    if instance.mesh!=desired:instance.mesh=desired
  family.tick(dt,point,heading,moving,cam.position)
+ var feet=point if family.show_pair else Vector2(10000.,10000.)
+ if feet!=last_feet:
+  last_feet=feet
+  mat(10).set_shader_parameter("footprint",feet)
+  mat(12).set_shader_parameter("footprint",feet)
+ mia.body.visible=point.distance_squared_to(welcome.pos)<580.
+ welcome.gesture="wave" if fmod(seconds,8.5)<2.5 and point.distance_squared_to(welcome.pos)<36. else "look"
+ family.resident(mia,welcome,dt,false,0.)
  for pair in floated:pair[0].position.y=pair[1]+sin(seconds*1.27+pair[0].position.x)*.092
  lamp_clock-=dt
  if hours>0 and lamp_clock<=0.:

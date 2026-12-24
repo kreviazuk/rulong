@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Run "seed" against a previous exported resource pack, then "read" with
-# 0.21.1. A per-run scratch name is mandatory, even with --smoke.
+# the current release. A per-run scratch name is mandatory, even with --smoke.
 func snapshot(s):
  var ext=s.extensions
  return JSON.parse_string(JSON.stringify({

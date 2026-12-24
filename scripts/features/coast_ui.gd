@@ -19,7 +19,7 @@ func pill(g,x,y,w,text,id,icon="",gold=false):
 
 func draw(g,f):
  g.ui.draw_texture_rect(f.stage.viewport.get_texture(),Rect2(Vector2.ZERO,g.view),false)
- if f.mode=="photo":return
+ if f.mode in ["photo","detail"]:return
  if District.overlay(g,f):return
  if f.mode=="menu":
   menu(g,f)

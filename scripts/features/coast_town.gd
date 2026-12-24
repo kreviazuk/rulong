@@ -45,7 +45,9 @@ func attach(g,f):
  f.stage.cam.add_child(bounce)
  for i in paths.size():
   var key=Data.PEOPLE[i].id
-  var actor=f.stage.family._spawn(f.stage,load("res://assets/coast/actors/"+key+".glb"),key,f.stage.mat(7))
+  var surface=f.stage.mat(7,float(i+1))
+  surface.set_shader_parameter("hour",f.stage.hours)
+  var actor=f.stage.family._spawn(f.stage,load("res://assets/coast/actors/mini_"+key+".glb"),key,surface)
   actor.lane=float(i)
   actors.append(actor)
  update(g,f,0.)
@@ -106,6 +108,7 @@ func _portrait(stage,pos,yaw):
  cam.fov=36.
  cam.position=focus+Vector3(-sin(yaw)*2.56,.28,-cos(yaw)*2.56)
  cam.look_at(focus)
+ if stage.lens_filter:stage.lens_filter.set_shader_parameter("focus_m",cam.position.distance_to(focus))
  # The family camera has its own line of sight. Recheck the portrait's,
  # including trunks near the lens that would cover the resident's face.
  var eye=Vector2(cam.position.x,cam.position.z)
@@ -216,7 +219,7 @@ func back(g,f):
  var album=f.mode=="heard" and review
  review=false
  f.stage.traffic.assisted=false
- f.stage.cam.fov=54.
+ f.stage.cam.fov=f.stage.DEFAULT_FOV
  f.show(g,"people" if album else "walk")
  f.stage.update(0.,f.point,f.heading,false,true)
  update(g,f,0.)

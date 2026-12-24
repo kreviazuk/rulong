@@ -1,7 +1,7 @@
 extends "res://tools/coast_test.gd"
 
 # Reuse the family tour's touch and skeleton probes. No on-disk save is opened.
-const OUT="res://output/coast_0211/game/"
+const OUT="res://output/coast_0212/game/"
 const Data=preload("res://scripts/features/coast_stories.gd")
 const Events=preload("res://scripts/features/coast_events.gd")
 const Book=preload("res://scripts/features/learning_book.gd")
@@ -120,13 +120,14 @@ func walk():
  check(hand.x-f.point.x<.35,"idle right arm lowered")
  var peak=0.
  var start=f.point
+ var initial_heading=f.heading
  g.held={"up":1,"q":1}
  for i in 21:
   g._process(.05)
   var local=alex.body.to_local(contact(alex,rig.R_ARM,rig.RIGHT_PALM))
   peak=maxf(peak,absf(local.z))
  g.held.clear()
- check(peak>.18 and f.point.distance_to(start)>1. and absf(f.heading)>.4,"right arm swings during turn")
+ check(peak>.18 and f.point.distance_to(start)>1. and absf(angle_difference(initial_heading,f.heading))>.4,"right arm swings during turn")
  check(stage.traffic.offset==Vector2.ZERO and stage.cam.position.is_finite(),"turning footprint")
  await quick("eye")
  check(not alex.body.visible,"photo hides solo actor")
