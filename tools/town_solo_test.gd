@@ -17,7 +17,6 @@ func check(ok,label):
 func buttons():
  g._process(.033)
  await process_frame
- await process_frame
  RenderingServer.force_draw(false)
  return g.hitboxes.map(func(b):return b[1])
 func point(p):
@@ -38,12 +37,26 @@ func neutral(value):
  var words=str(value)
  return "Ruby" not in words and "露比" not in words and "亲子" not in words and "家长" not in words
 
+func indoor_controls(i,ids):
+ var expected=["phone","leave"]
+ if i==0:
+  expected.append_array(["cafe_more","cafe_menu","cafe_job","cafe_use"])
+ elif i==2:
+  expected.append_array(["market_more","market_map","market_ask","market_job","market_cart","market_push","market_use"])
+ else:
+  expected.append_array(["site_more","visit_map","visit_chat",g.site_first()])
+  if i in [3,9,14]:expected.append("visit_job")
+ for id in expected:check(id in ids,"indoor control "+id)
+ for box in g.hitboxes:
+  if box[1] in expected:
+   check(g.get_hit(box[0].get_center())==box[1] and Rect2(Vector2.ZERO,g.view).encloses(box[0]),"touch "+box[1])
+
 func menus(compact):
  g.s.compact=compact
  g.enter(0)
  g.activate("close")
  var hud=await buttons()
- check(hud.size()<=2 and "phone" in hud and "use" in hud,"indoor controls")
+ indoor_controls(0,hud)
  if compact:snap("indoor")
  tap("phone")
  var phone=await buttons()
@@ -113,9 +126,9 @@ func menus(compact):
   check(g.kid==null and 16 not in g.venues.people.locals(g),"adults only")
   check(options.any(func(o):return o[1]=="talk"),"regular conversation")
   var controls=await buttons()
-  check(controls.size()==3 and "site_more" in controls and "leave" in controls and g.site_first() in controls,"counter")
+  indoor_controls(i,controls)
   if compact and i==0:snap("cafe")
-  tap("site_more")
+  tap({0:"cafe_more",2:"market_more"}.get(i,"site_more"))
   var expanded=await buttons()
   if compact and i==0:snap("cafe_more")
   check("mission" in expanded and "close" in expanded and "site_more" in expanded,"extra activities")

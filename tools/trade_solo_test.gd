@@ -86,7 +86,8 @@ func solo_tour():
  if not (await tap(C+"exit_trade")):return false
  if not check(g.venues.coast.active and g.page=="screen/coast","exit to same coast"):return false
  g.enter(0)
- if not (await tap("site_more")) or not (await tap("close")):return false
+ if not (await tap("cafe_more")) or not (await tap("site_more")):return false
+ if not check(g.cafe_free(),"return to the café after closing More"):return false
  if not (await tap("phone")) or not (await tap("learning")):return false
  if not (await tap(C+"chat")) or not (await tap(C+"switch")):return false
  await snap("residents")

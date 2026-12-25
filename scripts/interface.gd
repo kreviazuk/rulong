@@ -290,8 +290,12 @@ func draw_phone():
  button(524,391,238,56,"小镇任务  "+str(sim.tasks.completed())+" / "+str(sim.tasks.total_jobs()),"logbook",GOLD,"book",17)
 func draw_bag():
  panel(622,403,"随身物品   ·   $"+str(s.cash),"cash")
- button(359,13,185,45,"点心袋  ×%d"%Life.CafeItems.total(s),"pastries",CREAM,"cupcake",16)
+ if sim.is_solo():
+  button(252,13,144,45,"超市购物袋","market_bag",MINT,"play_market",16)
+  button(405,13,145,45,"点心袋 ×%d"%Life.CafeItems.total(s),"pastries",CREAM,"cupcake",16)
+ else:button(359,13,185,45,"点心袋  ×%d"%Life.CafeItems.total(s),"pastries",CREAM,"cupcake",16)
  var items=["银行存款    $"+str(s.bank),"体力   "+str(s.energy)+" / 100","快捷食材    "+str(s.meals)+" 份","面包    "+str(s.bread)+" 个","鲜花    "+str(s.flowers)+" 束","自行车    "+("已购买" if s.bike else "未购买"),"已接待顾客    "+str(s.orders)+" 人","今日工资    $"+str(s.pay)]
+ if s.extensions.has(Life.CafePaths.KEY):items[6]="咖啡馆上班    %d 班"%sim.careers.record("barista").shifts
  for j in items.size():
   var x=22+j%2*295
   var y=77+j/2*54

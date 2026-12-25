@@ -7,6 +7,7 @@ const Life=preload("res://scripts/life.gd")
 const Portrait=preload("res://scripts/features/coast_neighbor_portrait.gd")
 const Bay=preload("res://scripts/features/coast_bay.gd")
 const REACH=2.5
+const Clock=preload("res://scripts/features/neighborhood_clock.gd")
 const DISTANCE=[20.,30.,42.]
 const GAPS=[-1.45,1.45,-3.55,3.55]
 const BEN=15
@@ -26,6 +27,7 @@ class Walker:
  var elapsed=0.
  var greeting=false
  var wave=0.
+ var indoors=false
 
 # An in-world greeting is a caption only. Never interrupt a walk, open
 # the microphone, start inference, or replace an available doorway.
@@ -38,6 +40,7 @@ var actors={}
 var stamp=-1
 var ben_stop=-1
 var trail_length=0.
+var crowd=preload("res://scripts/features/coast_crowd.gd").new()
 
 func attach(g,c):
  _schedule(g,c.stage.district,true)
@@ -45,6 +48,7 @@ func attach(g,c):
 
 func detach():
  actors.clear()
+ crowd.detach()
 
 func _nearest(values,x):
  var nearest=values[0]
@@ -107,15 +111,25 @@ func _schedule(g,district,arriving=false):
  var agenda=g.venues.people.neighbors
  var evening=agenda.Night.current(g.s.time) if g.sim.is_solo() else -1
  var next=(g.s.day*3+agenda.slot(g))*5+evening+1
+ var guest=Clock.Book.guest(g.s) if g.sim.is_solo() else -1
+ if g.sim.is_solo():next=(next*12+Clock.period(g.s.time))*24+guest+1
  if next==stamp:return
  stamp=next
  var used={}
  for key in agenda.catalog:
   var id=int(key)
-  if id==1:continue # Mia welcomes people on the terrace.
   var place=Life.KEY.find(agenda.place(g,id))
+  if id==1 and (not g.sim.is_solo() or place==0 or Clock.at(g,id).is_empty()):
+   paths.erase(id)
+   if actors.has(id):actors[id].body.visible=false
+   continue
   if place<0:continue
+  var leaving_terrace=id==1 and not paths.has(id)
   var p=paths.get_or_add(id,Walker.new())
+  if leaving_terrace:
+   _stop(p,district,0,0)
+   p.pos=p.anchor
+  p.indoors=g.sim.is_solo() and place==1 and (g.s.time>=Clock.home_time(id) or guest==id)
   var old=p.anchor
   var slot=used.get(place,0)
   used[place]=slot+1
@@ -239,7 +253,7 @@ func _advance(p,id,c,dt):
 func _spawn(stage,id):
  var skin=stage.mat(7,.23*id)
  skin.set_shader_parameter("hour",stage.hours)
- var name="neighbor_"+str(id)
+ var name="mia" if id==1 else "neighbor_"+str(id)
  var scene=load("res://assets/coast/actors/mini_"+name+".glb")
  var actor=stage.family._spawn(stage,scene,name,skin)
  actor.lane=id
@@ -253,12 +267,16 @@ func _spawn(stage,id):
 func update(g,c,dt):
  var stage=c.stage
  _schedule(g,stage.district)
+ if paths.has(1):stage.mia.body.visible=false
  _place_ben(c)
  var lens=Vector2(stage.cam.position.x,stage.cam.position.z)
  var radius=DISTANCE[stage.quality]
  var portrait=c.mode in ["meet","heard","detail"]
  for id in paths:
   var p=paths[id]
+  if p.indoors and p.route.is_empty() and not (id==BEN and ben_stop!=-1):
+   if actors.has(id):actors[id].body.visible=false
+   continue
   if dt>0. and c.mode in ["walk","photo","cross","wait"]:
    if id==BEN and ben_stop==ESCORT:_escort(p,c,dt)
    else:_advance(p,id,c,dt)
@@ -278,12 +296,14 @@ func update(g,c,dt):
   # The three coastal visitors carry gifts. Townsfolk have two free arms.
   stage.family._swing_arm(actor,stage.family.R_ARM,cos(TAU*(actor.phase-.03)) if p.walking else 0.,1.)
   p.elapsed=0.
+ if g.sim.is_solo():crowd.update(g,c,dt)
 
 func nearby(c):
  var nearest=-1
  var range_sq=REACH*REACH
  for id in paths:
   if id==BEN and ben_stop==ESCORT:continue
+  if paths[id].indoors and paths[id].route.is_empty() and not (id==BEN and ben_stop!=-1):continue
   var dist=c.point.distance_squared_to(paths[id].pos)
   if dist<range_sq:
    range_sq=dist
@@ -294,7 +314,7 @@ func greet(g,c):
  if c.mode!="walk" or c.guide.destination>=0:
   hello=""
   return
- var id=1 if c.at_cafe() else nearby(c)
+ var id=1 if c.at_cafe() and not paths.has(1) else nearby(c)
  if id!=hello_id or g.time>=hello_until:hello=""
  if id<1 or id>15 or greeted.get(id,-1)==g.s.day:return
  if id!=1 and c.nearby()!="neighbor:"+str(id):return

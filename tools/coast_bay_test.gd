@@ -17,7 +17,7 @@ func run():
  f.open(g)
  check(g.testing and not g.sim.local and g.slots==null,"in-memory game")
  var d=f.stage.district
- check(f.guide.NAMES.size()==22 and d.bay.SPANS.size()==5,"twenty-two destinations and five bridges")
+ check(f.guide.NAMES.size()==24 and d.bay.SPANS.size()==5,"twenty-four destinations and five bridges")
  if not failed:
   _bridges(d)
   _highlands(d)
@@ -121,6 +121,8 @@ func _routes(d,guide):
   points.append(p)
   check(not f.stage._blocked(p),"open goal "+str(i))
  check(points[15]==d.PARK+Vector2(0,7.) and points[16]==d.BEACH,"original park and beach")
+ check(points[guide.DONKI]==d.door(d.DONKI) and points[guide.DONKI].is_equal_approx(points[12]+Vector2(0,9.)),"Don Quijote across from post office")
+ check(points[guide.WORD_PARK]==d.Fair.GATE and d.name_at(d.Fair.GATE)=="单词游乐场","Word Park at North Oak Street")
  for i in range(1,4):
   var p=points[16+i]
   check(p==d.bay.GOALS[i-1] and d.name_at(p)==d.bay.NAMES[i],"island goal "+str(i))
@@ -151,4 +153,4 @@ func _routes(d,guide):
    else:ok=_leg(guide,a,b)
    check(ok,"AStar %d -> %d"%[i,j])
    total+=1
- check(total==462,"all directed routes")
+ check(total==552,"all directed routes")

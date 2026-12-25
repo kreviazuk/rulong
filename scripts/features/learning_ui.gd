@@ -80,7 +80,10 @@ func places(g,f):
  var casual=f.mode=="contacts"
  g.panel(926,466,"和谁聊聊" if people else "选择练习场景","chat" if people else "map")
  if not people:level(g,f)
- if casual:g.txt("自由闲聊    ·    只在本机记住你的分享",831,35,17,g.TEAL,2,536)
+ if casual:
+  var plans=g.venues.friend_plans
+  g.txt("自由闲聊    ·    只在本机记住你的分享",644,35,17,g.TEAL,2,397)
+  if plans!=null and g.sim.is_solo():g.button(665,12,178,46,plans.label(g),C+"friends",g.GOLD,"planner",17)
  var total=(16 if g.sim.has_child() else 15) if people else Book.AREAS.size()
  var columns=4 if total==16 else 5
  var w=895./columns
@@ -95,9 +98,10 @@ func places(g,f):
   var detail=(Book.ZH[i] if i<15 else "亲子时光") if people else "%d / 200"%f.spans[i]
   if casual:
    var social=f.chat.Social
-   var rel=social.RELATIONS[social.tier(g,i)] if i!=15 else "家人"
+   var rel=social.relation(g,i)
    var m=social.memory(g.s,i)
    var follow=m.get("plan_day",-1)==g.s.day-1 or m.get("event_day",-1)==g.s.day-1
+   if g.Life.FriendBook.record(g.s,i+1).get("day",-1)==g.s.day-1:follow=true
    var new_topic=follow and social.stats(g.s).get("days",{}).get(str(i),0)<g.s.day
    detail=rel+"  ·  "+("想问问你" if new_topic else detail)
    if new_topic:g.ui.draw_circle(g.origin+Vector2(x+w-25,y+16),5.,g.CORAL)
@@ -255,6 +259,10 @@ func counter_help(g,f,c):
  elif not c.context.is_empty():note="可以接着改数量、改要求，或取消。"
  elif c.live:note=f.voice.reply_model+" · 本机生成的闲聊不会替你下单。"
  elif f.Progress.due(g.s)==c.npc:note="换店复习 · 试着自己点单，需要时再看提示。"
+ if not c.world.is_empty():
+  note=c.World.status(g.s)
+  if c.field=="size":note+="    ·    继续点单说杯型"
+  elif c.field=="temp":note+="    ·    继续点单说冷热"
  if c.status!="":note=c.status+("    "+c.result_note if c.result_note!="" else "")
  if c.tip!="":note=c.tip
  if level==2:note=c.keywords()
@@ -279,7 +287,7 @@ func chat(g,f):
  var closed=StoreHours.closed(g,c.npc)
  var heading=name+("    ·    "+c.Catalog.MENU[c.npc][0] if coached else "    ·    自由对话")
  if c.casual:
-  var rel=c.Social.RELATIONS[c.Social.tier(g,c.npc)] if c.npc!=15 else "家人"
+  var rel=c.Social.relation(g,c.npc)
   heading=name+"   ·   "+rel
  var hands_free=c.order.is_empty() and f.cafe_voice.available(g,f)
  if hands_free:heading="Mia"
@@ -293,7 +301,8 @@ func chat(g,f):
  g.button(596,12,114,46,"查单词",C+"words",g.MINT,"book",16)
  if not c.casual and c.npc in c.Catalog.SHOPS and c.order.is_empty():
   var photos=c.npc==0 and g.room==0
-  g.button(323,12,123,46,"图文菜单" if photos else "看价目表",C+("photos" if photos else "menu"),g.MINT,"",16)
+  var price_label="食材包价目" if c.npc==2 and g.room==2 and g.venues.market.active() else "看价目表"
+  g.button(323,12,123,46,"图文菜单" if photos else price_label,C+("photos" if photos else "menu"),g.MINT,"",16)
  if f.trade.shopping and c.order.is_empty():
   g.button(720,12,124,46,"返回练习" if f.trade.return_to_card else "回到商店","back",g.GOLD,"",17)
  elif c.order.is_empty():g.button(720,12,124,46,"换个人",C+"switch",g.GOLD,"",17)
@@ -307,7 +316,9 @@ func chat(g,f):
  g.card(g.rect(245,199,660,70),g.PAPER,15,1)
  var mine=c.last if c.last!="" else "和 "+name+" 说点什么吧。"
  if closed!="" and c.last=="":mine=closed+"。现在可以练习，不能付款。"
- lines(g,mine,264,234,615,18,g.INK if c.last!="" else g.SLATE)
+ var link=f.world_action(g,c.world)
+ lines(g,mine,264,234,615 if link=="" else 413,18,g.INK if c.last!="" else g.SLATE)
+ if link!="":g.button(692,209,198,50,link,C+"world",g.GOLD,"cup" if g.room==0 and c.world.target==0 else "compass",16)
  if not c.order.is_empty():
   var q=c.order
   var local=g.room==c.npc
@@ -338,6 +349,7 @@ func chat(g,f):
  var note=f.voice.reply_model+" · 本机生成，回答可能有误。" if c.live else "只在本机记住称呼、喜好和点单。"
  if c.npc in c.Catalog.SHOPS and not c.live:note="问价、点单或聊聊天。点例句可切换不同说法。"
  if not c.live and not c.suggestions.is_empty():note="可以接着说   "+c.suggestions[0]
+ if not c.world.is_empty():note=c.World.status(g.s)
  if f.voice.pending=="thinking":note="正在本机思考…"
  elif f.voice.pending=="listening":note="正在听，停顿或点「说完了」结束。"
  elif f.message!="":note=f.message
@@ -350,6 +362,7 @@ func chat(g,f):
 func small_talk(g,f,c):
  var source="用英语聊聊近况，或让对方换个话题。"
  if c.live:source=f.voice.reply_model+"  ·  本机生成，回答可能有误。"
+ elif not c.world.is_empty():source=c.World.status(g.s)
  elif c.local_reply:source="本机预设回复"
  if c.credited:source+="    好感 +1"
  var state=f.voice.pending
@@ -365,6 +378,7 @@ func small_talk(g,f,c):
   g.button(686,388,217,56,"听自然说法",C+"recast",g.GOLD,"sound",17)
  else:
   var tip="点上方难度，可切换短句、日常和进阶。"
+  if c.world.get("target",-1)>=0 and c.world.target!=g.room:tip="试试追问   How do I get there?"
   if c.line[1]=="" and c.live:tip="查单词可看中文释义，点喇叭可以再听一遍。"
   g.txt(tip,27,416,16,g.SLATE,0,526)
   if c.line[1]!="":g.button(569,390,157,54,"收起中文" if f.cn else "看中文",C+"cn",g.MINT,"",16)

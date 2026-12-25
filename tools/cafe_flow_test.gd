@@ -59,6 +59,7 @@ class VoiceReply:
  extends RefCounted
  var pending=""
  func has_mic():return true
+ func cafe_ready():return false
  func mic(_g):pending="loading"
  func cancel():pending=""
  func poll():

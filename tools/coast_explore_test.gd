@@ -141,9 +141,13 @@ func survey():
  var signs=0
  var cottages=0
  var stocked=0
+ var donki_sign=false
  for row in district.buildings:
   var model=row[1]
   if model.has_node("Porch"):cottages+=1
+  if model.name=="donki":
+   donki_sign=model.has_node("ShopName")
+   continue
   if not model.has_node("ShopName"):continue
   var fascia=model.get_node("ShopName")
   if fascia.get_child_count()==1 and fascia.get_child(0).mesh is TextMesh:signs+=1
@@ -152,7 +156,8 @@ func survey():
     stocked+=1
     break
  check(signs==14 and stocked==14,"each town venue has lettering and a display")
- check(cottages==55,"residential facades without shop labels")
+ check(donki_sign,"Don Quijote has its own shop sign")
+ check(cottages==54,"residential facades without shop labels")
  var cafe=f.stage.get_node_or_null("CoffeeHouse")
  check(cafe!=null and cafe.get_child_count()>=7,"cafe side signs and pendants")
  var venues=[]
@@ -160,9 +165,10 @@ func survey():
   if plot.id<0:
    check(plot.model.begins_with("cottage"),"reserved frontage without misleading signage")
   else:
-   check(plot.id not in venues and plot.model==g.Life.KEY[plot.id],"unique shop "+str(plot.id))
+   var expected="donki" if plot.id==district.DONKI else g.Life.KEY[plot.id]
+   check(plot.id not in venues and plot.model==expected,"unique shop "+str(plot.id))
    venues.append(plot.id)
- check(venues.size()==14,"all existing venues beyond the terrace")
+ check(venues.size()==15 and district.DONKI in venues,"all existing venues beyond the terrace")
  for x in AVENUES:clear_path(district.bay.along(Vector2(x,-78.)),district.bay.along(Vector2(x,12.)))
  for z in STREETS:
   for x in range(9,140,2):clear_path(district.bay.along(Vector2(x,z)),district.bay.along(Vector2(mini(140,x+2),z)))
@@ -170,7 +176,7 @@ func survey():
  for z in [-18.,-48.]:clear_path(Vector2(86.,z),Vector2(86.,-33.+signf(z+33.)*2.6))
  check(f.stage._blocked(Vector2(86.,-33.)),"solid park fountain")
  var doors=[]
- for i in range(1,15):
+ for i in district.ENTRIES:
   var p=f.stage.district.door(i)
   check(p.is_finite() and p not in doors and f.stage.can_stand(p,0.),"distinct walkable door "+str(i))
   doors.append(p)

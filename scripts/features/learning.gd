@@ -76,6 +76,14 @@ func earn(g,id,en,zh):
   g.sim.save()
  return fresh
 func observe(g,_site,event,details):
+ # Both ordering interfaces emit the same validated cup description on payment.
+ # Pastries are plain item names and must not replace Mia's last drink.
+ if _site=="cafe" and event in ["english_purchase","menu_purchase"]:
+  var item=details.get("item","")
+  if item.get_slice(" ",0) in chat.Catalog._SIZES and item.get_slice(" ",1) in chat.Catalog._TEMPS:
+   var m=g.sim.extension_state("learning").get_or_add("people",{}).get_or_add("0",{})
+   m.day=g.s.day
+   m.order=item
  if event=="growth_story_completed" and g.sim.has_child():
   var ep=g.Life.GrowthBook.chapter(details.age).episodes[details.story]
   earn(g,"ruby-%d-%d"%[details.age,details.story]," ".join(ep.say),ep.meaning)
@@ -96,6 +104,8 @@ func make_input(g):
  input=LineEdit.new()
  input.max_length=120
  input.placeholder_text="说英语或在这里输入… " if voice.has_mic() else "Type your answer here…"
+ if mode=="chat" and chat.casual:input.placeholder_text="Where can I eat for $10?"
+ if mode=="chat" and chat.npc==2 and g.room==2 and g.venues.market.active():input.placeholder_text="Where can I find almond milk?"
  input.clear_button_enabled=true
  input.add_theme_font_override("font",g.FONT)
  input.add_theme_font_size_override("font_size",19)
@@ -412,6 +422,58 @@ func say(g):
  elif mode=="finish":g.speak(line[0])
  elif mode=="words":g.speak(words[term])
  elif mode=="chat":g.speak(chat.line[0])
+# Offer explicit links only for a live, locally resolved answer. Do not
+# abandon a pending sale, a lesson or an active route to start a new walk.
+func world_action(g,reply,guest=false):
+ if reply.is_empty():return ""
+ if not guest and (voice.pending!="" or not chat.order.is_empty()):return ""
+ var id=reply.get("target",-1)
+ if reply.has("special"):
+  return "看今日特饮" if not guest and g.room==0 and reply.special_day==g.s.day and reply.special==g.Life.CafeSpecial.current(g.s) else ""
+ if g.room==2 and id==2 and g.venues.market.active() and reply.has("aisle") and not trade.shopping and suspended.is_empty() and chat.context.is_empty():
+  if reply.aisle==12:return "去收银台"
+  if reply.aisle==13:return "去服务台"
+  return "带我去 %02d 区"%(reply.aisle+1)
+ if g.room==0 and id==0 and g.venues.cafe!=null:
+  return "图文菜单" if not reply.has("item") else "看推荐单品"
+ var coast=g.venues.coast
+ if coast==null or not g.sim.is_solo() or id==g.room or id not in range(coast.guide.NAMES.size()):return ""
+ if coast.active and (coast.mode in ["home","cross","wait"] or coast.guide.destination>=0):return ""
+ if not guest and (trade.shopping or not suspended.is_empty() or chat.field!="" or not chat.context.is_empty()):return ""
+ return "带我去"+coast.guide.NAMES[id]
+
+func follow_world(g,reply,guest=null):
+ if world_action(g,reply,guest!=null)=="":return
+ if reply.has("special"):
+  g.venues.cafe.menu.preview(g,self,3)
+  return
+ if g.room==2 and reply.target==2 and reply.has("aisle"):
+  chat.end_visit()
+  trade.suggested=""
+  leave(g)
+  g.venues.market.guide(g,reply.aisle,reply.get("product",""))
+  return
+ if g.room==0 and reply.target==0:
+  if guest!=null:
+   guest.input.release_focus()
+   guest.input.hide()
+   g.venues.cafe.menu.open(g)
+  else:g.venues.cafe.menu.preview(g,self)
+  if reply.has("item"):g.venues.cafe.menu.suggestion(g,reply)
+  return
+ var target=reply.target
+ if guest!=null:guest._release(g)
+ else:
+  chat.end_visit()
+  trade.suggested=""
+  leave(g)
+ g.auto_scene=-1
+ if g.room>=0:g.leave_room()
+ var coast=g.venues.coast
+ if not coast.active:coast.open(g)
+ else:coast.show(g,"walk")
+ coast.guide.start(g,coast,target)
+
 func command(g,op):
  if cafe_voice.active:
   cafe_voice.command(g,self,op)
@@ -438,6 +500,9 @@ func command(g,op):
    g.sim.dirty=true
    g.sim.save()
    begin_chat(g,chat.npc,true)
+  return
+ if mode=="chat" and op=="world":
+  follow_world(g,chat.world)
   return
  if mode=="chat" and chat.casual:
   if voice.pending!="":return
@@ -502,6 +567,7 @@ func command(g,op):
     begin_chat(g,chat.npc)
   "contacts":
    if cmd=="npc" and arg.is_valid_int() and i in range(16):begin_chat(g,i,true)
+   elif op=="friends" and g.venues.friend_plans!=null:g.venues.friend_plans.open(g)
   "people":
    if cmd=="npc" and i in range(16):begin_chat(g,i)
   "places":

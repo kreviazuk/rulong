@@ -128,7 +128,9 @@ func shopping_action(op,i):
    open("stock")
   "remove_cart":
    if i<0 or i>=s.cart.size():return
+   var id=s.cart[i]
    s.cart.remove_at(i)
+   Life.Market.refill(s,id)
    sim.save()
    refresh_goods()
   "return_food":

@@ -1,4 +1,5 @@
 extends RefCounted
+const World=preload("res://scripts/features/world_context.gd")
 const Book=preload("res://scripts/features/cafe_guest_book.gd")
 const Social=preload("res://scripts/features/social_chat.gd")
 const PAGE="screen/cafe_guests"
@@ -27,6 +28,7 @@ var phase=""
 var choices=[]
 var line=[]
 var history=[]
+var world={}
 var last=""
 var pending_text=""
 var input
@@ -81,6 +83,7 @@ func _release(g):
  stage.release()
  phase=""
  history.clear()
+ world={}
  last=""
  pending_text=""
  message=""
@@ -103,6 +106,7 @@ func _reply(g,pair,status=""):
  g.speak(line[0])
 
 func _choose(g,n,text=""):
+ world={}
  var row=choices[n]
  last=row[0] if text=="" else text
  if is_instance_valid(input):
@@ -180,6 +184,12 @@ func _submit(g):
     _choose(g,i,text)
     return
  input.release_focus()
+ world=World.answer(g,16+index,text,true,world)
+ if not world.is_empty():
+  input.clear()
+  last=text
+  _reply(g,world.pair,World.status(g.s))
+  return
  if g.testing or (voice.plugin==null and voice.binary==""):
   input.clear()
   last=text
@@ -189,11 +199,8 @@ func _submit(g):
  input.editable=false
  var system="You are "+guest.name+", "+guest.role+". Chat with another cafe guest in Maple Bay. Never take orders or claim payments. "
  system+=Social.RULES[Social.level(g.s)-1]+" Reply on one line: English / Chinese translation. No labels."
- var prompt="<|im_start|>system\n"+system+"<|im_end|>\n"
- if history.is_empty():prompt+="<|im_start|>assistant\n"+line[0]+"<|im_end|>\n"
- for turn in history:
-  prompt+="<|im_start|>user\n"+turn[0]+"<|im_end|>\n<|im_start|>assistant\n"+turn[1]+"<|im_end|>\n"
- voice.ask(prompt+"<|im_start|>user\n"+text+"<|im_end|>\n<|im_start|>assistant\n")
+ system+=World.RULES+World.hint(g,16+index,text,true)
+ voice.ask(World.chatml(system,text,history,line[0] if history.is_empty() else ""))
 
 func _fallback(g):
  var key=_normalized(last)
@@ -218,19 +225,22 @@ func _receive(g,result):
  input.clear()
  var reply=result.trim_prefix("answer:").split("/",true,1)
  var en=g.venues.learning.chat.clean(reply[0]).strip_edges().trim_prefix(guest.name+": ").strip_edges()
- if not result.begins_with("answer:") or en.is_empty():
+ if not result.begins_with("answer:") or en.is_empty() or World.unsafe_reply(result):
   _fallback(g)
   return
  if en.length()>108:en=en.left(107)+"…"
- var zh=reply[1].strip_edges().left(38) if reply.size()==2 else ""
+ var zh=World.clean(reply[1]).left(38) if reply.size()==2 else ""
  _reply(g,[en,zh],"本机 "+voice.reply_model)
 
 func tick(g,dt):
  if g.page!=PAGE:
+  if phase!="" and g.page==g.venues.cafe.menu.PAGE and g.venues.cafe.menu.origin==PAGE:return
   if phase!="":_release(g)
   return
  stage.tick(g,dt)
- if is_instance_valid(input):_position(g)
+ if is_instance_valid(input):
+  if not input.visible:input.show()
+  _position(g)
  if voice.pending=="":return
  if voice.pending=="listening" and not g.get_window().has_focus():
   voice.cancel()
@@ -264,6 +274,7 @@ func command(g,op):
   return
  if voice.pending!="":return
  match op:
+  "world":g.venues.learning.follow_world(g,world,self)
   "listen":g.speak(line[0])
   "sample0","sample1":g.speak(choices[int(op.right(1))][0])
   "pick0","pick1":_choose(g,int(op.right(1)))
@@ -274,6 +285,8 @@ func draw(g):
  var busy=voice.pending!=""
  var title="咖啡店  ·  "+(guest.label if first else guest.name)
  g.panel(926,466,title,"chat")
+ var link=g.venues.learning.world_action(g,world,true)
+ if not busy and link!="":g.button(495,12,211,46,link,C+"world",g.GOLD,"cup" if world.target==0 else "compass",16)
  g.button(718,12,126,46,"中文  "+("开" if cn else "关"),C+"cn",g.MINT if cn else g.PAPER,"",17)
  stage.draw(g,22,68,309,298)
  g.card(g.rect(345,68,559,127),g.NAVY,16,2)

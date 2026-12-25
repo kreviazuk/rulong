@@ -57,6 +57,26 @@ var show_fps=false
 func register(v):
  v.coast=self
  v.add_screen("coast",draw,back,command)
+ v.add_action("home","furnish","进入家中  ·  自由布置",enter_home,can_furnish)
+
+func can_furnish(g):return g.sim.is_solo() and g.sim.housed()
+
+func enter_home(g):
+ if not g.sim.is_solo() or mode=="home":return
+ if g.room>=0:g.leave_room()
+ if not active:
+  if not loaded:
+   _preferences(g,false)
+   loaded=true
+  active=true
+  restore_3d=g.get_viewport().disable_3d
+  g.get_viewport().disable_3d=true
+ guide.clear()
+ g.auto_scene=-1
+ next_point=null
+ release()
+ mode="home"
+ home.open(g,quality,preview)
 
 func _preferences(g,save):
  if g.testing:return
@@ -188,6 +208,7 @@ func back(g):
   return
  if mode=="home":
   if home.mode=="roam":leave_home(g)
+  elif home.mode=="words":home.words.back(g,home)
   else:home.cancel(g)
   return
  if mode in ["wait","cross"]:
@@ -247,6 +268,7 @@ func nearby():
  if town.curb(self):return "cross"
  var door=stage.district.entrance(point)
  if door>=0:return "door:"+str(door)
+ if stage.district.Fair.at_gate(point):return "word_park"
  if night_walk.near(self):return "night_meet"
  if ben_stop==ride.Book.STATION and point.distance_squared_to(stage.district.door(ben_stop))<16.:return "short_ride"
  var neighbor=neighbors.nearby(self)
@@ -261,10 +283,12 @@ func nearby():
   if gap<best:
    best=gap
    action="meet:"+str(person)
- return action
+ return action if action!="" else neighbors.crowd.nearby(self)
 
 func primary(g):
  if g.sim.with_ruby():return "cafe" if at_cafe() else "ruby"
+ if guide.destination<0 and g.venues.first_date.near(g):return "beach_date"
+ if g.sim.is_solo() and guide.destination<0 and g.venues.pastimes.near(self)!="":return "pastime"
  return nearby()
 
 func menu(g):
@@ -284,6 +308,9 @@ func command(g,op):
   night_walk.plan(g,self,op)
   return
  if mode=="lodging":
+  if op=="home":
+   enter_home(g)
+   return
   if op in ["inn","apartment"]:
    g.navigate(3 if op=="inn" else 1)
   return
@@ -291,8 +318,24 @@ func command(g,op):
   if op.begins_with("route:") and op.substr(6).is_valid_int():guide.start(g,self,int(op.substr(6)))
   return
  if mode=="menu":
+  if op=="daily" and g.sim.is_solo():
+   show(g,"walk")
+   g.venues.daily.open(g)
+   return
   if op=="darts":
    darts.open(g,self)
+   return
+  if op=="first_date" and g.sim.is_solo():
+   show(g,"walk")
+   g.venues.first_date.open(g)
+   return
+  if op=="friend_stories" and g.sim.is_solo():
+   show(g,"walk")
+   g.venues.friend_stories.open(g)
+   return
+  if op=="friends" and g.sim.is_solo():
+   show(g,"walk")
+   g.venues.friend_plans.open(g)
    return
   if op=="casual" and g.sim.is_solo():
    show(g,"walk")
@@ -357,6 +400,20 @@ func command(g,op):
   if op in ["answer:0","answer:1","answer:2"]:answer(g,int(op.right(1)))
   return
  if mode!="walk":return
+ if op=="pastime":
+  if primary(g)==op:g.venues.pastimes.at_spot(g)
+  return
+ if op.begins_with("passer:"):
+  if g.sim.is_solo() and primary(g)==op:neighbors.crowd.chat(g,self,op)
+  return
+ if op=="beach_date":
+  if primary(g)==op:g.venues.first_date.meet(g)
+  return
+ if op=="word_park":
+  if g.sim.is_solo() and nearby()==op:
+   next_point=null
+   g.venues.word_park.open(g)
+  return
  if op=="night_meet":
   if nearby()==op:night_walk.meet(g,self,night_walk.active)
   return
@@ -396,6 +453,9 @@ func command(g,op):
 
 func _enter(g,id):
  close(g)
+ if id==guide.DONKI:
+  g.venues.donki.enter(g)
+  return
  g.enter(id)
 
 func _travel(g):
@@ -448,6 +508,7 @@ func tick(g,dt):
    var story=guide.story_arrival
    guide.clear()
    if story=="ben":ride.meet(g,self)
+   elif story=="first_date":g.venues.first_date.meet(g)
    elif story.begins_with("night:"):night_walk.meet(g,self,int(story.get_slice(":",1)))
    return
   if guide.arrival>=0:
@@ -467,6 +528,7 @@ func tick(g,dt):
    moved=stage.walk(point,heading,axis,dt)
   point=moved[0]
   heading=moved[1]
+  if stage.travel in ["run","bike"] and old!=point:g.Life.Daily.exercise(g.sim,old.distance_to(point))
   if old==point:next_point=null
   if mode=="walk":guide.progress(g,old.distance_squared_to(point)>.00001,dt)
  elif mode in ["wait","cross"]:town.cross_tick(g,self,dt)

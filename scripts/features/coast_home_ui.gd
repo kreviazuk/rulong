@@ -12,6 +12,9 @@ var bar=preload("res://scripts/features/coast_ui.gd").new()
 func draw(g,h):
  g.ui.draw_texture_rect(h.stage.viewport.get_texture(),Rect2(Vector2.ZERO,g.view),false)
  match h.mode:
+  "design","sleep","fridge":h.living.panel(g,h)
+  "furnish":h.editor.draw(g,h)
+  "words":h.words.draw(g,h)
   "quiet":return
   "roam":explore(g,h)
   "list":tasks(g,h)
@@ -22,7 +25,7 @@ func explore(g,h):
  var l=g.margin
  var r=g.view.x-l
  var count=h.Book.total(g.s)
- if h.selected<0:
+ if h.selected<0 and h.stage.furniture==null:
   var centers=[]
   for i in h.SPOTS.size():
    var dest=h.stage.screen(g,h.SPOTS[i][0])
@@ -49,8 +52,49 @@ func explore(g,h):
  bar.pill(g,l,16,112,text,"time",["sun","sun","moon"][h.stage.hours])
  bar.pill(g,r-104,16,104,"出门","back","compass")
  bar.pill(g,r-205,16,92,"看风景","view")
- bar.pill(g,r-170,g.view.y-72,170,"家庭时光   %d/%d"%[count,h.SPOTS.size()],"list","ruby",true)
+ if h.stage.furniture==null:
+  bar.pill(g,r-170,g.view.y-72,170,"家庭时光   %d/%d"%[count,h.SPOTS.size()],"list","ruby",true)
+ else:
+  bar.pill(g,r-154,g.view.y-72,154,"试摆家具" if h.editor.trial else "布置家具","furnish","house",true)
+  bar.pill(g,r-359,16,145,"Room English","words","stories")
+  if h.editor.trial:
+   g.card(g.rect(l+123,16,193,44),DEEP,22,0)
+   g.txt("样板间  ·  入住后可保存",l+219,38,15,g.WHITE,1,177)
+  else:
+   if h.pulse_id!="" and h.pulse_until>g.time:feedback(g,h)
+   bar.pill(g,l+121,16,127,"我的生活","daily","house")
+   bar.pill(g,l+257,16,126,"房屋改造","design","house")
+   if h.stage.guest_id>0:
+    bar.pill(g,l+392,16,172,"和 "+g.Life.PEOPLE[h.stage.guest_id]+" 聊聊","guest","chat")
+   if h.paths[0].is_empty():
+    var id=h.nearby()
+    if id!="":bar.pill(g,r-388,g.view.y-72,225,h.living.label(id),"use")
+    if h.by_fridge():bar.pill(g,r-530,g.view.y-72,133,"Open fridge","fridge","grocery")
+    elif id=="bed":bar.pill(g,r-530,g.view.y-72,133,"睡到明早","sleep","moon")
  g.quiet.stick(g)
+
+func feedback(g,h):
+ var id=h.pulse_id
+ var center=Vector3(-4.1,1.24,-3.2)
+ if id in h.editor.items:
+  var model=h.stage.furniture.pieces[id]
+  center=model.position+Vector3.UP*(model.get_aabb().end.y*model.scale.y+.06)
+ var p=h.stage.screen(g,center)
+ var age=1.65-(h.pulse_until-g.time)
+ for i in 5:
+  var t=(age-i*.134)/1.1
+  if t<.01 or t>.99:continue
+  var x=p.x+sin(i*2.13+t)*27.
+  var y=p.y-t*69.
+  var radius=sin(PI*t)*7.
+  if id in ["bath","toilet","tank"]:
+   Token._bubble(g.ui,x,y,radius)
+  elif id=="piano":
+   g.ui.draw_circle(Vector2(x,y),radius,g.GOLD,true,-1.,true)
+   g.ui.draw_line(Vector2(x+radius*.7,y),Vector2(x+radius*.7,y-radius*3.),g.GOLD,3.,true)
+  elif id in h.editor.Layout.KITCHEN or id=="kitchen":
+   g.ui.draw_circle(Vector2(x,y),radius*1.77,Color(1.,.96,.9,.52*(1.-t)),true,-1.,true)
+  else:Token._star(g.ui,x,y,radius*1.6,g.GOLD if i%2 else g.MINT)
 
 func tasks(g,h):
  g.ui.draw_rect(Rect2(Vector2.ZERO,g.view),Color("11282650"))

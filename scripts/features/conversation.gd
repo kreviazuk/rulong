@@ -1,4 +1,5 @@
 extends RefCounted
+const World=preload("res://scripts/features/world_context.gd")
 const Book=preload("res://scripts/features/learning_book.gd")
 const Social=preload("res://scripts/features/social_chat.gd")
 const JOBS=["an upbeat barista","a welcoming landlord","a cheerful grocer","an observant innkeeper","a patient baker","a clinic receptionist","a thoughtful teacher","a practical mechanic","a helpful bank clerk","a quiet librarian","an enthusiastic florist","a friendly waiter","a precise postal clerk","an imaginative museum guide","a station guide","Alex's curious daughter"]
@@ -23,6 +24,7 @@ const SAMPLES=["I'd like a large iced latte with less sugar.","Does the apartmen
 const MOODS=["I like","I love","My favorite"]
 var npc=0
 var history=[]
+var world={}
 var line=[]
 var last=""
 const Catalog=preload("res://scripts/features/trade_catalog.gd")
@@ -59,6 +61,7 @@ func help_at(level):
  peak_help=maxi(peak_help,level)
 
 func end_visit():
+ world={}
  _clear_order()
  last=""
  result_note=""
@@ -97,6 +100,7 @@ func sample(g):
    10:return "I'd like a bouquet of flowers, please."
  return SAMPLES[npc]
 func begin(g,id,free=false):
+ world={}
  casual=free
  topic_index=0
  correction={}
@@ -125,7 +129,12 @@ func begin(g,id,free=false):
  elif m.get("like","")!="":
   line=["You mentioned "+m.like+". Tell me more!","记得你上次提到这个，再聊聊吧！"]
  elif m.get("name","")!="":line=["Hi, "+m.name+"! "+line[0],"又见面了！"+line[1]]
+ elif npc==0:line=World.cafe_opening(g,line)
+ elif npc==2 and g.room==2 and g.venues.market.active():
+  line=["Hi! Looking for anything in particular? I can show you the way.","你好！想找什么？我可以给你带路。"]
+
 func change_topic(g):
+ world={}
  topic_index+=1
  var next=Social.Persona.opener(npc,int(g.s.day)+topic_index)
  if next==line:
@@ -143,6 +152,7 @@ func change_topic(g):
 
 func menu(g,aloud):
  if npc not in Catalog.SHOPS or not order.is_empty():return
+ world={}
  # A price list clears the drink, but it must not turn a supplied example
  # still in the editor into an independent order.
  var used=peak_help
@@ -186,6 +196,7 @@ func _request(g,text):
  return respond(g,p,true,text)
 
 func respond(g,p,aloud,text=""):
+ world={}
  field=p.get("field","")
  tip=p.get("tip","")
  if npc==4 and p.kind=="buy" and p.qty>1 and text.to_lower().contains("bread") and not text.to_lower().contains("roll"):
@@ -230,6 +241,10 @@ func respond(g,p,aloud,text=""):
  if aloud:g.speak(line[0])
  return true
 
+func ask_world(g,text):
+ world=World.answer(g,npc,text,casual,world)
+ return not world.is_empty()
+
 func send(g,text,voice):
  text=text.strip_edges().left(120)
  if text.is_empty() or not order.is_empty() or voice.pending!="":return
@@ -238,12 +253,16 @@ func send(g,text,voice):
  result_note=""
  live=false
  example=false
- var m=g.sim.extension_state("learning").get_or_add("people",{}).get_or_add(str(npc),{})
- m.day=g.s.day
- var low=text.to_lower().trim_suffix(".").trim_suffix("!")
  correction={}
  credited=false
  local_reply=false
+ # An aside must not reset a partial drink, a quote or the review flags.
+ if ask_world(g,text):
+  _reply(g,world.pair,false)
+  return
+ var m=g.sim.extension_state("learning").get_or_add("people",{}).get_or_add(str(npc),{})
+ m.day=g.s.day
+ var low=text.to_lower().trim_suffix(".").trim_suffix("!")
  if not casual and _request(g,text):
   g.sim.save()
   return
@@ -257,28 +276,26 @@ func send(g,text,voice):
   _reply(g,["You told me you like "+m.like+".","你上次说过喜欢这个。"],false)
   return
  if casual:
-  if m.has("job") and low.trim_suffix("?") in ["what do i do","what's my job","what is my job"]:
+  if m.has("job") and low.trim_suffix("?")=="what do i do":
    _reply(g,["You're "+m.job+". How's work?","你跟我提过这份工作。最近怎么样？"],false)
    return
  voice.ask(prompt(g,text))
 
-func clean(text):return text.replace("<","").replace(">","").replace("|","").replace("\n"," ").replace("\r"," ").replace(String.chr(30),"")
+func clean(text):return World.clean(text)
+
 func prompt(g,text,setting=""):
  var m=memory(g)
  var who=JOBS[npc] if npc!=15 else JOBS[npc]+", age "+str(g.Life.GrowthBook.age(g.s))
- var system="You are "+name_of(g)+", "+who+" in Maple Bay. Speak in character. Respond to the last line in English. No labels, narration or claims of transactions."
+ var system="You are "+name_of(g)+", "+who+" in Maple Bay. Reply in English, in character. No labels or narration."
+ if setting!="":system+=" "+setting
+ system+=World.RULES+World.hint(g,npc,text,casual)
  system+=" "+Social.instructions(g,npc,correction)
- if not g.sim.has_child():system+=" The player is an adult living independently."
+ if not g.sim.has_child():system+=" The player lives independently."
  if m.has("name"):system+=" Their name is "+clean(m.name)+"."
  if m.has("like"):system+=" They like "+clean(m.like)+"."
- if m.has("job"):system+=" They work as "+clean(m.job)+"."
+ if m.has("job") and World.Player.job_for(g).is_empty():system+=" They said they work as "+clean(m.job)+"."
  if m.get("plan_day",-1)==g.s.day:system+=" Tomorrow they plan to "+clean(m.plan)+"."
- if setting!="":system+=" "+setting
- var prompt_text="<|im_start|>system\n"+system+"<|im_end|>\n"
- if casual and history.size()<=2:prompt_text+="<|im_start|>assistant\n"+clean(opening)+"<|im_end|>\n"
- for turn in history.slice(maxi(0,history.size()-2)):
-  prompt_text+="<|im_start|>user\n"+clean(turn[0])+"<|im_end|>\n<|im_start|>assistant\n"+clean(turn[1])+"<|im_end|>\n"
- return prompt_text+"<|im_start|>user\n"+clean(text)+"<|im_end|>\n<|im_start|>assistant\n"
+ return World.chatml(system,text,history,opening if casual else "")
 
 func _reply(g,pair,generated,aloud=true):
  history.append([last,pair[0]])
@@ -286,15 +303,18 @@ func _reply(g,pair,generated,aloud=true):
  line=pair
  live=generated
  local_reply=not generated
- if casual:credited=Social.complete(g,npc,last,not correction.is_empty())
+ if casual and world.is_empty():credited=Social.complete(g,npc,last,not correction.is_empty())
  if aloud:g.speak(pair[0])
 
 func receive(g,result,aloud=true):
  var reply=clean(result.trim_prefix("answer:")).strip_edges().trim_prefix(name_of(g)+": ").strip_edges()
+ if result.begins_with("answer:") and World.unsafe_reply(reply):
+  _reply(g,["Let's check the menu or the map first.","我们先核对一下菜单或地图吧。"],false,aloud)
+  return
  if not result.begins_with("answer:") or reply.is_empty():
   if casual:
    var pair=Social.Persona.fallback(npc,last) if correction.is_empty() else [correction.reply,""]
-   _reply(g,pair,false)
+   _reply(g,pair,false,aloud)
   else:status="本机模型暂时无法回应，可以重试。"
   return
  if reply.length()>124:
@@ -303,15 +323,12 @@ func receive(g,result,aloud=true):
  _reply(g,[reply,""],true,aloud)
 
 func settle(g,buy):
+ world={}
  if order.is_empty():return
  if buy:
   var receipt=order
   status=checkout.commit(g,npc)
   if status!="":return
-  if npc==0:
-   var m=g.sim.extension_state("learning").get_or_add("people",{}).get_or_add("0",{})
-   m.day=g.s.day
-   m.order=receipt.item
   if coached():
    var transfer=Progress.due(g.s)==npc
    Progress.record(g.sim,npc,peak_help)

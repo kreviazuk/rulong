@@ -48,6 +48,7 @@ render_mode diffuse_burley;
 uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
 uniform bool interior=false;
 uniform bool cafe=false;
+uniform vec2 wall_start=vec2(4.3,3.02);
 varying vec3 p;
 varying float bulb;
 void vertex() {
@@ -66,7 +67,7 @@ void fragment() {
  float shade=.71+.29*smoothstep(.0,.34,p.y);
  if(interior) {
   // Tighten the contact edge along walls without darkening the whole floor.
-  float walls=max(abs(p.x)-(cafe ? 7.5 : 4.3),-p.z-3.02);
+  float walls=max(abs(p.x)-(cafe ? 7.5 : wall_start.x),-p.z-wall_start.y);
   shade=mix(.96,shade,smoothstep(.015,.15,p.y));
   shade*=1.-.18*smoothstep(0.,.83,walls)*(1.-smoothstep(.08,1.44,p.y));
  }

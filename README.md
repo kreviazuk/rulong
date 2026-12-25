@@ -2,7 +2,15 @@
 
 [新会话交接](HANDOFF.md) · [版本路线图](ROADMAP.md) · [扩展约定](EXTENSIONS.md)
 
-## 海岸大道 · 0.24.0 开发版
+## 海岸大道 · 我的一生
+
+先打开[我的生活](#我的生活)选性格和心愿，换一身衣服。去白沙滩钓鱼、在枫叶公园种菜，或回家做顿晚饭，邀请熟悉的街坊来坐坐。单身、成家和交给下一代都由你决定。
+
+打开[时间菜单](docs/screenshots/daily/menu.png)，从「家与住宿」进入[海景公寓](#海景公寓--自由布置)，没租房也能免费试摆。出门和[路人打个招呼](#街头英语--和路人打招呼)，或者去[港湾旅舍的棋牌室](#港湾旅舍--棋牌室)下五子棋、翻黑白棋、打四人麻将。以下新玩法和桌面实渲来自开发中源码，最近一次安卓安装记录仍为 0.24.0 商店更新。
+
+在时间菜单里点「约朋友」，就可以[邀请街坊一起吃饭、插花或看展](#约朋友出门)。朋友会根据上次的经历[主动回邀](#朋友主动回邀)。一起出门两次后，打开[朋友的故事](#朋友的故事)，听听他们最近在烦恼什么。收下纪念品后，你可以向喜欢的人表达心意，约好去白沙滩度过[第一次约会](#第一次约会)，也可以一直做朋友。
+
+工作时可以[和 Rosa 处理工单](#和-rosa-处理工单)、[和 Ben 出车](#和-ben-出车)、[和 Olivia 值前台班](#和-olivia-值前台班)、[和 Kai 上收银班](#和-kai-上收银班)、[和 Mia 搭班](#和-mia-搭班)。[咖啡馆研发](#咖啡馆晋升方向)的冰饮也可以上架为[每日特饮](#每日特饮)。
 
 **在 Mac 上双击[试玩海岸大道.command](试玩海岸大道.command)。** 海岸版只保留人生模式。第一天早上八点，Alex 带着 500 美元站在咖啡馆门前。你可以进店找份工作，也可以先沿着海边走走。轻点穿黄外套的 [Alex](docs/screenshots/coast_0212/portrait.png) 或窗边的[小圆桌](docs/screenshots/coast_0212/brunch.png)可看特写，再点一下回到街景。
 
@@ -10,12 +18,31 @@
 
 [扩建前的小镇地图](docs/screenshots/coast_bay/map.jpg) · [咖啡馆雨夜](docs/screenshots/coast_compact/cafe_night.jpg) · [花艺小铺](docs/screenshots/coast_compact/flowers_day.jpg) · [蜂蜜面包房](docs/screenshots/coast_compact/bakery_day.jpg) · [日落餐厅](docs/screenshots/coast_compact/restaurant_night.jpg)
 
-海岸大道是唯一的户外地图。小镇的 70 栋建筑沿 5 条纵向通路和 4 条弯街分布。白沙滩外，4 座桥把 3 座岛连成环线，第 5 座桥通往北方的松岚大陆。**按 X 或点左上角时间，打开「街区地图」。** 红点表示当前位置。点选下列 22 个目的地中的任意一个，Alex 就会沿街走过去。前往室内场所时，带路会停在门前，由你决定是否进店。拨动摇杆或点「停止前往」可随时接手。
+海岸大道是唯一的户外地图。小镇的 70 栋建筑沿 5 条纵向通路和 4 条弯街分布。白沙滩外，4 座桥把 3 座岛连成环线，第 5 座桥通往北方的松岚大陆。**按 X 或点左上角时间，打开「街区地图」。** 红点表示当前位置。点选下列 24 个目的地中的任意一个，Alex 就会沿街走过去。前往室内场所时，带路会停在门前，由你决定是否进店。拨动摇杆或点「停止前往」可随时接手。
 
 | 地点 | 地图上的目的地 |
 | --- | --- |
-| 可以进门的 15 个场所 | 咖啡馆、公寓、超市、旅舍、面包房、诊所、学校、车行、银行、图书馆、花店、餐厅、邮局、美术馆、车站 |
-| 户外 7 处 | 枫叶公园、白沙滩、花屿公园、灯塔岛、海湾机场、云顶峰、太阳金字塔 |
+| 可以进门的 16 个场所 | 咖啡馆、公寓、超市、旅舍、面包房、诊所、学校、车行、银行、图书馆、花店、餐厅、邮局、美术馆、车站、唐吉诃德 |
+| 户外 8 处 | 枫叶公园、白沙滩、花屿公园、灯塔岛、海湾机场、云顶峰、太阳金字塔、单词游乐场 |
+
+**去单词游乐场（当前源码）**　点左上角时间 → 街区地图 → 单词游乐场。跟着路线走到学校东边的摩天轮下，点「进单词游乐场」。也可以用英语问街坊 *Where is Word Park?*
+
+1. 从「开始第 1 关」学打招呼，或直接选喜欢的主题。共 12 个生活与学习主题，另有动词加练。4,866 个中英词条分成 561 关，每关 5–10 个，词卡标有原书页码。
+2. 点词卡听英文，再点「挑战」。看英文选中文、看中文选英文交替进行。选错的词会显示正确答案，排到队尾再练。也可从错词本继续，一轮最多 10 个。
+3. 每个词首次答对得 1 美元，每关首次完成再得 5 美元，计入现金和当天收入。第一关 10 词共 15 美元，全部首通共 7,671 美元。答错不扣钱，重复答对不发奖。
+4. 右上角 × 回到街边，返回键逐层退出。已答对的词自动保存，继续时只考剩余词条，已通关的关卡可反复复习。
+
+**看图学单词**　561 关都有图卡。4,675 个词条配原书插图，97 个配补画插图，94 个用大号数字、单位或符号卡。第 107 关学心情，第 163 关认水果，第 377 关对比飞机起飞和抵达的时间。点图放大并听英文，用左右按钮翻图，点文字可单独听读音。放大后可查原书页码，同一场景的词可对照图中编号。错词也能看图复习，挑战时隐藏插图。原书图卡的本地生成方法见 [扩展说明](EXTENSIONS.md)。
+
+[摩天轮入口](docs/previews/word_park/entrance.png) · [主题与进度](docs/previews/word_park/hub.png) · [选关](docs/previews/word_park/levels.png) · [心情图卡](docs/previews/word_park/emotions.png) · [数字卡](docs/previews/word_park/numbers.png) · [无原书插图时的词表](docs/previews/word_park/study.png) · [错题反馈](docs/previews/word_park/wrong.png) · [收入明细](docs/previews/word_park/finish.png)（使用场景模型与界面绘制数据离线生成，背景与光照为示意）
+
+**去唐吉诃德**　点左上角时间 → 街区地图 → 唐吉诃德。沿商业街走到邮局对面，点「进唐吉诃德」。可用摇杆逛店，也可点「导览」选择分区，再点「带我去」。点商品可旋转模型、查看价格和听英文读音。点「出门」回到同一扇门外。便利店目前开放浏览，购买和结账可到生鲜超市体验。
+
+**进店自由参观（当前源码）**　花店、面包房、日落餐厅等 13 处室内扩大到和咖啡馆一样的 17.4 × 12 米。进门就能用摇杆走动，也能点地面前往、横拖转动镜头、双指缩放。试着点一下花店的向日葵花车，Alex 会绕开陈列架走过去，镜头会拉近。也可点上方「导览」，选择一个想看的地方。途中拨摇杆就能接手。
+
+近看时可以听一句英文，点「下一处」继续参观，或点「继续逛」回到刚才的位置。每家店在本次进门期间标记已看过的展品。导览免费，商品购买、店员交流与任务沿用原入口，点「更多」可查看。进入实景任务时切换到原有小房间，退出任务后回到原位。
+
+[花艺小铺](docs/previews/visits/florist.png) · [蜂蜜面包房](docs/previews/visits/bakery.png) · [日落餐厅](docs/previews/visits/diner.png) · [图书馆](docs/previews/visits/library.png) · [美术馆](docs/previews/visits/museum.png)（室内模型离线预览，不含角色和操作界面）
 
 **去松岚山脉看金字塔**　按 X，在地图左上方选「云顶峰」。Alex 会经过花屿公园，从凉亭背后过松岚大桥，跟着桥头的路牌左转。沿林间弯道爬升约 30 米，站到[云顶峰](docs/previews/highlands/云顶峰.jpg)的红旗下向东看，山谷对面就是金色塔尖。再点「太阳金字塔」，沿另一侧山路下山，走到[两座方尖碑](docs/previews/highlands/太阳金字塔.jpg)前。想直接去金字塔，过桥后往右走。山路可以步行、跑步或骑车。北侧雪峰为远景，金字塔目前开放室外前庭。
 
@@ -37,6 +64,182 @@
 
 **旧版升级**会自动接着已有的人生档玩。原来只玩过家庭模式的玩家会从独立的新人生开始。旧家庭进度和备份保留在本机，海岸版不再提供切换入口。遇到无法读取的进度会暂停保存，请检查存储空间或恢复备份后重试。
 
+## 约朋友出门
+
+打开左上角时间菜单，点「约朋友」，从 [19 位街坊](docs/screenshots/friend_plans/friends.png)里挑一个人。也可以从「找人闲聊」的名单或街坊个人资料进入。比如 [Lily 想给下一幅画找配色](docs/screenshots/friend_plans/invite.png)，你可以约她去花艺小铺，也可以提议别的活动。选今天或明天，听听英文怎么说，再发出邀请。
+
+![和 Lily 给向日葵系上金丝带，Godot 桌面实渲](docs/screenshots/friend_plans/flowers.png)
+
+| 去哪里 | 听朋友说完，一起动手 | 花费 | 可以开始的时间 |
+| --- | --- | --- | --- |
+| [日落餐厅](docs/screenshots/friend_plans/diner.png) | 搭配主食和饮品，吃完恢复 20 点体力 | $12 | 08:00–22:15 |
+| [花艺小铺](docs/screenshots/friend_plans/flowers.png) | 选花和丝带，扎成花束 | $6 | 08:00–19:15 |
+| [美术馆](docs/screenshots/friend_plans/museum.png) | 找出对方描述的画，搭配画框 | 免费 | 08:00–21:15 |
+
+**到了约定的那天**，从时间菜单或[日历](docs/screenshots/friend_plans/calendar.png)点开[约定](docs/screenshots/friend_plans/booked.png)，点「赴约」就会沿街走到店里。自己到店也能从「更多」里找到「和朋友赴约」。中途退出可以稍后重来。一次保留一个主动邀约，每天最多完成一次。可改期或取消，过期不扣钱、不降好感。
+
+**听漏了可以再试**，点「再听一遍」或打开中文。[选错时的提示](docs/screenshots/friend_plans/retry.png)会告诉你还要改哪样。每处各有三组对话，首次搭配正确可收录一句英语。活动完成才结算 45 分钟和费用。好感通常增加 3 点，选了对方的最爱增加 4 点，上限 100。
+
+**第二天再见**，打开 [Lily 的资料](docs/screenshots/friend_plans/profile.png)，她还在琢磨怎么调出花瓣的颜色。去「约朋友 → [回忆](docs/screenshots/friend_plans/album.png)」看每位朋友最近一次的[合影和成品](docs/screenshots/friend_plans/memory.png)，也可以重听原话。支持自由闲聊的 15 位街坊还能直接回答 *What do you like to do together?*、*When are we meeting?* 和 *What did we do last time?*
+
+## 朋友主动回邀
+
+星期三，你和 Lily 给向日葵系上金丝带。星期四，她还在想怎么调出花瓣的颜色。到了星期五，一封[新邀请](docs/screenshots/friend_return/letter.png)出现在时间菜单和[居民消息](docs/screenshots/friend_return/inbox.png)里。她用那束花的颜色画了枫叶湾，想请你去美术馆看看。
+
+![星期五收到 Lily 的回邀，先试听，选改约明天后预览星期六下午的空档。Godot 桌面实渲](docs/screenshots/friend_return/tomorrow.png)
+
+1. **先试听，再发送。** 点英文句子试听。选 *I'd love to! See you today.* 接受，或用 *Could we meet tomorrow instead?* 试试另一天。想[婉拒](docs/screenshots/friend_return/declined.png)也可以。只有点「发送回复」才会确定选择。
+2. **按日程见面。** Lily 工作日傍晚在美术馆临摹风景，周末下午在花店给花束配色。改约星期六，见面时段会从 18:00–21:15 换成 [14:00–17:15](docs/screenshots/friend_return/calendar.png)。这些是可以开始活动的时间。早到了可以先去做别的事，也能点[等到约定时间](docs/screenshots/friend_return/wait.png)快进当天的时钟，再点赴约。
+3. **认出那束花。** 到美术馆，听 Lily 描述[要装裱的画](docs/screenshots/friend_return/exhibit.png)，选出画作和画框。点合影下的「纪念卡」，看[《花束里的海湾》](docs/screenshots/friend_return/painting.png)。当初选的是白雏菊、向日葵还是粉色郁金香，会改变画里的花和海湾配色。
+
+19 位朋友都能回邀。比如 Kai 会约你去餐厅，接着聊上次那幅画里到底有没有鸭子。[纪念卡](docs/screenshots/friend_return/pair.png)把两次出门的成果放在一起，也可以从最近一次合影重新打开。支持自由闲聊的 15 人还可以回答 *What did you invite me to do?* 和 *When are we meeting?*
+
+主动出门后隔一天，当天还没完成活动、也没有待赴约的安排时，可以收到上次那位朋友的回邀。未答复的回邀只保留当天。接受后和自己发出的邀约共用每天一次的出门机会。婉拒、取消或错过都不会扣钱或降低好感。回邀完成后不会再自动发一封。
+
+## 朋友的故事
+
+“我从没公开展示过自己的画。要是没人停下来看呢？” Lily 在信里问你。你可以带个朋友去看她的小幅风景画，也可以鼓励她在美术馆办一次小展览。
+
+![给 Lily 回信前试听两种英语回应，Godot 桌面实渲](docs/screenshots/friend_stories/talk.png)
+
+1. 点左上角时间 →「朋友的故事」。点[街坊头像](docs/screenshots/friend_stories/friends.png)就能约人出门。和同一个人完成两次活动、好感达到 6，第二天就能看到[新来信](docs/screenshots/friend_stories/index.png)。时间上的红点会提醒你有新信或回邀。街坊资料、约朋友的名单和回忆页也能打开故事。
+2. 点英文选项试听，可切换中文。点「发送回复」才确定选择。你选的那句话会记入英语学习记录。两种回答都能增加 2 点好感，朋友会[马上回你一句](docs/screenshots/friend_stories/waiting.png)。
+3. 两个游戏日后，到[居民消息](docs/screenshots/friend_stories/inbox.png)或故事页看后续。如果去看小画，你会发现 Lily 差点涂掉的一条小路。如果提议办展，她会告诉你[有人停下来临摹了海报](docs/screenshots/friend_stories/outcome.png)。
+4. 跟着信上的地点去见朋友，或到店里点「更多 → 和朋友聊聊后续」。[多人在同一处时可以先选一位](docs/screenshots/friend_stories/shared.png)。晚上 11 点前都能见面，哪天去都行。收下纪念品才花 10 分钟，免费，好感再加 2，最多 100。不占当天的出门机会。
+
+![Lily 在美术馆送给 Alex 的展览海报，Godot 桌面实渲](docs/screenshots/friend_stories/poster.png)
+
+19 位朋友各有一个故事，每人两条分支。同一份存档里，每位朋友只能送你其中一件纪念品。之后再出门也能翻看[纪念品和当时的对话](docs/screenshots/friend_stories/collection.png)。和支持自由闲聊的 15 位街坊聊天时，可以问对方 *What's on your mind?*、*What did I suggest?*、*How did it turn out?* 或 *Where can we meet about it?*
+
+[Arthur 的薄荷小盆](docs/screenshots/friend_stories/mint.png) · [全部 38 件纪念品插图，含剧透](docs/screenshots/friend_stories/art.png)
+
+## 我的生活
+
+点左上角时间 →「我的生活」，或在自己家里点「我的生活」。看看今天的心情和来信，再决定怎么过这一天。刚到镇上还没租房，也能点六项需求中的任意一项，先看看所需的时间和花费，再决定要不要行动。
+
+在海景公寓和样板间，还可以打开 [Room English](#room-english--在家学英语)，一边找家具一边学英语。
+
+![我的生活与今日来信](docs/screenshots/daily/today.png)
+
+### 角色、心情和技能
+
+「角色、心愿与穿搭」有 8 个生活昵称、5 种性格和 4 个心愿。例如选「好奇」，烹饪、编程就会进步得更快。换装后回到角色页，点「保存角色」确认昵称、性格和心愿。旧剧情中的主角称呼和头像沿用 Alex。心愿能随时更换，每个心愿每代可领一次 30 点经验。
+
+饱腹、精力、卫生、如厕、社交和娱乐会影响心情。吃饭能恢复饱腹，即使精力已满也可以吃。心情很好时，练习技能会多得一点进度。试试在家做饭、弹琴、画画、用跑步机或电脑，也可在街上跑步、骑车，或去图书馆上程序员班。
+
+在「生活技能」里选烹饪、音乐、绘画、运动或编程，按先后顺序点三个英文步骤。听不懂可以点「听提示」。完成一次练习用 20 分钟，点错可以重试。每门技能最高 5 级，从 2 级起能接委托。每天最多做一份，耗时 45 分钟，收入 12 至 36 美元。
+
+[角色资料](docs/screenshots/daily/profile.png) · [照顾自己](docs/screenshots/daily/care.png) · [生活技能](docs/screenshots/daily/skills.png) · [英文步骤](docs/screenshots/daily/project.png)
+
+### 今日来信
+
+卡片上的红点表示今天还有一封信没回。来电、帮忙搬家、生日野餐和晚餐聚会等共有 9 种。点喇叭可听邀请，答应前能看到时间和开销。接受邀请会增加好感，婉拒不扣好感。当天只能回复一次，之后可[回看对话](docs/screenshots/daily/event.png)。
+
+### 街坊与家庭
+
+从时间菜单打开「我的生活 → 街坊与家庭」，点头像就能看到 [19 位街坊各自的去向](docs/screenshots/neighborhood/neighbors.png)。下午三点，大家会结伴去买菜、看展或下棋。08:00 至 21:00 可以上门喝茶。租下或买下公寓、好感达到 2 后，还能邀请朋友来做客三小时，在家见面聊天。
+
+完成白沙滩约会并确认交往后，选恋人的头像就能商量同居。一起住一晚后可以求婚，订婚次日可办婚礼。婚前可以分开住，婚后成为终身伴侣。一起做晚餐会消耗一份快捷食材。婚礼次日起可自愿选择养育一个孩子，取名两天后再来迎接宝宝。孩子每两天长一岁，陪伴方式会从躲猫猫变成读绘本、辅导功课和聊未来。
+
+[街坊日程](docs/screenshots/neighborhood/day.png) · [串门](docs/screenshots/neighborhood/visit.png) · [邀请到家](docs/screenshots/coast_home_layout/15_guest.png) · [求婚](docs/screenshots/neighborhood/proposal.png) · [婚礼](docs/screenshots/neighborhood/wedding.png) · [迎接孩子](docs/screenshots/neighborhood/arrival.png) · [辅导功课](docs/screenshots/neighborhood/study.png)
+
+### 家庭相册与下一代
+
+第一代从 22 岁开始，旧人生档从接入新生活的当天起算。每两个游戏日长一岁，60 岁后街景和家中的头发逐渐变白。70 岁起，点「家庭相册」可[考虑交接](docs/screenshots/daily/family.png)。有孩子的家庭要等孩子满 18 岁，没有孩子时游戏会提供一位年轻继承人。一直玩下去也可以。
+
+**交接需要再次确认，确认后无法在游戏内撤销。** 上一代安详离世，下一代从 18 岁、单身和零技能开始。保留房屋、家具、现金、存款、宠物、职业、日记和学习记录。上一代的关系和技能归档，可以在[家庭相册](docs/screenshots/daily/album.png)翻看各代摘要。
+
+### 兴趣爱好与衣帽间
+
+点时间 →「我的生活」→「兴趣爱好」。出门后，选钓鱼或菜园可开启路线指引。到白沙滩点「海边钓鱼」，抛竿后等浮标下沉再提竿。每尾鱼可换一份食材，四种鱼各记最长纪录。枫叶公园有三块菜地，小萝卜、番茄、南瓜分别要浇水一、二、三次，每天浇一次，最后一次浇水的次日收获。
+
+「跟着节拍唱」里，金点经过英文单词时点「打拍子」。六拍中命中三拍就能练习音乐，按键计分，不录音。选「我的小狗」可[领养栗子或奶油](docs/screenshots/pastimes/puppy.png)。每天喂食、摸摸、带它步行或慢跑 50 米都能增加亲密度，骑车时暂停计步。
+
+回到「我的生活」点「角色、心愿与穿搭」，进衣帽间试穿。点「穿上这套」，衣服、发型、发色和配饰会一起带到街上和[家里](docs/screenshots/coast_wardrobe/home.png)。
+
+[衣帽间](docs/screenshots/coast_wardrobe/studio.png) · [街上穿搭](docs/screenshots/coast_wardrobe/glasses.png) · [银发](docs/screenshots/coast_wardrobe/silver.png) · [兴趣爱好](docs/screenshots/pastimes/hub.png) · [钓鱼](docs/screenshots/pastimes/bite.png) · [菜园](docs/screenshots/pastimes/garden.png) · [跟着节拍唱](docs/screenshots/pastimes/verse.png) · [遛狗](docs/screenshots/pastimes/walk.png)
+
+## Room English · 在家学英语
+
+时间菜单 → 家与住宿 → 回家或样板间。进房后点右上角 [Room English](docs/screenshots/home_words/entrance.png)。在普通房间里点家具仍会走过去使用，练习中点物品才会读出英文名。
+
+![在自己布置的家里点煎锅学习 frying pan](docs/screenshots/home_words/card.png)
+
+- **In room** 按实际摆设选词。点房间里的物品，或用左右箭头翻卡片。喇叭读单词，Listen 读例句，Meaning 可[显示或隐藏中文](docs/screenshots/home_words/meaning.png)。切到 **All** 可以学习全部 34 件，无需购买。如果房间里摆了不到三件物品，切到 All 就能开始挑战。
+- **[Listen & find](docs/screenshots/home_words/listen.png)** 播放英文单词，在房间内点对应物品或字母，也可以点右侧物品图。Replay 可重听。没听清可以点 Show word 查看拼写。
+- **[Riddles](docs/screenshots/home_words/riddle.png)** 根据英文线索猜物品。例如 *I have a long handle and a sizzling egg.* 找到煎锅后，试着说 *Crack an egg into the frying pan.*
+- **[Review](docs/screenshots/home_words/results.png)** 每轮最多 5 道，首次作答正确且没看提示才算独立完成。[答对后](docs/screenshots/home_words/answer.png)可以跟读例句，答错可以[继续尝试](docs/screenshots/home_words/retry.png)。点错或查看答案的词会优先出现，在结果页可以重练。回到词卡页点左上方学习进度旁的 Review，可用猜谜复习全部待练词，已收纳的家具也在其中。
+
+入住后会保存练习进度，独立答对会把对应例句加入学习记录。反复答对同一件物品只计一次。样板间仅供本次练习，退出后不保存。练习不会推进游戏时间、消耗现金或改变房间布局。
+
+## 海景公寓 · 改造与起居
+
+入住后，点左上角时间 →「家与住宿」→「回家 · 自由布置」。在「房屋改造」里可免费搭配三款墙纸和三款地板。点「扩建工作室」并确认支付 180 美元，房间向下增加 12 排地格，约 41 平方米。原有摆设保留。
+
+点「布置家具」→ More，可摆放免费的 Bathtub 和 Toilet，也能买Computer desk（68 美元）或 Treadmill（58 美元）。点家具走过去，靠近后可洗澡、看电视、弹琴、画画、编程或慢跑。在「我的生活」查看需求和技能。
+
+在厨房点「Open fridge」，最多冷藏 12 份快捷食材。点「Quick meal」做简餐用 10 分钟，走近厨具做饭用 45 分钟，先消耗背包食材，再用冷藏食材。床边可午睡 45 分钟，也能选「睡到明早」→「晚安」，醒来就是次日早上 8 点。
+
+[墙纸和地板](docs/screenshots/coast_home_layout/11_design.png) · [扩建工作室](docs/screenshots/coast_home_layout/12_studio.png) · [冰箱](docs/screenshots/coast_home_layout/13_fridge.png) · [电脑桌](docs/screenshots/coast_home_layout/14_work.png)
+
+## 海景公寓 · 自由布置
+
+把炖锅和砧板拼成一排操作台，留一条从厨房通向客厅的小路。再把地毯铺到沙发前，放一盏落地灯。点「Done」，就能让 Alex 在刚刚布置好的家里走一圈。
+
+1. **先试摆**　街上点左上角时间 →「家与住宿」→「样板间  ·  免费试摆」。还没入住也能试用全部家具和厨具。试摆不扣现金，回到房间能看到效果，出门后不会保存。
+2. **布置自己的家**　租下或买下海景公寓后，同一位置会显示「回家  ·  自由布置」。也能从海景公寓大厅或「我的家园」进入。点「布置家具」，右侧有 Kitchen、Lounge、Bedroom 和 More 四栏，共 21 件原有家具、4 件卫浴和家电、9 件自带操作台的厨具，每种各一件。厨房里有炖锅、煎锅、烧水壶、烤面包机、咖啡机、搅拌机、电饭锅、烤箱和砧板。目录卡片直接显示英文名。选中物品后，点左下角的小喇叭听英文发音。试着找找 *kettle*、*cutting board* 和 *armchair*。
+3. **移动和收纳**　从右侧选一件，再点空地或拖动，也可以直接拖房间里的家具。点 Rotate 旋转 90 度，点 Place 放好，点 Store 收纳。红框表示位置有冲突，换到空地再试。地毯能铺在家具下面，固定橱柜、餐桌椅和木隔断留在原处。放好前还会检查厨房和门口能不能走通。
+4. **确认再付款**　厨具、浴缸、马桶和六件基础家具免费。想买落地灯时，点「Buy $18」才扣现金。放好和收纳都会自动保存，已买过的家具可以免费拿出来再摆。原有 21 件家具的购买记录和装修挑战共用，摆放位置分别保存。租期到了，续租后还能看到原来的布局。
+
+**做顿饭，歇一会儿**　走近厨房或厨具，消耗 1 份快捷食材，花 45 个游戏内分钟做饭，最多恢复 40 点精力和 48 点饱腹。钓鱼、种菜、去超市都能获得食材。走近床、沙发或扶手椅也能休息 45 分钟。精力和饱腹都满时不会做饭，赶不及在午夜前完成也不扣食材。
+
+![白天的海景公寓与厨具操作台](docs/screenshots/coast_home_layout/01_worktops.png)
+
+[厨具目录](docs/screenshots/coast_home_layout/03_catalog.png) · [客厅目录](docs/screenshots/coast_home_layout/06_paid.png) · [卧室目录](docs/screenshots/coast_home_layout/06_bedroom.png) · [靠近厨具](docs/screenshots/coast_home_layout/08_kitchen.png) · [位置冲突](docs/screenshots/coast_home_layout/04_blocked.png) · [移动家具](docs/screenshots/coast_home_layout/05_move.png) · [傍晚的客厅](docs/screenshots/coast_home_layout/09_evening.png) · [卧室](docs/screenshots/coast_home_layout/10_bedroom.png)
+
+## 街头英语 · 和路人打招呼
+
+*Sorry, am I in your way?* 有人停下脚步，问是不是挡了你的路。试试回答 *You're fine. There's plenty of room.*，再听听对方刚才在看什么。
+
+- **找个热闹的路口**　沿海岸大道往商业街走，早上、中午和傍晚能遇到更多行人。晴天早晚有人慢跑，雨天和深夜街上会安静些。路人在街区间转弯、让路，走近时有的会停下来挥手。
+- **停下来聊两句**　选择步行，靠近路人，点「和路人打招呼」。如果正在跟着路线走，或旁边有店门、斑马线、街坊和约好的活动，先办眼前的事，走开几步再试。
+- **选一句合适的回答**　10 组小对话里，有人想找地方看书，有人想请你帮忙拍照，落日和下雨时还会听到应景的话题。点「重听」听对方说话，点「只看英文」或「显示中文」切换字幕。选错有提示，可以再答。答对后点小喇叭听自己的回答，再点「道别，继续散步」回到原地。
+
+和路人打招呼免费，不推进游戏时间，也不改变街坊好感或英语学习记录。想继续聊某位熟悉的街坊，可以点左上角时间 →「找人闲聊」。
+
+[中午的商业街](docs/screenshots/coast_crowd/lunch.png) · [打招呼](docs/screenshots/coast_crowd/greeting.png) · [选择回答](docs/screenshots/coast_crowd/question.png) · [路人的回应](docs/screenshots/coast_crowd/answer.png)
+
+## 港湾旅舍 · 棋牌室
+
+从街区地图选「旅舍」，走到门口，点「进港湾旅舍」。在[大堂](docs/screenshots/bay_games/lobby.png)右边、茶水台后面能看到一张棋桌和绿色的 GAMES 牌子。直接点棋桌，Alex 会走过去。也可以从[旅舍导览](docs/screenshots/bay_games/guide.png)选「棋牌室」让 Alex 带路。
+
+在桌边点「坐下玩一局」，从[三种游戏](docs/screenshots/bay_games/hub.png)中任选一种。无需订房。玩完点「回到旅舍大堂」，就能在棋桌旁继续走动。
+
+![港湾旅舍棋牌室，Godot 桌面实渲](docs/screenshots/bay_games/lounge.png)
+
+| 游戏 | 怎么玩 | 一局用时 |
+| --- | --- | --- |
+| [五子棋](docs/screenshots/bay_games/gomoku.png) | 和 Hugo 在 15 × 15 路棋盘上对弈，横、竖或斜着连成至少五子就赢，没有禁手。 | 10 分钟 |
+| [黑白棋](docs/screenshots/bay_games/reversi.png) | 和 Leo 在 8 × 8 棋盘上对弈。点亮点夹住对方的棋子，横竖斜向同时翻转。无处落子时自动跳过，双方都不能下时数子。 | 15 分钟 |
+| [海风麻将](docs/screenshots/bay_games/mahjong.png) | 你坐东家，和三位电脑玩家打 136 张无花牌的麻将。能吃、碰、明杠、暗杠、补杠、自摸或胡别人打出的牌。支持七对和十三幺。一家胡牌即结束，牌尽流局，不计番。 | 20 分钟 |
+
+两种棋都可选「轻松」或「挑战」、执黑或执白。点一下预览，再点同一处或「落子」确认。可以要提示，也能悔棋。打麻将时，点一下选牌，再点一次打出。点「提示」查看弃牌建议和听牌情况，其他人出牌时可选[吃碰等操作](docs/screenshots/bay_games/claim.png)，也能开三倍速。
+
+**每局免费**，结束后才推进游戏时间，记下[战绩](docs/screenshots/bay_games/records.png)并收录英语表达。每种游戏每天首次获胜加 5 点经验。局中可以暂停，退出未完成的对局不会保留棋盘或结算。结束后可以[查看终局](docs/screenshots/bay_games/mahjong_review.png)、再玩一局或换种游戏。
+
+## 第一次约会
+
+Lily 想和 Alex 一起画海。太阳快落山了，远处有一艘小帆船。你想帮她调出海水的颜色，还是从逆光的白帆画起？
+
+![Lily 和 Alex 在白沙滩选画画的方式，Godot 桌面实渲](docs/screenshots/first_date/beach.png)
+
+1. **表达心意**　收下某位成年朋友的故事纪念品后，点左上角时间 →「心意与约会」，也可以从街坊资料或故事页进入。点一句英文试听，再点[「表达心意」](docs/screenshots/first_date/ask.png)或「继续做朋友」。好感达到 15 时，对方会答应约会。如果想慢慢来，好感不会减少，第二天起还能再聊。
+2. **约好时间**　[选今天或明天](docs/screenshots/first_date/accepted.png)，约定会出现在[日历](docs/screenshots/first_date/calendar.png)里。当天 16:00 至 18:30 都能开始。可以等到下午四点，跟着路线过街，也可以自己走到白沙滩。错过了可以改期。
+3. **一起看海**　19 位成年街坊各有两种英语回应和不同的后续。选好后可以换一种回应，或挑一款相框[拍下合影](docs/screenshots/first_date/photo.png)。拍照时才花 30 个游戏内分钟，免费，选中的英文会记入学习记录。和每个人第一次约会增加 3 点好感，上限 100。
+4. **决定关系**　[提出交往或继续做朋友](docs/screenshots/first_date/decide.png)，也可以关掉页面，以后再决定。双方都同意才会[正式交往](docs/screenshots/first_date/dating.png)。一次只能和一个人发展恋爱关系，普通朋友照常可以一起出门。确认回到朋友关系后，原有好感、纪念品和[第一张合影](docs/screenshots/first_date/memory.png)都保留。
+
+支持自由闲聊的 15 位街坊还会回答 *When is our date?*、*Are we a couple?* 和 *Do you remember our first date?*。如果和同一个人还约了普通活动，问 *Where are we meeting?* 会先说普通活动的地点，问 *Where is our date?* 可以单独确认约会。合影保存在游戏里，打开「初次约会合影」可以再听一遍当时的英语。
+
 ## 玩遍枫叶湾 · 0.24.0
 
 **找人闲聊**　点左上角时间，再点右侧「找人闲聊」，选 Mia。也可以从街坊档案点「英语闲聊」。每位街坊有自己的兴趣。路过熟悉的地方时，偶尔会看到一句英文招呼。闲聊中可以用语音或键盘回答，不会触发点单。
@@ -44,6 +247,18 @@
 - 今天说 *I'll go climbing tomorrow.*，第二天再找 Mia，她会问 *Did you get to go climbing?*。点「聊天记忆」查看或清除她记住的称呼、喜好、工作、活动、计划与点单。其他人保留各自的记忆。
 - 试着说 *I go climbing yesterday.*，下方会出现 *I went climbing yesterday.*。点「听自然说法」跟读。提示覆盖部分常见说法。自由回复由本机模型生成，模型不可用时会标出预设回复。
 - 难度默认随回答调整。点顶部的「自动·短句」可切换到固定的短句、日常或进阶。每位街坊每天首次完成英语闲聊加 1 点好感，达到 4、15、40 点时分别成为熟人、朋友、知己。
+
+**小镇实况 · 当前源码**　点「找人闲聊」，也可以进咖啡馆找 Mia 或和桌边的客人聊。试试先说 *I only have four dollars.*，再问 *What do you recommend?*。在店内，点「看推荐单品」就能看图片。推荐搭配时，按钮打开其中一件商品。看图后返回，原来打了一半的话还在。
+
+| 想做什么 | 可以这样问 | 游戏会参考什么 |
+| --- | --- | --- |
+| 在路上找吃的 | *Where can I eat for $10?* | 玩家位置、过街点、营业时间和实际价格 |
+| 接着问同一家店 | *Is it open?* → *How do I get there?* | 上一轮的地点。有「带我去」按钮时，点它启动步行导航 |
+| 点饮料时插一句 | *Is it raining outside?* | 此刻的游戏天气，保留已选的饮品、杯型和冷热 |
+| 问 Mia 上次喝了什么 | *What did I order last time?* | 上次通过英语点单或图文菜单付过款的饮品 |
+| 想在店里上班 | *Can I work here today?* | 入职情况、班次、体力和时间 |
+
+标有「小镇实况」的回答由游戏直接核对，不改变好感。自由闲聊时，本机模型会收到当下的场景和与话题有关的游戏信息。模型的回答仍可能有误。问路、询价和推荐都不会自动购买商品。
 
 **下班来一局**　时间菜单右侧点「飞镖」。听街坊邀约后说 *Sure, I'm in!*，也能点「看选项」直接选。说 *How about tomorrow?*，第二天同一位街坊会再来邀约。
 
@@ -80,9 +295,123 @@
 
 ## 安卓海岸版的离线英语对话
 
-用键盘或麦克风问 Mia 一句 *What do you like to do after work?*，再接着问 *Why do you like it?*。自由聊天会带上最近两轮对话。回复下方显示本次使用的模型。语音识别和对话生成都在本机完成。点单、付款和故事选择仍由游戏处理，付款需要手动确认。
+用键盘或麦克风问 Mia 一句 *What do you like to do after work?*，再接着问 *Why do you like it?*。自由聊天会在篇幅允许时带上最近两轮对话。回复下方显示本次使用的模型。语音识别和对话生成都在本机完成。点单、付款和故事选择仍由游戏处理，付款需要手动确认。
 
 安卓海岸版从 0.23.0 开始优先使用 [Qwen3-4B 的 Q4_K_M 量化版](https://huggingface.co/Qwen/Qwen3-4B-GGUF/blob/main/Qwen3-4B-Q4_K_M.gguf)。约 2.5 GB 的模型由海岸版安装脚本单独传输，后续升级可复用。只装 APK、系统报告内存紧张或 4B 没能生成有效回复时，使用包内的 Qwen2.5-0.5B。首次加载需要一些时间，生成内容可能有误。
+
+## 每日特饮
+
+升为咖啡师后，先完成一班[饮品研发](#咖啡馆晋升方向)。在[研发工资单](docs/screenshots/cafe_special/unlocked.png)或「晋升方向 → [我的成果册](docs/screenshots/cafe_special/album.png)」点「每日特饮」，选一款做过的冰饮，点[上架](docs/screenshots/cafe_special/first.png)。想当天就卖出第一杯，记得给接待班留一个上班名额。
+
+![四款研发饮品、当前在售款和上次试喝反馈，Godot 桌面实渲](docs/screenshots/cafe_special/listed.png)
+
+1. **听顾客点单**　上架后，每个接待班的[第一位顾客](docs/screenshots/cafe_special/order.png)会点特饮和一份点心。听清要外带、堂食，还是需要两把叉子。后两单照常处理改口和售后。
+2. **动手调配**　看当天配方，选糖浆泵数、冰量和点心。比如[蜜桃冰茶](docs/screenshots/cafe_special/mix_special.png)要三泵糖浆、多冰。选错了可以再试，交给顾客后能听到[试喝评价](docs/screenshots/cafe_special/tasting.png)。特饮这一单首次做对，结班时收录对应的英语评价，每款只收一次。
+3. **下班看销量**　三单全部交付后，销量、评价和[工资](docs/screenshots/cafe_special/pay.png)一起保存。打开[每日特饮](docs/screenshots/cafe_special/sales.png)看每款累计销量、一次做对的杯数和最近一条评价。也可以打开[Mia 的交班本](docs/screenshots/cafe_special/journal.png)重听当班订单。中途退出不计销量。
+
+首杯卖给顾客前可以换款或撤下。售出后当天固定这一款，次日自动下架，历史记录保留。每杯 $7 计入门店特饮销售额。玩家仍领原有底薪和小费。
+
+**和 Mia 聊特饮**　在店里问她 [*What's today's special?*](docs/screenshots/cafe_special/mia.png)，点「看今日特饮」就能查看配方和价格。还可以问 *How many specials have we sold today?* 或 *What did the last customer think of the special?*
+
+**自己尝一杯**　[图文菜单 → 今日特饮](docs/screenshots/cafe_special/menu.png)提供双语点单例句。选「买一杯」并[确认购买](docs/screenshots/cafe_special/confirm.png)才会扣 $7，背包里的饮料增加一杯。自己购买不计入接待销量或英语点单成绩。
+
+## 咖啡馆晋升方向
+
+在枫叶咖啡馆累计 **3 分**，从学徒升为咖啡师后，点[店内的「晋升方向」](docs/screenshots/cafe_paths/counter.png)或[「职业中心 → 咖啡师」](docs/screenshots/cafe_paths/career.png)。在接待班首次晋升时，也可以从[工资单](docs/screenshots/cafe_paths/promotion.png)直接选。店外选好后点「前往咖啡馆」，到店会自动回到所选方向。点「开始研发班」或「开始管理班」才会上班。换方向会保留两边的进度，原来的接待顾客和配拿铁也能继续玩。
+
+![选择饮品研发或门店管理，Godot 桌面实渲](docs/screenshots/cafe_paths/choice.png)
+
+**饮品研发**　先[选基底和糖浆](docs/screenshots/cafe_paths/mix.png)，调一杯给 Mia 试喝。她觉得枫糖冰拿铁太甜，建议 *Try one pump of maple syrup and regular ice.* 选一句英语[确认她的建议](docs/screenshots/cafe_paths/lab_talk.png)，再把糖浆减到一泵，冰量保持不变。杯子会跟着[配方变化](docs/screenshots/cafe_paths/adjust.png)。四班依次试做枫糖冰拿铁、香橙冷萃、蜜桃冰茶和薄荷冰摩卡。
+
+**门店管理**　在[三张外带单](docs/screenshots/cafe_paths/queue.png)里选出最早要取餐的一张。剩余分钟数用来判断顺序，没有实时倒计时。比如 Sam 点的是拿铁和松饼，新人却端来了摩卡和松饼。先[用英语告诉新人](docs/screenshots/cafe_paths/lead_talk.png)该换什么，再[亲手换掉摩卡](docs/screenshots/cafe_paths/tray.png)。Sam、Lena、Dev 和 Ava 的订单轮换出现。
+
+两种班次共用咖啡师职级和每日两班上限。每班 3 小时，消耗 18 体力，升为咖啡师后底薪 $57。三步中每一步首次通过得 $3 [奖金](docs/screenshots/cafe_paths/lab_paid.png)。完成得 1 分，三步一次全对共得 2 分，Mia 好感额外加 1，最高 100。[晋升加薪](docs/screenshots/cafe_paths/lead_paid.png)从下一班生效。中途退出不结算。
+
+**我的成果册**　每完成一班就能回看那份配方或外带单，重听英语回应。第二步首次答对还能把表达记入英语足迹，最多收集 8 句。可以问 Mia *Which path did I choose?* 或 *How am I doing in drink development?*。要单独复盘接待班，可以问 *How was my last service shift?*。研发完成的饮品可选为[每日特饮](#每日特饮)。
+
+![四款冰饮、四张外带单和英语回听，Godot 桌面实渲](docs/screenshots/cafe_paths/album.png)
+
+## 和 Rosa 处理工单
+
+去[公共图书馆](docs/screenshots/developer_coaching/library.png)点「应聘程序员」，面试通过后点「开发班」。每班接一张工单，八张轮换，内容包括免配送费、儿童票、库存提醒、图书逾期、会议室人数、快速收银通道、会员福利和超重行李。
+
+第一张工单里，顾客明明花了 30 美元，却没享受到免配送费。接单后 Rosa 又发来新要求，问你能不能改成 *$35 or more*。该选 `>` 还是 `>=`？
+
+![Rosa 提出新的免配送费门槛，Godot 桌面实渲](docs/screenshots/developer_coaching/change.png)
+
+1. **确认变更**　先用英语复述新要求。*or more* 包括 35 美元整，*over* 则表示必须超过 35 美元。
+2. **修改条件并测试**　在左侧选 `>=` 和 `$35`，点「运行测试」。右侧会对照目标，检查旧门槛 $30，以及 $34.99、$35 和 $35.01。遇到红色结果可以修改后再试。
+3. **接受评审并说明更新**　测试全通过后发给 Rosa。她会追问正好花了 35 美元的顾客能否免配送费。答完再选一句同时说清测试结果和新规则的英语回复，提交工单。
+
+![测试表中的旧门槛、新门槛和相邻金额，Godot 桌面实渲](docs/screenshots/developer_coaching/tested.png)
+
+开发班底薪从 $54 起。接单、运行测试、上线说明这三项每项首次通过加 $3。距晋升还差 1–3 分时可选「晋升考核」，连同需求变更和代码评审，五步都独立一次完成，额外得 1 分。确认变更、修改条件和评审时可点「问 Rosa」或按键盘 H、X 或手柄 X 求助。考核中首次求助会先确认，工资和常规积分照算。中途退出不结算。
+
+下班点「Rosa 的记录」对照新旧条件、查看哪些步骤重试过，或问她 *How did I do on my last ticket?* 和 *What should I practice?*。每张工单有三句可收录的英语表达，分别对应变更、评审和上线说明。
+
+[考核说明](docs/screenshots/developer_coaching/brief.png) · [测试出错](docs/screenshots/developer_coaching/retry.png) · [代码评审](docs/screenshots/developer_coaching/review.png) · [上线说明](docs/screenshots/developer_coaching/report.png) · [工资单](docs/screenshots/developer_coaching/paid.png) · [工单记录](docs/screenshots/developer_coaching/journal.png) · [求助后复盘](docs/screenshots/developer_coaching/assisted.png)
+
+## 和 Ben 出车
+
+去[海滨车站大厅](docs/screenshots/taxi_coaching/station.png)点「应聘司机」，通过面试后点「出车班」。普通班接一单，高职级接两单。到接客点停车，听乘客说出目的地。载客开完第一段路，乘客会提出新请求。三类请求各有两组英语对话。
+
+1. **临时改道**　听到 *instead of* 或 *skip*，确认取消原来的目的地。选对回应并确认后，导航会改去新终点。
+2. **途中加站**　听到 *stop by* 或 *swing by*，先去乘客想顺路去的地方。点「中途停靠」，乘客留在车里，导航会接着带你去原终点。
+3. **赶火车**　乘客想尽快到海滨车站。提出请求时，游戏用已走的一段路加上到车站的最短路段数作为全程上限。可以慢慢听英语、看地图。绕路也能送达，工资照常结算。
+
+![乘客想先去枫叶咖啡馆，再去公共图书馆，Godot 桌面实渲](docs/screenshots/taxi_coaching/itinerary.png)
+
+点「导航开一段」或按空格跟着路线走，也能用方向键或 WASD 自己选路。途中可以重听、看中文，或点「问 Ben」查看提示。键盘按 H 或 X、手柄按 X 也能求助。考核中首次求助会先确认。
+
+**晋升考核可选。** 距晋升还差 1–3 分时，可以连跑改道、加站和赶车三单。每单上车选目的地、途中回应和下车对话都独立一次答对，赶车按规定路段数送达，额外得 1 分。底薪从 $52 起，奖金和常规积分只看上车、下车两题。中途退出不结算。
+
+下班点「Ben 的记录」，查看最近一班的路线、需要重练的地方并回听英语回应。也可以去车站问 Ben *What should I practice?*
+
+[临时改道](docs/screenshots/taxi_coaching/change.png) · [加站导航](docs/screenshots/taxi_coaching/detour.png) · [赶火车](docs/screenshots/taxi_coaching/rush.png) · [考核说明](docs/screenshots/taxi_coaching/brief.png) · [工资单](docs/screenshots/taxi_coaching/paid.png) · [出车记录](docs/screenshots/taxi_coaching/report.png)
+
+## 和 Olivia 值前台班
+
+从街区地图去港湾旅舍，在[大厅](docs/screenshots/bay_games/lobby.png)点「应聘前台」。通过英语面试后，点「前台班」就能上班。每班接待三位客人，每类有三种情境，下一班会换题。
+
+1. **办理入住**　客人可能没预订、想先寄存行李，或询问入住证件。选一句合适的英语回应，再按客人的要求分房、核对入住信息并发房卡。
+2. **修改预订**　客人要求改成大床或双床时，保留原来的景观。听到 *one more night*，把原来的晚数加一。原预订会一直留在房态图上方，方便核对。
+3. **投诉换房**　遇到噪声、空调故障、浴室漏水，先用英语致歉并提供帮助。按原来的床型、景观和房价选空房，重新发卡。原房会标为待清扫或待维修。客人的房单和 Alex 自己的住宿分开。
+
+![投诉换房时核对原房和空房，Godot 桌面实渲](docs/screenshots/hotel_coaching/move.png)
+
+可以重听、看中文，也可以点「问 Olivia」核对房单。底薪从 $49 起，每张房单首次无误加 $3。英语选错可以重试，求助或重答英语不扣房单奖金。距离下一职级还差 1–3 分时，可选「晋升考核」。三次英语回应和三张房单全部独立一次做对，额外得 1 分。普通班照常晋升。
+
+下班点「Olivia 的记录」回听接待用语，或找她问 *What should I practice?*。她会根据最近一班的情况推荐英语表达或提醒你核对房单。
+
+[修改预订](docs/screenshots/hotel_coaching/change.png) · [客房投诉](docs/screenshots/hotel_coaching/complaint.png) · [换发房卡](docs/screenshots/hotel_coaching/key.png) · [晋升考核](docs/screenshots/hotel_coaching/brief.png) · [工资单](docs/screenshots/hotel_coaching/passed.png) · [交班记录](docs/screenshots/hotel_coaching/report.png)
+
+## 逛生鲜超市 Fresh Market
+
+海岸大道的生鲜超市每天 07:00 至 23:30 营业。人生模式进门就能推车走动。36 × 28 米的大厅里，入口左边是休息区和服务台，右边是收银台和取车区。中间的绿道通向海湾壁画。
+
+![超市大厅与 12 个货架区的模型预览](docs/previews/market/fresh_market.png)
+
+上图由项目里的 3D 模型离线渲染，供查看布局。另有[全套 96 件商品英文图鉴](docs/previews/market/catalogue.png)。
+
+- **找货。** 点地面行走，点货架自动绕过去。也可用摇杆移动，拖动画面环视，双指缩放。「导览」中的货架排列与店内相同。点商品可以旋转看包装、听英语问价，或点「带我到这个货架」。
+- **问 Kai。** 试试 *Where can I find almond milk?*，再问 *How much is it?* 或 *Which is cheaper, almond milk or oat milk?*。Kai 根据今天的价格和库存作答。点回复旁的按钮就能带路。原来的英语食材包订单仍在「更多」里。
+- **付款。** 在商品卡上点加号，或在详情里选数量。购物车最多 40 件，未结账的商品只在本次游戏的当天暂存。到收银台核对购物车，再选现金或银行卡。已购商品在「随身物品 → 超市购物袋」里，按件数存档。
+- **回家做饭。** 「导览 → 菜谱」列出 16 道菜。缺食材可让店员带路，已放进购物车的食材会标为待结账。回公寓可做菜和用日用品。旧的共享厨房清单与备餐进度仍然可用。
+- **换到柜台后面。** 点「应聘收银」参加英语面试。录用后可上收银班，按顾客的英语要求扫码、用券和找零。顾客的账单与自己的购物车分开结算。
+
+## 和 Kai 上收银班
+
+在生鲜超市点「应聘收银」，通过英语面试后，这个按钮会变成「收银班」。每班接待 3 位顾客，每笔首次核对无误可拿 $3 奖金。
+
+**顾客有疑问时**，先听懂问题，选一句合适的英语回应。例如顾客说 *Excuse me, I don't think you scanned this one.*，选 *Thanks for catching that. I'll scan it now.*，再回到刚才的小票上补扫。漏扫、多扫、漏用券、少找和多找都会触发不同对话。同一笔交易中，同类问题只问一次。可以重听、查看英文和中文，答错可以重试。
+
+**点「问 Kai」**，他会帮你找出该补扫或撤销的商品，或按当前金额提示还要取出、放回多少钱。下班点「Kai 的记录」看最近三笔交易。也可以直接问他 *How did I do on my last shift?*、*What should I practice?* 或 *Did I pass my assessment?*
+
+**晋升考核可选。** 距下一级还差 1–3 分时，可以选「普通班」或「晋升考核」。考核班每笔结账后都有一道英语选择题，分别练扫码、收款与优惠、现金找零。三笔收银和三道题都首次做对，全程独立完成，额外得 1 分。考核中第一次求助会先确认。求助或答错英语题不扣工资和常规积分。中途退出不结算。
+
+![漏扫商品后回应顾客，Godot 桌面实渲](docs/screenshots/cashier_coaching/missing.png)
+
+[Kai 的找零提示](docs/screenshots/cashier_coaching/help.png) · [考核说明](docs/screenshots/cashier_coaching/brief.png) · [英语情境题](docs/screenshots/cashier_coaching/exam.png) · [晋升工资单](docs/screenshots/cashier_coaching/passed.png) · [收银记录](docs/screenshots/cashier_coaching/report.png)
 
 ## 逛枫叶咖啡馆
 
@@ -92,7 +421,19 @@
 - **认识陌生人**　点客人或头顶的对话图标，Alex 会走过去。选一句英语打招呼，接着可以打字、说一句英语并确认发送，或点选回答。试着给 Lars 推荐一个拍照题材，第二天再来听他说拍到了什么。Nina 和 Miles 也有各自的后续。
 - **应聘店员**　点「应聘店员」完成 Mia 的英语面试。入职后同一位置变为「接待顾客」。每班 3 小时，接待 3 位顾客。先听要求并选英文回应，再按图片配好饮料和点心。顾客有时会临时换品，也可能来补领漏单。每单首次处理正确可得 $3 小费，完成整班后一起发工资、累计晋升积分。中途退出不结算。
 
-图文菜单购买不计入独立英语点单。和 Mia 的连续语音点单目前支持饮料，点心从图文菜单购买。
+图文菜单购买不计入独立英语点单。和 Mia 的连续语音点单目前支持常规饮料，点心和[每日特饮](#每日特饮)从图文菜单购买。
+
+## 和 Mia 搭班
+
+进咖啡馆面试后，点「接待顾客」。上完第一班，在工资单或「职业中心 → 咖啡师」里打开「Mia 的交班本」，点左侧的技能就能回听客人的要求和合适的回应。交班本保留最近一班的三张订单，也会累计每项技能一次做对的次数。
+
+比如 Robin 要把牛角包换成肉桂卷，茶照旧。如果你换错了饮料，下一班 Mia 会先提起这件事，再换个例子让你试试。听到 *A cookie instead of the cake, please. Same coffee.*，可以回答 *Coffee and a cookie, then.* 这次客人换的是点心，咖啡照旧。
+
+- **班前练习**　有 9 个双语情境，可看中文、重听、答错重试，也能点「直接上班」。学徒先跟着 Mia 练，职业积分达到 3 分后可以自己选柜台点单、临时改口或售后处理。
+- **当班应用**　练习答对后，在当班对应的订单里一次回应并配餐正确，整班结束时搭班成功。Mia 好感额外加 1，最高 100。新学会的回应计入英语足迹，同一句只计一次。工资、晋升和两班上限与配拿铁共用。
+- **下班再聊**　有过补救时，Mia 会发来当班的复盘消息。也可以直接问她 *How did I do on my last shift?* 或 *What should I practice?*。刚上完研发班或管理班时，她会先聊这一班。想回顾接待班，问 *How was my last service shift?*。
+
+以下为 Godot 桌面实渲。[班前练习](docs/screenshots/cafe_coaching/practice.png) · [英语讲解](docs/screenshots/cafe_coaching/answer.png) · [工资与晋升](docs/screenshots/cafe_coaching/pay.png) · [交班本](docs/screenshots/cafe_coaching/journal.png) · [职业中心](docs/screenshots/cafe_coaching/jobs.png)
 
 ## 和 Mia 连续语音点单
 
@@ -132,10 +473,10 @@
 
 1. **找份工作**。点左上角时间，选「初到小镇」里的咖啡馆。进店参加英语面试，再上一班。配好三杯拿铁最多可得 54 美元。也可以在室内的时间菜单里打开职业中心换份工作。
 2. **买点吃的**。在面包房点「用英语购物」，输入 *Could I please have one bread roll?*，发送并核对价格。点「确认购买」后，钱包扣 5 美元，背包多一个餐包。也可以去超市买食材包。只问价、改口、取消或练习都不会扣钱。
-3. **找住处**。从海岸菜单点「住宿」去港湾旅舍或海景公寓。旅舍前三晚免费。公寓周租 80 美元，首次入住另付 80 美元押金，也可以用英语议价。睡觉后，日记会记下当天的经历。
-4. **随处逛逛**。首日建议可以跳过。街坊、过街、六店购物、四季天气和共享厨房都有单人玩法。恋爱、结婚和生育尚未开放。
+3. **找住处**。从海岸菜单点「家与住宿」去港湾旅舍或海景公寓。旅舍前三晚免费。公寓周租 80 美元，首次入住另付 80 美元押金，也可以用英语议价。睡觉后，日记会记下当天的经历。
+4. **随处逛逛**。首日建议可以跳过。街坊、过街、六店购物、四季天气和共享厨房都有单人玩法。日后可以选择[约会和交往](#第一次约会)，再决定是否[一起生活和养育孩子](#街坊与家庭)。
 
-开场、商店、地图及环岛图片为扩建松岚大陆前的 Godot 桌面实渲。特写、枫叶公园、车站和居民示例沿用早期截图。用 Godot 4.5.1 导入 `project.godot`，直接运行工程或执行 `godot -- --coast` 进入海岸大道。0.24.0 目前仅更新源码，尚未打包或安装。上一次构建的海岸版为 0.21.4。新版安卓安装包的预设输出路径为 `dist/MapleBay-0.24.0-coast.apk`，包名为 `com.ubes.maplebay.coast`。
+开场、商店、地图及环岛图片为扩建松岚大陆前的 Godot 桌面实渲。特写、枫叶公园、车站和居民示例沿用早期截图。用 Godot 4.5.1 导入 `project.godot`，直接运行工程或执行 `godot -- --coast` 进入海岸大道。本机海岸版沿用 0.24.0（30）和原签名。本次开发包在 `a46488c` 基础上增加「小镇实况」、生鲜超市和唐吉诃德。新版安卓安装包的预设输出路径为 `dist/MapleBay-0.24.0-coast.apk`，包名为 `com.ubes.maplebay.coast`。
 
 海岸版使用 `./build.sh --coast` 构建，`./build.sh --verify-coast` 核验。本机已配置目标设备时，可用 [安装海岸版.command](安装海岸版.command) 升级已有海岸版。它在安装前备份存档，安装后核对文件和 APK。下文的 `dist/` 和 `output/` 路径指本地构建产物，不随源码分发。
 
@@ -471,19 +812,19 @@ Ruby 想和新同学交朋友，但两个人都有点害羞。你可以给她找
 
 | 工作地点 | 职业 | 上班内容 | 初始底薪 |
 |---|---|---|---|
-| 枫叶咖啡馆 | 咖啡师 | 听订单，选杯型、冷热、奶类和糖量 | $45 |
+| 枫叶咖啡馆 | 咖啡师 | 配拿铁、[接待顾客](#和-mia-搭班)，晋升后可选[饮品研发或门店管理](#咖啡馆晋升方向) | $45 |
 | 生鲜超市 | 超市收银员 | 扫描商品，核对小票，按实收金额找零，晋升后还会遇到优惠券 | $46 |
-| 海滨车站 | 出租车司机 | 开车接客、听懂目的地、送达并用英语回应乘客 | $52 |
-| 港湾旅舍 | 酒店前台 | 按床型、景观选房，逐步解锁晚数、房卡、早餐和比价 | $49 |
-| 公共图书馆 | 程序员 | 远程接单，改判断条件，跑测试，回复同事，八张工单轮换 | $54 |
+| 海滨车站 | 出租车司机 | [开车接客、临时改道、途中加站和送乘客赶火车](#和-ben-出车) | $52 |
+| 港湾旅舍 | 酒店前台 | [接待客人、修改预订和投诉换房](#和-olivia-值前台班)，核对晚数、房卡、早餐与价格 | $49 |
+| 公共图书馆 | 程序员 | [确认需求变更、修改条件、跑测试、回复评审并说明更新](#和-rosa-处理工单) | $54 |
 
-每班 3 小时、消耗 18 体力，最晚 20:00 开班。每天所有工作合计最多两班。结束一班加 1 分，全部一次答对加 2 分并拿满 9 美元奖金。各职业独立累计，达到 3、8、16 分后晋升，从下一班起在原底薪上分别加 12、28、55 美元。和 Ruby 在海滨车站开小铺有单独的营业名额，不占上班次数。旧存档的咖啡订单按每三杯一班折算基础积分。
+每班 3 小时、消耗 18 体力，最晚 20:00 开班。每天所有工作合计最多两班。普通班完成得 1 分，全对则共得 2 分和 9 美元奖金。收银员、酒店前台、出租车司机和程序员通过各自的晋升考核可额外得 1 分。各职业独立累计，达到 3、8、16 分后晋升，从下一班起在原底薪上分别加 12、28、55 美元。和 Ruby 在海滨车站开小铺有单独的营业名额，不占上班次数。旧存档的咖啡订单按每三杯一班折算基础积分。
 
 ![职业中心](docs/screenshots/v03_board.png)
 
 ### 试着当一天司机
 
-工作时切换到独立的 3D 街区。小地图上的路线会随车的位置变化。按方向键或 WASD 开一段，到路口自动停。也能点「导航开一段」或按空格跟着路线走。到接客点停车，听完乘客的话选择地点，开到目的地后再点停车，选一句合适的英语回复。高职级每班要接两位乘客，有人只说要办的事，有人会临时改口。退出会回到职业中心，未完成的班次不结算。
+工作时切换到独立的 3D 街区。小地图上的路线会随车的位置变化，到路口自动停。职级提高后，乘客有时只说要办的事，比如还书，你需要自己判断该去哪儿。途中有新请求时，按[和 Ben 出车](#和-ben-出车)的提示调整路线。送到终点后点「到站送客」，选一句合适的英语回复。
 
 ![街区接客](docs/screenshots/v010_drive_compact_taxi_road.png)
 

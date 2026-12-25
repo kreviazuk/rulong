@@ -90,6 +90,10 @@ func _eligible(game,row):
 func _invite(game,state):
  var recent={}
  var busy={}
+ if game.venues.friend_plans!=null:
+  var plans=game.Life.FriendBook
+  for outing in [plans.pending(game.s),plans.offer(game.s)]:
+   if not outing.is_empty():busy[game.Life.PEOPLE[outing.who]]=true
  for item in state.inbox:
   if item.kind!="invite":continue
   if recent.size()<7:recent[item.template]=true
@@ -110,8 +114,13 @@ func _career(game,event,details):
  if not COLLEAGUES.has(job):return
  var state=_state(game)
  var key=event+"."+job
- var revisit=event=="shift_completed" and details.get("correct",0)<details.get("total",0) and followups.has(job)
+ var service=details.get("coaching",{})
+ var revisit=event=="shift_completed" and followups.has(job) and (service.has("review") or details.get("correct",0)<details.get("total",0))
  if event=="shift_completed":key+=(".review." if revisit else ".")+str(game.s.day)
+ # A prior review from another shift can share this date and job.
+ # Replaying the same receipt must still be a no-op.
+ if revisit and service.has("review"):
+  key+=(".path." if service.has("path") else ".service.")+str(int(service.shift))
  var level=int(details.get("level",1))
  if event=="promoted":key+="."+str(level)
  if state.milestones.has(key):return
@@ -126,7 +135,7 @@ func _career(game,event,details):
   var title=ranks[clampi(level,0,ranks.size()-1)]
   note=[contact[0],contact[1],"晋升  ·  "+title,"Congratulations on your promotion! You earned it.","恭喜你升职！这是你努力的成果。"]
  if revisit:
-  var exercise=followups[job]
+  var exercise=service.get("review",followups[job])
   note[2]=contact[2]+"  ·  班后复盘"
   note[3]=exercise.ask[0]
   note[4]=exercise.ask[1]
@@ -174,9 +183,33 @@ func observe(game,_place,event,details):
 func unread(game)->int:
  var n=0
  if not orders.is_empty():n+=orders.badge.call(game)
- for record in _sync(game).inbox:
+ for record in _messages(game):
   if not record.seen:n+=1
  return n
+
+# A return invitation is a view of the outing, never a second payable visit.
+func _messages(game):
+ var inbox=_sync(game).inbox
+ if game.venues.friend_plans==null:return inbox
+ var row=game.venues.friend_plans.calendar_item(game)
+ var rows=[row] if row.get("returning",false) else []
+ var read_stories=[]
+ if game.venues.friend_stories!=null:
+  for item in game.venues.friend_stories.messages(game):
+   if item.seen:read_stories.append(item)
+   else:rows.append(item)
+ if read_stories.is_empty():return rows+inbox
+ # Unfinished stories stay close to today's messages, above the old archive.
+ var first_old=inbox.find_custom(func(item):return item.day<game.s.day)
+ if first_old<0:return rows+inbox+read_stories
+ return rows+inbox.slice(0,first_old)+read_stories+inbox.slice(first_old)
+
+func _clashes(game,record,day):
+ if game.venues.friend_plans==null:return false
+ var p=game.Life.FriendBook.pending(game.s)
+ if not p.has("previous") or p.day!=day or game.Life.PEOPLE[p.who]!=record.sender:return false
+ game.notice("这天和 "+record.sender+" 已经有约了，换一天吧。")
+ return true
 
 func _current(game):
  for record in _sync(game).inbox:
@@ -210,6 +243,7 @@ func _reply(game,record,choice):
  var note=record.kind=="note"
  if choice>=(2 if note else 3):return
  if not note and record.due!=game.s.day:return
+ if not note and choice<2 and _clashes(game,record,game.s.day+choice):return
  var person=game.Life.PEOPLE.find(record.sender)
  record.choice=choice
  record.seen=true
@@ -265,11 +299,28 @@ func close_list(game):game.display(return_page)
 func close_thread(game):game.display(origin_page)
 func _agenda(game):
  var rows=[]
+ if game.venues.first_date!=null:
+  var date=game.venues.first_date.calendar_item(game)
+  if date.get("due",-1)==agenda_day:rows.append(date)
+ if game.venues.friend_plans!=null:
+  var plan=game.venues.friend_plans.calendar_item(game)
+  if plan.get("due",-1)==agenda_day:rows.append(plan)
  for item in _sync(game).inbox:
   if item.kind=="invite" and item.due==agenda_day:rows.append(item)
  return rows
 
 func command(game,op):
+ if game.page==CAL and op=="first_date" and game.venues.first_date!=null:
+  if game.venues.first_date.calendar_item(game).get("due",-1)==agenda_day:game.venues.first_date.open(game)
+  return
+ if game.page==MSG and op.begins_with("story:") and game.venues.friend_stories!=null:
+  var key=op.trim_prefix("story:")
+  if key.is_valid_int() and game.Life.FriendStory.phase(game.s,int(key)) in ["ready","update"]:
+   game.venues.friend_stories.open(game,int(key))
+  return
+ if game.page in [CAL,MSG] and op=="outing" and game.venues.friend_plans!=null:
+  game.venues.friend_plans.open(game)
+  return
  if game.page==CAL and op=="season":
   game.venues.seasons.open(game,agenda_day)
   return
@@ -293,6 +344,7 @@ func command(game,op):
    "meet":_meet(game,message)
    "defer":
     if message.stage=="booked" and message.due==game.s.day and message.choice==0:
+     if _clashes(game,message,game.s.day+1):return
      message.due=game.s.day+1
      message.choice=1
      game.sim.save()
@@ -315,7 +367,7 @@ func command(game,op):
   agenda_page=0
   game.focus=-1
  elif op=="listen":
-  var items=_agenda(game) if game.page==CAL else _sync(game).inbox
+  var items=_agenda(game) if game.page==CAL else _messages(game)
   var idx=(agenda_page*3 if game.page==CAL else cursor*4)
   if idx<items.size():game.say_english(items[idx].en)
  elif op=="calendar":
@@ -328,7 +380,7 @@ func command(game,op):
  elif op in ["next","prev"]:
   var d=1 if op=="next" else -1
   if game.page==CAL:agenda_page=posmod(agenda_page+d,maxi(1,ceili(_agenda(game).size()/3.0)))
-  else:cursor=posmod(cursor+d,maxi(1,ceili(_sync(game).inbox.size()/4.0)))
+  else:cursor=posmod(cursor+d,maxi(1,ceili(_messages(game).size()/4.0)))
   game.focus=-1
 
 func _options(r):
@@ -352,6 +404,7 @@ func _outcome(r):
 
 func _status(game,r):
  match r.stage:
+  "update":return "去见面" if r.seen else "新后续"
   "met":return "已赴约"
   "booked":return "今天有约" if game.s.day==r.due else "明天有约"
   "declined":return "已婉拒"
@@ -366,16 +419,22 @@ func _pager(game,prefix,index,count):
  game.button(694,390,116,46,"下一页",prefix+"/next")
 
 func _venue(game,item):
+ if item.kind=="first_date":return "白沙滩"
  return game.Life.ZH[game.Life.KEY.find(item.venue)]
 
 func _row(game,prefix,item,y,h):
  var active=item.stage=="booked"
  var bg=game.MINT if active else (game.PAPER if item.seen else game.WHITE)
- game.button(23,y,788,h,"",prefix+"/open:"+str(int(item.id)),bg)
- game.pic(EVENT_ICONS.get(item.venue,"chat"),54,y+h*.5,34)
+ var action="/outing"
+ if item.kind=="friend_story":action="/story:"+str(item.who)
+ elif item.kind=="first_date":action="/first_date"
+ elif item.kind!="outing":action="/open:"+str(int(item.id))
+ game.button(23,y,788,h,"",prefix+action,bg)
+ game.pic("envelope" if item.kind=="friend_story" else EVENT_ICONS.get(item.venue,"chat"),54,y+h*.5,34)
  game.txt(item.sender,82,y+18,19,game.TEAL,0,109)
  game.txt(item.subject,195,y+18,17,game.INK,0,310)
- game.txt("第 %d 天  %s"%[int(item.day),item.when],656,y+18,14,game.SLATE,2,150)
+ var stamp="第 %d 天  %s"%[int(item.day),item.when] if item.day else item.when
+ game.txt(stamp,656,y+18,14,game.SLATE,2,150)
  var sub=item.en if prefix==MSG else _venue(game,item)+"  ·  "+item.en
  game.txt(sub,82,y+h-17,16,game.SLATE,0,574)
  var chip=game.TEAL if active else (game.PALE if item.seen else game.GOLD)
@@ -383,7 +442,7 @@ func _row(game,prefix,item,y,h):
  game.txt(_status(game,item),736,y+h*.5-1,16,game.WHITE if active else game.INK,1,100)
 
 func draw_messages(game):
- var rows=_sync(game).inbox
+ var rows=_messages(game)
  var count=maxi(1,ceili(rows.size()/4.0))
  cursor=posmod(cursor,count)
  game.panel(834,454,"居民消息  ·  %d 条未读"%unread(game),"envelope")
@@ -407,6 +466,12 @@ func draw_calendar(game):
  game.button(615,13,144,44,"居民消息",CAL+"/list",game.MINT,"chat",17)
  var climate=game.Life.Climate
  var booked={}
+ if game.venues.friend_plans!=null:
+  var plan=game.Life.FriendBook.pending(game.s)
+  if not plan.is_empty():booked[plan.day]=1
+ if game.venues.first_date!=null:
+  var date=game.venues.first_date.calendar_item(game)
+  if not date.is_empty():booked[date.day]=booked.get(date.day,0)+1
  for item in _state(game).inbox:
   if item.stage=="booked":
    var due=int(item.due)

@@ -13,7 +13,8 @@ static func valid(ext):
  if not ext.has(KEY):return true # All pre-0.21 games already have Ruby.
  var p=ext[KEY]
  if not p is Dictionary or p.get("start") not in ["solo","family"]:return false
- if p.get("partner") not in ["single","unspecified"] or not p.get("parent") is bool:return false
+ if p.get("partner") not in ["single","unspecified","dating"] or not p.get("parent") is bool:return false
+ if p.partner=="dating" and (p.start!="solo" or p.parent or p.get("companion")!="none"):return false
  if p.get("companion") not in ["none","ruby"] or not p.get("groceries") is bool:return false
  return p.parent or p.companion!="ruby"
 

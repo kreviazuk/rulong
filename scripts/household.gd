@@ -162,6 +162,7 @@ func can_return(item):return item in s.food and not (s.prep in [1,2] and item in
 func return_item(sim,item):
  if not can_return(item):return false
  s.food.erase(item)
+ sim.Market.refill(s,item)
  s.cash+=GOODS[item][2]
  sim.save()
  return true
@@ -182,7 +183,9 @@ func kitchen_line():
 func cook_step(sim,spot):
  if spot!=target() or not missing().is_empty():return false
  if s.prep==2:
-  for item in menu()[2]:s.food.erase(item)
+  for item in menu()[2]:
+   s.food.erase(item)
+   sim.Market.refill(s,item)
  if s.prep==6:
   var dish=menu()[0].to_lower()
   sim.event("Ruby and I made "+dish+" together." if family else "I made "+dish+" in the shared kitchen.")
@@ -193,6 +196,7 @@ func cook_step(sim,spot):
   if family:sim.reward(16,5)
   sim.reward(3,1)
   sim.advance(8,-40)
+  sim.Daily.benefit(sim,{"hunger":52,"fun":10},"cooking",2)
  else:
   sim.advance([2,2,8,12,2,6][s.prep])
   s.prep+=1

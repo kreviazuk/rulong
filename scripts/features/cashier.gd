@@ -1,6 +1,9 @@
 extends RefCounted
 
 # Each customer has an independent basket. Only the career module pays the shift.
+const Catalog=preload("res://scripts/features/market_catalog.gd")
+const Support=preload("res://scripts/features/cashier_support.gd")
+const TrainingUI=preload("res://scripts/features/cashier_ui.gd")
 const GOODS=preload("res://scripts/household.gd").GOODS
 const ID="shift.cashier"
 const PAGE="screen/"+ID
@@ -10,6 +13,9 @@ const NOTES=[1,2,5,10]
 const NOTE_COLORS=["bde7c5","b7e1f1","f4cf9e","e8c5e9"]
 const MONEY=["zero","one","two","three","four","five","six","seven","eight","nine","ten",
  "eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"]
+var fresh=false
+var products=GOODS
+var deals={}
 var finish=Callable()
 var level=0
 var correct=0
@@ -30,22 +36,42 @@ var clean=true
 var problem=""
 var flash_index=-1
 var flash_time=0.
+var coach
 
 func register(venues):
  venues.add_screen(ID,paint,close,command)
 
-func start(game,rank:int,on_finish:Callable):
+func start(game,rank:int,on_finish:Callable,assessment=false):
  finish=on_finish
  level=clampi(rank,0,3)
  guest=0
  correct=0
  translated=false
  audio_only=false
- game.load_products()
- new_order(game)
+ # Freeze today's shelf prices for this shift. Customer baskets do not
+ # compete with the player's shopping cart or consume personal stock.
+ fresh=game.sim.is_solo() and game.venues.market!=null
+ coach=Support.new(assessment) if fresh else null
+ deals={}
+ if fresh:
+  products={}
+  for dept in Catalog.departments():
+   for row in dept.items:
+    var price=Catalog.price(game.s,row.id)
+    products[row.id]=[row.en,row.zh,price,Catalog.spoken(row)]
+    if price<row.price:deals[row.id]=row.price-price
+ else:
+  products=GOODS
+  game.load_products()
+ if fresh and assessment:change_stage(game,"brief")
+ else:new_order(game)
 
 func close(game):
+ if coach!=null and coach.checking_help:
+  coach.command(game,self,"cancel")
+  return
  finish=Callable()
+ coach=null
  stage=""
  notes=[]
  scanned=[]
@@ -55,7 +81,7 @@ func close(game):
 
 func words(n):
  if n<20:return MONEY[n]
- var tens=["","","twenty","thirty","forty","fifty"][n/10]
+ var tens=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"][n/10]
  return tens if n%10==0 else tens+"-"+MONEY[n%10]
 
 func dollars(n):
@@ -63,7 +89,7 @@ func dollars(n):
 
 func subtotal(which):
  var amount=0
- for item in which:amount+=GOODS[item][2]
+ for item in which:amount+=products[item][2]
  return amount
 
 func due():
@@ -80,7 +106,7 @@ func change_stage(game,next):
  game.display(PAGE)
 
 func new_order(game):
- var candidates=GOODS.keys()
+ var candidates=products.keys()
  candidates.shuffle()
  items=candidates.slice(0,[4,5,6,6][level])
  order=items.slice(0,[2,3,3,4][level])
@@ -90,7 +116,7 @@ func new_order(game):
  flash_index=-1
  clean=true
  applied=false
- coupon=randi_range(1,level) if level>=2 else 0
+ coupon=mini(subtotal(order)-1,randi_range(1,level)) if level>=2 else 0
  var bill=due()
  tender=(bill/5+1)*5
  if level==1:tender=(bill/10+1)*10
@@ -99,8 +125,8 @@ func new_order(game):
  var names=[]
  var zh=[]
  for item in order:
-  names.append(GOODS[item][3])
-  zh.append(GOODS[item][1])
+  names.append(products[item][3])
+  zh.append(products[item][1])
  var last=names.pop_back()
  var basket=", ".join(names)+" and "+last
  line=["Could you ring up %s?","I'd like %s, please.","I'll take %s."][guest]%basket
@@ -110,11 +136,11 @@ func new_order(game):
 func confirm_basket(game):
  for item in order:
   if item not in scanned:
-   mistake("漏扫了 "+GOODS[item][0]+"，请补扫")
+   mistake(game,"missing","漏扫了 "+products[item][0]+"，请补扫",item)
    return
  for item in scanned:
   if item not in order:
-   mistake("多扫了 "+GOODS[item][0]+"，再点一次撤销")
+   mistake(game,"extra","多扫了 "+products[item][0]+"，再点一次撤销",item)
    return
  line="Here's "+dollars(tender)+"."
  translation="给你 "+str(tender)+" 美元。"
@@ -123,25 +149,33 @@ func confirm_basket(game):
   translation+="请用这张券减掉 "+str(coupon)+" 美元。"
  change_stage(game,"pay")
 
-func mistake(text):
+func mistake(game,code,text,item=""):
  clean=false
  problem=text
+ if fresh:coach.complaint(game,self,code,item)
 
 func charge(game):
  if coupon and not applied:
-  mistake("顾客有优惠券，先点「用券」再找钱")
+  mistake(game,"coupon","顾客有优惠券，先点「用券」再找钱")
   return
  var expected=tender-due()
  if change()!=expected:
-  mistake(("少找了 " if change()<expected else "多找了 ")+"$"+str(abs(change()-expected))+"，调整面额后再交给顾客")
+  mistake(game,"short" if change()<expected else "over",("少找了 " if change()<expected else "多找了 ")+"$"+str(abs(change()-expected))+"，调整面额后再交给顾客")
   return
  if clean:correct+=1
  line="Your total is "+dollars(due())+". Here's "+dollars(expected)+" in change."
  translation="一共 "+str(due())+" 美元，找您 "+str(expected)+" 美元。"
  change_stage(game,"review")
 
+func toggle_audio(game,prompt):
+ audio_only=not audio_only
+ if audio_only:
+  translated=false
+  game.say_english(prompt)
+
 func command(game,op):
  if stage=="" or game.page!=PAGE:return
+ if fresh and coach.command(game,self,op):return
  if op=="listen":
   game.say_english(line)
   return
@@ -149,10 +183,7 @@ func command(game,op):
   translated=not translated
   return
  if op=="audio":
-  audio_only=not audio_only
-  if audio_only:
-   translated=false
-   game.say_english(line)
+  toggle_audio(game,line)
   return
  var pieces=op.split(":",true,1)
  var value=int(pieces[1]) if pieces.size()==2 and pieces[1].is_valid_int() else -1
@@ -169,6 +200,7 @@ func command(game,op):
      flash_index=-1
     else:
      scanned.append(key)
+     if fresh:game.say_english(products[key][0])
      flash_index=value
      flash_time=game.time
   "pay":
@@ -187,18 +219,33 @@ func command(game,op):
    problem=""
   "review":
    if op!="next":return
-   guest+=1
-   if guest<CUSTOMERS:new_order(game)
-   else:
-    var done=finish
-    finish=Callable()
-    stage=""
-    if done.is_valid():done.call(game,correct,CUSTOMERS)
-    else:game.display("screen/jobs")
+   if fresh and coach.exam>=0:coach.assess(game,self)
+   else:advance_guest(game)
+
+func advance_guest(game):
+ guest+=1
+ if guest<CUSTOMERS:new_order(game)
+ else:
+  var done=finish
+  finish=Callable()
+  stage=""
+  if done.is_valid():done.call(game,correct,CUSTOMERS)
+  else:game.display("screen/jobs")
+  coach=null
 
 func paint(g):
  if stage=="":return
- g.panel(876,468,"超市收银    ·    第 %d / %d 位"%[guest+1,CUSTOMERS],"cash")
+ if stage=="brief":
+  TrainingUI.brief(g,self)
+  return
+ if fresh and coach.checking_help:
+  TrainingUI.confirm_help(g,self)
+  return
+ if fresh and not coach.question.is_empty():
+  TrainingUI.question(g,self)
+  return
+ var assessment=fresh and coach.exam>=0
+ g.panel(876,468,("晋升考核" if assessment else "超市收银")+"    ·    第 %d / %d 位"%[guest+1,CUSTOMERS],"cash")
  g.txt("一次通过   %d"%correct,492,35,17,g.TEAL,2,138)
  g.button(517,14,131,43,"显示英文" if audio_only else "只听英语",CMD+"audio",g.MINT if audio_only else g.PAPER,"",16)
  g.button(658,14,137,43,"隐藏中文" if translated else "中文提示",CMD+"zh",g.MINT if translated else g.PAPER,"",16)
@@ -218,8 +265,15 @@ func paint(g):
  var note="每位顾客首次核对无误可得满分"
  if stage=="pay":note="按小票金额计算找零"
  if stage=="review":note="一次通过，服务得分 +1" if clean else "已改正，继续练习"
- g.txt(problem if problem!="" else note,26,423,18,g.CORAL if problem!="" else g.TEAL,0,504)
  var action={"scan":["核对商品","confirm"],"pay":["交付找零","charge"],"review":["下一位顾客" if guest<2 else "完成本班","next"]}[stage]
+ if fresh and stage!="review":
+  g.button(20,398,137,53,"问 Kai",CMD+"help",g.MINT,"chat",17)
+  if coach.help[guest]:note=coach.hint(self)
+  elif assessment:note="求助将放弃考核加分，工资照常。"
+  g.txt(problem if problem!="" else note,171,423,17,g.CORAL if problem!="" else g.TEAL,0,351)
+ else:
+  if assessment:action[0]="回答 Kai 的问题"
+  g.txt(problem if problem!="" else note,26,423,18,g.CORAL if problem!="" else g.TEAL,0,504)
  g.button(540,398,316,53,action[0],CMD+action[1],g.TEAL,"",20)
 
 func draw_belt(g):
@@ -237,9 +291,14 @@ func draw_belt(g):
   var item=items[i]
   var on=item in scanned
   g.button(x,y,w,97,"",CMD+"scan:"+str(i),g.MINT if on else g.PAPER)
-  g.icon_product(item,x+w*.5-9,y+34,69)
-  g.txt(GOODS[item][0],x+w*.5,y+78,17,g.INK,1,w-10)
-  g.txt("$"+str(GOODS[item][2]),x+w-9,y+20,15,g.TEAL,2)
+  if fresh:
+   g.ui.draw_texture_rect(Catalog.picture(item),g.rect(x+(w-66)*.5,y+3,66,66),false)
+   if deals.has(item):
+    g.card(g.rect(x+w-44,y+31,38,21),g.GOLD,6,0)
+    g.txt("特价",x+w-25,y+41,13,g.INK,1)
+  else:g.icon_product(item,x+w*.5-9,y+34,69)
+  g.txt(products[item][0],x+w*.5,y+78,17,g.INK,1,w-10)
+  g.txt("$"+str(products[item][2]),x+w-9,y+20,15,g.TEAL,2)
   if on:
    g.ui.draw_circle(g.origin+Vector2(x+18,y+20),12,g.TEAL)
    g.txt(str(scanned.find(item)+1),x+18,y+19,14,g.WHITE,1)
@@ -250,12 +309,16 @@ func draw_belt(g):
 func draw_receipt(g):
  g.card(g.rect(544,162,312,222),g.PAPER,14,2)
  g.txt("FRESH   ·   小票",561,184,17,g.TEAL)
- g.txt(str(scanned.size())+" 件",835,184,16,g.SLATE,2)
+ var saved=0
+ for key in scanned:saved+=deals.get(key,0)
+ var count=str(scanned.size())+" 件"
+ if saved>0:count+=" · 已省 $%d"%saved
+ g.txt(count,835,184,16,g.TEAL if saved>0 else g.SLATE,2,149)
  g.ui.draw_dashed_line(g.origin+Vector2(560,203),g.origin+Vector2(836,203),g.PALE,2,7)
  if scanned.is_empty():g.txt("等待扫码",700,262,18,g.SLATE,1)
  var step=20 if scanned.size()>4 else 24
  for i in scanned.size():
-  var goods=GOODS[scanned[i]]
+  var goods=products[scanned[i]]
   g.txt(goods[0],562,217+i*step,16,g.INK,0,213)
   g.txt("$"+str(goods[2]),835,217+i*step,16,g.INK,2)
  if applied:

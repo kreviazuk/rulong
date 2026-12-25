@@ -33,3 +33,7 @@ native/local.properties
 
 **/maple-bay-v1-second.json*
 **/maple-coast-v1-second.json*
+
+# Optional local picture dictionary illustrations and Godot imports.
+/assets/word_park/
+/docs/previews/word_park/local/

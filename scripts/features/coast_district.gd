@@ -8,7 +8,9 @@ const ZS=[12.,-18.,-48.,-78.]
 const LOTS=[23.,44.,56.,80.,92.,116.,128.]
 const PARK=Vector2(86,-33)
 const BEACH=Vector2(-26,-48)
+const DONKI=22
 const ENTRIES={
+ DONKI:[116.,-18.,1.],
  10:[23.,-18.,-1.],4:[44.,-18.,-1.],2:[56.,-18.,-1.],
  11:[44.,-18.,1.],7:[56.,-18.,1.],8:[80.,-18.,1.],
  12:[116.,-18.,-1.],3:[23.,12.,1.],13:[92.,12.,-1.],
@@ -18,6 +20,8 @@ const ENTRIES={
 const BOUNDS=Rect2(7.,-83.8,137.8,101.6)
 const CROSSING=Rect2(-11.5,-51.6,3.5,7.2)
 const Bay=preload("res://scripts/features/coast_bay.gd")
+const Fair=preload("res://scripts/features/coast_word_park.gd")
+var fair=Fair.new()
 var bay=Bay.new()
 var landmarks=[]
 var details=preload("res://scripts/features/coast_trim.gd").new()
@@ -32,6 +36,7 @@ var districts=["海岸大道","商业街","枫叶公园","海滨车站","住宅�
 func name_at(p):
  if p.x< -9.75:return bay.label(p)
  if p.x<12.:return districts[0]
+ if Fair.at_gate(p):return "单词游乐场"
  if absf(p.x-86.)<16. and absf(p.y+33.)<14.:return districts[2]
  p.y-=Bay.bend(p.x)
  if p.x>=104. and p.y< -33.:return districts[3]
@@ -112,7 +117,8 @@ func setup(s):
     var address=Vector3(x,z,side)
     var id=addresses.get(address,-1)
     var kind="cottage"+str(posmod(index+int(x)+int(side),6))
-    if id>=0:kind=Life.KEY[id]
+    if id==DONKI:kind="donki"
+    elif id>=0:kind=Life.KEY[id]
     var scale_by=1.19 if id>=0 else 1.04+.15*(index%3)
     var street=z+Bay.bend(x)
     var spot=Vector2(x,street+side*8.65)
@@ -148,6 +154,7 @@ func setup(s):
   for x in [32.,68.,104.,140.]:
    for side in [-1.,1.]:
     var at=Vector3(x-3.24*side,.15,z+3.24*side+Bay.bend(x))
+    if x==Fair.GATE.x and z==ZS[-1] and side<0.:at.x+=2.1
     var post=s.model("lamp",at,0.,1.,5)
     post.material_override=s.garden.lantern
     post.visibility_range_end=[21.,38.,52.][s.quality]
@@ -171,8 +178,10 @@ func setup(s):
    s.model("tree_a",pos+Vector3(3.,0.,.7),z,1.57,3)
  for z in [-89.,23.]:
   for x in XS.slice(1):
+   if z<0. and x==Fair.GATE.x:continue
    for j in [-1.,1.]:
     s.model("tree_a",Vector3(x+j*1.64,.15,z+Bay.bend(x)),x*z,2.12,3)
+ fair.build(s)
  for i in ZS.size():
   var z=ZS[i]
   var pole=s.model("directions",Vector3(12.42,.15,z+2.81),-PI*.5,1.,5)
@@ -202,8 +211,24 @@ const Life=preload("res://scripts/life.gd")
 
 func house(s,key,p,yaw,scale_by,id=-1):
  var model=s.model(key,Vector3(p.x,.15,p.y),yaw,scale_by,2,1. if id>=0 else 2.)
- details.build(s,model,key,id)
- if id>=1:displays.build(s,model,id)
+ if id==DONKI:
+  var sign=MeshInstance3D.new()
+  sign.name="ShopName"
+  var panel=QuadMesh.new()
+  panel.size=Vector2(5.64,1.88)
+  var print_mat=StandardMaterial3D.new()
+  print_mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+  print_mat.albedo_texture=load("res://assets/venues/donki/posters/mural.png")
+  print_mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+  panel.material=print_mat
+  sign.mesh=panel
+  sign.layers=model.layers
+  sign.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  sign.position=Vector3(0,3.86,2.212)
+  model.add_child(sign)
+ else:
+  details.build(s,model,key,id)
+  if id>=1:displays.build(s,model,id)
  model.visibility_range_end=[51.,79.,107.][s.quality]
  var ext=Vector2(3.53,2.55)*scale_by
  if absf(sin(yaw))>.5:ext=Vector2(ext.y,ext.x)

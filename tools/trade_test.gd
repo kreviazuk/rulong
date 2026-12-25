@@ -117,7 +117,10 @@ func purchase(i,text,price):
  var before=assets(g.s)
  if not (await tap(C+"shop:"+str(i))):return false
  if not check(f.mode=="chat" and g.room==i and f.chat.npc==i,"in shop "+str(i)):return false
- await tap(C+"menu")
+ if i==0:
+  if not (await tap(C+"photos")) or not check(g.page=="screen/cafe_menu","illustrated café menu"):return false
+  if not (await tap("back")):return false
+ else:await tap(C+"menu")
  await tap(C+"example")
  check(not f.input.text.is_empty() and f.chat.order.is_empty(),"non-binding sample")
  if i==4:
@@ -154,8 +157,11 @@ func purchase(i,text,price):
   check(f.chat.order.is_empty() and f.chat.context.is_empty() and assets(g.s)==before,"cancel, stale tap")
   await reply("How much for a hot latte?")
   check(not f.chat.context.is_empty(),"price reference")
-  await tap(C+"menu")
-  check(f.chat.context.is_empty(),"menu ends reference")
+  var quote=f.chat.context.duplicate(true)
+  if not (await tap(C+"photos")) or not (await tap("back")):return false
+  check(f.chat.context==quote and assets(g.s)==before,"browsing pictures preserves the quote")
+  if not (await reply("Could I see the menu, please?")):return false
+  check(f.chat.context.is_empty() and f.chat.order.is_empty(),"asking for the menu ends reference")
   await reply("How much for an iced tea?")
   await reply("Never mind.")
   check(f.chat.context.is_empty() and f.chat.order.is_empty(),"spoken cancellation")

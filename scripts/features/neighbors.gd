@@ -1,5 +1,7 @@
 extends RefCounted
 const Night=preload("res://scripts/features/coast_night.gd")
+const Clock=preload("res://scripts/features/neighborhood_clock.gd")
+const Social=preload("res://scripts/features/social_chat.gd")
 const PAGE="screen/neighbors"
 const CMD=PAGE+"/"
 const WHEN=["上午","下午","傍晚"]
@@ -54,6 +56,8 @@ func agenda(g,id):
   if i>=0 and Night.Lines.ROWS[i].who==id:
    var scene=Night.Lines.ROWS[i]
    return [g.Life.KEY[scene.place],scene.activity]
+  var extra=Clock.at(g,id)
+  if not extra.is_empty():return extra
  var entry=catalog.get(str(id))
  return entry.agenda[slot(g)+offset(g)] if entry else ["",""]
 func place(g,person_id):return agenda(g,person_id)[0]
@@ -63,7 +67,9 @@ func has_memory(g,person_id):
  if g.s.day<=1 or not catalog.has(str(person_id)):return false
  var last=previous(g,person_id).get("day",0)
  if last==g.s.day:return false
- return last==g.s.day-1 or yesterday_order(g,person_id)!=""
+ return last==g.s.day-1 or yesterday_order(g,person_id)!="" or yesterday_plan(g,person_id)
+func yesterday_plan(g,id):
+ return g.Life.FriendBook.record(g.s,id).get("day",-1)==g.s.day-1
 func yesterday_order(g,person_id):
  var records=g.s.extensions.get("deliveries",{}).get("record",{})
  for id in records:
@@ -82,6 +88,8 @@ func name(g):return g.Life.PEOPLE[who]
 func home(g):return g.Life.KEY.find(place(g,who))
 func event():return catalog[str(who)].events[topic]
 func echo(g):
+ if yesterday_plan(g,who):
+  return Social.outing_memory(who,g.Life.FriendBook.record(g.s,who))
  var memory=previous(g,who)
  if memory.get("day",0)!=g.s.day-1:
   var order=yesterday_order(g,who)
@@ -196,7 +204,14 @@ func command(g,op):
   cn=audio or not cn
   audio=false
  elif mode=="profile":
-  if op=="casual" and who in range(1,16) and g.sim.is_solo():
+  if op=="date" and g.venues.first_date!=null:
+   g.venues.first_date.open(g,who)
+  elif op=="story" and g.venues.friend_stories!=null:
+   g.venues.friend_stories.open(g,who)
+  elif op=="plans" and g.venues.friend_plans!=null and g.sim.is_solo():
+   stage.release()
+   g.venues.friend_plans.open(g,who)
+  elif op=="casual" and who in range(1,16) and g.sim.is_solo():
    g.venues.learning.socialize(g,who-1)
   elif op=="go":visit(g)
   elif op=="replay":replay(g)
@@ -239,7 +254,11 @@ func speech(g,lines,y,h,op,mine=false):
 
 func draw(g):
  var bio=catalog[str(who)]
- g.panel(926,466,name(g)+"    ·    "+bio.trait,"chat")
+ var plans=mode=="profile" and g.venues.friend_plans!=null and g.sim.is_solo()
+ g.panel(926,466,"","chat")
+ g.txt(name(g)+"    ·    "+bio.trait,69,34,24,g.INK,0,293 if plans else 480)
+ if plans:
+  g.button(373,12,137,46,g.venues.friend_plans.label(g,who),CMD+"plans",g.GOLD,"planner",16)
  var hearts=g.sim.greet(who)
  if mode=="ask":g.button(580,12,139,46,"显示原文" if audio else "只听英语",CMD+"audio",g.PAPER,"",16)
  else:
@@ -254,7 +273,13 @@ func draw(g):
  if seen>0:note+="    ·    光顾小铺 %d 次"%seen
  elif g.s.extensions.get("social",{}).get("visits",{}).has(name(g)):note+="    ·    赴过约"
  elif times==0:note="来听听 "+name(g)+" 的故事"
- g.txt(note,193,424,17,g.INK,1,320)
+ if plans and g.Life.FriendStory.phase(g.s,who)!="locked":
+  var unread=g.Life.FriendStory.unread(g.s,who)
+  if g.Life.FriendStory.phase(g.s,who)=="kept":
+   g.button(25,400,170,46,"朋友的故事",CMD+"story",g.MINT,"envelope",16)
+   g.button(205,400,156,46,g.venues.first_date.label(g,who),CMD+"date",g.GOLD,"",17)
+  else:g.button(25,400,336,46,("新来信" if unread else "朋友的故事")+"   ·   "+g.Life.FriendStory.Lines.get_story(who).title,CMD+"story",g.GOLD if unread else g.MINT,"envelope",17)
+ else:g.txt(note,193,424,17,g.INK,1,320)
  if mode=="profile":draw_profile(g,bio)
  elif mode=="ask":draw_choices(g)
  else:draw_result(g)
@@ -266,7 +291,7 @@ func draw_profile(g,bio):
  var at=slot(g)
  var current=home(g)
  var status="我的喜好"
- if has:status="还记得昨天吗？" if memory.get("day",0)==g.s.day-1 else "昨天的外送  ·  回听留言"
+ if has:status="还记得昨天吗？" if memory.get("day",0)==g.s.day-1 or yesterday_plan(g,who) else "昨天的外送  ·  回听留言"
  g.txt(status,385,83,17,g.TEAL,0,291)
  g.txt("第 %d 天  %s    %s"%[g.s.day,g.Life.DAYS[(g.s.day-1)%7],g.sim.time_label()],905,83,16,g.SLATE,2,227)
  speech(g,prompt(g),104,97,"listen")

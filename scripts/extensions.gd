@@ -14,8 +14,11 @@ const FEATURES=[
  preload("res://scripts/features/growing.gd"),
  preload("res://scripts/features/learning.gd"),
  preload("res://scripts/features/cafe_store.gd"),
+ preload("res://scripts/features/market_store.gd"),
+ preload("res://scripts/features/market_pantry.gd"),
  preload("res://scripts/features/cafe_guest_chat.gd"),
  preload("res://scripts/features/cafe_shift.gd"),
+ preload("res://scripts/features/cafe_paths.gd"),
  preload("res://scripts/features/estate.gd"),
  preload("res://scripts/features/journey.gd"),
  preload("res://scripts/features/wardrobe.gd"),
@@ -28,5 +31,15 @@ static func configure(venues,sim,coast=false):
  venues.install(Careers.new(sim.careers.jobs))
  for module in FEATURES:venues.install(module.new())
  if coast:
+  venues.install(preload("res://scripts/features/donki_floor.gd").new())
+  venues.install(preload("res://scripts/features/word_park.gd").new())
+  venues.install(preload("res://scripts/features/venue_visit.gd").new())
+  venues.install(preload("res://scripts/features/friend_plans.gd").new())
+  venues.install(preload("res://scripts/features/friend_stories.gd").new())
+  venues.install(preload("res://scripts/features/first_date.gd").new())
+  venues.install(preload("res://scripts/features/bay_games.gd").new())
+  venues.install(preload("res://scripts/features/daily.gd").new())
+  venues.install(preload("res://scripts/features/neighborhood.gd").new())
+  venues.install(preload("res://scripts/features/pastimes.gd").new())
   venues.install(preload("res://scripts/features/coast.gd").new())
   venues.install(preload("res://scripts/features/first_day.gd").new())

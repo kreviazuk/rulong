@@ -1,6 +1,7 @@
 extends "res://tools/coast_test.gd"
 
 const OUT="res://output/coast_0214/"
+const Places=preload("res://scripts/features/world_places.gd")
 
 func run():
  var args=OS.get_cmdline_user_args()
@@ -18,6 +19,8 @@ func run():
  g.s.pace=false
  f=g.venues.coast
  f.open(g)
+ g.activate(C+"word_park")
+ check(f.at_cafe() and g.page==f.PAGE,"cannot enter Word Park from the cafe")
  await tap(C+"menu")
  await snap("menu")
  await tap(C+"guide")
@@ -25,16 +28,23 @@ func run():
  var routes=[]
  for hit in g.hitboxes:
   if hit[1].begins_with(C+"route:"):routes.append(hit[1].get_slice(":",1).to_int())
-  if hit[1] in [C+"route:20",C+"route:21"]:
+  if hit[1] in [C+"route:20",C+"route:21",C+"route:22",C+"route:23"]:
    var clear=true
    for other in g.hitboxes:
     if other[1]!=hit[1] and hit[0].intersects(other[0]):clear=false
    check(clear,"unobstructed map target "+hit[1])
  routes.sort()
- check(f.guide.NAMES.size()==22 and f.guide.PARK==15 and f.guide.BEACH==16,"fifteen venues and seven outdoor stops")
- check(routes==range(22),"one map shows all twenty-two destinations once")
- check(f.guide.NAMES.slice(20)==["云顶峰","太阳金字塔"],"mainland destinations follow the islands")
- g.activate(C+"route:22")
+ check(f.guide.NAMES.size()==24 and f.guide.PARK==15 and f.guide.BEACH==16,"sixteen venues and eight outdoor stops")
+ check(routes==range(24),"one map shows all twenty-four destinations once")
+ check(f.guide.NAMES.slice(20,22)==["云顶峰","太阳金字塔"],"mainland destinations follow the islands")
+ check(f.guide.DONKI==22 and f.guide.NAMES[22]=="唐吉诃德","new shop follows all previous destinations")
+ for alias in ["Don Quijote","Donki","the convenience store"]:
+  var reply=Places.answer(g,"Where is "+alias+"?",Places.locate(g),0)
+  check(reply.get("target",-1)==22 and "post office" in reply.pair[0],"directions to "+alias)
+ for alias in ["Word Park","the Ferris wheel","the amusement park"]:
+  var reply=Places.answer(g,"Where is "+alias+"?",Places.locate(g),0)
+  check(reply.get("target",-1)==23 and "North Oak Street" in reply.pair[0],"directions to "+alias)
+ g.activate(C+"route:24")
  check(f.mode=="guide" and f.guide.destination==-1,"ignore an out-of-range destination")
  await snap("map")
  await tap(C+"route:10")
@@ -45,7 +55,7 @@ func run():
  await tap(C+"bike")
  check(not g.s.bike and f.guide.destination==7,"find the garage without paying")
  takeover()
- for id in [10,4,2,8,11,7,15,14,12,13,3,1,5,6,9,16,17,20,21,19,18,0]:
+ for id in [10,4,2,8,11,7,15,14,12,22,13,3,1,5,6,23,9,16,17,20,21,19,18,0]:
   if id==4:
    await tap(C+"menu")
    await tap(C+"run")
@@ -80,8 +90,14 @@ func run():
    check(f.stage.cam.is_position_in_frustum(actor.position+Vector3.UP),"framed above sea level "+str(id))
    var tip=f.stage.get_node("SunPyramid").position+Vector3.UP*21.25
    check(f.stage.cam.is_position_in_frustum(tip),"capstone visible from "+str(id))
-  if id in [10,15,14,16,20,21,0]:await snap("route_"+str(id))
-  if id<15:
+  if id in [10,15,14,16,20,21,22,23,0]:await snap("route_"+str(id))
+  if id==f.guide.DONKI:
+   var here=Places.locate(g)
+   check(here.here==id and "Don Quijote" in here.hint,"recognize the convenience store at its door")
+   check(f.primary(g)=="door:22" and g.room<0,"ready to enter Don Quijote")
+  elif id==f.guide.WORD_PARK:
+   await check_park()
+  elif id<15:
    check(g.nearest()==id and g.room<0,"at original doorway "+str(id))
    check(f.primary(g)==("cafe" if id==0 else "door:"+str(id)),"ready to enter "+str(id))
   else:check(g.nearest()==-1 and g.room<0,"outdoor destination "+str(id))
@@ -96,6 +112,20 @@ func run():
  for i in 3:await process_frame
  print("Coast guide tests: ",checks," checks, failures=",failed)
  quit(mini(1,failed))
+
+func check_park():
+ var stage=f.stage
+ var park=stage.district.fair
+ var here=Places.locate(g)
+ check(here.here==23 and "Word Park" in here.hint,"English directions know the gate")
+ check(g.nearest()==-1 and g.room<0 and f.primary(g)=="word_park","one outdoor action without a legacy venue")
+ var wheel=stage.get_node("WordPark/BigWheel")
+ check(stage.cam.is_position_in_frustum(wheel.global_position+Vector3.UP*park.RADIUS),"entire wheel in frame")
+ check(stage.cam.is_position_in_frustum(stage.family.family[0].body.position),"feet in frame")
+ var pos=park.pods[0].position
+ await frame()
+ check(park.pods[0].position!=pos and park.pods[0].global_basis.y.is_equal_approx(Vector3.UP),"upright moving cabins")
+ check(g.hitboxes.size()==2,"only clock and park action")
 
 func _on_ground():
  var s=f.stage

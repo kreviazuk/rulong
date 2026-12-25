@@ -14,6 +14,7 @@ var age=0.
 var timer=0.
 var turn=0.
 var walking=false
+var from_daily=false
 
 func register(v):
  v.wardrobe=self
@@ -32,8 +33,62 @@ static func read(s):
 func apply(g,actor):
  if actor.id==0:Style.put(actor,read(g.s))
 
+# Only Alex gets a private copy. The stage includes it in its normal daylight
+# updates; the companion, visitors and crowd retain the original material.
+func apply_coast(g,stage):
+ if not is_instance_valid(stage) or not g.sim.is_solo() or stage.family.family.is_empty() or not stage.family.miniature:return
+ var picked_style=read(g.s)
+ var grey=clampf((g.Life.Daily.age(g.s)-59.)/21.,0.,1.)
+ var skin=stage.mats.get("wardrobe")
+ var actor=stage.family.family[0]
+ if skin==null:
+  if picked_style==DEFAULT and grey==0.:return
+  skin=stage.mat(7).duplicate()
+  stage.mats["wardrobe"]=skin
+  for part in actor.body.find_children("*","MeshInstance3D",true,false):part.material_override=skin
+ var palette=Style.PALETTES[picked_style[0]]
+ skin.set_shader_parameter("dress_alex",picked_style[0]!=0)
+ for i in palette.size():
+  var tint=Color(palette[i]).srgb_to_linear()
+  skin.set_shader_parameter(["alex_coat","alex_sleeves","alex_shorts","alex_pack","alex_shoes"][i],Vector3(tint.r,tint.g,tint.b))
+ var hair=Color(Style.HAIR[picked_style[2]]).lerp(Color("d4d4da"),grey).srgb_to_linear()
+ skin.set_shader_parameter("alex_locks",Vector4(hair.r,hair.g,hair.b,1. if picked_style[2]!=0 or grey>0. else 0.))
+ var cut=picked_style[1]
+ var accessory=picked_style[3]
+ skin.set_shader_parameter("alex_cut",cut)
+ var locks=null
+ if cut in [2,3]:
+  # Reuse the studio geometry. Its neutral locks take the same dye as the rig.
+  var key=Vector2i(cut,0)
+  if not Style.hairstyles.has(key):Style.hairstyles[key]=Style._locks(cut,0)
+  locks=Style.hairstyles[key]
+ if accessory!=0 and not Style.extras.has(accessory):Style.extras[accessory]=Style._accessory(accessory)
+ _wear(actor,"Hair",locks,skin,1)
+ _wear(actor,"Eyewear",Style.extras.get(accessory) if accessory!=3 else null,stage.mat(7),1)
+ _wear(actor,"Scarf",Style.extras.get(3) if accessory==3 else null,stage.mat(7),0)
+
+# The miniature faces -Z and the studio model faces +Z. Convert the studio's
+# absolute coordinates to each bone's local space, so glasses follow the blink.
+func _wear(actor,label,mesh,material,joint):
+ var socket=actor.rig.get_node_or_null(label)
+ if mesh==null:
+  if socket:socket.visible=false
+  return
+ if socket==null:
+  socket=BoneAttachment3D.new()
+  socket.name=label
+  actor.rig.add_child(socket)
+  socket.bone_idx=actor.bone[joint]
+  var part=MeshInstance3D.new()
+  socket.add_child(part)
+  part.transform=actor.rig.get_bone_global_rest(socket.bone_idx).affine_inverse()*Transform3D(Basis(Vector3.UP,PI),Vector3.ZERO)
+  part.material_override=material
+ socket.get_child(0).mesh=mesh
+ socket.visible=true
+
 func open(g):
  release()
+ from_daily=g.page=="screen/daily"
  picked=read(g.s)
  turn=-.32
  walking=false
@@ -51,7 +106,8 @@ func release():
  shirt=null
 func back(g):
  release()
- g.display("settings")
+ if from_daily:g.venues.daily.show(g,"profile")
+ else:g.display("settings")
 
 func command(g,op):
  if not is_instance_valid(viewport):return
@@ -69,6 +125,9 @@ func command(g,op):
     g.sim.extension_state("wardrobe").style=picked.duplicate()
     g.sim.dirty=true
     apply(g,g.hero)
+    var coast=g.venues.coast
+    if coast!=null and coast.active:
+     apply_coast(g,coast.home.stage if coast.mode=="home" else coast.stage)
     g.sim.save()
    back(g)
   _:
@@ -214,7 +273,7 @@ func _room(b):
  b.add_child(panel)
 
 func paint(g):
- g.panel(926,466,"Alex 的衣帽间","stand")
+ g.panel(926,466,"我的衣帽间" if from_daily else "Alex 的衣帽间","stand")
  g.card(g.rect(18,70,368,377),g.PAPER,16,2)
  g.ui.draw_texture_rect(viewport.get_texture(),g.rect(26,78,352,361),false)
  g.button(309,12,112,46,"向左转",C+"left",g.PAPER,"",16)

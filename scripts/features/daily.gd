@@ -1,0 +1,174 @@
+extends RefCounted
+
+const Book=preload("res://scripts/features/daily_book.gd")
+const Events=preload("res://scripts/features/daily_events.gd")
+const Skills=preload("res://scripts/features/daily_skills.gd")
+const Legacy=preload("res://scripts/features/daily_legacy.gd")
+const UI=preload("res://scripts/features/daily_ui.gd")
+const PAGE="screen/daily"
+const C=PAGE+"/"
+var from_home=false
+var mode=""
+var selected=0
+var message=""
+var task=0
+var step=0
+var order=[]
+var draft={}
+var names=[]
+var album=-1
+
+func register(v):
+ v.daily=self
+ v.add_screen("daily",draw,back,command)
+
+func menu(g,cmd):
+ var y=124 if g.venues.first_date.candidates(g).is_empty() else 248
+ var box=g.rect(612,y,248,113)
+ g.card(box,Color("24566a"),19,4)
+ g.txt(Book.name_of(g.s)+"   /   "+Book.mood(g.s),631,y+22,15,g.MINT,0,169)
+ g.txt("我的生活",631,y+51,22,g.WHITE)
+ g.txt("需求 · 技能 · 家人 · 兴趣",631,y+86,16,g.CREAM)
+ g.pic("house",811,y+46,44)
+ if Book.read(g.s).get("response",0)!=g.s.day:g.ui.draw_circle(g.origin+Vector2(835,y+22),6.,g.CORAL)
+ g.hit(box,cmd)
+
+func open(g):
+ var c=g.venues.coast
+ if not g.sim.is_solo() or g.page!=c.PAGE or c.mode not in ["walk","home"]:return
+ from_home=c.mode=="home"
+ resume(g)
+
+func resume(g):
+ show(g,"home")
+
+func show(g,what):
+ mode=what
+ message=""
+ g.display(PAGE)
+
+func back(g):
+ if mode=="practice":
+  show(g,"skills")
+  return
+ if mode=="confirm":
+  show(g,"legacy")
+  return
+ if mode!="home":
+  resume(g)
+  return
+ var c=g.venues.coast
+ if c.mode=="home":c.home.cancel(g)
+ else:c.show(g,"walk")
+
+func select_profile(g):
+ var a=Book.read(g.s)
+ draft={"name":Book.name_of(g.s),"nature":int(a.get("nature",0)),"wish":int(a.get("wish",0))}
+ names=Book.NAMES.duplicate()
+ if draft.name not in names:names.append(draft.name)
+ show(g,"profile")
+
+func choose(g,op,id):
+ if op=="wardrobe":
+  g.venues.wardrobe.open(g)
+ elif op in ["prev","next"]:
+  draft.name=names[posmod(names.find(draft.name)+(1 if op=="next" else -1),names.size())]
+ elif op=="nature" and id in range(Book.TRAITS.size()):draft.nature=id
+ elif op=="wish" and id in range(Book.DREAMS.size()):draft.wish=id
+ elif op=="save":
+  Book.state(g.sim).merge(draft,true)
+  g.sim.save()
+  resume(g)
+  message="人物资料已更新"
+
+func start_practice(g,job):
+ var error=Skills.available(g.sim,selected,job)
+ if error!="":
+  message=error
+  return
+ task=2 if job else posmod(int(g.s.day)+Book.points(g.s,Book.SKILLS[selected]),2)
+ order=[1,2,3]
+ order.shuffle()
+ if order==[1,2,3]:order=[2,3,1]
+ step=0
+ show(g,"practice")
+
+func practice(g,op,id):
+ var lines=Skills.PROJECTS[selected][task]
+ if op=="tip":
+  g.speak(lines[step+1])
+  message=Skills.WORDS[selected][task]
+  return
+ if op!="do" or id not in order:return
+ if id!=step+1:
+  message="看看先后顺序，试试点「听提示」"
+  return
+ step+=1
+ message=""
+ if step<3:return
+ var outcome=Skills.finish(g.sim,selected,task)
+ show(g,"skills")
+ message=outcome
+
+func command(g,op):
+ if not g.sim.is_solo():return
+ if op=="back":
+  back(g)
+  return
+ var parts=op.split(":")
+ var id=-1
+ if parts.size()==2 and parts[1].is_valid_int():
+  op=parts[0]
+  id=int(parts[1])
+ match mode:
+  "home":
+   match op:
+    "people":g.venues.neighborhood.open(g)
+    "hobbies":g.venues.pastimes.open(g)
+    "profile":select_profile(g)
+    "legacy":
+     album=Book.read(g.s).get("archive",[]).size()-1
+     show(g,"legacy")
+    "event":show(g,"event")
+    "skills":
+     selected=0
+     show(g,"skills")
+    "need":
+     if id in range(Book.NEEDS.size()):
+      selected=id
+      show(g,"care")
+    "claim":
+     if Book.claim(g.sim):message="心愿达成，经验 +30"
+  "profile":choose(g,op,id)
+  "care":
+   if op=="act":
+    var result=Events.care(g.sim,selected)
+    if result=="":
+     resume(g)
+     message=Book.LABELS[selected]+"已恢复到 "+str(Book.value(g.s,Book.NEEDS[selected]))
+    else:message=result
+  "event":
+   if op=="listen":g.speak(Events.ROWS[Events.today(g.s)[0]][1])
+   if op in ["yes","no"]:message=Events.respond(g.sim,op=="yes")
+  "skills":
+   if op=="pick" and id in range(Book.SKILLS.size()):
+    selected=id
+    message=""
+   elif op in ["practice","gig"]:start_practice(g,op=="gig")
+  "practice":practice(g,op,id)
+  "legacy":
+   var total=Book.read(g.s).get("archive",[]).size()
+   if total>0 and op in ["prev","next"]:album=posmod(album+(1 if op=="next" else -1),total)
+   if op=="pass" and Legacy.blocked(g.s)=="":show(g,"confirm")
+  "confirm":
+   if op=="inherit":
+    if not Legacy.inherit_home(g.sim):
+     message="暂时无法交接，请检查存档和家庭状态"
+     return
+    var coast=g.venues.coast
+    g.venues.wardrobe.apply_coast(g,coast.home.stage if from_home else coast.stage)
+    resume(g)
+    message=Book.name_of(g.s)+" 开始了新生活"
+
+func draw(g):
+ UI.draw(g,self)

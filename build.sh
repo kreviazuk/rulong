@@ -18,7 +18,19 @@ case "${1:-}" in
     game="$PWD/.tools/voice/maple-coast-base.apk"
     preset="Android Coast"
     package_options=(--coast)
-    extra_suites=(cafe_dialogue_test cafe_progress_test cafe_flow_test coast_test coast_home_test coast_town_test coast_route_test trade_parser_test trade_follow_test trade_phrases_test trade_coach_test trade_checkout_test trade_english_test trade_priority_test trade_test life_path_test first_day_test coast_solo_test town_solo_test trade_solo_test terrace_test coast_explore_test coast_cycle_test coast_neighbors_test coast_travel_test coast_guide_test coast_bay_test)
+    extra_suites=(cafe_dialogue_test cafe_progress_test cafe_flow_test coast_cafe_coaching_test world_context_test coast_test coast_home_test coast_town_test coast_route_test trade_parser_test trade_follow_test trade_phrases_test trade_coach_test trade_checkout_test trade_english_test trade_priority_test trade_test life_path_test first_day_test coast_solo_test town_solo_test trade_solo_test terrace_test coast_explore_test coast_cycle_test coast_neighbors_test coast_travel_test coast_guide_test coast_bay_test)
+    extra_suites+=(cashier_book_test coast_cashier_test hotel_book_test hotel_rooms_test coast_hotel_test)
+    extra_suites+=(taxi_book_test taxi_routes_test coast_taxi_test)
+    extra_suites+=(developer_book_test developer_rules_test coast_developer_test)
+    extra_suites+=(cafe_path_book_test cafe_path_tasks_test coast_cafe_paths_test)
+    extra_suites+=(cafe_special_book_test coast_cafe_special_test)
+    extra_suites+=(friend_book_test friend_game_test coast_friend_plans_test)
+    extra_suites+=(friend_schedule_test friend_return_lines_test friend_return_test coast_friend_return_test)
+    extra_suites+=(friend_story_lines_test friend_story_book_test coast_friend_stories_test)
+    extra_suites+=(first_date_lines_test first_date_book_test coast_first_date_test)
+    extra_suites+=(coast_home_layout_test coast_crowd_test coast_game_table_test bay_board_test bay_mahjong_test coast_bay_games_test)
+    extra_suites+=(coast_daily_test coast_home_living_test coast_neighborhood_test coast_pastimes_test coast_wardrobe_test)
+    extra_suites+=(coast_home_words_test)
     ;;
   *) echo "Usage: ./build.sh [--verify-apk|--coast|--verify-coast]" >&2; exit 2 ;;
 esac
@@ -49,7 +61,7 @@ function build_maple_game() {
   grep -E 'Full task play: .*failures=0' output/task_play.log
   for suite in job_extensions_test extensions_test careers_test service_test social_test taxi_test showroom_test drive_test decor_test ownership_test story_stage_test story_table_test stories_test stall_stage_test stall_packing_test stall_ledger_test stall_test drop_table_test parcel_art_test delivery_book_test deliveries_test ruby_book_test ruby_room_test neighbors_test town_life_test playhouse_stage_test playhouse_book_test playhouse_test quiet_ui_test horizon_test explore_ui_test season_book_test season_test growth_book_test growing_test estate_test journey_test learning_book_test learning_test wardrobe_test "${extra_suites[@]}"; do
     test_options=(--smoke)
-    if [[ "$suite" == coast_*test || "$suite" == trade_test || "$suite" == cafe_flow_test || "$suite" == first_day_test || "$suite" == terrace_test || "$suite" == *_solo_test ]]; then test_options+=(--coast); fi
+    if [[ "$suite" == coast_*test || "$suite" == trade_test || "$suite" == cafe_flow_test || "$suite" == world_context_test || "$suite" == first_day_test || "$suite" == terrace_test || "$suite" == *_solo_test ]]; then test_options+=(--coast); fi
     "$engine" --headless --audio-driver Dummy -s "tools/$suite.gd" --quit-after 500 -- "${test_options[@]}" >"output/$suite.log" 2>&1
     if grep -E 'SCRIPT ERROR|ERROR:|FAIL ' "output/$suite.log"; then exit 1; fi
     grep -E 'failures=0$' "output/$suite.log"

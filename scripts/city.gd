@@ -172,7 +172,8 @@ func animate(a,motion,dt):
  a.parts[3].rotation.x=-swing*.78
  a.parts[4].rotation.x=swing*.78
 
-func cycling():return room<0 and s.bike and s.ride_on
+func in_donki():return false
+func cycling():return room<0 and not in_donki() and s.bike and s.ride_on
 func setup_lighting():
  var space=WorldEnvironment.new()
  add_child(space)
@@ -204,7 +205,7 @@ func setup_lighting():
  fx_light.light_color=Color("ffdda6")
  fx_light.light_energy=.95
 func lighting():
- var outside=room<0
+ var outside=room<0 and not in_donki()
  if outside and venues.coast!=null:return
  var hour=sky.current_time(s)/60.
  var weather=sky.weather(s)
@@ -236,9 +237,9 @@ func lighting():
   env.ambient_light_color=Color("ffece3")
   env.ambient_light_energy=.475
   env.background_color=Color("3b6361")
- fx_light.visible=room>=0 or night>.12
- fx_light.position=Vector3(0,4,1.6) if room>=0 else at(pos+Vector2(.5,1),3.3)
- fx_light.light_energy=.255 if room>=0 else night*1.15
+ fx_light.visible=not outside or night>.12
+ fx_light.position=Vector3(0,4,1.6) if not outside else at(pos+Vector2(.5,1),3.3)
+ fx_light.light_energy=.255 if not outside else night*1.15
  for lamp in streetlights:
   lamp.visible=night>.12 and room<0 and two(lamp.position).distance_squared_to(pos)<165
   lamp.light_energy=1.65*night
@@ -350,7 +351,10 @@ func cell_at(p):
     var cell=base+Vector2i(x,y)
     if grid.is_in_boundsv(cell) and not grid.is_point_solid(cell):return cell
  return null
+func visiting():return venues.visit!=null and venues.visit.active()
 func blocked(p):
+ if visiting():return venues.visit.floor_plan.blocked(p)
+ if room==2 and venues.market.active():return venues.market.floor.blocked(p)
  if room==0:return cafe_floor.blocked(p)
  if room>=0:return not Rect2(-2.64,-.17,5.28,3.55).has_point(p)
  if abs(p.x)>28 or p.y< -23 or p.y>25.43:return true
@@ -359,6 +363,12 @@ func blocked(p):
  return false
 func walk_to(point,id=-1):
  stop_walk()
+ if visiting():
+  path=venues.visit.floor_plan.route(pos,point)
+  return
+ if room==2 and venues.market.active():
+  path=venues.market.floor.route(pos,point)
+  return
  if room==0:
   path=PackedVector2Array(cafe_floor.route(pos,point))
   return
@@ -371,6 +381,8 @@ func walk_to(point,id=-1):
  path=grid.get_point_path(src,dst)
  auto_id=id
 func stop_walk():
+ if visiting():venues.visit.dest=-1
+ if room==2 and venues.market!=null:venues.market.dest=-1
  cafe_approach=-1
  path.clear()
  auto_id=-1
@@ -382,7 +394,9 @@ func nearest():
  if venues.coast!=null:
   var coast=venues.coast
   if not coast.active or not is_instance_valid(coast.stage):return -1
-  return 0 if coast.at_cafe() else coast.stage.district.entrance(coast.point)
+  var id=0 if coast.at_cafe() else coast.stage.district.entrance(coast.point)
+  # Map-only destinations have no legacy job or conversation table.
+  return id if id<Life.KEY.size() else -1
  var result=-1
  var best=3.32
  for i in placements.size():
@@ -423,10 +437,13 @@ func start_room(id):
  hero.aim=PI
  hero.node.rotation.y=PI
  orbit=.235
+ if id==2 and sim.is_solo():venues.market.enter(self)
+ if venues.visit!=null:venues.visit.enter(self,id)
  camera_move(1,true)
  lighting()
 func leave_room():
  if room<0:return
+ if venues.visit!=null:venues.visit.release()
  stop_walk()
  pos=doorway
  room=-1
@@ -453,10 +470,17 @@ func camera_move(dt,snap=false):
   return
  var fade=1.0 if snap else 1-exp(-dt*10.5)
  yaw=lerp_angle(yaw,orbit,fade)
+ if visiting():
+  venues.visit.camera(self,fade)
+  return
  distance=lerpf(distance,desired_zoom,fade)
  var angle=.55
  var radius=12.65
  var look=Vector3(pos.x*.10,1.05,.01)
+ if room==2 and venues.market.active():
+  angle=.72
+  radius=venues.market.zoom
+  look=Vector3(clampf(pos.x,-14.7,14.7),.83,clampf(pos.y-1.4,-11.4,9.15))
  if room==0 and not cafe_task:
   angle=.59
   radius=cafe_zoom
@@ -505,6 +529,8 @@ func move_player(dt,motion):
  var step=Vector2.ZERO
  if motion.length()>.08:
   cafe_approach=-1
+  if room==2:venues.market.dest=-1
+  if visiting():venues.visit.dest=-1
   path.clear()
   auto_id=-1
   motion=motion.limit_length().rotated(-yaw)

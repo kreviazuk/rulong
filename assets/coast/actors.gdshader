@@ -7,6 +7,18 @@ uniform int role;
 uniform int hour;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform float variant=0.0;
+// Alpha zero keeps the original paint on the family and named residents.
+uniform vec4 street_coat : source_color = vec4(0.0);
+uniform vec4 street_hair : source_color = vec4(0.0);
+// Linear RGB. Only Alex's own material enables these swatches.
+uniform bool dress_alex=false;
+uniform vec3 alex_coat;
+uniform vec3 alex_sleeves;
+uniform vec3 alex_shorts;
+uniform vec3 alex_pack;
+uniform vec3 alex_shoes;
+uniform vec4 alex_locks=vec4(0.0);
+uniform int alex_cut=0;
 varying vec3 tint;
 varying vec3 local;
 varying flat int kind;
@@ -16,6 +28,33 @@ void vertex(){
  kind=int(floor(UV.x*16.0));
  tint=COLOR.rgb;
  local=VERTEX;
+ if(kind==13 && dress_alex){
+  // mini_alex stores linear 8-bit colours. Keep its buttons, soles and trim.
+  vec3 swatch=round(COLOR.rgb*255.0);
+  if(swatch==vec3(255.,139.,19.))tint=alex_coat*1.12;
+  else if(swatch==vec3(255.,116.,4.))tint=abs(VERTEX.x)>.19?alex_sleeves:alex_coat;
+  else if(swatch==vec3(175.,82.,5.))tint=alex_coat*.68;
+  else if(swatch==vec3(255.,125.,15.))tint=alex_coat;
+  else if(swatch==vec3(9.,24.,45.))tint=alex_shorts;
+  else if(swatch==vec3(29.,48.,68.) || swatch==vec3(35.,55.,74.))tint=alex_shorts*1.36;
+  else if(swatch==vec3(250.,237.,192.))tint=alex_shoes;
+  else if(swatch.r<=9. && swatch.g>=35. && swatch.b>=36.)tint=alex_pack*clamp(swatch.g/67.,.52,1.62);
+ }
+ if(kind==14 && alex_locks.a>0.)tint=alex_locks.rgb*clamp(COLOR.b*15.,.72,1.4);
+ if(kind==14 && alex_cut>0){
+  VERTEX.y-=max(0.,VERTEX.y-1.48)*(alex_cut==1?.38:.22);
+  if(alex_cut==1)VERTEX.y+=max(0.,1.4-VERTEX.y)*.45;
+ }
+ // Studio curls and ponytails have no material-class UV. Keep the gold tie.
+ if(kind==0 && alex_cut>=2 && COLOR.b>COLOR.r){
+  tint=alex_locks.rgb*(COLOR.b>.20?1.23:1.);
+ }
+ if(street_coat.a>0.0){
+  if(kind==13 && max(tint.g,tint.b)>.22 && tint.b>tint.r*1.16){
+   tint=street_coat.rgb*clamp(max(tint.g,tint.b)*2.1,.35,1.2);
+  }
+  if(kind==14)tint=mix(tint,street_hair.rgb*(.55+length(tint)),.82);
+ }
  cornea=vec2((fract(UV.x*16.)-.5)*3.224,(UV.y-.5)*2.7273);
  if(kind==2 && UV.y>.501){
   float swing=UV.y-.5;

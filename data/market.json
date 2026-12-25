@@ -1,0 +1,122 @@
+[
+ {"id": "fruit", "en": "Fruit", "zh": "当季水果", "items": [
+  {"id": "apple", "en": "Apple", "zh": "苹果", "price": 2, "unit": "each", "energy": 6},
+  {"id": "banana", "en": "Banana", "zh": "香蕉", "price": 2, "unit": "each", "energy": 8},
+  {"id": "orange", "en": "Orange", "zh": "橙子", "price": 2, "unit": "each", "energy": 6},
+  {"id": "pear", "en": "Pear", "zh": "梨", "price": 2, "unit": "each", "energy": 6},
+  {"id": "grapes", "en": "Grapes", "zh": "葡萄", "price": 4, "unit": "bunch", "energy": 9},
+  {"id": "watermelon", "en": "Watermelon", "zh": "西瓜", "price": 5, "unit": "each", "energy": 12},
+  {"id": "pineapple", "en": "Pineapple", "zh": "菠萝", "price": 4, "unit": "each", "energy": 9},
+  {"id": "strawberries", "en": "Strawberries", "zh": "草莓", "price": 5, "unit": "pack", "energy": 10}
+ ]},
+ {"id": "vegetables", "en": "Vegetables", "zh": "新鲜蔬菜", "items": [
+  {"id": "tomato", "en": "Tomato", "zh": "番茄", "price": 2, "unit": "each", "energy": 5},
+  {"id": "potato", "en": "Potato", "zh": "土豆", "price": 2, "unit": "each", "energy": 0},
+  {"id": "carrot", "en": "Carrot", "zh": "胡萝卜", "price": 2, "unit": "each", "energy": 5},
+  {"id": "broccoli", "en": "Broccoli", "zh": "西兰花", "price": 3, "unit": "head", "energy": 0},
+  {"id": "cucumber", "en": "Cucumber", "zh": "黄瓜", "price": 2, "unit": "each", "energy": 5},
+  {"id": "corn", "en": "Sweet corn", "zh": "甜玉米", "price": 2, "unit": "ear", "energy": 0},
+  {"id": "eggplant", "en": "Eggplant", "zh": "茄子", "price": 3, "unit": "each", "energy": 0},
+  {"id": "pepper", "en": "Bell pepper", "zh": "彩椒", "price": 3, "unit": "each", "energy": 5}
+ ]},
+ {"id": "bakery", "en": "Bakery", "zh": "烘焙面包", "items": [
+  {"id": "bread", "en": "Bread", "zh": "面包", "price": 3, "unit": "loaf", "energy": 10},
+  {"id": "baguette", "en": "Baguette", "zh": "法棍", "price": 4, "unit": "loaf", "energy": 12},
+  {"id": "croissant", "en": "Croissant", "zh": "牛角包", "price": 4, "unit": "each", "energy": 15},
+  {"id": "bagel", "en": "Bagel", "zh": "贝果", "price": 3, "unit": "each", "energy": 9},
+  {"id": "donut", "en": "Donut", "zh": "甜甜圈", "price": 3, "unit": "each", "energy": 9},
+  {"id": "muffin", "en": "Blueberry muffin", "zh": "蓝莓松饼", "price": 4, "unit": "each", "energy": 14},
+  {"id": "pretzel", "en": "Pretzel", "zh": "扭结面包", "price": 3, "unit": "each", "energy": 9},
+  {"id": "cake", "en": "Strawberry cake", "zh": "草莓蛋糕", "price": 6, "unit": "slice", "energy": 22}
+ ]},
+ {"id": "drinks", "en": "Drinks", "zh": "饮料果汁", "items": [
+  {"id": "water", "en": "Water", "zh": "水", "price": 1, "unit": "bottle", "energy": 3},
+  {"id": "juice", "en": "Orange juice", "zh": "橙汁", "price": 3, "unit": "bottle", "energy": 7},
+  {"id": "apple_juice", "en": "Apple juice", "zh": "苹果汁", "price": 3, "unit": "carton", "energy": 7},
+  {"id": "cola", "en": "Cola", "zh": "可乐", "price": 2, "unit": "can", "energy": 5},
+  {"id": "lemonade", "en": "Lemonade", "zh": "柠檬汽水", "price": 3, "unit": "bottle", "energy": 7},
+  {"id": "iced_tea", "en": "Iced tea", "zh": "冰茶", "price": 3, "unit": "bottle", "energy": 7},
+  {"id": "coffee", "en": "Cold brew coffee", "zh": "冷萃咖啡", "price": 4, "unit": "bottle", "energy": 10},
+  {"id": "sparkling_water", "en": "Sparkling water", "zh": "气泡水", "price": 2, "unit": "can", "energy": 4}
+ ]},
+ {"id": "dairy", "en": "Dairy & Eggs", "zh": "乳品蛋类", "items": [
+  {"id": "milk", "en": "Milk", "zh": "牛奶", "price": 3, "unit": "carton", "energy": 7},
+  {"id": "cheese", "en": "Cheese", "zh": "奶酪", "price": 5, "unit": "wedge", "energy": 11},
+  {"id": "eggs", "en": "Eggs", "zh": "鸡蛋", "price": 4, "unit": "carton", "energy": 0},
+  {"id": "butter", "en": "Butter", "zh": "黄油", "price": 4, "unit": "block", "energy": 0},
+  {"id": "yogurt", "en": "Yogurt", "zh": "酸奶", "price": 3, "unit": "cup", "energy": 9},
+  {"id": "almond_milk", "en": "Almond milk", "zh": "杏仁奶", "price": 4, "unit": "carton", "energy": 8},
+  {"id": "oat_milk", "en": "Oat milk", "zh": "燕麦奶", "price": 4, "unit": "carton", "energy": 8},
+  {"id": "chocolate_milk", "en": "Chocolate milk", "zh": "巧克力牛奶", "price": 4, "unit": "carton", "energy": 9}
+ ]},
+ {"id": "meat", "en": "Meat & Fish", "zh": "肉类海鲜", "items": [
+  {"id": "chicken", "en": "Chicken", "zh": "鸡肉", "price": 6, "unit": "pack", "energy": 0},
+  {"id": "fish", "en": "Fish", "zh": "鱼", "price": 7, "unit": "each", "energy": 0},
+  {"id": "beef", "en": "Ground beef", "zh": "牛肉末", "price": 8, "unit": "pack", "energy": 0},
+  {"id": "steak", "en": "Beef steak", "zh": "牛排", "price": 12, "unit": "pack", "energy": 0},
+  {"id": "bacon", "en": "Bacon", "zh": "培根", "price": 6, "unit": "pack", "energy": 0},
+  {"id": "sausages", "en": "Sausages", "zh": "香肠", "price": 5, "unit": "pack", "energy": 0},
+  {"id": "salmon", "en": "Salmon", "zh": "三文鱼", "price": 9, "unit": "fillet", "energy": 0},
+  {"id": "shrimp", "en": "Shrimp", "zh": "虾仁", "price": 8, "unit": "pack", "energy": 0}
+ ]},
+ {"id": "frozen", "en": "Frozen", "zh": "冷冻食品", "items": [
+  {"id": "pizza", "en": "Frozen pizza", "zh": "冷冻披萨", "price": 7, "unit": "box", "energy": 0},
+  {"id": "dumplings", "en": "Dumplings", "zh": "速冻水饺", "price": 6, "unit": "bag", "energy": 0},
+  {"id": "fries", "en": "Frozen fries", "zh": "冷冻薯条", "price": 4, "unit": "bag", "energy": 0},
+  {"id": "peas", "en": "Green peas", "zh": "青豆", "price": 3, "unit": "bag", "energy": 0},
+  {"id": "waffles", "en": "Frozen waffles", "zh": "冷冻华夫饼", "price": 5, "unit": "box", "energy": 0},
+  {"id": "ice_cream", "en": "Ice cream", "zh": "冰淇淋", "price": 5, "unit": "tub", "energy": 14},
+  {"id": "popsicle", "en": "Fruit ice pop", "zh": "水果冰棒", "price": 2, "unit": "each", "energy": 6},
+  {"id": "nuggets", "en": "Chicken nuggets", "zh": "鸡块", "price": 6, "unit": "box", "energy": 0}
+ ]},
+ {"id": "snacks", "en": "Snacks", "zh": "休闲零食", "items": [
+  {"id": "chips", "en": "Potato chips", "zh": "薯片", "price": 3, "unit": "bag", "energy": 8},
+  {"id": "cookies", "en": "Cookies", "zh": "曲奇", "price": 4, "unit": "box", "energy": 10},
+  {"id": "chocolate", "en": "Chocolate", "zh": "巧克力", "price": 3, "unit": "bar", "energy": 8},
+  {"id": "popcorn", "en": "Popcorn", "zh": "爆米花", "price": 3, "unit": "tub", "energy": 7},
+  {"id": "nuts", "en": "Mixed nuts", "zh": "混合坚果", "price": 5, "unit": "bag", "energy": 13},
+  {"id": "candy", "en": "Candy", "zh": "糖果", "price": 2, "unit": "bag", "energy": 6},
+  {"id": "crackers", "en": "Crackers", "zh": "苏打饼干", "price": 3, "unit": "box", "energy": 8},
+  {"id": "granola_bar", "en": "Granola bar", "zh": "谷物棒", "price": 2, "unit": "bar", "energy": 7}
+ ]},
+ {"id": "pantry", "en": "Pantry", "zh": "粮油主食", "items": [
+  {"id": "rice", "en": "Rice", "zh": "大米", "price": 4, "unit": "bag", "energy": 0},
+  {"id": "pasta", "en": "Pasta", "zh": "意面", "price": 4, "unit": "box", "energy": 0},
+  {"id": "flour", "en": "Flour", "zh": "面粉", "price": 3, "unit": "bag", "energy": 0},
+  {"id": "cereal", "en": "Cereal", "zh": "早餐麦片", "price": 5, "unit": "box", "energy": 10},
+  {"id": "oats", "en": "Oats", "zh": "燕麦片", "price": 4, "unit": "tin", "energy": 0},
+  {"id": "noodles", "en": "Instant noodles", "zh": "方便面", "price": 2, "unit": "cup", "energy": 0},
+  {"id": "tuna", "en": "Canned tuna", "zh": "金枪鱼罐头", "price": 4, "unit": "can", "energy": 9},
+  {"id": "beans", "en": "Baked beans", "zh": "焗豆罐头", "price": 3, "unit": "can", "energy": 8}
+ ]},
+ {"id": "sauces", "en": "Sauces", "zh": "调味酱料", "items": [
+  {"id": "olive_oil", "en": "Olive oil", "zh": "橄榄油", "price": 8, "unit": "bottle", "energy": 0},
+  {"id": "soy_sauce", "en": "Soy sauce", "zh": "酱油", "price": 4, "unit": "bottle", "energy": 0},
+  {"id": "ketchup", "en": "Ketchup", "zh": "番茄酱", "price": 3, "unit": "bottle", "energy": 0},
+  {"id": "mustard", "en": "Mustard", "zh": "芥末酱", "price": 3, "unit": "bottle", "energy": 0},
+  {"id": "honey", "en": "Honey", "zh": "蜂蜜", "price": 6, "unit": "jar", "energy": 0},
+  {"id": "jam", "en": "Strawberry jam", "zh": "草莓酱", "price": 5, "unit": "jar", "energy": 0},
+  {"id": "salt", "en": "Salt", "zh": "食盐", "price": 2, "unit": "shaker", "energy": 0},
+  {"id": "sugar", "en": "Sugar", "zh": "白糖", "price": 3, "unit": "bag", "energy": 0}
+ ]},
+ {"id": "home", "en": "Home", "zh": "居家清洁", "items": [
+  {"id": "tissues", "en": "Tissues", "zh": "抽纸", "price": 3, "unit": "box", "energy": 0},
+  {"id": "paper_towels", "en": "Paper towels", "zh": "厨房纸", "price": 4, "unit": "pack", "energy": 0},
+  {"id": "detergent", "en": "Laundry detergent", "zh": "洗衣液", "price": 9, "unit": "bottle", "energy": 0},
+  {"id": "dish_soap", "en": "Dish soap", "zh": "洗洁精", "price": 4, "unit": "bottle", "energy": 0},
+  {"id": "sponge", "en": "Sponge", "zh": "海绵", "price": 2, "unit": "each", "energy": 0},
+  {"id": "trash_bags", "en": "Trash bags", "zh": "垃圾袋", "price": 4, "unit": "roll", "energy": 0},
+  {"id": "cleaner", "en": "Glass cleaner", "zh": "玻璃清洁剂", "price": 5, "unit": "bottle", "energy": 0},
+  {"id": "gloves", "en": "Rubber gloves", "zh": "橡胶手套", "price": 3, "unit": "pair", "energy": 0}
+ ]},
+ {"id": "care", "en": "Care", "zh": "个人护理", "items": [
+  {"id": "shampoo", "en": "Shampoo", "zh": "洗发水", "price": 7, "unit": "bottle", "energy": 0},
+  {"id": "conditioner", "en": "Conditioner", "zh": "护发素", "price": 7, "unit": "bottle", "energy": 0},
+  {"id": "toothpaste", "en": "Toothpaste", "zh": "牙膏", "price": 4, "unit": "tube", "energy": 0},
+  {"id": "toothbrush", "en": "Toothbrush", "zh": "牙刷", "price": 3, "unit": "each", "energy": 0},
+  {"id": "soap", "en": "Bar soap", "zh": "香皂", "price": 2, "unit": "bar", "energy": 0},
+  {"id": "lotion", "en": "Body lotion", "zh": "润肤露", "price": 8, "unit": "bottle", "energy": 0},
+  {"id": "sunscreen", "en": "Sunscreen", "zh": "防晒霜", "price": 9, "unit": "tube", "energy": 0},
+  {"id": "towel", "en": "Bath towel", "zh": "浴巾", "price": 6, "unit": "each", "energy": 0}
+ ]}
+]

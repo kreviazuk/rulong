@@ -21,6 +21,12 @@ const TALE=[
 ]
 var nav=preload("res://scripts/features/coast_home_nav.gd").new()
 var hud=preload("res://scripts/features/coast_home_ui.gd").new()
+var editor=preload("res://scripts/features/coast_home_editor.gd").new()
+var living=preload("res://scripts/features/home_living.gd").new()
+var words=preload("res://scripts/features/home_words.gd").new()
+var walking_to=""
+var pulse_until=0.
+var pulse_id=""
 var stage
 var mode="roam"
 var selected=-1
@@ -39,6 +45,9 @@ var last_day=0
 func open(g,quality,lighting):
  stage=Room.new()
  stage.compose(g,quality)
+ if g.sim.is_solo():g.venues.wardrobe.apply_coast(g,stage)
+ if stage.furniture!=null:editor.load_home(g,self)
+ else:nav.configure(nav.BLOCKS)
  preview=lighting
  last_day=g.s.day
  stage.refresh(g.s,Book)
@@ -60,12 +69,21 @@ func show(g,state):
  g.display(PAGE)
 
 func cancel(g):
+ walking_to=""
+ pulse_id=""
+ if stage.editing:
+  if editor.pick!="":
+   editor.reset(self)
+   g.display(PAGE)
+   return
+  stage.resume()
  selected=-1
  paths=[PackedVector2Array(),PackedVector2Array()]
  follow_timer=0.
  show(g,"roam")
 
 func begin(g,i):
+ if stage.furniture!=null:return
  if i<0 or i>=SPOTS.size():return
  selected=i
  stage.look_target=SPOTS[i][0]
@@ -85,6 +103,37 @@ func speak(g):
   "story":g.speak(TALE[page][1])
 
 func command(g,op):
+ if mode=="words":
+  words.command(g,self,op)
+  return
+ if mode in ["fridge","sleep","design"]:
+  if mode=="design" and op=="decor_now" and editor.big:editor.open(g,self)
+  else:living.command(g,self,op)
+  return
+ if mode=="furnish":
+  editor.command(g,self,op)
+  return
+ if stage.furniture!=null and mode=="roam":
+  if op=="furnish":editor.open(g,self)
+  elif op=="words":words.open(g,self)
+  elif op=="use":use_item(g)
+  elif op=="daily" and not editor.trial:
+   cancel(g)
+   g.venues.daily.open(g)
+  elif op=="guest" and stage.guest_id>0:
+   cancel(g)
+   g.venues.neighborhood.at_home(g)
+  elif op=="design" or (op=="fridge" and by_fridge()) or (op=="sleep" and nearby()=="bed"):
+   if not editor.trial and g.sim.housed():
+    living.confirm=false
+    living.note=""
+    cancel(g)
+    show(g,op)
+  elif op=="view":show(g,"quiet")
+  elif op=="time":
+   preview=posmod(preview+2,4)-1
+   sync(g)
+  return
  if op=="listen" and mode in ["ask","place","done","story"]:
   speak(g)
   return
@@ -126,6 +175,57 @@ func command(g,op):
     else:
      page+=1
      speak(g)
+
+func by_fridge():return stage.spots[0].distance_to(editor.Layout.GALLEY)<1.31
+
+func nearby():
+ var pos=stage.spots[0]
+ var best=.91
+ var found=""
+ for id in editor.items:
+  if id not in editor.Layout.KITCHEN and id not in living.ACTIONS:continue
+  var bounds=editor.Layout.world(editor.Layout.rect(id,editor.items[id]))
+  var distance=pos.distance_to(pos.clamp(bounds.position,bounds.end))
+  if id==walking_to and distance<.91:return id
+  if distance<best:
+   best=distance
+   found=id
+ if found=="" and pos.y< -1.96 and pos.x< -2.5:found="kitchen"
+ return found
+
+func use_item(g):
+ if editor.trial or not paths[0].is_empty():return
+ var id=nearby()
+ var start_time=g.s.time
+ living.use(g,id)
+ if g.s.time>start_time:
+  pulse_until=g.time+1.65
+  pulse_id=id
+  walking_to=id
+
+func approach(g,id):
+ var box=editor.Layout.world(editor.Layout.rect(id,editor.items[id]))
+ var origin=stage.spots[0]
+ var edges=box.grow(.39)
+ var points=[Vector2(0,1),Vector2(1,0),Vector2(-1,0),Vector2(0,-1)]
+ var best=INF
+ walking_to=""
+ paths[0].clear()
+ for side in points:
+  var point=edges.get_center()+side*edges.size*.5
+  if not nav.allowed(point):continue
+  var path=nav.route(origin,point)
+  if path.is_empty() or not path[-1].is_equal_approx(point):continue
+  var length=0.
+  var last=origin
+  for p in path:
+   length+=last.distance_to(p)
+   last=p
+  if length<best:
+   paths[0]=path
+   walking_to=id
+   best=length
+ if walking_to=="":g.notice("旁边没有空位，挪开一点家具吧")
 
 func finish(g):
  if mode!="place":return
@@ -174,21 +274,32 @@ func follow(dt):
 
 func tick(g,dt):
  stage.resize(g.view)
+ if mode=="words":
+  stage.layout_camera(g,words.area(g))
+  return
+ if mode=="furnish":
+  stage.layout_camera(g,editor.area(g))
+  return
  slip=maxf(0.,slip-dt)
  if last_day!=g.s.day:
   last_day=g.s.day
+  if g.sim.is_solo():g.venues.wardrobe.apply_coast(g,stage)
   stage.refresh(g.s,Book)
   cancel(g)
+ if stage.furniture!=null:stage.update_guests(g,nav,editor.trial,dt)
  var old=stage.spots.duplicate()
  if mode=="roam":
-  g.sim.passive(dt)
+  if stage.furniture==null or not editor.trial:g.sim.passive(dt)
   var direction=axis(g)
   if direction.length()>.08:
+   walking_to=""
+   pulse_id=""
    if selected>=0:cancel(g)
    paths[0].clear()
    stage.spots[0]=nav.slide(old[0],direction*dt*2.23)
   else:forward(0,dt*2.46)
-  if selected<0:follow(dt)
+  if selected<0:
+   if stage.furniture==null:follow(dt)
   else:
    forward(1,dt*2.51)
    if paths[0].is_empty() and paths[1].is_empty():
@@ -205,6 +316,9 @@ func tick(g,dt):
   steps[who]=diff.length()
   var aim=stage.yaws[who]
   if steps[who]>.0001:aim=atan2(-diff.x,-diff.y)
+  elif who==0 and walking_to!="":
+   var point=editor.Layout.center(walking_to,editor.items[walking_to]) if walking_to in editor.items else editor.Layout.GALLEY+Vector2(-1.,-.7)
+   aim=atan2(stage.spots[0].x-point.x,stage.spots[0].y-point.y)
   elif chat:aim=-2.17 if who==0 else 2.17
   elif who==1 and selected<0:
    var gaze=stage.spots[0]-stage.spots[1]
@@ -214,6 +328,12 @@ func tick(g,dt):
  stage.update_room(dt,steps,chat)
 
 func press(g,id,p,down):
+ if mode=="words":
+  words.press(g,self,id,p,down)
+  return
+ if mode=="furnish":
+  editor.press(g,self,id,p,down)
+  return
  if mode=="place":
   if down and not carrying and p.distance_to(start(g))<=54:
    g.tap_id=id
@@ -260,6 +380,20 @@ func press(g,id,p,down):
   elif g.pressed_on!="":
    if g.pressed_on==g.get_hit(p):g.activate(g.pressed_on)
   else:
+   walking_to=""
+   pulse_id=""
+   if stage.furniture!=null and not editor.trial:
+    var pixel=p*Vector2(stage.viewport.size)/g.view
+    var hit=stage.furniture.pick_item(stage.cam,pixel)
+    if hit in living.ACTIONS or hit in editor.Layout.KITCHEN:
+     approach(g,hit)
+     return
+    # The built-in fridge shares its guaranteed landing with the countertop.
+    var fridge=AABB(Vector3(-5.93,.08,-3.8),Vector3(.88,2.29,.86))
+    if fridge.intersects_ray(stage.cam.project_ray_origin(pixel),stage.cam.project_ray_normal(pixel))!=null:
+     walking_to="kitchen"
+     paths[0]=nav.route(stage.spots[0],editor.Layout.GALLEY)
+     return
    var q=stage.ground(g,p)
    if q!=null:
     selected=-1
@@ -267,6 +401,9 @@ func press(g,id,p,down):
     paths[0]=nav.route(stage.spots[0],q)
 
 func drag(g,id,p):
+ if mode=="furnish":
+  editor.drag(g,self,id,p)
+  return
  if carrying and g.tap_id==id:
   held_at=p
   return
@@ -300,6 +437,7 @@ func capture_input(g,e):
  elif e is InputEventKey and not e.echo:
   var keys={KEY_W:"up",KEY_S:"down",KEY_A:"left",KEY_D:"right",KEY_RIGHT:"right",KEY_LEFT:"left",KEY_UP:"up",KEY_DOWN:"down"}
   if e.keycode in [KEY_B,KEY_ESCAPE] and e.pressed:g.back()
+  elif mode=="furnish" and e.pressed:return editor.key(g,self,e.keycode)
   elif mode!="roam":
    if mode=="quiet" and e.pressed:cancel(g)
    elif mode=="place" and e.pressed and e.keycode in [KEY_SPACE,KEY_ENTER]:finish(g)
@@ -309,7 +447,7 @@ func capture_input(g,e):
    else:g.held.erase(keys[e.keycode])
   elif e.pressed:
    match e.keycode:
-    KEY_ENTER,KEY_M,KEY_SPACE:command(g,"list")
+    KEY_ENTER,KEY_M,KEY_SPACE:command(g,"furnish" if stage.furniture!=null else "list")
     KEY_H:command(g,"view")
     KEY_R:
      stage.zoom=6.24
@@ -317,7 +455,7 @@ func capture_input(g,e):
      stage.elevation=.38
  elif e is InputEventJoypadButton and e.pressed:
   if e.button_index==JOY_BUTTON_B:g.back()
-  elif mode=="roam":command(g,"list")
+  elif mode=="roam":command(g,"furnish" if stage.furniture!=null else "list")
   elif mode=="place" and e.button_index==JOY_BUTTON_A:finish(g)
   else:return false
  return true

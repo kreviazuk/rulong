@@ -2,13 +2,15 @@ extends RefCounted
 # A ticket describes a broken boundary. Test the actual edited condition on both sides.
 const PAGE="screen/shift.developer"
 const CMD=PAGE+"/"
+const Support=preload("res://scripts/features/developer_support.gd")
+const Desk=preload("res://scripts/features/developer_ui.gd")
 const SIGNS=["<","<=",">=",">"]
 const BRIEF=[
  ["Could you look into this?","能帮我查一下吗？","I'll reproduce the issue first.","I'll mark it as fixed now.","I've already released a fix."],
  ["Can you check the exact cutoff?","能检查一下临界值吗？","I'll test the limit and the values on either side.","I'll skip the edge cases.","I'll delete the test results."],
  ["How will you keep this from happening again?","怎么防止这个问题再次发生？","I'll add a test for this case.","I'll hide the error message.","I'll keep the old rule."],
  ["Can you take this ticket before our next release?","下次发布前你能接下这张工单吗？","Yes, I'll pick it up today.","No, I'm off all week.","I've already closed it."]]
-var tickets=JSON.parse_string(FileAccess.get_file_as_string("res://data/tickets.json"))
+var tickets=Support.Book.Lines.tickets
 var ticket
 var stage=""
 var callback=Callable()
@@ -26,9 +28,11 @@ var passed=false
 var tried=false
 var tier=0
 var index=0
+var coach
+var audio_only=false
 
 func register(v):v.add_screen("shift.developer",draw,close,command)
-func start(g,rank:int,on_finish:Callable):
+func start(g,rank:int,on_finish:Callable,assessment=false):
  callback=on_finish
  tier=rank
  var n=int(g.sim.careers.record("developer").shifts)
@@ -36,12 +40,23 @@ func start(g,rank:int,on_finish:Callable):
  ticket=tickets[index]
  score=0
  tried=false
+ passed=false
+ audio_only=false
  translated=g.s.cn
- stage="brief"
  prompt=BRIEF[n%BRIEF.size()]
+ coach=Support.new(index,assessment) if g.sim.is_solo() else null
+ if coach!=null and assessment:
+  stage="assessment"
+  g.display(PAGE)
+  return
+ stage="brief"
  dialogue(g)
 func close(g):
+ if coach!=null and coach.checking_help:
+  coach.command(g,self,"cancel")
+  return
  callback=Callable()
+ coach=null
  stage=""
  g.display("screen/jobs")
 func dialogue(g):
@@ -56,12 +71,17 @@ func editor(g):
  choices=[]
  for i in [-1,0,1]:choices.append(int(ticket.value+i*ticket.step))
  choices.shuffle()
- limit=choices.find(int(ticket.value)) if tier==0 else (choices.find(int(ticket.value))+1)%3
+ # Start a revised ticket at the old cutoff so the requested change is visible.
+ if ticket.has("previous"):limit=choices.find(int(ticket.previous))
+ else:limit=choices.find(int(ticket.value)) if tier==0 else (choices.find(int(ticket.value))+1)%3
  rows=[]
  # Include the closest possible counterexamples, even for whole-dollar cutoffs.
  var delta=0.01 if ticket.unit=="$" else (0.5 if ticket.has("fractional") else 1)
  for i in ([-1,0,1] if tier<=1 else [-2,-1,0,1,2]):
   rows.append(ticket.value+i*delta)
+ if ticket.has("previous") and not rows.any(func(x):return x==ticket.previous):
+  rows.append(ticket.previous)
+  rows.sort()
  tried=false
  passed=false
  feedback=""
@@ -79,12 +99,44 @@ func run_tests():
  for x in rows:
   if actual(x)!=expected(x):passed=false
  tried=true
- if not passed:clean=false
+ if not passed:
+  clean=false
+  if coach!=null:coach.record("edit")
  feedback="全通过！可以提交修改了。" if passed else "看看哪行的结果不同，再改一下条件。"
 func expected(x):return eval_rule(x,ticket.op,ticket.value)
 func actual(x):return eval_rule(x,SIGNS[op],choices[limit])
 
+func toggle_audio(g,line):
+ audio_only=not audio_only
+ if audio_only:
+  translated=false
+  g.say_english(line)
+
+func capture_input(g,e):
+ if g.page!=PAGE or coach==null or stage not in Support.Book.ASSISTED:return false
+ var key=e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_H,KEY_X]
+ if key or (e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_X):
+  command(g,"ask" if coach.checking_help else "help")
+  return true
+ return false
+
+func complete(g):
+ stage=""
+ var done=callback
+ callback=Callable()
+ if done.is_valid():done.call(g,score,3)
+ coach=null
+
 func command(g,cmd):
+ if g.page!=PAGE or stage=="":return
+ if stage=="assessment":
+  if cmd=="start":
+   stage="brief"
+   dialogue(g)
+  return
+ if coach!=null and (coach.checking_help or stage in ["change","review","report"] or cmd=="help"):
+  coach.command(g,self,cmd)
+  return
  var bits=cmd.split(":")
  var n=int(bits[1]) if bits.size()==2 and bits[1].is_valid_int() else -1
  match bits[0]:
@@ -97,6 +149,7 @@ func command(g,cmd):
    if stage not in ["brief","report"] or n not in range(3):return
    if answers[n]!=2:
     clean=false
+    if coach!=null:coach.record("brief")
     feedback="回想一下工单要求，再试一次。"
     return
    if clean:score+=1
@@ -104,12 +157,9 @@ func command(g,cmd):
    g.display(PAGE)
   "next":
    if stage!="read":return
-   if not tried:editor(g)
-   else:
-    stage=""
-    var done=callback
-    callback=Callable()
-    if done.is_valid():done.call(g,score,3)
+   if coach!=null:coach.open(g,self,"change")
+   elif not tried:editor(g)
+   else:complete(g)
   "op","limit":
    if stage!="edit" or passed:return
    if bits[0]=="op" and n in range(4):op=n
@@ -121,11 +171,24 @@ func command(g,cmd):
    if not passed:run_tests()
    else:
     if clean:score+=1
+    if coach!=null:
+     coach.open(g,self,"review")
+     return
     stage="report"
     prompt=["What changed in this update?","这次更新改了什么？",ticket.done,ticket.wrong,"I haven't made any changes yet."]
     dialogue(g)
 func draw(g):
- g.panel(846,462,"开发组   /   #"+str(101+index)+"   "+ticket.title,"terminal")
+ if stage=="assessment":
+  Desk.brief(g,self)
+  return
+ if coach!=null and (coach.checking_help or stage in ["change","review","report"]):
+  coach.draw(g,self)
+  return
+ var heading="开发组   /   #"+str(101+index)+"   "+ticket.title
+ if coach!=null:
+  heading=("#%d   "%(101+index))+ticket.title
+  heading+=("   3/5" if stage=="edit" else "   1/5")
+ g.panel(846,462,heading,"terminal")
  g.button(590,12,108,46,"中文 "+("开" if translated else "关"),CMD+"cn",g.PAPER,"",16)
  g.button(712,12,54,46,"",CMD+"listen",g.MINT,"sound")
  if stage=="edit":
@@ -140,11 +203,13 @@ func draw(g):
  if stage=="read":
   g.txt(prompt[2],423,279,23,g.TEAL,1,789)
   g.txt("点喇叭跟读你的回复",423,324,16,g.SLATE,1)
-  g.button(22,369,802,65,"查看工资单" if tried else "打开工单，修正判断条件",CMD+"next",g.GOLD)
+  var action="查看 Rosa 的新要求" if coach!=null else ("查看工资单" if tried else "打开工单，修正判断条件")
+  g.button(22,369,802,65,action,CMD+"next",g.GOLD)
  else:
   for i in 3:g.button(21,241+i*61,804,53,prompt[answers[i]],CMD+"answer:"+str(i),g.PAPER,"",19)
   g.txt(feedback if feedback!="" else "选择你要发给 "+lead+" 的回复",423,436,16,g.CORAL if feedback!="" else g.TEAL,1)
 func draw_editor(g):
+ if coach!=null:coach.editor_header(g,self)
  g.card(g.rect(20,71,806,74),g.NAVY,14,0)
  g.txt(ticket.en,41,94 if translated else 108,21,g.WHITE,0,766)
  if translated:g.txt(ticket.cn,42,126,16,g.MINT)
@@ -163,5 +228,9 @@ func draw_editor(g):
   g.txt(ticket.unit+number,497,y,18,g.INK,1)
   g.txt("YES" if expected(x) else "NO",626,y,16,g.TEAL,1)
   g.txt(("YES" if actual(x) else "NO") if tried else "—",755,y,17,g.TEAL if good or not tried else g.CORAL,1)
- g.txt(feedback if feedback!="" else "修改左侧符号或数值，让每一行符合目标。",26,412,16,g.TEAL if passed or feedback=="" else g.CORAL,0,513)
- g.button(564,386,260,54,"提交并回复" if passed else "运行测试",CMD+"run",g.TEAL if passed else g.GOLD)
+ var message=feedback if feedback!="" else "修改左侧符号或数值，让每一行符合目标。"
+ if coach!=null and coach.help[1] and not passed:
+  message="Rosa    试试 "+ticket.metric+" "+ticket.op+" "+ticket.unit+str(int(ticket.value))+"，再运行测试。"
+ g.txt(message,26,412,16,g.TEAL if passed or feedback=="" else g.CORAL,0,513)
+ var action="发给 Rosa 评审" if coach!=null else "提交并回复"
+ g.button(564,386,260,54,action if passed else "运行测试",CMD+"run",g.TEAL if passed else g.GOLD)

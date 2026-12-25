@@ -134,7 +134,7 @@ func place(g):
   g.sim.event("I bought a new piece of furniture.")
  state.placed[pick]=cursor.duplicate()
  g.sim.event("I decorated my room.")
- commit(g,("已买下并摆好" if purchase else "已摆好")+f[1]+"  ·  自动保存")
+ commit(g,f[0]+(" purchased and placed" if purchase else " placed")+"  ·  Saved")
  if lesson!="" and Plan.matches(state.placed,lesson):complete(g)
 
 func challenge(g):
@@ -177,7 +177,7 @@ func help(g):
  var hint=Plan.hint_for(state.placed,lesson)
  if hint.is_empty():
   var other=Plan.LESSONS[lesson][3]
-  if other!="" and not state.placed.has(other):feedback(g,"先从家具栏放回"+Plan.FURNITURE[other][1])
+  if other!="" and not state.placed.has(other):feedback(g,"Put the "+Plan.FURNITURE[other][0].to_lower()+" back first.")
   else:feedback(g,"空间不够，请先移开挡住位置的家具")
   return
  select(g,target)
@@ -246,9 +246,9 @@ func command(g,op):
    set_pos(a.x-dim.x/2,a.y-dim.y/2)
   elif op=="place":place(g)
   elif op=="store" and pick in state.placed:
-   var title=Plan.FURNITURE[pick][1]
+   var title=Plan.FURNITURE[pick][0]
    state.placed.erase(pick)
-   commit(g,title+"已收进家具栏")
+   commit(g,title+" stored")
   elif op=="cancel":
    clear_preview()
    show(g)

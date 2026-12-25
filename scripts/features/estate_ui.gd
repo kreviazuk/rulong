@@ -124,7 +124,8 @@ func living(g,f,box,x):
  for i in 3:
   var p=center(box,f.stage.markers[i])
   var id=Book.furnishing(g.s,i)
-  marker(g,p,Book.AREA[i]+"  ·  "+Book.Plan.FURNITURE[id][1],"slot:"+str(i),f.slot==i)
+  var side=["Left","Middle","Right"][i]
+  marker(g,p,side+"  ·  "+Book.Plan.FURNITURE[id][0],"slot:"+str(i),f.slot==i,148)
   var item=Book.ROOMS[f.slot][i]
   var row=Book.Plan.FURNITURE[item]
   choice(g,x+226*i,y,216,[row[0],row[1]],"item:"+str(i),Book.furnishing(g.s,f.slot)==item)

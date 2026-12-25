@@ -27,6 +27,8 @@ func back(g):g.display(PAGE)
 func close(g):g.display(return_to)
 func command(g,op):
  match op:
+  "furnish":
+   if g.venues.coast!=null and g.sim.is_solo():g.venues.coast.enter_home(g)
   "lease":
    if g.sim.housed():return
    g.notice(g.sign_lease())
@@ -75,7 +77,10 @@ func draw(g):
   var gap=price.price-g.s.cash-g.s.bank
   g.txt("还差 $%d，可以先租后买。"%gap if gap>0 else "余额足够，签约前会显示付款明细。",352,286,15,g.TEAL)
   g.button(332,320,473,51,"用英语看房签约",cmd+"buy",g.MINT,"chat",18)
- g.button(20,385,298,52,"去公寓" if g.room!=1 else "回公寓大厅",cmd+"visit",g.PAPER,"map")
+ if g.venues.coast!=null and g.sim.is_solo():
+  g.button(20,385,124,52,"去公寓" if g.room!=1 else "回大厅",cmd+"visit",g.PAPER,"map",16)
+  g.button(152,385,166,52,"自由布置" if paid else "试摆家具",cmd+"furnish",g.MINT,"house",17)
+ else:g.button(20,385,298,52,"去公寓" if g.room!=1 else "回公寓大厅",cmd+"visit",g.PAPER,"map")
  if paid:g.button(332,385,473,52,"布置房间   ·   亲子挑战" if g.sim.has_child() else "布置房间   ·   英语挑战",cmd+"decorate",g.GOLD,"house",19)
  else:g.button(332,385,473,52,"租一周  $%d   ·   35 分钟   ·   可装修"%cost,cmd+"lease",g.GOLD,"house",18)
 

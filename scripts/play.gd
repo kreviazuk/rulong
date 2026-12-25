@@ -311,8 +311,8 @@ func draw_book():
  button(616,386,157,45,"下一页","turn:1")
  txt(str(page_number+1)+" / "+str(maxi(1,ceili(records_list.size()/5.0))),398,408,17,INK,1)
 
-func settle_shift(key,correct,total):
- var pay=sim.careers.finish(sim,key,correct,total)
+func settle_shift(key,correct,total,before_save:Callable=Callable()):
+ var pay=sim.careers.finish(sim,key,correct,total,before_save)
  if not pay.is_empty():
   venues.emit_event(self,"shift_completed",pay)
   if pay.promoted:venues.emit_event(self,"promoted",pay)
@@ -343,6 +343,7 @@ func serve():
    wage=pay.get("wage",0)
    var msg="做对 "+str(count_correct)+" 杯，收入 $"+str(wage)
    msg+="   ·   晋升为"+sim.careers.promoted("barista") if pay.get("promoted",false) else "   ·   职业积分 "+str(sim.careers.record("barista").points)
+   if sim.is_solo() and pay.get("promoted",false) and pay.level==1:msg+="，可选晋升方向"
    reward_toast(msg)
   else:next_drink()
  elif -1 in mix:notice("还有配方没有选择")

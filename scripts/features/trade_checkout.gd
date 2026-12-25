@@ -89,4 +89,5 @@ func _apply_purchase(g, npc: int, q: Dictionary, qty: int) -> void:
   10: g.s["flowers"] = int(g.s.get("flowers", 0)) + qty
   11:
    g.sim.advance(28, -45)
+   g.Life.Daily.benefit(g.sim,{"hunger":60,"fun":8})
    g.sim.event("I had dinner at Sunset Diner.")

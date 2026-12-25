@@ -2,6 +2,8 @@ extends RefCounted
 
 const Street=preload("res://scripts/features/taxi_street.gd")
 const Driving=preload("res://scripts/features/drive.gd")
+const Dispatch=preload("res://scripts/features/taxi_dispatch.gd")
+const TaxiUI=preload("res://scripts/features/taxi_ui.gd")
 const ID="shift.taxi"
 const PAGE="screen/"+ID
 const CMD=PAGE+"/"
@@ -59,21 +61,33 @@ var missed=[]
 var translated=false
 var audio_only=false
 var prompt_id=0
+var coach
+var target=-1
 
 func register(venues):
  venues.add_screen(ID,paint,close,command)
 
-func start(g,level:int,on_finish:Callable):
+func start(g,level:int,on_finish:Callable,assessment=false):
  _release()
  finish=on_finish
  rank=clampi(level,0,3)
  correct=0
  ride=0
  rides=1 if rank<2 else 2
+ if g.sim.is_solo():
+  coach=Dispatch.new(assessment,Dispatch.Book.read(g.s))
+  if assessment:rides=3
  audio_only=false
+ translated=false
  destination=-1
  cell=Vector2i(5,1)
  prompt_id=randi_range(0,2) if rank==0 else randi_range(0,GOODBYE.size()-1)
+ if coach!=null and assessment:
+  stage="brief"
+  g.display(PAGE)
+ else:_begin(g)
+
+func _begin(g):
  previous_camera=g.get_viewport().get_camera_3d()
  street=Street.new()
  g.add_child(street)
@@ -82,6 +96,7 @@ func start(g,level:int,on_finish:Callable):
 
 func _release():
  finish=Callable()
+ coach=null
  stage=""
  queued=-1
  if is_instance_valid(previous_camera):previous_camera.make_current()
@@ -92,25 +107,33 @@ func _release():
  street=null
 
 func close(g):
+ if coach!=null and coach.checking_help:
+  coach.command(g,self,"cancel")
+  return
  _release()
  g.display("screen/jobs")
 
 func _new_ride(g):
  var near=[]
+ var train=coach!=null and coach.kind(ride)=="train"
+ var radius=4 if train or rank>=1 else 3
  for place in street.stops:
+  if train and Street.route(street.stops[place],street.stops[Dispatch.Book.STATION]).size()<4:continue
   var steps=Street.route(cell,street.stops[place]).size()-1
-  if steps>=2 and steps<=3+mini(rank,1):near.append(place)
+  if steps>=2 and steps<=radius:near.append(place)
  pickup=near.pick_random()
  var far=[]
  for place in street.stops:
   var steps=Street.route(street.stops[pickup],street.stops[place]).size()-1
   if place!=destination and steps>=3 and steps<=5+rank:far.append(place)
- destination=far.pick_random()
+ destination=Dispatch.Book.STATION if train else far.pick_random()
+ if coach!=null:coach.begin(self)
  street.wait_at(g,pickup)
  _guide(g,"pickup",pickup)
 
 func _guide(g,phase,place):
  stage=phase
+ target=place
  goal=street.stops[place]
  queued=-1
  route=Street.route(cell,goal)
@@ -154,8 +177,10 @@ func _question(g,phase):
  g.speak(line)
 
 func _choose(g,i):
+ if stage not in ["request","reply"]:return
  if not i in range(3) or i in missed:return
  if i!=answer:
+  if coach!=null:coach.record(stage)
   missed.append(i)
   translated=g.s.cn
   selected=(i+1)%3
@@ -171,11 +196,12 @@ func _choose(g,i):
   _new_ride(g)
   return
  var done=finish
- _release()
+ finish=Callable()
  if done.is_valid():done.call(g,correct,2*rides)
  else:g.display("screen/jobs")
+ _release()
 
-func _driving():return stage in ["pickup","dropoff"]
+func _driving():return stage in ["pickup","via","dropoff"]
 func _next():
  if route.size()<2:return -1
  return Street.STEP.find(route[1]-route[0])
@@ -185,6 +211,7 @@ func _drive(d):
   queued=d
   return
  cell+=Street.STEP[d]
+ if coach!=null and stage!="pickup":coach.drove()
  street.drive(cell,d)
  route=Street.route(cell,goal)
 
@@ -194,6 +221,9 @@ func tick(g,dt):
   _release()
   return
  street.advance(g,dt)
+ if coach!=null and stage=="dropoff" and coach.pending and coach.trip.steps>0 and street.progress>=1.:
+  coach.interrupt(g,self)
+  return
  if street.progress>=1. and queued>=0:
   var d=queued
   queued=-1
@@ -202,13 +232,26 @@ func tick(g,dt):
 func _arrived():return cell==goal and street.progress>=1.
 func _instruction(g):
  if not _driving():return line
- var place=g.Life.EN[pickup if stage=="pickup" else destination]
+ var place=g.Life.EN[target]
  if _arrived():return "Here we are. "+place+"."
  if _next()<0:return "We're almost there."
- return "Drive "+COMPASS[_next()]+" toward "+_name(g,pickup if stage=="pickup" else destination)+"."
+ return "Drive "+COMPASS[_next()]+" toward "+_name(g,target)+"."
+
+func toggle_audio(g,prompt):
+ audio_only=not audio_only
+ if audio_only:
+  translated=false
+  g.speak(prompt)
 
 func command(g,op):
- if street==null or g.page!=PAGE:return
+ if g.page!=PAGE:return
+ if stage=="brief":
+  if op=="start":_begin(g)
+  return
+ if street==null:return
+ if stage=="update":
+  coach.command(g,self,op)
+  return
  if op=="exit":close(g)
  elif op=="listen":g.speak(_instruction(g))
  elif _driving():
@@ -216,30 +259,49 @@ func command(g,op):
   elif op=="go" and not _arrived():_drive(_next())
   elif op=="stop" and _arrived():
    if stage=="pickup":_question(g,"request")
+   elif stage=="via":
+    street.board(destination)
+    _guide(g,"dropoff",destination)
    else:
     street.alight()
     _question(g,"reply")
  elif op in ["pick0","pick1","pick2"]:_choose(g,int(op.right(1)))
  elif op=="translate":translated=not translated
- elif op=="audio":
-  audio_only=not audio_only
-  if audio_only:g.speak(line)
+ elif op=="audio":toggle_audio(g,line)
 
 func capture_input(g,e)->bool:
- if street==null or g.page!=PAGE:return false
+ if g.page!=PAGE or (street==null and stage!="brief"):return false
  var d=-1
  var confirm=false
  if e is InputEventKey:
   if not e.pressed or e.echo:return false
-  if not _driving() and e.keycode in [KEY_1,KEY_2,KEY_3]:
+  if stage=="update" and e.keycode in [KEY_H,KEY_X]:
+   command(g,"ask" if coach.checking_help else "help")
+   return true
+  if stage=="update" and e.keycode in [KEY_1,KEY_2,KEY_3]:
+   command(g,"reply:"+str(e.keycode-KEY_1))
+   return true
+  if stage in ["request","reply"] and e.keycode in [KEY_1,KEY_2,KEY_3]:
    _choose(g,e.keycode-KEY_1)
    return true
   d=KEYS.get(e.keycode,-1)
   confirm=e.keycode in [KEY_SPACE,KEY_ENTER,KEY_KP_ENTER]
  elif e is InputEventJoypadButton and e.pressed:
+  if stage=="update" and e.button_index==JOY_BUTTON_X:
+   command(g,"ask" if coach.checking_help else "help")
+   return true
   d=PAD.find(e.button_index)
   confirm=e.button_index==JOY_BUTTON_A
  else:return false
+ if stage=="brief":
+  if confirm:command(g,"start")
+  return confirm or d>=0
+ if stage=="update":
+  if coach.checking_help:
+   if confirm:command(g,"cancel")
+  elif confirm:command(g,"continue" if coach.answered else "reply:"+str(selected))
+  elif d>=0:selected=posmod(selected+(1 if d<2 else -1),3)
+  return confirm or d>=0
  if d>=0:
   if _driving():_drive(d)
   else:
@@ -289,7 +351,7 @@ func _compact_road(g,place,ready,d):
  var right=g.view.x-g.margin
  var instruction="Here we are.  已到站" if ready else "We're almost there.  即将到站"
  if d>=0:instruction="Drive "+COMPASS[d]+".  "+ZH[d]+"开"
- var job="接客" if stage=="pickup" else "送客"
+ var job=_job()
  Driving.compact_guide(g,CMD,d,instruction,job+"  ·  "+g.Life.EN[place]+" "+g.Life.ZH[place])
  Driving.draw_map(g,right-52,street,goal,route,true)
  var center=Vector2(g.margin+78,h-94)
@@ -300,16 +362,24 @@ func _compact_road(g,place,ready,d):
  g.txt("TAXI",center.x,center.y-8,13,g.GOLD,1)
  g.txt(str(ride+1)+"/"+str(rides),center.x,center.y+8,13,g.PAPER,1)
  if ready:
-  g.button(right-146,h-75,146,52,"接乘客" if stage=="pickup" else "到站送客",CMD+"stop",g.GOLD,"chat",18)
+  g.button(right-146,h-75,146,52,_stop_label(),CMD+"stop",g.GOLD,"chat",18)
  elif d>=0:
   g.button(right-146,h-75,146,52,"导航开一段",CMD+"go",g.GOLD,"compass",18)
+
+func _job():
+ if stage=="via":return "加站"
+ return "接客" if stage=="pickup" else "送客"
+
+func _stop_label():
+ if stage=="via":return "中途停靠"
+ return "接乘客" if stage=="pickup" else "到站送客"
 
 func _road_hud(g):
  var h=g.view.y
  var w=g.view.x
  var left=g.margin
  var right=w-left
- var place=pickup if stage=="pickup" else destination
+ var place=target
  var ready=_arrived()
  var d=_next()
  if g.s.get("compact",true):
@@ -323,7 +393,7 @@ func _road_hud(g):
   g.ui.draw_colored_polygon(PackedVector2Array([top+Vector2(-8,-6),top+Vector2(8,-6),top+Vector2(0,4)]),g.GOLD)
  g.card(g.rect(left,14,229,80),g.NAVY,17,3)
  g.txt("TAXI   "+str(ride+1)+" / "+str(rides),left+16,34,16,g.GOLD)
- g.txt("去接客" if stage=="pickup" else "送乘客",left+211,34,16,g.PAPER,2)
+ g.txt(_job(),left+211,34,16,g.PAPER,2)
  g.txt(g.Life.EN[place],left+16,57,19,g.PAPER,0,198)
  g.txt(g.Life.ZH[place],left+16,79,13,g.MINT)
  _map(g,right)
@@ -345,7 +415,7 @@ func _road_hud(g):
  g.card(g.rect(center.x-25,center.y-25,50,50),g.NAVY,24,2)
  g.txt("TAXI",center.x,center.y,15,g.GOLD,1)
  if ready:
-  g.button(right-182,h-96,182,67,"接乘客" if stage=="pickup" else "到站送客",CMD+"stop",g.GOLD,"chat",23)
+  g.button(right-182,h-96,182,67,_stop_label(),CMD+"stop",g.GOLD,"chat",23)
  elif d>=0:
   g.button(right-182,h-96,182,67,"导航开一段",CMD+"go",g.GOLD,"compass",20)
  else:
@@ -412,6 +482,12 @@ func _dialog(g):
  g.txt("再听一次，试试其他选项。" if not missed.is_empty() else "第 "+str(ride+1)+" / "+str(rides)+" 单    ·    选对后继续",326,354,16,g.CORAL if not missed.is_empty() else g.SLATE,1)
 
 func paint(g):
+ if stage=="brief":
+  TaxiUI.brief(g,self)
+  return
  if street==null:return
- if _driving():_road_hud(g)
+ if stage=="update":coach.draw(g,self)
+ elif _driving():
+  _road_hud(g)
+  if coach!=null:coach.road_note(g,self)
  else:_dialog(g)

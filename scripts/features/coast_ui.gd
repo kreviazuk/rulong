@@ -52,18 +52,23 @@ func draw(g,f):
    var width=minf(max_width,g.FONT.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+40)
    g.card(g.rect(center-width*.5,19,width,42),SEA,21,1,LINE)
    g.txt(text,center,40,17,g.WHITE,1,width-30.)
-  var action=f.nearby()
+  var action=f.primary(g)
   if action=="stop":g.quiet.action_button(g,"停止前往"+f.guide.NAMES[f.guide.destination],C+action,"compass")
+  elif action=="beach_date":g.quiet.action_button(g,"和 "+g.Life.PEOPLE[g.Life.FirstDate.active(g.s).who]+" 约会",C+action,"chat")
+  elif action=="pastime":g.quiet.action_button(g,g.venues.pastimes.near(f),C+action,"compass")
   elif action=="night_meet":
    var row=f.night_walk.Lines.ROWS[f.night_walk.active]
    g.quiet.action_button(g,g.Life.PEOPLE[row.who]+" · "+row.title,C+action,"moon")
   elif action=="short_ride":g.quiet.action_button(g,"和 Ben 聊聊",C+action,"chat")
   elif action=="cafe":g.quiet.action_button(g,"进咖啡馆",C+action,"cup")
+  elif action=="word_park":g.quiet.action_button(g,"进单词游乐场",C+action,"book")
+  elif action.begins_with("passer:"):g.quiet.action_button(g,"和路人打招呼",C+action,"chat")
   elif action=="cross":g.quiet.action_button(g,"过马路",C+action)
   elif action.begins_with("door:"):
    var id=int(action.get_slice(":",1))
    var closed=f.night_walk.Book.closed(g,id)!=""
-   g.quiet.action_button(g,"进"+g.Life.ZH[id]+(" · 已打烊" if closed else ""),C+action)
+   var shop=f.guide.NAMES[id] if id==f.guide.DONKI else g.Life.ZH[id]
+   g.quiet.action_button(g,"进"+shop+(" · 已打烊" if closed else ""),C+action)
   elif action.begins_with("neighbor:"):
    g.quiet.action_button(g,f.neighbors.label(int(action.get_slice(":",1))),C+action,"chat")
   elif action.begins_with("meet:"):
@@ -130,7 +135,11 @@ func menu(g,f):
   f.ride.menu(g)
   f.night_walk.Menu.menu(g)
   f.darts.menu(g)
-  g.button(351,372,248,58,"找人闲聊",C+"casual",g.GOLD,"chat",18)
+  g.venues.friend_stories.menu(g,C+"friend_stories")
+  g.venues.first_date.menu(g,C+"first_date")
+  g.venues.daily.menu(g,C+"daily")
+  g.button(351,372,119,58,"找人闲聊",C+"casual",g.MINT,"",17)
+  g.button(480,372,119,58,g.venues.friend_plans.label(g),C+"friends",g.GOLD,"",17)
  g.txt(f.stage.district.name_at(f.point),21,32,22)
  g.hit(g.rect(0,0,120,62),C+"menu")
  g.pic("rain" if f.stage.rain else ("moon" if f.stage.hours==2 else "sun"),194,32,24)
@@ -150,7 +159,7 @@ func menu(g,f):
   var box=g.rect(x,y,100,78)
   g.card(box,g.quiet.SOFT,15,0)
   g.pic(item[2],x+50,y+25,30)
-  g.txt(item[1],x+50,y+58,15,g.INK,1,90)
+  g.txt("家与住宿" if item[0]=="lodging" and g.sim.is_solo() else item[1],x+50,y+58,15,g.INK,1,90)
   g.hit(box,C+item[0])
  for i in 3:
   var style=["walk","run","bike"][i]
@@ -162,13 +171,17 @@ func menu(g,f):
 
 func lodging(g):
  var w=600
- var h=228
+ var h=298 if g.sim.is_solo() else 228
  g.origin=Vector2((g.view.x-w)*.5,g.view.y-h-22).round()
  g.card(g.rect(0,0,w,h),SEA,23,4,LINE)
  g.pic("house",37,35,32)
  g.txt("今晚住哪儿？",64,34,21,g.PAPER)
  g.txt("选好后步行前往，到店再决定",219,35,15,g.MINT)
  g.close_btn(w-56,14,C+"back")
+ if g.sim.is_solo():
+  var title="回家  ·  自由布置" if g.sim.housed() else "样板间  ·  免费试摆"
+  g.button(22,222,270,54,title,C+"home",g.GOLD,"house",18)
+  g.txt("家具和厨具会自动保存" if g.sim.housed() else "租下或买下公寓后可保存布局",308,249,17,g.PAPER,0,270)
  var rent=g.sim.lease_label()
  if not g.sim.housed():
   rent="每周 $%d"%g.s.rate

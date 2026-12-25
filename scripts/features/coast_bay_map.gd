@@ -79,6 +79,19 @@ static func _highlands(g,hills):
   g.ui.draw_polyline(route,Color("b68c59"),5.3,true)
   g.ui.draw_polyline(route,PATH,3.,true)
 
+static func _wheel(g,pos):
+ var hub=g.origin+pos
+ g.ui.draw_circle(hub,15.,DEEP,true,-1,true)
+ g.ui.draw_circle(hub,13.5,WHITE,true,-1,true)
+ hub.y-=2.
+ for sign_x in [-1,1]:g.ui.draw_line(hub,hub+Vector2(5*sign_x,11),DEEP,2.,true)
+ g.ui.draw_arc(hub,7.9,0.,TAU,24,DEEP,1.3,true)
+ for i in 8:
+  var end=hub+Vector2.from_angle(TAU*i/8.)*8.
+  g.ui.draw_line(hub,end,DEEP,1.,true)
+  g.ui.draw_circle(end,2.35,Color("ee744b" if i%2 else "eca329"),true,-1,true)
+ g.ui.draw_circle(hub,2.5,DEEP,true,-1,true)
+
 static func _icon(g,pos,index):
  var ctr=g.origin+pos
  g.ui.draw_circle(ctr,15.,Color("1b534e"),true,-1,true)
@@ -169,16 +182,19 @@ static func draw(g,f,guide):
    var n=(b-a).normalized().orthogonal()*6.
    g.ui.draw_line(a.lerp(b,t)-n,a.lerp(b,t)+n,col,3.,true)
  g.ui.draw_line(g.origin+paper(d.BEACH),g.origin+paper(Vector2(-7.5,-48)),WHITE,6.,true)
- for entry in [[500,196,"住宅区"],[799,322,"商业街"],[868,228,"车站区"]]:
+ for entry in [[500,196,"住宅区"],[874,321,"商业街"],[868,228,"车站区"]]:
   g.txt(entry[2],entry[0],entry[1],13,Color("456e58"),1,76)
  g.txt("北",39,80,12,DEEP,1,24)
  var n=g.origin+Vector2(39,95)
  g.ui.draw_colored_polygon(PackedVector2Array([n+Vector2(0,-7),n+Vector2(-6,7),n+Vector2(0,4),n+Vector2(6,7)]),DEEP)
  for id in guide.NAMES.size():
   var p=paper(guide.goal(d,id))
-  var outdoor=id>=guide.PARK
+  var outdoor=id>=guide.PARK and id!=guide.DONKI
   if id==0:p+=Vector2(40.,-6.)
   elif id==guide.PARK:p=paper(d.PARK)
+  elif id==guide.WORD_PARK:
+   p.y-=8.
+   _wheel(g,p+Vector2(0,-28))
   elif outdoor:
    # Leave the mountain switchbacks and the mouth of the new span visible.
    p+=[Vector2(0,11),Vector2(-5,17),Vector2(-11,14),Vector2(-14,11),Vector2(0,-22),Vector2(0,-32)][id-guide.BEACH]
@@ -197,7 +213,7 @@ static func draw(g,f,guide):
   if id in f.night_walk.Book.HOURS:
    g.ui.draw_circle(box.position+Vector2(4,3),4.,g.SLATE if closed else g.TEAL,true,-1,true)
   g.txt(guide.NAMES[id],p.x,p.y-1,15,g.PAPER if outdoor else g.INK,1,w-3)
-  g.hit(box.grow_individual(2.,27. if id>=guide.BEACH else 2.,2.,2.),guide.C+"route:"+str(id))
+  g.hit(box.grow_individual(2.,27. if outdoor and id>=guide.BEACH else 2.,2.,2.),guide.C+"route:"+str(id))
  var marker=g.origin+paper(f.point)
  for box in g.hitboxes:
   if box[1].begins_with(guide.C+"route:") and box[0].grow(7.).has_point(marker):

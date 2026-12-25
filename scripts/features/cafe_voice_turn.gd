@@ -2,6 +2,7 @@ extends RefCounted
 
 # One final transcript per turn. Only the existing parser can produce an
 # order. A spoken yes opens the review screen and can never commit a sale.
+const World=preload("res://scripts/features/world_context.gd")
 const Guard=preload("res://scripts/features/trade_guards.gd")
 const Follow=preload("res://scripts/features/trade_follow.gd")
 const Catalog=preload("res://scripts/features/trade_catalog.gd")
@@ -14,6 +15,9 @@ const TEMP=["Would you like that hot or iced?","想要热的还是冰的？"]
 const WHERE=["Is that for here or to go?","在店里喝还是带走？"]
 const RETRY=["Sorry, could you say that again?","抱歉，可以再说一遍吗？"]
 const OPEN=["Hi! What can I get started for you?","你好！想点点什么？"]
+
+static func greeting(g):
+ return World.cafe_opening(g,OPEN)
 
 static func service_words(service):
  return "打包带走" if service=="to go" else "店内饮用"
@@ -50,7 +54,14 @@ static func turn(g,c,text):
  var s=Guard.clean(text)
  if s in STOP:return "exit"
  if s in AGAIN:return "speak"
- if text.length()>120 or s.is_empty() or Guard._has(text,Follow.RAW_BAD):
+ var previous=c.world
+ c.world={}
+ if text.length()>120 or s.is_empty():
+  ask_again(c)
+  return "speak"
+ if Guard._has(text,Follow.RAW_BAD):
+  c.world=World.answer(g,0,text,false,previous)
+  if not c.world.is_empty():return _respond(c,c.world.pair)
   ask_again(c)
   return "speak"
  var ordered=not c.order.is_empty()
@@ -80,14 +91,14 @@ static func turn(g,c,text):
   if s in ["how much","how much is it","how much is that","how much would that be","what's the total"]:
    review(c)
    return "speak"
+ c.world=World.answer(g,0,text,false,previous)
+ if not c.world.is_empty():return _respond(c,c.world.pair)
  if s in ["how are you","how are you doing","how is your day","how's your day"]:
   return _respond(c,["Pretty good, thanks! What can I get you?","挺好的，谢谢！想喝点什么？"])
- if s in ["what do you recommend","what would you recommend","what's good here","what's your favorite"]:
-  return _respond(c,["I'd go for an iced latte. It's creamy and refreshing.","我推荐冰拿铁，奶香浓又清爽。"])
  if s in ["what sizes do you have","what sizes are there","what sizes","how much is a large","how much is a small","how much is a medium"]:
   return _respond(c,[Catalog.MENU[0][3],Catalog.MENU[0][2]])
  if s in ["hi","hello","hey","good morning","good afternoon","good evening"] and not ordered and c.field=="":
-  return _respond(c,OPEN)
+  return _respond(c,greeting(g))
  var base=c.checkout.current_intent(0) if ordered else c.context
  var edit=text
  if not base.is_empty() and (s.begins_with("no make ") or s.begins_with("no change ")):edit=s.trim_prefix("no ")
@@ -128,7 +139,7 @@ static func turn(g,c,text):
  return "chat"
 
 static func prompt(g,c,text):
- var setting="You are at the cafe counter. Reply briefly to small talk, then help the customer order. Never quote prices, confirm orders or claim payment. Available: coffee, tea, mocha, latte, cappuccino, americano, cold brew."
+ var setting="At the counter, chat briefly then help the customer order. No prices or confirmations."
  if c.field!="":setting+=" You still need their "+("cup size" if c.field=="size" else "choice of hot or iced")+"."
- setting+=" You just said: "+c.clean(c.line[0])
+ setting+=" You just said: "+c.clean(c.line[0]).left(90)
  return c.prompt(g,text,setting)

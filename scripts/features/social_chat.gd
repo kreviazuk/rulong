@@ -3,6 +3,9 @@ extends RefCounted
 # Chat IDs are zero-based. Friendship points and dart partners use Life.PEOPLE IDs.
 const English=preload("res://scripts/features/social_english.gd")
 const Persona=preload("res://scripts/features/social_persona.gd")
+const Friends=preload("res://scripts/features/friend_book.gd")
+const Story=preload("res://scripts/features/friend_story_book.gd")
+const Dates=preload("res://scripts/features/first_date_book.gd")
 const LEVELS=["自动","短句","日常","进阶"]
 const RULES=["Use very common words and one sentence of at most 10 words.",
  "Use everyday English, at most 16 words. Ask a short follow-up when useful.",
@@ -18,6 +21,13 @@ static func stats(s):
 static func tier(g,npc):
  var points=g.sim.greet(npc+1)
  return 3 if points>=40 else (2 if points>=15 else (1 if points>=4 else 0))
+
+static func relation(g,npc):
+ if npc==15:return "家人"
+ var date=Dates.active(g.s)
+ if date.get("step")=="dating" and date.who==npc+1:return Dates.relationship(g.s)
+ if npc+1 in g.s.get("extensions",{}).get("daily",{}).get("parents",[]):return "家人"
+ return RELATIONS[tier(g,npc)]
 
 static func level(s):
  var data=stats(s)
@@ -64,11 +74,25 @@ static func complete(g,npc,text,corrected):
  g.sim.save()
  return first
 
+static func outing_memory(who,outing):
+ # A return visit after a favorite has its own personal story. Otherwise
+ # recall the favorite we just did instead of repeating a generic thank-you.
+ if outing.get("previous")==Friends.Lines.favorite(who):
+  return Friends.Returns.reply(who,int(outing.previous),int(outing.index))
+ return Friends.Lines.memory(who,int(outing.kind))
+
 static func opener(g,npc):
  var m=memory(g.s,npc)
  var day=int(g.s.day)
  var last=stats(g.s).get("days",{}).get(str(npc),0)
  if last<day:
+  if npc>=0 and npc<15:
+   var offer=Friends.offer(g.s)
+   if offer.get("who")==npc+1 and not offer.seen:
+    return Friends.Returns.invite(npc+1,offer.previous,offer.index)
+   var outing=Friends.record(g.s,npc+1)
+   if outing.get("day",-1)==day-1:
+    return outing_memory(npc+1,outing)
   if m.get("plan_day",-1)==day-1:
    return ["Did you get to "+m.plan.replace("my bike","your bike")+"?","你昨天说的计划，今天实现了吗？"]
   if m.get("event_day",-1)==day-1:
@@ -82,6 +106,10 @@ static func opener(g,npc):
    return ["What do you like most about "+m.like+"?","之前你说过喜欢这个，最喜欢哪一点呢？"]
   if m.has("job") and day%2==0:
    return ["What's the best part of being "+m.job+"?","这份工作最让你开心的是什么？"]
+  # A morning preview leaves the letter unread, just like an invitation.
+  if npc>=0 and npc<15 and g.s.get("time",720)<720 and Story.phase(g.s,npc+1)=="update" and Story.unread(g.s,npc+1):
+   var choice=int(Story.record(g.s,npc+1).choice)
+   return Story.Lines.get_story(npc+1).paths[choice].after
  var pair=Persona.opener(npc,day)
  if npc!=15 and m.has("name") and m.name.length()<=18:
   return ["Hi, "+m.name+"! "+pair[0],"嗨，"+m.name+"！"+pair[1]]
@@ -90,6 +118,17 @@ static func opener(g,npc):
 static func instructions(g,npc,corrected):
  var familiarity=["You just met.","You know each other a little.","You are friends.","You are close friends."][tier(g,npc)]
  if npc==15:familiarity="You are talking to your dad."
+ elif npc>=0 and npc<15 and g.s.has("extensions") and Friends.eligible(g.s,npc+1):
+  # A different resident's active date is private. Never infer a relationship
+  # from high friendship points, an old photograph or a planned outing.
+  match Dates.phase(g.s,npc+1):
+   "dating":
+    familiarity={"living":"You live with your partner, the player.","engaged":"You and the player are engaged.","married":"You and the player are married."}.get(Dates.household(g.s),"You and the player are dating. Keep it gentle.")
+   "accepted","booked":familiarity="You agreed to a date with the player. You are still friends."
+   "decide":familiarity="You went on a date together. You are still friends until you both decide."
+   "friends":familiarity="You chose to stay friends. Keep it platonic."
+   _:familiarity+=" Keep it platonic."
+  if npc+1 in g.s.extensions.get("daily",{}).get("parents",[]):familiarity="You are a parent of the player."
  var guide=Persona.style(npc)+" "+familiarity+" "+RULES[level(g.s)-1]
  if corrected.is_empty():
   guide+=" If needed, naturally model better English in your reply. Never lecture."

@@ -44,8 +44,9 @@ func begin(g,f):
  f.stage.voice_turn="idle"
  if f.chat.field=="" and f.chat.context.is_empty():
   f.chat.live=false
+  f.chat.world={}
   var previous=f.chat.memory(g).get("order","")
-  f.chat.line=Turn.OPEN if previous=="" else ["Welcome back! You had a "+previous+" last time. What can I get you?","欢迎回来！今天想喝点什么？"]
+  f.chat.line=Turn.greeting(g) if previous=="" else ["Welcome back! You had a "+previous+" last time. What can I get you?","欢迎回来！今天想喝点什么？"]
  DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_STARTED,_on_start)
  DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_ENDED,_on_end)
  _prepare(f)

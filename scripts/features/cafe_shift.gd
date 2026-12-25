@@ -3,10 +3,13 @@ extends RefCounted
 # Practice tickets belong to the shift, never to the player's own purchases.
 # Only the shared barista settlement can alter time, wages and career points.
 const Menu=preload("res://scripts/features/cafe_items.gd")
+const Coach=preload("res://scripts/features/cafe_coaching.gd")
+const CoachingUI=preload("res://scripts/features/cafe_coaching_ui.gd")
+const SpecialOrder=preload("res://scripts/features/cafe_special_order.gd")
 const ID="cafe_shift"
 const PAGE="screen/"+ID
 const CMD=PAGE+"/"
-const TITLES=["柜台点单","临时改口","售后处理"]
+const TITLES=Coach.SKILLS
 const TOTAL=3
 const FACES={"Sam":9,"Lena":4,"Dev":3,"Kim":6,"Robin":14,"Ava":7,"Iris":10,"Jules":20,"Max":8}
 const MILK=Color("fff2d7")
@@ -56,7 +59,12 @@ var number=0
 var correct=0
 var row={}
 var cn=false
-var clean=true
+var issue=""
+var skill=0
+var trained=-1
+var missed=-1
+var journal_from=""
+var journal_skill=0
 var warning=""
 var choices=[]
 var tray=[]
@@ -65,10 +73,12 @@ var handled=[]
 var receipt={}
 var portrait:SubViewport
 var prompt_size=19
+var special
 
 func register(v):
  v.cafe_shift=self
  v.add_screen(ID,paint,close,command)
+ v.add_screen("cafe_journal",draw_journal,close_journal,journal_command)
  v.add_action("cafe","service_shift","店员接待  ·  3 位顾客",start,eligible)
 
 func eligible(g):
@@ -86,21 +96,67 @@ func start(g):
  if reason!="":
   g.notice(reason)
   return
- origin=g.page if g.page in ["site",""] else "site"
+ origin=g.page if g.page in ["site","","screen/jobs"] else "site"
  cn=false
  number=0
  correct=0
  handled=[]
+ special=null
  receipt={}
+ trained=-1
+ var prior=Coach.read(g.s)
+ if g.sim.is_solo() and not prior.is_empty():
+  _portrait(g,1)
+  _practice(g,Coach.recommend(prior))
+  return
  _customer(g)
 
+func _practice(g,i):
+ skill=i
+ step="practice"
+ missed=-1
+ choices=[0,1,2]
+ choices.shuffle()
+ g.display(PAGE)
+ g.speak(Coach.lesson(Coach.read(g.s),i).ask)
+
+func _coach_command(g,op):
+ var lesson=Coach.lesson(Coach.read(g.s),skill)
+ if op=="begin":
+  _customer(g)
+ elif op=="cn":cn=not cn
+ elif op=="listen":g.speak(lesson.ask)
+ elif op=="repeat" and step=="ready":g.speak(lesson.answers[0][0])
+ elif step=="practice":
+  if op in ["skill:0","skill:1","skill:2"] and g.sim.careers.level("barista")>0:
+   var i=int(op.right(1))
+   if i!=skill:_practice(g,i)
+  elif op in ["try:0","try:1","try:2"]:
+   var choice=int(op.right(1))
+   if choices[choice]!=0:
+    missed=choice
+    return
+   trained=skill
+   step="ready"
+   g.display(PAGE)
+   g.speak(lesson.answers[0][0])
+
 func _customer(g):
- row=CASES[number].pick_random()
- _portrait(g)
+ var tickets=CASES[number]
+ var prior=Coach.read(g.s)
+ if not prior.is_empty():
+  tickets=tickets.filter(func(ticket):return ticket.guest!=prior.guests[number])
+ row=tickets.pick_random()
+ special=null
+ var current=SpecialOrder.Special.current(g.s)
+ if number==0 and current>=0:
+  special=SpecialOrder.new(current)
+  row=SpecialOrder.Lines.ticket(row,current)
+ _portrait(g,FACES[row.guest])
  prompt_size=19
  while prompt_size>16 and g.FONT.get_multiline_string_size(row.en,HORIZONTAL_ALIGNMENT_LEFT,267,prompt_size).y>93:
   prompt_size-=1
- clean=true
+ issue=""
  warning=""
  choices=[0,1,2]
  choices.shuffle()
@@ -120,7 +176,7 @@ func _customer(g):
  g.display(PAGE)
  g.speak(row.en)
 
-func _portrait(g):
+func _portrait(g,person):
  # Only the head and shirt mesh are needed. Render once per customer,
  # without animating a second scene behind the counter.
  _release_portrait()
@@ -147,7 +203,7 @@ func _portrait(g):
  light.rotation_degrees=Vector3(-32,-27,0)
  light.light_energy=.48
  portrait.add_child(light)
- g.model("p%d_body"%FACES[row.guest],portrait,Vector3.ZERO,1.,.14)
+ g.model("p%d_body"%person,portrait,Vector3.ZERO,1.,.14)
 
 func _release_portrait():
  if is_instance_valid(portrait):portrait.queue_free()
@@ -155,12 +211,13 @@ func _release_portrait():
 
 func close(g):
  _release_portrait()
+ special=null
  step=""
  g.display(origin if g.room==0 else "")
 
 func _answer(g,index):
  if index!=0:
-  clean=false
+  issue="reply"
   warning=["再听一下，顾客还有一个小要求。","听听顾客想改什么、保留什么。","先听清顾客拿错了什么或少了什么。"][number]
   return
  step="tray"
@@ -169,32 +226,37 @@ func _answer(g,index):
  g.speak(row.say[0][0])
 
 func _serve(g):
+ if special!=null and not special.check_tray(self):return
  if -1 in tray:
   warning="先选齐一杯饮品和一份点心。"
   return
  if tray!=row.goal:
-  clean=false
+  issue="both" if issue in ["reply","both"] else "tray"
   warning="再核对一下饮品和点心。"
   if tray[0]==row.goal[0]:warning="饮品没错，再确认一下点心。"
   elif tray[1]==row.goal[1]:warning="点心没错，再确认一下饮品。"
   return
- handled.append([row.guest,tray.duplicate(),clean])
- if clean:correct+=1
+ handled.append({"guest":row.guest,"tray":tray.duplicate(),"issue":issue})
+ if special!=null:handled.back().special=special.index
+ if issue=="":correct+=1
  warning=""
  if number+1<TOTAL:
   step="next"
   g.display(PAGE)
-  g.speak("That's perfect. Thank you!")
+  g.speak(SpecialOrder.Lines.feedback(special.index,issue)[0] if special!=null else "That's perfect. Thank you!")
   return
  # Enter a terminal state before the callback emits shift events. No
  # close, replay or second Serve command can issue another payroll.
  step="paid"
  _release_portrait()
- receipt=g.settle_shift("barista",correct,TOTAL)
+ var on_pay=Coach.finish.bind(handled,trained) if g.sim.is_solo() else Callable()
+ if handled[0].has("special"):on_pay=SpecialOrder.settle.bind(handled,trained)
+ receipt=g.settle_shift("barista",correct,TOTAL,on_pay)
  if receipt.is_empty():
   close(g)
   g.notice("班次未能结算，请核对上班条件。")
   return
+ if receipt.get("coaching",{}).get("fresh",false) or receipt.get("special",{}).get("fresh",false):g.venues.estate.sync(g)
  g.display(PAGE)
  g.speak("Thanks for your help today!")
 
@@ -202,8 +264,16 @@ func command(g,op):
  if g.page!=PAGE or step=="" or not eligible(g):return
  if step=="paid":
   if op=="done":close(g)
+  elif op=="journal":journal(g)
+  elif op=="paths" and receipt.promoted and receipt.level==1:
+   close(g)
+   g.venues.cafe_paths.open(g)
+  return
+ if step in ["practice","ready"]:
+  _coach_command(g,op)
   return
  if op=="listen":g.speak(row.en)
+ elif op=="taste" and step=="next" and special!=null:g.speak(SpecialOrder.Lines.feedback(special.index,issue)[0])
  elif op=="cn":cn=not cn
  elif op=="next" and step=="next":
   number+=1
@@ -211,6 +281,7 @@ func command(g,op):
  elif op=="serve" and step=="tray":_serve(g)
  elif op in ["say:0","say:1","say:2"] and step=="reply":
   _answer(g,choices[int(op.right(1))])
+ elif step=="tray" and special!=null:special.choose(self,op)
  elif op.begins_with("item:") and step=="tray" and op.substr(5).is_valid_int():
   var i=int(op.substr(5))
   if i in range(goods.size()):
@@ -218,13 +289,19 @@ func command(g,op):
    warning=""
 
 func paint(g):
+ if step in ["practice","ready"]:
+  CoachingUI.practice(g,self)
+  return
  g.panel(926,466,"店员接待","cup")
  if step=="paid":
   _slip(g)
   return
- g.txt("第 %d / 3 位    ·    "%(number+1)+TITLES[number],237,34,18,g.TEAL,0,295)
+ var title="第 %d / 3 位    ·    "%(number+1)+TITLES[number]
+ if special!=null:title="第 1 / 3 位    ·    今日特饮"
+ if trained==number:title+="   ★ 班前练过"
+ g.txt(title,219,34,18,g.TEAL,0,346)
  g.button(577,12,134,45,"收起中文" if cn else "看中文",CMD+"cn",g.MINT,"",16)
- g.button(721,12,123,45,"再听",CMD+"listen",g.GOLD,"sound",17)
+ g.button(721,12,123,45,"听点单" if special!=null else "再听",CMD+"listen",g.GOLD,"sound",17)
  g.card(g.rect(20,67,317,379),g.PAPER,17,2)
  g.card(g.rect(28,75,301,202),g.NAVY,14,0)
  var badge=g.rect(40,81,60,60)
@@ -240,12 +317,16 @@ func paint(g):
   var x=36+i*145
   var id=tray[i]
   g.card(g.rect(x,324,139,110),MILK,12,0)
-  if id<0:
+  if i==0 and special!=null and step!="reply":
+   special.preview(g,self,x+69,366)
+  elif id<0:
    g.txt("饮品" if i==0 else "点心",x+69,383,17,BROWN,1)
   else:
    Menu.draw(g,id,x+29,327,80,80)
    g.txt(Menu.ITEMS[id].zh if cn else Menu.ITEMS[id].en,x+69,418,15,BROWN,1,129)
  if step=="reply":_replies(g)
+ elif special!=null and step=="tray":special.draw(g,self)
+ elif special!=null:special.tasting(g,self)
  elif step=="tray":_selection(g)
  else:_success(g)
 
@@ -285,7 +366,7 @@ func _selection(g):
 func _success(g):
  g.card(g.rect(354,67,551,379),MILK,18,1)
  g.txt("That's perfect. Thank you!",630,138,25,BROWN,1,515)
- g.txt("一次就做对了，收到 $3 小费。" if clean else "已经帮顾客处理好了，下一单再接再厉。",630,195,18,g.TEAL,1,516)
+ g.txt("一次就做对了，收到 $3 小费。" if issue=="" else "已经帮顾客处理好了，下一单再接再厉。",630,195,18,g.TEAL,1,516)
  g.card(g.rect(381,239,496,70),g.PAPER,12,1)
  g.txt(row.say[0][0],629,274,19,g.INK,1,475)
  g.button(380,353,498,64,"接待下一位",CMD+"next",g.TEAL)
@@ -296,16 +377,58 @@ func _slip(g):
   var record=handled[i]
   var y=69+100*i
   g.card(g.rect(21,y,545,92),g.PAPER,15,2)
-  Menu.draw(g,record[1][0],38,y+8,76,76)
-  Menu.draw(g,record[1][1],119,y+8,76,76)
-  g.txt(record[0],217,y+28,20,g.INK)
-  g.txt(Menu.ITEMS[record[1][0]].zh+"  ·  "+Menu.ITEMS[record[1][1]].zh,217,y+65,16,g.SLATE,0,313)
-  g.txt("小费 +$3" if record[2] else "已补救",542,y+29,16,g.TEAL if record[2] else BROWN,2,145)
+  var drink=Menu.ITEMS[record.tray[0]].zh
+  if record.has("special"):
+   var lab=SpecialOrder.Lab
+   drink="特饮   "+lab.TITLES[record.special]
+   lab.sample(g,76,y+46,.46,record.special)
+  else:Menu.draw(g,record.tray[0],38,y+8,76,76)
+  Menu.draw(g,record.tray[1],119,y+8,76,76)
+  g.txt(record.guest,217,y+28,20,g.INK)
+  g.txt(drink+"  ·  "+Menu.ITEMS[record.tray[1]].zh,217,y+65,16,g.SLATE,0,313)
+  var result={"":"小费 +$3","reply":"改了回应","tray":"重新配餐","both":"回应和配餐已修正"}
+  g.txt(result[record.issue],542,y+29,16,g.TEAL if record.issue=="" else BROWN,2,175)
  g.card(g.rect(580,69,324,292),g.NAVY,16,2)
  g.txt("工资已到账",742,105,20,g.MINT,1)
  g.txt("$%d"%receipt.wage,742,162,43,g.GOLD,1)
  g.txt("底薪 $%d   +   小费 $%d"%[receipt.wage-receipt.bonus,receipt.bonus],742,214,18,g.WHITE,1)
  g.txt("首次处理正确   %d / 3"%correct,742,260,17,g.MINT,1)
  var note="晋升为"+g.sim.careers.promoted("barista") if receipt.promoted else "职业积分  %d"%int(g.sim.careers.record("barista").points)
- g.txt(note,742,318,19,g.GOLD,1,291)
- g.button(21,382,883,63,"下班",CMD+"done",g.TEAL)
+ g.txt(note,742,300,19,g.GOLD,1,291)
+ if receipt.has("coaching"):
+  var pace=CoachingUI.progress(g)
+  if receipt.has("special"):
+   pace="特饮今日已售 %d 杯"%SpecialOrder.Special.sold(g.s)
+   if receipt.special.fresh:pace+="   ·   试喝表达 +1"
+  if receipt.promoted and receipt.level==1:pace="下次可自选班前练习"
+  g.txt(pace,742,334,15,g.WHITE,1,292)
+  g.button(21,382,212,63,"Mia 的交班本",CMD+"journal",g.MINT,"book",17)
+  if receipt.promoted and receipt.level==1:
+   g.button(256,382,404,63,"选晋升方向    ·    研发或管理",CMD+"paths",g.GOLD,"cup",18)
+  else:g.txt(CoachingUI.result(g,self),249,413,16,g.TEAL,0,421)
+  g.button(684,382,220,63,"下班",CMD+"done",g.TEAL)
+ else:g.button(21,382,883,63,"下班",CMD+"done",g.TEAL)
+
+func journal(g):
+ var r=Coach.read(g.s)
+ if not g.sim.is_solo() or r.is_empty():return
+ journal_from=g.page
+ journal_skill=Coach.recommend(r)
+ g.display("screen/cafe_journal")
+
+func close_journal(g):
+ g.display(journal_from)
+
+func journal_ticket(g):
+ var guest=Coach.read(g.s).guests[journal_skill]
+ var index=SpecialOrder.journal_index(g.s,journal_skill)
+ for ticket in CASES[journal_skill]:
+  if ticket.guest==guest:return SpecialOrder.Lines.ticket(ticket,index) if index>=0 else ticket
+
+func journal_command(g,op):
+ if op in ["view:0","view:1","view:2"]:journal_skill=int(op.right(1))
+ elif op=="listen":g.speak(journal_ticket(g).say[0][0])
+ elif op=="order":g.speak(journal_ticket(g).en)
+
+func draw_journal(g):
+ CoachingUI.journal(g,self,journal_ticket(g))

@@ -3,7 +3,9 @@ extends RefCounted
 # The map and walking assistance share exact doorstep coordinates with the
 # player and the neighbourhood timetable. Never move the player directly.
 const C="screen/coast/"
-const NAMES=["咖啡馆","公寓","超市","旅舍","面包房","诊所","学校","车行","银行","图书馆","花店","餐厅","邮局","美术馆","车站","公园","沙滩","花屿公园","灯塔岛","海湾机场","云顶峰","太阳金字塔"]
+const NAMES=["咖啡馆","公寓","超市","旅舍","面包房","诊所","学校","车行","银行","图书馆","花店","餐厅","邮局","美术馆","车站","公园","沙滩","花屿公园","灯塔岛","海湾机场","云顶峰","太阳金字塔","唐吉诃德","单词游乐场"]
+const DONKI=preload("res://scripts/features/coast_district.gd").DONKI
+const WORD_PARK=23
 const PARK=15
 const BEACH=16
 const FIRST_ISLAND=17
@@ -35,6 +37,8 @@ func clear():
  dismount=0.
 
 func goal(d,id):
+ if id==WORD_PARK:return d.Fair.GATE
+ if id==DONKI:return d.door(id)
  if id==PARK:return d.PARK+Vector2(0,7.)
  if id==BEACH:return d.BEACH
  if id>=FIRST_HIGHLAND:return d.bay.highlands.GOALS[id-FIRST_HIGHLAND]
@@ -137,6 +141,15 @@ func advance(g,f,dt):
    if destination==0:f.reset_lens(0)
    elif destination==PARK:f.stage.orbit=.09
    elif destination==BEACH:f.stage.orbit=1.37
+   elif destination==WORD_PARK:
+    f.stage.orbit=0.
+    f.stage.elevation=.07
+    f.stage.zoom=8.9
+    f.heading=0.
+   elif destination in f.stage.district.ENTRIES:
+    f.stage.orbit=.0 if f.stage.district.ENTRIES[destination][2]<0. else PI
+    f.stage.elevation=.19
+    f.stage.zoom=8.85
    elif destination>=FIRST_HIGHLAND:
     var summit=destination==FIRST_HIGHLAND
     f.stage.orbit=-1.91 if summit else 0.
@@ -149,10 +162,6 @@ func advance(g,f,dt):
     f.stage.elevation=view[1]
     f.stage.zoom=view[2]
     f.heading=view[0]
-   elif destination>0:
-    f.stage.orbit=.0 if f.stage.district.ENTRIES[destination][2]<0. else PI
-    f.stage.elevation=.19
-    f.stage.zoom=8.85
    var room=destination if enter_on_arrival else -1
    var visit=story
    clear()

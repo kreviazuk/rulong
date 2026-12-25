@@ -59,6 +59,7 @@ static func draw(g,f,v):
 
  g.card(g.rect(427,224,480,123),g.PAPER,17,2,g.GOLD if listening else null,2)
  g.txt("你",447,246,17,g.TEAL)
+ if not f.chat.world.is_empty():g.txt(f.chat.World.status(g.s),887,246,15,g.SLATE,2,380)
  if v.heard!="":
   _caption(g,v.heard,g.rect(447,260,440,78),19,g.INK)
  else:

@@ -27,6 +27,8 @@ func hud(g):
  g.button(g.margin+128,16,87,46,"更多","cafe_more",g.PAPER,"",16)
  g.button(g.margin+225,16,131,46,"图文菜单","cafe_menu",g.CREAM,"cupcake",16)
  g.button(g.margin+366,16,131,46,job_label(g),"cafe_job",g.MINT,"briefcase",16)
+ if g.Life.CafePaths.unlocked(g.sim):
+  g.button(g.margin+507,16,140,46,"晋升方向","cafe_paths",g.GOLD,"cup",16)
  g.button(r-86,16,86,46,"出门","leave",g.PAPER,"",16)
  g.quiet.stick(g)
  var near=nearby(g)
@@ -74,6 +76,7 @@ func action(g,op):
    g.activate("site_more")
   "cafe_menu":menu.open(g)
   "cafe_job":_job(g)
+  "cafe_paths":g.venues.cafe_paths.open(g)
   "cafe_guest_0","cafe_guest_1","cafe_guest_2":_guest(g,int(op.right(1)))
   "cafe_use":
    var near=nearby(g)

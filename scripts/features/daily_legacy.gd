@@ -1,0 +1,65 @@
+extends RefCounted
+
+const Book=preload("res://scripts/features/daily_book.gd")
+const PERSONAL=["neighborhood","first_date","friend_stories","friend_plans","neighbors"]
+
+static func family(s):
+ return s.extensions.get("neighborhood",{}).get("family",{})
+
+static func stage(s):
+ var age=Book.age(s)
+ return "青年" if age<35 else ("中年" if age<60 else "老年")
+
+static func blocked(s):
+ if Book.age(s)<70:return "年满 70 岁后，可以选择让下一代接手"
+ var f=family(s)
+ if f.get("due",0)>0:
+  if not f.born:return "先迎接宝宝，再陪伴孩子长大"
+  if s.day-f.born<36:return "等孩子满 18 岁后再交接"
+ return ""
+
+static func heir(s):
+ var child=family(s).get("name","")
+ if child!="":return child
+ return "River" if Book.name_of(s)!="River" else "Casey"
+
+# Time never forces an ending. Build and validate the successor as a copy first.
+# The Life instance, tasks and careers share the root state dictionary.
+static func inherit_home(sim):
+ var s=sim.s
+ if not sim.is_solo() or blocked(s)!="" or sim.source=="blocked":return false
+ var candidate=s.duplicate(true)
+ var current=Book.read(s)
+ var successor=Book.initial(s)
+ var parent=int(family(s).get("who",0))
+ var history={"friends":s.friends.duplicate(),"skills":current.skills.duplicate(),"goals":current.earned.duplicate()}
+ var stars=0
+ for skill in Book.SKILLS:stars+=Book.level(s,skill)
+ for key in PERSONAL:
+  if candidate.extensions.has(key):
+   history[key]=candidate.extensions[key]
+   candidate.extensions.erase(key)
+ successor.archive=current.archive.duplicate()
+ for relative in current.parents:successor.parents.append(int(relative))
+ if parent>0 and parent not in successor.parents:successor.parents.append(parent)
+ successor.name=heir(s)
+ successor.response=current.response
+ if current.has("letter"):successor.letter=current.letter
+ successor.choice=current.choice
+ successor.gig=current.gig
+ successor.archive.append({"day":int(s.day),"name":current.name,"age":Book.age(s),
+  "partner":parent,"heir":successor.name,"stars":stars,"memories":history})
+ candidate.extensions[Book.KEY]=successor
+ candidate.extensions.life_path.partner="single"
+ candidate.friends={}
+ candidate.met={}
+ if parent>0:candidate.friends[str(parent)]=12
+ if not sim.valid(candidate):return false
+ var old={"extensions":s.extensions,"friends":s.friends,"met":s.met,"today":s.today.duplicate(),"done":s.done.duplicate()}
+ for k in ["extensions","friends","met"]:s[k]=candidate[k]
+ sim.event("%s passed away peacefully. %s began a new chapter in Maple Bay."%[current.name,successor.name])
+ sim.save()
+ if sim.local and not sim.saved:
+  s.merge(old,true)
+  return false
+ return true

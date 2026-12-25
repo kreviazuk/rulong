@@ -71,6 +71,8 @@ func end_scene():
  pos=Vector2(.23,2.08)
  hero.node.position=at(pos)
  hero.aim=PI
+ if room==2:venues.market.resume(self)
+ if venues.visit!=null:venues.visit.resume(self)
  camera_move(1,true)
 func travel_scene(id):
  auto_scene=id
@@ -83,6 +85,8 @@ func begin_scene():
  if room<0:return
  end_scene()
  open("explore")
+ if room==2:venues.market.suspend(self)
+ if visiting():venues.visit.suspend(self)
  if room==0:
   cafe_task=true
   pos=Vector2(.23,2.08)

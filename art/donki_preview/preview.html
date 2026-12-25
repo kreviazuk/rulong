@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>枫叶湾 · 唐吉诃德 3D 店铺预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#242125;background:#fcfbf6}body{display:grid;height:100vh;height:100dvh;grid-template-columns:minmax(0,1fr) clamp(324px,28%,412px);grid-template-rows:66px minmax(0,1fr)}
+header,nav,.row,button,footer{display:flex;align-items:center}header{padding:0 22px;gap:19px;color:white;background:#1b191a;grid-column:1/-1;border-bottom:4px solid #ffcb09}header img{width:90px;height:60px}header b{font-size:16px}header span{margin-left:auto;color:#e3ded2;font-size:12px}
+main{position:relative;overflow:hidden;background:radial-gradient(ellipse 55% 39% at 50% 61%,#b8aa9a 0,#d6cec0 59%,transparent 100%),radial-gradient(#f9f6ec,#ebe5d8)}main.single{background:radial-gradient(ellipse 27% 4% at 50% 77%,#d2c7b8,transparent),radial-gradient(#fffefa,#ece6d8)}
+canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+nav{position:absolute;left:50%;transform:translateX(-50%);top:18px;background:#fffef9ee;padding:4px;border-radius:30px;box-shadow:0 1px 6px #52391418}
+button{font:inherit;color:inherit;font-weight:600;cursor:pointer;border:0;justify-content:center;background:none;white-space:nowrap;padding:9px 15px;border-radius:24px;transition:background .15s}button:hover{background:#edeae0}button[aria-pressed=true]{background:#262324;color:#fff}button:focus-visible{outline:2px solid #cf3b1a}
+footer{position:absolute;left:20px;bottom:18px;right:20px;justify-content:space-between;pointer-events:none}
+footer div{display:flex;align-items:center;background:#fffef9ec;padding:3px;border-radius:30px;pointer-events:auto}footer button{padding:8px 12px}footer small{color:#716857;background:#f8f4ead9;padding:9px 12px;border-radius:20px}
+aside{padding:22px 19px;overflow:auto;background:#fffef9;border-left:1px solid #dcd5c9}
+.row{gap:8px;justify-content:space-between}h1{font-size:21px;margin:0}h2{margin:2px 0 8px;color:#d3412b;font-size:11px;letter-spacing:2px}p{margin:6px 0 16px;color:#766e65;font-size:12px;line-height:1.65}
+#price{font:750 22px/1 Arial;padding:6px 10px;border-radius:5px;background:#ffbf16}
+#tabs{display:flex;gap:4px;border-top:1px solid #eae3d8;padding:14px 0 10px}#tabs button{flex:1;padding:9px 3px;font-size:13px}#list{display:grid;grid-template-columns:1fr 1fr;gap:8px}#list button{flex-direction:column;padding:6px 5px 11px;border:1px solid #e9e3d8;background:#f8f6ef;border-radius:13px;gap:4px;font-size:13px}
+#list button:hover,#list button[aria-pressed=true]{border-color:#e1a023;color:#201e18;background:#fff0be}
+#list img{width:100%;height:clamp(62px,10vh,119px);object-fit:contain;filter:drop-shadow(0px 4px 3px #5f331522)}#list i{font:700 13px Arial;color:#a8391b;margin-left:6px}
+#fallback{position:absolute;inset:16% 12%;text-align:center}#fallback img{max-width:95%;max-height:80%}
+@media(max-width:760px) and (orientation:portrait){body{display:flex;flex-direction:column}header{gap:10px;padding:0 11px}header b{font-size:14px}header img{height:48px;width:72px}header span{font-size:10px}main{flex:0 0 46dvh}aside{padding:14px 14px 28px;flex:1}nav{top:8px}footer{bottom:8px;left:9px;right:9px}footer small{font-size:10px}button{font-size:12px;padding:8px 12px}#tabs{padding:6px 0}#list img{height:72px}p{margin-bottom:8px}}
+@media(max-height:560px) and (orientation:landscape){body{grid-template-columns:minmax(0,1fr) 261px;grid-template-rows:44px minmax(0,1fr)}header img{height:40px;width:60px}aside{padding:12px}nav{top:6px}footer{bottom:6px;right:8px;left:8px}footer small{font-size:10px}button{font-size:12px;padding:6px 10px}#list button{font-size:11px}}
+
+[hidden]{display:none!important}
+#fallback{inset:12% 3%;display:grid;place-items:center}#fallback img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;position:absolute;inset:0}
+.single #fallback img{width:70%;height:70%;margin:auto}
+#loading{position:absolute;inset:48% 0 auto;text-align:center;color:#6e6152;pointer-events:none;font-weight:bold}
+nav button{padding:9px 13px}nav button:nth-child(2),nav button:last-child{font-size:18px;padding:7px 12px}
+aside{padding:18px 16px}h2{font:750 11px Arial,sans-serif;color:#bd301f;letter-spacing:1.6px}p{margin-bottom:10px}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:11px 0}
+#tabs button{border-radius:9px;gap:5px;font-size:13px;padding:8px 0}
+#tabs button:not([aria-pressed=true]):not(:hover){background:#f5f1e8}#tabs button::before{content:"";height:9px;width:9px;border-radius:3px;background:var(--accent)}
+#list img{height:clamp(56px,calc((100dvh - 470px)/4),140px)}
+#list button{padding:6px 2px 10px}#list i{margin-left:5px}
+@media(max-width:760px) and (orientation:portrait){
+ main{flex-basis:44vh;flex-basis:44dvh}aside{padding:12px 14px 18px}
+ h1{font-size:18px}h2{margin:0 0 4px;font-size:10px}p{margin:3px 0 7px}#price{font-size:18px}
+ #tabs{padding:7px 0}#tabs button{padding:6px 0;font-size:12px}#list img{height:72px}
+ nav button{padding:6px 10px}nav button:nth-child(2),nav button:last-child{padding:4px 10px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ aside{padding:10px}#tabs button{font-size:11px;gap:2px}#list i{font-size:11px}
+ nav button{font-size:12px;padding:6px 8px}nav button:nth-child(2),nav button:last-child{padding:4px 9px}
+}
+@media(max-width:360px){footer small,header span{display:none}footer{justify-content:center}}
+#compare{color:#191617;background:#ffcc0;font-size:13px;padding:7px 12px}
+#compare:hover{background:#ffe466}
+dialog{border:0;background:#1c2230;color:white;border-radius:14px;max-width:98vw;max-height:98dvh;padding:0;overflow:hidden}
+dialog::backdrop{background:#0f121ccd}
+.angles{display:flex;align-items:center;padding:8px;gap:4px;background:#141922}
+.angles button{font-size:13px;padding:7px 12px}
+.angles button:hover,.angles button[aria-pressed=true]{background:#ffcc0;color:#1c2230}
+#close{margin-left:auto}
+#split{position:relative;isolation:isolate;--cut:50%;width:min(94vw,116dvh,1220px);aspect-ratio:1960/1440}
+#split.wide{width:min(94vw,165dvh,1400px);aspect-ratio:1920/980}
+#split img{position:absolute;inset:0;width:100%;height:100%}
+#before{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#split::before,#split::after{position:absolute;top:10px;color:white;background:#17191bdf;padding:5px 9px;border-radius:5px;font-size:12px;z-index:1}
+#split::before{content:"改造前";left:10px}
+#split::after{content:"改造后";right:10px}
+#divider{position:absolute;top:0;bottom:0;border-left:2px solid white;left:var(--cut);filter:drop-shadow(0 1px 3px #0008)}
+#divider::after{content:"↔";position:absolute;top:50%;transform:translate(-50%,-50%);background:#ffcc0;color:#151515;border-radius:50%;width:36px;line-height:36px;text-align:center;font-size:20px}
+#slide{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize;touch-action:none;z-index:2}
+#split:focus-within{outline:2px solid #ffcc0;outline-offset:-2px}
+@media(max-width:620px){header span{display:none}#compare{margin-left:auto;font-size:12px;padding:6px 9px}header b{font-size:13px}}
+</style>
+<header><img src="@LOGO@" alt="ドン・キホーテ"><b>枫叶湾 · 唐吉诃德</b><span>3D 模型预览</span><button id="compare">改造对比</button></header>
+<dialog id="comparison" aria-label="同视角改造对比">
+<div class="angles"><button id="top">全店俯视</button><button id="walk">中央通道</button><button id="close">关闭 ✕</button></div>
+<div id="split"><img id="after" alt="改造后"><img id="before" alt="改造前"><div id="divider"></div><input id="slide" type="range" min="0" max="100" value="50" aria-label="拖动滑块对比改造前后"></div>
+</dialog>
+<main>
+<canvas aria-label="店铺与商品模型，可拖动旋转或用方向键旋转" tabindex="0"></canvas>
+<div id="loading">正在载入模型…</div><div hidden id="fallback"><img alt=""></div>
+<nav aria-label="浏览货架"><button>全店</button><button aria-label="上一组货架">‹</button><button></button><button aria-label="下一组货架">›</button></nav>
+<footer><small>拖动旋转 · 滚轮或双指缩放</small><div><button aria-label="缩小">−</button><button>复位</button><button aria-label="放大">＋</button></div></footer>
+</main>
+<aside><div aria-live="polite"><h2></h2><div class="row"><h1></h1><div id="price"></div></div><p id="description"></p></div>
+<div id="tabs" aria-label="商品分区"></div>
+<div id="list"></div><p>点选分区前往货架，点选商品查看细节。价格为游戏内标价。</p></aside>
+<script>
+const stock=@STOCK@,files=@FILES@,groups=@DEPTS@,thumbs=@THUMBS@;
+const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s)),canvas=$('canvas');
+const STORE=-2,SHELF=-1,nav=all('nav button'),num=i=>String(i+1).padStart(2,'0');
+const shelf=i=>[i%2?5.95:-5.95,1.71,4-3.8*Math.floor(i/2)];
+const names=['熟食','甜点','饮料','速食','美妆','数码','玩具','旅行'];
+const colors=['#ed1329','#fc3383','#2153ca','#ff761c','#b92575','#109dd7','#8855e3','#15766e'];
+let gl,mesh=[],poster,texture,program,uniform={},view=STORE,cat=0,yaw,pitch,zoom,focus,span,frame=0,ready=false,failed=false;
+const image=new Image();
+function compareAngle(wide){
+ const name=wide?'aisle':'store';
+ $('#split').classList.toggle('wide',wide);
+ $('#top').setAttribute('aria-pressed',!wide);
+ $('#walk').setAttribute('aria-pressed',wide);
+ $('#before').src=thumbs[name+'_before'];
+ $('#after').src=thumbs[name]
+}
+$('#compare').onclick=()=>{
+ compareAngle(false);
+ $('#slide').value=50;$('#slide').oninput();
+ $('#comparison').showModal();$('#slide').focus()
+};
+$('#top').onclick=()=>compareAngle(false);
+$('#walk').onclick=()=>compareAngle(true);
+$('#close').onclick=()=>$('#comparison').close();
+$('#slide').oninput=()=>$('#split').style.setProperty('--cut',$('#slide').value+'%');
+async function init(){
+ gl=canvas.getContext('webgl2',{antialias:true,alpha:true});
+ if(!gl)throw Error('WebGL2 unavailable');
+ const g=gl;program=g.createProgram();
+ function shader(type,src){
+  const s=g.createShader(type);g.shaderSource(s,"#version 300 es\n"+src);g.compileShader(s);
+  if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));
+  g.attachShader(program,s)
+ }
+ shader(g.VERTEX_SHADER,`precision highp float;
+ layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec3 c;
+ layout(location=3) in vec4 pose;layout(location=4) in vec2 yaw;
+ uniform vec3 rightward,up,eye,origin;uniform vec2 size;uniform bool batch;
+ out vec3 world;
+ out vec3 vColor;
+ void main(){
+ mat3 turn=mat3(yaw.x,0.,-yaw.y,0.,1.,0.,yaw.y,0.,yaw.x);
+ world=batch?(turn*p)*pose.w+pose.xyz:p;
+ vec3 point=world-origin;
+ gl_Position=vec4(dot(point,rightward)*size.x,dot(point,up)*size.y,-dot(point,eye)*.024,1.);
+ vec3 normal=batch?turn*n:n;float light=max(dot(normal,normalize(vec3(-.42,.82,.68))),0.);
+ float fill=max(dot(normal,normalize(vec3(.75,.68,-.57))),0.);
+ float rim=pow(1.-abs(clamp(dot(normal,eye),-1.,1.)),3.);
+ vColor=length(n)<.1?c:pow(max(vec3(.0),c*(vec3(.43,.47,.54)+.11*normal.y+vec3(.77,.70,.60)*light+.19*fill)+.021*rim),vec3(1./2.2));
+ }`);
+ shader(g.FRAGMENT_SHADER,`precision highp float;
+ in vec3 world;uniform bool isolate;uniform vec3 origin;
+ in vec3 vColor;uniform sampler2D mural;uniform bool printed;out vec4 frag;
+ void main(){
+ if(isolate&&(abs(world.x-origin.x)>4.74||abs(world.z-origin.z)>.91||world.y<.067||world.y>3.75))discard;
+ frag=printed?texture(mural,vColor.xy):vec4(vColor,1.);}`);
+ g.linkProgram(program);if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program));g.useProgram(program)
+ for(let n of ['eye','origin','up','rightward','size','batch','isolate','printed'])uniform[n]=g.getUniformLocation(program,n);
+ function make(vertices,indices,poses){
+  let vao=g.createVertexArray();g.bindVertexArray(vao);
+  for(let [type,data] of [[g.ARRAY_BUFFER,vertices],[g.ELEMENT_ARRAY_BUFFER,indices]]){
+   g.bindBuffer(type,g.createBuffer());g.bufferData(type,data,g.STATIC_DRAW)
+  }
+  for(let i=0;i<3;i++){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,3,g.FLOAT,false,36,12*i)}
+  if(poses){
+   const data=new Float32Array(poses.flatMap(([x,y,z,s,a])=>[x,y,z,s,Math.cos(a),Math.sin(a)]));
+   g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,data,g.STATIC_DRAW);
+   for(let i of [3,4]){
+    g.enableVertexAttribArray(i);g.vertexAttribPointer(i,i===3?4:2,g.FLOAT,false,24,i===3?0:16);g.vertexAttribDivisor(i,1)
+   }
+  }
+  return {vao,count:indices.length,copies:poses?.length||0}
+ }
+ mesh=await Promise.all(files.map(async([len,encoded],i)=>{
+  let raw=atob(encoded), bytes=new Uint8Array(raw.length);
+  for(let j=0;j<raw.length;j++)bytes[j]=raw.charCodeAt(j);
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const b=await new Response(stream).arrayBuffer();
+  return make(new Float32Array(b,0,len/4),new Uint32Array(b,len),stock[i-1]?.poses)
+ }));
+ let verts=[],ids=[];
+ function quad(y,z,w,h,word,floor){
+  let start=verts.length/9;
+  for(let v of [0,1])for(let u of [0,1])verts.push((u-.5)*w,y+(floor?0:(.5-v)*h),z+(floor?(v-.5)*h:0),0,0,0,word?.27+.46*u:u,word?.5+.27*v:v,0);
+  for(let i of [0,2,1,1,2,3])ids.push(start+i);
+ }
+ quad(3.63,-9.85,9.6,3.2,false,false);quad(5.606,-9.668,1.932,.378,true,false);quad(.087,8.477,2.76,.54,true,true);
+ poster=make(new Float32Array(verts),new Uint32Array(ids));
+ await image.decode();
+ {
+  texture=g.createTexture();g.bindTexture(g.TEXTURE_2D,texture);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,image);
+  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE)
+ };
+ g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);
+ if(g.getError()!==g.NO_ERROR)throw Error("GPU allocation failed");
+ ready=true;$("#loading").hidden=true;redraw()
+}
+function redraw(){if(!frame)frame=requestAnimationFrame(draw)}
+function draw(){
+ frame=0;
+ if(!ready||failed)return;
+ let g=gl,dpr=Math.min(2.5,devicePixelRatio),w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
+ if(!w||!h)return;
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ g.viewport(0,0,w,h);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+ let cx=Math.cos(yaw),sx=Math.sin(yaw),cy=Math.cos(pitch),sy=Math.sin(pitch);
+ g.uniform3f(uniform.rightward,cx,0,-sx);g.uniform3f(uniform.up,-sx*sy,cy,-cx*sy);g.uniform3f(uniform.eye,sx*cy,sy,cx*cy);
+ g.uniform3fv(uniform.origin,focus);
+ let pixels=2*zoom*Math.min(w*.93/span[0],h*.74/span[1]);
+ g.uniform2f(uniform.size,pixels/w,pixels/h);
+ function place(m,repeat=false){
+  g.uniform1i(uniform.batch,repeat?1:0);
+  g.bindVertexArray(m.vao);
+  if(repeat)g.drawElementsInstanced(g.TRIANGLES,m.count,g.UNSIGNED_INT,0,m.copies);
+  else g.drawElements(g.TRIANGLES,m.count,g.UNSIGNED_INT,0)
+ }
+ g.uniform1i(uniform.printed,0);
+ g.uniform1i(uniform.isolate,view===SHELF?1:0);
+ if(view>=0){place(mesh[view+1]);return}
+ place(mesh[0]);
+ stock.forEach((s,i)=>{if(view===STORE||s.section===cat)place(mesh[i+1],true)});
+ if(view===STORE){g.uniform1i(uniform.printed,1);place(poster)}
+}
+function reset(){
+ let product=view>=0,overview=view===STORE;
+ yaw=product?.43:overview?-.13:0;pitch=product?.44:overview?.73:.28;zoom=1;
+ const side=product?1.38*Math.max(...stock[view].extent):0;
+ span=product?[side,side]:overview?[27,18]:[9.6,3.85];
+ focus=product?stock[view].center:overview?[0,2.9,-.1]:shelf(cat);redraw()
+}
+function changeDept(i){
+ cat=(i+groups.length)%groups.length;select(SHELF)
+}
+function select(id){
+ view=id;
+ let item=stock[id];
+ if(item)cat=item.section;
+ const group=groups[cat],overview=id===STORE;
+ $('main').classList.toggle('single',!!item);
+ $('h2').textContent=item?'PRODUCT  /  '+num(id):overview?'DON QUIJOTE  /  STORE':group.en+'  /  '+num(cat);
+ $('h1').textContent=item?item.zh:overview?'店内全景':group.zh;
+ $('#price').hidden=!item;
+ $('#price').textContent=item?'$'+item.price:'';
+ $('#description').textContent=item?item.en:overview?groups.length+' 个分区 · '+stock.length+' 款商品':group.itemsCount+' 款商品 · 点击商品查看细节';
+ nav[0].setAttribute('aria-pressed',overview);
+ nav[2].setAttribute('aria-pressed',id===SHELF);
+ nav[2].textContent=num(cat)+' '+names[cat]+'货架';
+ all('#tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===cat));
+ const list=$('#list');
+ if(list.dataset.section!==group.id){
+  list.dataset.section=group.id;
+  list.replaceChildren();
+  stock.forEach((s,i)=>{
+   if(s.section!==cat)return;
+   const b=document.createElement('button'),img=document.createElement('img'),label=document.createElement('span'),price=document.createElement('i');
+   img.alt='';img.src=s.photo;label.textContent=s.zh;price.textContent='$'+s.price;label.append(price);b.append(img,label);
+   b.dataset.index=i;b.onclick=()=>select(i);list.append(b)
+  })
+ }
+ all('#list button').forEach(b=>b.setAttribute('aria-pressed',view===Number(b.dataset.index)));
+ if(failed){
+  const picture=$('#fallback img');
+  picture.src=item?item.photo:thumbs[overview?'store':group.id];picture.alt=$('h1').textContent
+ }
+ reset()
+}
+function showFallback(error){
+ console.warn('3D 模型加载失败，已切换为静态预览',error);
+ failed=true;$('#loading').hidden=canvas.hidden=$('footer').hidden=true;$('#fallback').hidden=false;
+ $('header span').textContent='静态预览';select(view)
+}
+const limit=(x,a,b)=>Math.min(b,Math.max(a,x)),touches=new Map();
+function magnify(r){zoom=limit(zoom*r,.45,view<0?5:2.4);redraw()}
+canvas.addEventListener('wheel',e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0016))},{passive:false});
+let start;
+canvas.onpointerdown=e=>{
+ start=touches.size?null:[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,[e.clientX,e.clientY])};
+canvas.onlostpointercapture=e=>touches.delete(e.pointerId);
+canvas.onpointermove=e=>{
+ if(!touches.has(e.pointerId))return;
+ let [x,y]=touches.get(e.pointerId),nx=e.clientX,ny=e.clientY;
+ if(start&&Math.hypot(nx-start[0],ny-start[1])>5)start=null;
+ if(touches.size>1){
+  let [a,b]=[...touches].find(([id])=>id!==e.pointerId)[1];
+  magnify(Math.hypot(nx-a,ny-b)/Math.max(1,Math.hypot(x-a,y-b)))
+ }else{
+  yaw-=(nx-x)*.009;pitch=limit(pitch+(ny-y)*.009,view<0?.03:-1.5,1.55);redraw()
+ }
+ touches.set(e.pointerId,[nx,ny])
+};
+canvas.onpointerup=e=>{
+ if(!start||view>=0||!ready)return;
+ start=null;
+ const box=canvas.getBoundingClientRect(),w=box.width,h=box.height;
+ const units=zoom*Math.min(w*.93/span[0],h*.74/span[1]);
+ const x=(e.clientX-box.left-w/2)/units,y=(h/2-e.clientY+box.top)/units;
+ const cx=Math.cos(yaw),sx=Math.sin(yaw),cy=Math.cos(pitch),sy=Math.sin(pitch);
+ function offset([X,Y,Z]){
+  X-=focus[0];Y-=focus[1];Z-=focus[2];
+  const depth=X*sx+Z*cx;
+  return [x-(X*cx-Z*sx),y-(Y*cy-depth*sy),Y*sy+depth*cy]
+ }
+ let nearest=Infinity,pick=-1;
+ if(view===STORE){
+  groups.forEach((_,i)=>{
+   let [dx,dy]=offset(shelf(i)),score=Math.hypot(dx/(.9+2.85*Math.abs(cx)),dy/(1.3+1.85*Math.abs(sx)));
+   if(score<=1&&score<nearest){nearest=score;pick=i}
+  });
+  if(pick>=0)changeDept(pick)
+ }else{
+  stock.forEach((s,i)=>{
+   if(s.section!==cat)return;
+   for(const [X,Y,Z,k] of s.poses){
+    if(Math.abs(Z-focus[2])>.9)continue;
+    const [dx,dy,depth]=offset([X,Y+s.center[1]*k,Z]);
+    const distance=Math.hypot(dx,dy),score=distance-.16*depth;
+    if(distance<Math.max(.23,Math.max(...s.extent)*k*.63)&&score<nearest){pick=i;nearest=score}
+   }
+  });
+  if(pick>=0)select(pick)
+ }
+};
+canvas.onkeydown=e=>{
+ const key=e.key;
+ if(!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','-','=','+','0','Escape'].includes(key))return;
+ e.preventDefault();
+ if(key==='Escape')select(view>=0?SHELF:STORE);
+ else if(key==='0')reset();
+ else if(key==='-')magnify(.8);
+ else if(key==='='||key==='+')magnify(1.25);
+ else{
+  yaw+=key==='ArrowLeft'?-.15:key==='ArrowRight'?.15:0;
+  pitch=limit(pitch+(key==='ArrowDown'?-.11:key==='ArrowUp'?.11:0),view<0?.03:-1.5,1.55);redraw()
+ }
+};
+nav.forEach((b,i)=>b.onclick=[()=>select(STORE),()=>changeDept(cat-1),()=>select(SHELF),()=>changeDept(cat+1)][i]);
+groups.forEach((group,i)=>{
+ group.itemsCount=stock.filter(s=>s.section===i).length;
+ let b=document.createElement('button');
+ b.style.setProperty('--accent',colors[i]);b.textContent=names[i];b.title=num(i)+' '+group.zh;
+ b.onclick=()=>changeDept(i);$('#tabs').append(b)
+});
+all('footer button').forEach((b,i)=>b.onclick=[()=>magnify(.8),reset,()=>magnify(1.25)][i]);
+canvas.addEventListener('webglcontextlost',showFallback);
+image.src=@MURAL@;
+select(STORE);
+init().catch(showFallback);
+if(window.ResizeObserver)new ResizeObserver(redraw).observe(canvas);
+else window.addEventListener('resize',redraw);
+</script></html>

@@ -175,6 +175,7 @@ func compose(g,level):
  traffic.setup(self,quality)
  signals.setup(self)
  set_companion(g.sim.with_ruby())
+ if g.sim.is_solo():g.venues.wardrobe.apply_coast(g,self)
  mia=family._spawn(self,load("res://assets/coast/actors/mini_mia.glb"),"mia",mat(7,4.))
  mia.delay=.9
  if quality>0:install_lens()
@@ -597,6 +598,10 @@ func _camera(point,heading,blend):
  bounce.visible=sea>.001
  bounce.light_energy=sea*[.57,.34,.165][maxi(0,hours)]*(1.76 if advanced else 1.)
  var beacon=1.-smoothstep(1.65,8.,center.distance_to(district.bay.GOALS[1]))
+ # Frame the top of the wheel on approach without lifting close-up shots.
+ var fair=1.-smoothstep(2.,9.,center.distance_to(district.Fair.GATE))
+ eye.y+=fair*.95*smoothstep(3.4,7.3,lens)
+ if center.distance_squared_to(district.Fair.GATE)<6400.:district.fair.turn(seconds)
  cam.fov=DEFAULT_FOV+sea*2.8+beacon*13.2+pyramid*13.+summit*7.
  if lens_filter:lens_filter.set_shader_parameter("bay_view",sea)
  if center.x< -38.:

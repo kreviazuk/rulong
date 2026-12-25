@@ -82,12 +82,12 @@ func play():
  if not (await tap(H+"menu")) or not (await tap(H+"first_day")):return false
  if not (await tap(D+"job")) or not arrive(0):return false
  await snap("cafe")
- if not (await tap("apply")):return false
+ if not (await tap("cafe_job")):return false
  await snap("interview")
  for i in 3:
   if not (await tap("answer:"+str(g.options.find(3)))) or not (await tap("next")):return false
  check(g.s.employed and g.s.shift==0 and g.sim.quest()[0]==0,"barista hired")
- if not (await tap("resultback")) or not (await tap("work")):return false
+ if not (await tap("resultback")) or not (await tap("cafe_more")) or not (await tap("work")):return false
  for i in 3:
   for j in 4:
    if not (await tap("mix:"+str(j*2+g.recipe[j]))):return false

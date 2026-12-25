@@ -6,7 +6,7 @@ const Motion=preload("res://scripts/features/coast_motion.gd")
 var motion=Motion.new()
 
 func _person(_g,id):
- var key="alex" if id==0 else "neighbor_"+str(id)
+ var key="alex" if id==0 else ("mia" if id==1 else "neighbor_"+str(id))
  var resource=load(Motion.ACTORS+"mini_"+key+".glb")
  var skin=ShaderMaterial.new()
  skin.shader=load("res://assets/coast/actors.gdshader")

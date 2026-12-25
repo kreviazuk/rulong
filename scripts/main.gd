@@ -94,7 +94,7 @@ func back():
  if scenic:
   toggle_scenic()
   return
- if cafe_free():
+ if cafe_free() or market_free() or visit_free():
   activate("phone")
   return
  if page=="site" and site_expanded:
@@ -166,6 +166,7 @@ func transact(i):
   4:s.flowers+=1
   5:
    sim.advance(28,-45)
+   Life.Daily.benefit(sim,{"hunger":60,"fun":8})
    sim.event("I had dinner at Sunset Diner.")
  sim.advance(6)
  reward_toast(info)
@@ -214,14 +215,16 @@ func activity(op,i):
     return
    s.meals-=1
    sim.advance(45,-40)
+   Life.Daily.benefit(sim,{"hunger":54},"cooking")
    sim.event("I made a meal in my new kitchen.")
    reward_toast("晚餐做好了，体力恢复 40 点。")
   "eat":
    if s.bread<=0:notice("背包里还没有面包")
-   elif s.energy>=100:notice("现在体力充沛，留着稍后再吃吧")
+   elif Life.Daily.full(sim):notice("现在体力充沛，留着稍后再吃吧")
    else:
     s.bread-=1
     sim.advance(4,-15)
+    Life.Daily.benefit(sim,{"hunger":32})
     sim.save()
     notice("吃了一块面包，体力恢复 15 点")
   "rest":
@@ -305,8 +308,18 @@ func toggle_scenic():
  ui.queue_redraw()
 func cafe_free():
  return room==0 and page in ["","site"] and not site_expanded and not sim.has_child()
+func market_free():
+ return room==2 and page in ["","site"] and not site_expanded and venues.market.active()
+func visit_free():
+ return page in ["","site"] and not site_expanded and visiting()
+func in_donki():return page=="screen/donki"
+func donki_free():return in_donki() and venues.donki.free_roam(self)
+func roam_controls():return page=="" or cafe_free() or market_free() or visit_free() or donki_free()
 func adjust_zoom(amount):
- if cafe_free():cafe_zoom=clampf(cafe_zoom+amount,10.5,16.0)
+ if visit_free():venues.visit.zoom=clampf(venues.visit.zoom+amount,7.,17.)
+ elif donki_free():venues.donki.zoom_by(amount)
+ elif market_free():venues.market.zoom=clampf(venues.market.zoom+amount,9.3,19.0)
+ elif cafe_free():cafe_zoom=clampf(cafe_zoom+amount,10.5,16.0)
  else:desired_zoom=clampf(desired_zoom+amount,7.6,18.5)
 func activate(id):
  if page==Recovery.PAGE and not id.begins_with(Recovery.C) and id!="back":return
@@ -316,6 +329,12 @@ func activate(id):
  var op=f[0]
  if not sim.has_child() and op in ["family","duo","ruby","playhouse","answer_kid","child_voice"]:return
  var i=int(f[1]) if f.size()>1 else 0
+ if visit_free() and op.begins_with("visit_"):
+  venues.visit.action(self,op)
+  return
+ if market_free() and op.begins_with("market_"):
+  venues.market.action(self,op)
+  return
  if cafe_free() and op.begins_with("cafe_"):
   venues.cafe.action(self,op)
   return
@@ -403,6 +422,8 @@ func activate(id):
    if page in ["","phone","site","diary"]:venues.people.ruby.open(self)
   "playhouse":
    if page in ["phone","site","diary"]:venues.people.playhouse.open(self)
+  "market_bag":
+   if page=="bag":venues.market_pantry.open(self)
   "pastries":
    if page=="bag":venues.cafe.menu.bag(self)
   "sip":
@@ -488,12 +509,12 @@ func paint():
   txt(message if sim.saved else "保存失败，请检查本机可用空间",view.x/2,y+22,17,WHITE,1,380)
 func handle_press(id,p,down):
  if down:
-  if (page=="" or cafe_free()) and not scenic and joystick_id<0 and p.distance_to(joy_origin())<(60 if s.compact or not sim.has_child() else 78):
+  if roam_controls() and not scenic and joystick_id<0 and p.distance_to(joy_origin())<(60 if s.compact or not sim.has_child() else 78):
    joystick_id=id
    finger_axis=((p-joy_origin())/43).limit_length()
    return
   if tap_id>=0:
-   if (page=="" or cafe_free() or sky.preview) and pinch_id<0:
+   if (roam_controls() or sky.preview) and pinch_id<0:
     pinch_id=id
     pinch_last=p
     dragged=true
@@ -529,6 +550,15 @@ func handle_press(id,p,down):
   if get_hit(p)==pressed_on:activate(pressed_on)
   return
  if quiet.dismiss_sheet(self,pressed_at,p):return
+ if visit_free():
+  if pressed_at.distance_to(p)<=22:venues.visit.tap(self,p)
+  return
+ if donki_free():
+  if pressed_at.distance_to(p)<=22:venues.donki.tap(self,p)
+  return
+ if market_free():
+  if pressed_at.distance_to(p)<=22:venues.market.tap(self,p)
+  return
  if cafe_free():
   if pressed_at.distance_to(p)<=22:venues.cafe.tap(self,p)
   return
@@ -558,12 +588,12 @@ func handle_drag(id,p):
   adjust_zoom((last_at.distance_to(pinch_last)-last_at.distance_to(p))*.027)
   pinch_last=p
  elif id==tap_id:
-  if (page=="" or cafe_free() or scenic or sky.preview) and (pressed_on=="" or sky.preview and pressed_on=="screen/season/restore"):
+  if (roam_controls() or scenic or sky.preview) and (pressed_on=="" or sky.preview and pressed_on=="screen/season/restore"):
    if pinch_id>=0:adjust_zoom((last_at.distance_to(pinch_last)-p.distance_to(pinch_last))*.027)
    elif dragged or p.distance_to(pressed_at)>9:
     dragged=true
     orbit-=(p.x-last_at.x)*.0075
-    if room>=0:orbit=clampf(orbit,-.48,.48)
+    if room>=0 or in_donki():orbit=clampf(orbit,-.48,.48)
     else:desired_pitch=clampf(desired_pitch+(p.y-last_at.y)*.0036,MIN_PITCH,MAX_PITCH)
   last_at=p
 func talk_pedestrian(p):
@@ -599,14 +629,17 @@ func pad(key,down):
   if key=="confirm":toggle_scenic()
   return
  if key in ["left","right","up","down","q","e"]:
-  if page=="" or cafe_free():held[key]=1
+  if roam_controls():held[key]=1
   elif not hitboxes.is_empty():
    var d=-1 if key=="left" or key=="up" else 1
    if focus<0:focus=1 if hitboxes.size()>1 else 0
    else:focus=posmod(focus+d,hitboxes.size())
   return
  if key=="confirm":
-  if cafe_free():activate("cafe_use")
+  if visit_free():activate("visit_use")
+  elif donki_free():activate("screen/donki/use")
+  elif market_free():activate("market_use")
+  elif cafe_free():activate("cafe_use")
   elif page=="":activate("use")
   elif focus>=0 and focus<hitboxes.size():activate(hitboxes[focus][1])
   elif page=="site":activate(site_first())
@@ -617,7 +650,9 @@ func pad(key,down):
  elif key=="sound" and page=="explore":say_english(instructions()[0])
  elif key=="sound" and page=="talk":say_english(exchange[3 if answer_ok or parent_mode else 0])
  elif key=="sound" and page=="shift":say_english(order_en)
- elif (page=="" or cafe_free()) and key in ["phone","map","book","settings"]:activate(key)
+ elif visit_free() and key=="map":activate("visit_map")
+ elif market_free() and key=="map":activate("market_map")
+ elif (page=="" or cafe_free() or market_free() or visit_free()) and key in ["phone","map","book","settings"]:activate(key)
 func _input(e):
  for feature in venues.inputs:
   if feature.capture_input(self,e):return
@@ -643,7 +678,7 @@ func _process(delta):
   var width=DisplayServer.screen_get_size().x
   margin=maxf(21,7+view.x*maxi(safe.position.x,width-safe.end.x)/maxi(1,width))
  if page==Recovery.PAGE:return
- if (page=="" or cafe_free()) and not scenic:
+ if (page=="" or cafe_free() or market_free() or visit_free()) and not scenic:
   sim.passive(dt)
   var direction=Vector2(held.get("right",0)-held.get("left",0),held.get("down",0)-held.get("up",0))+finger_axis
   orbit+=(held.get("q",0)-held.get("e",0))*dt*1.9
@@ -658,10 +693,11 @@ func _process(delta):
   if room>=0:orbit=clampf(orbit,-.48,.48)
   if direction.length()>.08:auto_scene=-1
   move_player(dt,direction)
+  if visit_free():venues.visit.arrive(self)
   if cafe_approach>=0 and cafe_free():venues.cafe.approach(self)
   if arrived>=0:enter(arrived)
  elif page=="explore":move_player(dt,Vector2.ZERO)
- else:animate(hero,Vector2.ZERO,dt)
+ elif not in_donki():animate(hero,Vector2.ZERO,dt)
  scene_tick(dt)
  venues.update_clock(self)
  street_tick(dt)

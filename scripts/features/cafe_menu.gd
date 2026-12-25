@@ -2,6 +2,8 @@ extends RefCounted
 
 const Menu=preload("res://scripts/features/cafe_items.gd")
 const Checkout=preload("res://scripts/features/trade_checkout.gd")
+const Special=preload("res://scripts/features/cafe_special_book.gd")
+const Lab=Special.Lab
 const PAGE="screen/cafe_menu"
 const C=PAGE+"/"
 const TAN=Color("fff2d9")
@@ -21,21 +23,26 @@ var qty=1
 var review=false
 var draft=""
 var message=""
+var special=-1
+var special_day=-1
+var special_cn=true
 
 func open(g,section=0):
  if g.room!=0:return
  origin=g.page
- tab=section
+ tab=0
+ _tab(g,section)
  _list(g)
 
-func preview(g,f):
+func preview(g,f,section=0):
  if g.room!=0 or f.voice.pending!="" or not is_instance_valid(f.input):return
  draft=f.input.text
  f.close_input()
- open(g)
+ open(g,section)
 
 func bag(g):
  origin="bag"
+ tab=0
  _list(g)
 
 func _list(g):
@@ -47,7 +54,7 @@ func _list(g):
 
 func back(g):
  if review:
-  checkout.cancel()
+  if tab!=3:checkout.cancel()
   review=false
   message=""
   g.display(PAGE)
@@ -68,6 +75,15 @@ func _choose(g,index):
  sugar=0
  message=""
  g.display(PAGE)
+
+# Show the suggested item, without creating a quote or a pending purchase.
+func suggestion(g,reply):
+ if g.page!=PAGE or reply.item not in range(Menu.ITEMS.size()):return
+ _choose(g,reply.item)
+ if _drink():
+  size=SIZE.find(reply.size_name)
+  temp=1 if reply.iced else 0
+ qty=reply.qty
 
 func _intent():
  return {"kind":"buy","qty":qty,"size":SIZE[size],"temp":TEMP[temp],"sugar":SUGAR[sugar],"drink":Menu.ITEMS[selected].en}
@@ -90,7 +106,7 @@ func _sample():
 func _eat(g,i):
  var n=Menu.count(g.s,i)
  if n<1:return
- if g.s.energy>=100:
+ if g.Life.Daily.full(g.sim):
   g.notice("体力已满，留着稍后再吃吧。")
   return
  var stock=g.sim.extension_state(Menu.KEY)
@@ -99,9 +115,10 @@ func _eat(g,i):
  var item=Menu.ITEMS[i]
  var gained=mini(100-g.s.energy,item.energy)
  g.sim.advance(4,-gained)
+ g.Life.Daily.benefit(g.sim,{"hunger":maxi(12,item.energy)})
  g.sim.event("I enjoyed a "+("slice of " if i==8 else "")+item.en+".")
  g.sim.save()
- g.notice(item.zh+"   ·   体力 +"+str(gained))
+ g.notice(item.zh+("   ·   体力 +%d"%gained if gained else "   ·   饱腹 %d"%g.Life.Daily.value(g.s,"hunger")))
 
 func _pay(g,here):
  if not review or g.room!=0 or origin=="bag":return
@@ -112,7 +129,7 @@ func _pay(g,here):
   message=checkout.commit(g,0,true)
   if message!="":return
  else:
-  if here and g.s.energy>=100:
+  if here and g.Life.Daily.full(g.sim):
    message="体力已满，可以买下带走。"
    return
   var n=Menu.count(g.s,selected)
@@ -145,7 +162,8 @@ func command(g,op):
   return
  if g.room!=0:return
  if selected<0:
-  if key=="tab" and i in range(3):tab=i
+  if key=="tab" and not review and i in range(4):_tab(g,i)
+  elif tab==3:_special_command(g,op)
   elif key=="choose" and i in range(Menu.ITEMS.size()):_choose(g,i)
   return
  if op=="listen":
@@ -176,10 +194,108 @@ func draw(g):
  g.panel(926,466,"枫叶咖啡馆","cup")
  g.txt("余额  $%d"%g.s.cash,840,34,18,g.TEAL,2,160)
  if selected>=0:_detail(g)
- else:_grid(g)
+ else:
+  if not review:_tabs(g)
+  if tab==3:_special(g)
+  else:_grid(g)
+
+func _tab(g,i):
+ if i==3:
+  var current=Special.current(g.s)
+  if current<0:return
+  special=current
+  special_day=g.s.day
+  special_cn=g.s.get("cn",true)
+ else:
+  special=-1
+  special_day=-1
+ tab=i
+ message=""
+
+func _tabs(g):
+ var live=Special.current(g.s)>=0
+ var left=222 if live else 262
+ var width=82 if live else 103
+ for i in 3:
+  g.button(left+i*width,12,width-9,45,TABS[i],C+"tab:"+str(i),g.GOLD if tab==i else g.PAPER,"",17)
+ if live:g.button(468,12,103,45,"今日特饮",C+"tab:3",g.GOLD if tab==3 else g.MINT,"",16)
+
+func _special_valid(g):
+ return special>=0 and special_day==g.s.day and special==Special.current(g.s)
+
+func _special_sample():
+ return "Could I get one %s, please?"%Lab.NAMES[special].to_lower()
+
+# A fixed recipe has no ordinary menu ID, cup options or voice quote. Keep
+# its day and recipe together until payment, including across a re-listing.
+func _special_command(g,op):
+ if not _special_valid(g):
+  review=false
+  _tab(g,0)
+  g.display(PAGE)
+  g.notice("特饮菜单已更新，请重新选择。")
+  return
+ if op=="listen":g.speak(_special_sample())
+ elif op=="special_cn":special_cn=not special_cn
+ elif op=="special_review" and not review:
+  review=true
+  message=""
+  g.display(PAGE)
+ elif op=="special_buy" and review:
+  message=Checkout.StoreHours.closed(g,0)
+  if message!="":return
+  if not g.sim.pay(Special.PRICE):
+   message="余额不足，无法支付。"
+   return
+  # Consume the confirmation before any purchase observers can run.
+  var drink=special
+  review=false
+  _tab(g,0)
+  g.s.coffee=int(g.s.get("coffee",0))+1
+  g.sim.advance(3)
+  g.sim.reward(1,1)
+  var name=Lab.NAMES[drink].to_lower()
+  g.sim.event("I ordered one "+name+" at Maple Café.")
+  g.venues.emit_event(g,"menu_purchase",{"item":name,"qty":1,"paid":Special.PRICE,"day":g.s.day},0)
+  g.sim.save()
+  g.display(PAGE)
+  g.notice("已付 $%d   ·   %s ×1 已放入背包"%[Special.PRICE,Lab.TITLES[drink]])
+
+func _special(g):
+ if not _special_valid(g):
+  g.txt("特饮菜单已更新，请重新选择。",463,214,23,g.TEAL,1)
+  g.button(333,286,260,58,"返回全部菜单",C+"tab:0",g.PAPER)
+  return
+ var title=Lab.TITLES[special]
+ g.card(g.rect(21,69,327,376),Lab.PAPER[special],18,1)
+ Lab.sample(g,184,214,1.64,special)
+ g.txt(Lab.NAMES[special],184,370,24,COCOA,1,304)
+ g.txt(title+"   ·   $%d"%Special.PRICE,184,411,20,g.INK,1,304)
+ g.card(g.rect(363,69,540,102),g.NAVY,15,1)
+ g.txt(_special_sample(),382,101 if special_cn else 120,19,g.WHITE,0,438)
+ if special_cn:g.txt("请给我一杯%s，好吗？"%title,382,141,16,g.MINT,0,438)
+ g.button(834,94,56,52,"",C+"listen",g.GOLD,"sound")
+ g.txt("核对订单" if review else "今日配方",376,207,22,g.INK)
+ g.button(760,184,139,46,"收起中文" if special_cn else "看中文",C+"special_cn",g.MINT,"",16)
+ var base=Menu.ITEMS[Lab.BASES[special]]
+ var flavor=Lab.FLAVORS[special]
+ var ice=Lab.ICE[Lab.CUBES[special]]
+ var n=Lab.PUMPS[special]
+ var recipe="%s   ·   %d %s of %s syrup   ·   %s"%[base.en.capitalize(),n,"pump" if n==1 else "pumps",flavor[0].to_lower(),ice[0]]
+ g.txt(recipe,376,257,18,COCOA,0,518)
+ if special_cn:g.txt("%s   ·   %d 泵%s糖浆   ·   %s"%[base.zh,n,flavor[1],ice[1]],376,290,17,g.SLATE,0,518)
+ if review:
+  g.txt("%s  ×1    ·    共 $%d"%[title,Special.PRICE],245,34,18,COCOA,0,420)
+  var enough=g.s.cash>=Special.PRICE
+  var balance="付款后余额   $%d"%(g.s.cash-Special.PRICE) if enough else "余额不足，无法支付。"
+  g.txt(message if message!="" else balance,376,342,18,g.CORAL if not enough or message!="" else g.TEAL,0,518)
+  g.button(370,381,266,62,"确认购买   $%d"%Special.PRICE,C+"special_buy",g.GOLD)
+  g.button(648,381,252,62,"再想想","back",g.PAPER)
+ else:
+  g.txt("按今日配方制作，放入背包后可饮用，体力 +12。",376,342,17,g.SLATE,0,518)
+  g.button(648,381,252,62,"买一杯    ·    $%d"%Special.PRICE,C+"special_review",g.TEAL,"cup")
 
 func _grid(g):
- for i in 3:g.button(262+i*103,12,94,45,TABS[i],C+"tab:"+str(i),g.GOLD if tab==i else g.PAPER,"",17)
  var first=Menu.FIRST_PASTRY if tab==2 else 0
  var end=Menu.FIRST_PASTRY if tab==1 else Menu.ITEMS.size()
  var h=116 if tab==0 else 178

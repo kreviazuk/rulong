@@ -12,21 +12,39 @@ const BLOCKS=[
 ]
 const STEP=.125
 const REGION=Rect2i(-46,-28,93,58)
+const ANNEX=Rect2(-5.75,-3.55,11.5,10.9)
+const FULL_REGION=Rect2i(-46,-28,93,87)
 var grid=AStarGrid2D.new()
 var expanded=[]
+var edge=EDGE
 
-func _init():
- for box in BLOCKS:expanded.append(box.grow(.205))
- grid.region=REGION
+func _init(blocks=BLOCKS,big=false):
  grid.cell_size=Vector2.ONE*STEP
  grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
- grid.update()
- for x in range(REGION.position.x,REGION.end.x):
-  for y in range(REGION.position.y,REGION.end.y):
-   if not allowed(Vector2(x,y)*STEP):grid.set_point_solid(Vector2i(x,y))
+ configure(blocks,big)
+
+# Match Rect2.has_point: the left/top edge is included, right/bottom excluded.
+# Rasterise one rectangle per object instead of testing 5,394 cells on a drag.
+func _fill(box:Rect2,solid:bool):
+ var start=Vector2i((box.position/STEP).ceil())
+ var end=Vector2i((box.end/STEP).ceil())
+ var area=grid.region.intersection(Rect2i(start,end-start))
+ if area.has_area():grid.fill_solid_region(area,solid)
+
+func configure(blocks,big=false):
+ expanded.clear()
+ edge=ANNEX if big else EDGE
+ grid.region=FULL_REGION if big else REGION
+ if grid.is_dirty():grid.update()
+ grid.fill_solid_region(grid.region,true)
+ _fill(edge,false)
+ for box in blocks:
+  var clearance=box.grow(.205)
+  expanded.append(clearance)
+  _fill(clearance,true)
 
 func allowed(p:Vector2):
- if not EDGE.has_point(p):return false
+ if not edge.has_point(p):return false
  for box in expanded:
   if box.has_point(p):return false
  return true
@@ -47,7 +65,7 @@ func clear_line(a:Vector2,b:Vector2):
  return true
 
 func _node(p:Vector2):
- var mid=Vector2i((p/STEP).round()).clamp(REGION.position,REGION.end-Vector2i.ONE)
+ var mid=Vector2i((p/STEP).round()).clamp(grid.region.position,grid.region.end-Vector2i.ONE)
  for radius in range(18):
   var near=null
   var best=INF
@@ -55,7 +73,7 @@ func _node(p:Vector2):
    for y in range(-radius,radius+1):
     if maxi(absi(x),absi(y))!=radius:continue
     var q=mid+Vector2i(x,y)
-    if not REGION.has_point(q) or grid.is_point_solid(q):continue
+    if not grid.region.has_point(q) or grid.is_point_solid(q):continue
     var dist=p.distance_squared_to(Vector2(q)*STEP)
     if dist<best:
      best=dist

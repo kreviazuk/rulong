@@ -9,15 +9,24 @@ const SHIFTS={
 }
 const PAGE="screen/jobs"
 const CMD=PAGE+"/"
+const ServiceUI=preload("res://scripts/features/service_ui.gd")
+const COACHES={
+ "developer":preload("res://scripts/features/developer_ui.gd"),
+ "taxi":preload("res://scripts/features/taxi_ui.gd"),
+ "cashier":preload("res://scripts/features/cashier_ui.gd"),
+ "hotel":preload("res://scripts/features/hotel_ui.gd")
+}
 var jobs
 var workers={}
 var selected=""
 var return_to=""
 var walking_to=-1
+var arrival_op=""
 var contract=0
 var running=""
 var receipt={}
 var offset=0
+var report_origin=""
 
 func _init(catalog):jobs=catalog
 func register(v):
@@ -30,6 +39,9 @@ func register(v):
  v.add_screen("jobs",draw,close,command)
  v.add_app("jobs","职业中心","briefcase",show)
  v.add_screen("payslip",draw_slip,show_again,slip_command)
+ for key in COACHES:
+  var ui=COACHES[key]
+  v.add_screen(key+"_report",ui.report,close_report,ui.report_command)
  v.occurred.connect(observe)
 
 func open_at(g,key):
@@ -43,14 +55,26 @@ func show(g):
  g.display(PAGE)
 func show_again(g):
  g.display(PAGE)
+func report(g):
+ report_origin=g.page
+ g.display("screen/"+selected+"_report")
+func close_report(g):
+ g.display(report_origin)
 func close(g):
  g.display(return_to)
 func observe(g,_place,event,_details):
  if event=="entered" and walking_to>=0:
-  if g.room==walking_to:open_at(g,selected)
+  if g.room==walking_to:
+   open_at(g,selected)
+   if arrival_op in ["go_paths","go_special"] and selected=="barista":
+    g.venues.cafe_paths.open(g)
+    if arrival_op=="go_special":g.venues.cafe_paths.command(g,"special")
   walking_to=-1
+  arrival_op=""
 func tick(g,_dt):
- if walking_to>=0 and g.auto_id!=walking_to:walking_to=-1
+ if walking_to>=0 and g.auto_id!=walking_to:
+  walking_to=-1
+  arrival_op=""
  if running!="" and g.page!="screen/shift."+running:running=""
 
 func command(g,op):
@@ -68,9 +92,19 @@ func command(g,op):
    selected=jobs.keys()[offset]
   "practice":
    if c.hired(selected):g.begin_exchange("hire",place,0,PAGE,-1,false,selected)
-  "go":
+  "journal":
+   if selected=="barista" and c.hired(selected):g.venues.cafe_shift.journal(g)
+   if COACHES.has(selected) and g.sim.is_solo() and c.hired(selected):report(g)
+  "service":
+   if selected=="barista" and g.sim.is_solo() and g.room==place:g.venues.cafe_shift.start(g)
+  "paths":
+   if selected=="barista":g.venues.cafe_paths.open(g)
+  "go","assess","go_paths","go_special":
+   if op in ["go_paths","go_special"] and (selected!="barista" or g.room==place or not g.Life.CafePaths.unlocked(g.sim)):return
+   if op=="assess" and (not COACHES.has(selected) or g.room!=place or not c.can_assess(g.sim,selected)):return
    if g.room!=place:
     walking_to=place
+    arrival_op=op
     g.navigate(place)
    elif not c.hired(selected):
     if g.sim.late():g.notice("有点晚了，睡醒再来面试吧")
@@ -80,15 +114,20 @@ func command(g,op):
    elif workers.has(selected):
     contract+=1
     running=selected
-    workers[selected].start(g,c.level(selected),finish.bind(selected,contract))
+    var done=finish.bind(selected,contract)
+    if COACHES.has(selected):workers[selected].start(g,c.level(selected),done,op=="assess")
+    else:workers[selected].start(g,c.level(selected),done)
 func finish(g,correct,total,key,number):
  if number!=contract or running!=key or g.room!=g.Life.KEY.find(jobs[key].place):return
  running=""
- receipt=g.settle_shift(key,correct,total)
+ var hook=Callable()
+ if COACHES.has(key) and workers[key].coach!=null:hook=workers[key].coach.settle
+ receipt=g.settle_shift(key,correct,total,hook)
  if receipt.is_empty():
   g.display(PAGE)
   g.notice("本班未能结算，请检查排班和体力")
   return
+ if receipt.get("coaching",{}).get("fresh",0)>0:g.venues.estate.sync(g)
  g.display("screen/payslip")
 
 func draw(g):
@@ -116,7 +155,20 @@ func draw(g):
  g.txt(g.Life.ZH[index]+"   ·   "+g.Life.PEOPLE[index+1],324,103,23,g.INK,0,404)
  g.txt(g.Life.EN[index],325,135,17,g.TEAL)
  g.button(751,90,53,51,"",CMD+"listen",g.MINT,"sound")
- g.txt(job.task,325,171,17,g.INK,0,478)
+ var barista=ready and selected=="barista" and g.sim.is_solo()
+ var coached=ready and COACHES.has(selected) and g.sim.is_solo()
+ if barista:
+  if g.Life.CafePaths.unlocked(g.sim):
+   g.button(319,146,144,45,"晋升方向",CMD+"paths",g.GOLD,"cup",16)
+   var active=g.Life.CafePaths.read(g.s).get("active","")
+   g.txt(g.Life.CafePaths.TITLES.get(active,"可以选方向了"),555,169,16,g.TEAL,1,154)
+  else:g.txt("升为咖啡师后，可选研发或管理。",325,171,16,g.INK,0,313)
+  if not g.Life.CafeCoaching.read(g.s).is_empty():
+   g.button(646,146,159,45,"Mia 的交班本",CMD+"journal",g.MINT,"book",15)
+ elif coached:
+  g.txt(ServiceUI.target(g,selected),325,171,16,g.INK,0,313)
+  g.button(646,146,159,45,COACHES[selected].WHO+" 的记录",CMD+"journal",g.MINT,"book",16)
+ else:g.txt(job.task,325,171,17,g.INK,0,478)
  g.card(g.rect(319,198,486,53),g.NAVY,13,0)
  g.txt("$"+str(c.base(selected))+" 起",337,224,21,g.GOLD)
  g.txt("3 小时   ·   体力 18   ·   全对 +$9",786,224,17,g.CREAM,2,310)
@@ -132,13 +184,24 @@ func draw(g):
  if g.room!=index:action="前往"+g.Life.ZH[index]
  if ready:
   g.button(303,391,172,55,"重练面试",CMD+"practice",g.PAPER)
-  g.button(485,391,337,55,action,CMD+"go",g.GOLD,"compass")
-  g.txt("已上 "+str(int(r.shifts))+" 班   ·   "+str(int(r.points))+" 分   ·   每班 1 分，全对得 2 分",560,371,15,g.TEAL,1,515)
+  if barista and g.room==index:
+   g.button(485,391,140,55,"配拿铁",CMD+"go",g.PAPER,"cup")
+   g.button(635,391,187,55,"接待顾客",CMD+"service",g.GOLD,"briefcase")
+  elif coached and g.room==index and c.can_assess(g.sim,selected):
+   g.button(485,391,140,55,"普通班",CMD+"go",g.GOLD,"cash")
+   g.button(635,391,187,55,"晋升考核",CMD+"assess",g.TEAL,"briefcase")
+  else:g.button(485,391,337,55,action,CMD+"go",g.GOLD,"compass")
+  var summary="已上 %d 班   ·   %d 分   ·   每班 1 分，全对得 2 分"%[r.shifts,c.score(selected)]
+  if coached:summary="职业积分 %d   ·   班次 %d   +   满分 %d   +   考核 %d"%[c.score(selected),r.shifts,r.perfect,COACHES[selected].Book.read(g.s).get("passes",0)]
+  g.txt(summary,560,371,15,g.TEAL,1,515)
  else:
   g.txt("先到工作地点，通过英语面试即可入职",560,380,15,g.SLATE,1)
   g.button(303,399,519,50,action,CMD+"go",g.GOLD,"compass")
 
 func draw_slip(g):
+ if receipt.has("coaching"):
+  COACHES[receipt.job].slip(g,receipt)
+  return
  var c=g.sim.careers
  var key=receipt.job
  var j=jobs[key]
@@ -156,5 +219,10 @@ func draw_slip(g):
  g.button(24,332,283,53,"职业中心","back",g.PAPER)
  g.button(319,332,311,53,"继续逛逛","screen/payslip/site",g.GOLD,"house")
 func slip_command(g,op):
- if op=="listen":g.speak(jobs[receipt.job].diary)
+ if op=="listen":
+  if receipt.has("coaching"):
+   var ui=COACHES[receipt.job]
+   g.speak(ui.advice(ui.Book.read(g.s))[0])
+  else:g.speak(jobs[receipt.job].diary)
+ elif op=="report" and receipt.has("coaching"):report(g)
  elif op=="site":g.display("site")

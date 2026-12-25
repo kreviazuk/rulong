@@ -41,6 +41,11 @@ func menu_button(g,command,label,width,size):
 
 func clock_button(g,command):
  menu_button(g,command,g.sim.time_label(),118,18)
+ var invite=g.venues.friend_plans!=null and not g.Life.FriendBook.offer(g.s).get("seen",true)
+ if invite or (g.venues.friend_stories!=null and g.venues.friend_stories.has_mail(g)):
+  var p=Vector2(g.margin+109,22)
+  g.ui.draw_circle(p,7,g.PAPER,true,-1,true)
+  g.ui.draw_circle(p,5,g.CORAL,true,-1,true)
 
 func action_button(g,label,command,icon_key=""):
  var w=clampf(g.FONT.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+69,116,270)
@@ -70,6 +75,12 @@ func dock(g,w,label,command,key="",bg=MILK):
  dock_x-=9
 
 func stroll(g):
+ if g.visit_free():
+  g.venues.visit.hud(g)
+  return
+ if g.market_free():
+  g.venues.market.hud(g)
+  return
  if g.cafe_free():
   g.venues.cafe.hud(g)
   return
@@ -171,6 +182,12 @@ func greeting_bubble(g):
  if g.s.cn:g.txt(line[1],left+16,120,15,g.MINT,0,322)
 
 func counter(g):
+ if g.visit_free():
+  g.venues.visit.hud(g)
+  return
+ if g.market_free():
+  g.venues.market.hud(g)
+  return
  if g.cafe_free():
   g.venues.cafe.hud(g)
   return
