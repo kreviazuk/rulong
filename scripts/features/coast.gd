@@ -8,7 +8,7 @@ const PREFS="user://coast-preview.cfg"
 # A stop has an arrival point, walking direction, camera bearing and an existing
 # family dialogue. Additional stops use the same controls and learning ledger.
 const STOPS=[
- ["咖啡馆",Vector2(9.04,1.33),0.,-.245,7],
+ ["咖啡馆",Vector2(9.04,0.),0.,-.245,7],
  ["斑马线",Vector2(8.35,-28.55),1.57,1.43,13],
  ["看帆船",Vector2(-8.59,-22.4),1.19,1.29,25],
  ["海岸大道",Vector2(8.84,-46.),0.,.42,29],
@@ -32,7 +32,6 @@ var heading=0.
 var quality=1
 var preview=-1
 var running=false
-var river_spot=""
 var guide=preload("res://scripts/features/coast_guide.gd").new()
 var neighbors=preload("res://scripts/features/coast_neighbors.gd").new()
 var active=false
@@ -108,7 +107,6 @@ func release():
 func close(g):
  if not active:return
  active=false
- river_spot=""
  guide.clear()
  if mode=="home":home.release()
  g.get_viewport().disable_3d=restore_3d
@@ -120,8 +118,8 @@ func close(g):
 func at_door(id):
  var d=preload("res://scripts/features/coast_district.gd").new()
  point=d.door(id)
- heading=1.02 if id==0 else (0. if d.ENTRIES[id][2]<0. else PI)
- lens_state=[-1.49,.121,8.74] if id==0 else [heading,.19,8.85]
+ heading=-PI*.5 if id==0 else (0. if d.ENTRIES[id][2]<0. else PI)
+ lens_state=[-PI*.5,.12,7.55] if id==0 else [heading,.19,8.85]
 
 func navigate(g,id):
  if not active:open(g)
@@ -134,13 +132,13 @@ func navigate(g,id):
 
 func reset_lens(index=-1):
  stage.orbit=heading if index<0 else STOPS[index][3]
- # From the curb, frame the whole terrace with the player beside the entrance.
+ # From the curb, frame the whole terrace with the player facing the entrance.
  var terrace=index==0 and stage.family.family.size()==1
  if terrace:
-  stage.orbit=-1.49
-  heading=1.02
- stage.elevation=.121 if terrace else (.085 if index!=2 else .032)
- stage.zoom=8.74 if terrace else 5.9
+  stage.orbit=-PI*.5
+  heading=-PI*.5
+ stage.elevation=.12 if terrace else (.085 if index!=2 else .032)
+ stage.zoom=7.55 if terrace else 5.9
 
 func jump(g,i):
  if i<0 or i>=STOPS.size():return
@@ -162,9 +160,6 @@ func sync_light(g):
  stage.daylight(t,preview==2 or (preview<0 and g.sky.weather(g.s)=="小雨"))
 
 func show(g,state):
- if state=="guide" and mode!="guide":
-  guide.streets=false
-  guide.zone=0
  if mode=="detail":closeup.leave(stage)
  next_point=null
  mode=state
@@ -274,14 +269,7 @@ func command(g,op):
    g.navigate(3 if op=="inn" else 1)
   return
  if mode=="guide":
-  if op in ["area0","area1","area2"]:
-   guide.zone=op.right(1).to_int()
-   show(g,"guide")
-   return
-  if op in ["streets","places"]:
-   guide.streets=op=="streets"
-   show(g,"guide")
-  elif op.begins_with("route:") and op.substr(6).is_valid_int():guide.start(g,self,int(op.substr(6)))
+  if op.begins_with("route:") and op.substr(6).is_valid_int():guide.start(g,self,int(op.substr(6)))
   return
  if mode=="menu":
   if op=="guide":
@@ -439,11 +427,6 @@ func tick(g,dt):
  stage.update(dt,point,facing,old!=point)
  town.update(g,self,dt)
  if not g.sim.with_ruby():neighbors.update(g,self,dt)
- if mode=="walk" and not g.sim.with_ruby():
-  var spot=stage.district.river.nearby(point)
-  if spot!=river_spot:
-   river_spot=spot
-   if spot!="":g.venues.emit_event(g,"river_arrived",{"spot":spot,"point":point},-1)
  if mode=="detail":closeup.update(self,dt)
  frame_count+=1
  held_time+=g.get_process_delta_time()
@@ -548,6 +531,7 @@ func capture_input(g,e):
     KEY_R:reset_lens()
     KEY_X:
      if not g.sim.with_ruby():
+      if guide.enter_on_arrival:g.auto_scene=-1
       guide.clear()
       show(g,"guide")
     KEY_SPACE,KEY_ENTER:

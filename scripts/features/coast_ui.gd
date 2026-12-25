@@ -110,11 +110,8 @@ func menu(g,f):
  var h=385+extra
  g.origin=Vector2(g.margin,16)
  g.card(g.rect(0,0,w,h),g.quiet.SHEET,22,5)
- var d=f.stage.district
- var area=d.area_at(f.point)
- if area!="":g.txt(area,21,18,13,g.TEAL)
- g.txt(d.name_at(f.point),21,32 if area=="" else 39,22,g.INK,0,155)
- g.hit(g.rect(0,0,178,62),C+"menu")
+ g.txt(f.stage.district.name_at(f.point),21,32,22)
+ g.hit(g.rect(0,0,120,62),C+"menu")
  g.pic("rain" if f.stage.rain else ("moon" if f.stage.hours==2 else "sun"),194,32,24)
  g.txt(g.sim.time_label() if f.preview<0 else SKY[f.stage.hours],239,31,16,g.SLATE,1,62)
  g.close_btn(282,12,C+"back")

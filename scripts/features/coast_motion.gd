@@ -108,7 +108,8 @@ func setup(stage:Node3D, surface:ShaderMaterial, walker_materials:Array, level:i
  var models=[load(ACTORS+"mini_walker_a.glb"),load(ACTORS+"mini_walker_b.glb")]
  # Three separate streams. Keep one lane on the narrow waterfront walk.
  var lanes:=[8.72,9.72,-8.43]
- var starts:=[-7.4,-18.5,-5.6]
+ # Leave the bicycle and the doorway clear in the first frame at every quality.
+ var starts:=[-3.68,-14.4,-5.6]
  var counts:=[3+quality*2,2+quality*2,2+quality]
  for stream in 3:
   for j in counts[stream]:

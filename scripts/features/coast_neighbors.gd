@@ -4,6 +4,7 @@ extends RefCounted
 # Keep the route independent from the rig so a quality change never restarts a walk.
 const Life=preload("res://scripts/life.gd")
 const Portrait=preload("res://scripts/features/coast_neighbor_portrait.gd")
+const Bay=preload("res://scripts/features/coast_bay.gd")
 const REACH=2.5
 const DISTANCE=[20.,30.,42.]
 const GAPS=[-1.45,1.45,-3.55,3.55]
@@ -49,10 +50,11 @@ func _stop(p,district,place,slot):
   p.facing=PI*.5
   return
  var door=district.door(place)
- var z=_nearest(district.ZS,door.y)
- var side=signf(door.y-z)
+ var lot=district.ENTRIES[place]
+ var z=lot[1]
+ var side=lot[2]
  var gap=GAPS[slot%GAPS.size()]
- p.anchor=Vector2(door.x+gap,z+side*1.12)
+ p.anchor=Bay.along(Vector2(door.x+gap,z+side*1.12))
  p.stroll=Vector2(signf(gap)*1.02,0.)
  p.facing=0. if side>0 else PI
 
@@ -61,6 +63,8 @@ func _stop(p,district,place,slot):
 func _route(d,p):
  var at=p.pos-p.aside
  var end=p.anchor
+ at.y-=Bay.bend(at.x)
+ end.y-=Bay.bend(end.x)
  var from_z=_nearest(d.ZS,at.y)
  var to_z=_nearest(d.ZS,end.y)
  var avenue=d.XS[0]
@@ -78,7 +82,15 @@ func _route(d,p):
   route.append(Vector2(x,to_z+lane))
  if end.x==avenue:route.append(Vector2(avenue,to_z+lane))
  route.append(end)
- return route
+ # Turn gently with the pavement. Vertical legs stay at one fixed X.
+ var curved=[]
+ for point in route:
+  var steps=maxi(1,ceili(absf(point.x-at.x)/3.))
+  for k in range(1,steps):curved.append(Bay.along(at.lerp(point,float(k)/steps)))
+  curved.append(Bay.along(point))
+  at=point
+ curved[-1]=p.anchor
+ return curved
 
 func _schedule(g,district,arriving=false):
  var agenda=g.venues.people.neighbors

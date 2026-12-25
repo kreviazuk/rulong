@@ -7,6 +7,7 @@ uniform int hour;
 uniform bool high;
 uniform bool handheld;
 uniform float portrait=0.;
+uniform float bay_view=0.;
 void vertex(){POSITION=vec4(VERTEX.xy,1.,1.);}
 // Reversed Z for the coast lens (near 0.075 m, far 530 m).
 #define READ_DEPTH(uv) textureLod(depth_map,uv,0.).r
@@ -27,6 +28,7 @@ void fragment(){
  }
  float delta=1.-focus_m/max(z,.3);
  float radius=(smoothstep(.206,.73,delta)*7.6+smoothstep(.20,1.25,-delta)*9.2)*VIEWPORT_SIZE.y/720.;
+ radius*=1.-.79*bay_view;
  radius=mix(radius,(smoothstep(.115,.64,delta)*11.+smoothstep(.15,.68,-delta)*9.)*VIEWPORT_SIZE.y/720.,portrait);
  if(!allow_blur)radius=0.;
  else if(handheld)radius=min(radius,8.);

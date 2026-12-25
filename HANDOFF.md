@@ -4,30 +4,30 @@
 
 [版本路线图](ROADMAP.md) · [玩法与实渲截图](README.md) · [扩展接口](EXTENSIONS.md) · [Gemini 协作](GEMINI.md)
 
-## 神室町与苍天堀（开发版，未发布）
+## 海岸大道单地图调整（0.21.4 开发版，未发布）
 
-**试玩**　按 X 或点时间 → 街区地图 → 街道。选「天下第一大街」到神室町红色灯牌前，选「招福町」到苍天堀入口。两个地区使用《如龙》系列地名，路网和美术由本项目独立设计。西桥叫毘沙门桥，东桥叫严桥，中间仍是灯市桥。路口和桥头有双面路牌。[街道图](docs/screenshots/coast_river/streets.jpg)和[雨夜灯牌](docs/screenshots/coast_river/rain_sotenbori.jpg)来自桌面。
+默认运行与两种导出均使用海岸大道。户外返回键开关时间菜单，旧户外场景仅供独立回归使用。保留旧包名和历史存档。**本次开发版尚未安装到手机**，安卓返回键仍待实机检查。
 
-**分区地图**　「全域」保留所有原有落点。切到「神室町」或「苍天堀」，在「街道」里点街名就能前往支路。神室町可从七福大街走进错位的冠军街，或在剧场前广场看星光剧场。苍天堀可从灯市桥到法眼寺横丁。道路和桥梁共用同一个室外场景，分区只改变地图显示范围。
+**美术方向**　保留紧凑的老镇，街道沿海岸弯曲。白沙滩外的三座岛由四座桥连接，见[环岛鸟瞰](docs/screenshots/coast_bay/islands_day.jpg)。以[咖啡馆开场](docs/screenshots/coast_compact/cafe_day.jpg)为近景基准，优先做现有门店的陈列、绿植和日夜光线。门面与小屋的细节跟随建筑一起隐藏，不占用人行道。开场主角面向门口，店员站在右侧。
 
-**兼容**　原有 24 个目的地、15 个室内入口与存档编号不变。另加 18 个街道落点，共 42 个不同目的地。全镇 106 栋建筑。河畔四家新店暂时只能走到门口。Windows 本地试玩包在 `dist/MapleBay-Districts.zip`，包含同目录的 Godot 4.7.2 可执行程序与资源包，存档单独放在 `Maple Bay Districts` 目录。试玩包不入库。
+**开发版桌面复核**　Godot 4.5.1 兼容模式。20 个目的地间步行、跑步和骑行各 380 条有向路线通过，共 1,140 条。海湾通行 451 项、街区探索 472 项、街区地图 156 项、露台 26 项、异常深度 21 项通过。另已复核首日、居民、交通、进出门与单人交易。街景以 1560 × 780、鸟瞰以 1920 × 960 检查日间和雨夜，手机性能及触控仍待实机验证。
 
-**接支线**　看 `coast_river.gd` 和 [扩展约定](EXTENSIONS.md)。`river_arrived` 会报告三座桥的桥心与四处店门。只监听需要的 `details.spot`，接任务前还需判断时间、进度和是否正在带路。不要把地图编号当作室内编号。建筑、桥和游人共用海岸视口、材质和天气。
+**重拍昼夜图**　进入项目根目录，用 Godot 4.5.1 运行以下命令。测试创建临时人生，写入 12 组昼夜实渲、街区地图、开场和本地对比页 `output/bay/index.html`。鸟瞰镜头暂时关闭远景剔除、雾和水面倒影，方便核对整条环线。另可运行 `tools/compact_gallery.gd` 并追加用户参数 `--all` 核对老镇门店。
 
-**验证**　Windows 隔离副本，Godot 4.7.2。街区专项无窗口 1045 项、1560 × 720 实渲 1102 项通过，另有 11 组海岸回归通过。42 个目的地之间的步行、跑步、骑行各通过 1722 条有向路线，共 5166 条。项目基准 Godot 4.5.1 和安卓实机尚待复核，未更新安卓安装包。
-
-## 海岸大道单地图调整（未发布）
-
-默认运行与两种导出均使用海岸街区。户外返回键开关时间菜单，旧户外场景仅供独立回归使用。保留旧包名和历史存档。下文 0.21.4 的实机记录早于这次调整。桌面回归见上文，安卓返回键尚待实机检查。
+```sh
+../WordQuest/.tools/Godot.app/Contents/MacOS/Godot --disable-render-loop --fixed-fps 30 --resolution 1560x780 --rendering-method gl_compatibility --audio-driver Dummy -s tools/bay_gallery.gd -- --smoke --coast
+```
 
 ## 0.21.4 自由探索小镇
 
-**试玩**　从咖啡馆沿人行道向左走，在彩旗下拐进商业街。进花艺小铺，出门回到原处。点时间打开街区地图，可以带路到十五个场所、公园和沙滩。也可拨动摇杆自行接手。街道上只显示时钟、摇杆和一个附近动作。地图、花店、车站和公园的 Godot 实渲见 [README](README.md)。
+**试玩**　从咖啡馆沿人行道向左走，在彩旗下拐进商业街。进花艺小铺，出门回到原处。按 X 或点时间打开街区地图。20 个目的地包括 15 个室内场所、枫叶公园、白沙滩、花屿公园、灯塔岛和海湾机场。白沙滩经花屿公园或灯塔岛都能到机场，暂时只开放机场室外。也可拨动摇杆自行接手。街道上只显示时钟、摇杆和一个附近动作。操作与截图见 [README](README.md)。
 
-- **街道**　5 条纵向通路、4 条横街、70 栋建筑，15 处沿街入口复用原有室内玩法。52 个街边地块里已接入 14 家，另有 38 个地块可直接分配给后续店铺。露台、沿海和东端建筑另计。具体坐标、生成脚本与回归见 [扩展约定](EXTENSIONS.md)。
+- **街道**　5 条纵向通路、4 条弯街、70 栋建筑，15 处沿街入口复用原有室内玩法。52 个街边地块里已接入 14 家，另有 38 个地块可直接分配给后续店铺。露台、沿海和东端建筑另计。具体坐标、生成脚本与回归见 [扩展约定](EXTENSIONS.md)。
 - **出行**　步行、跑步和骑车均走海岸街区。地图带路停在门外，住宿、首日和任务导航自动进店。出门回到原处，公交和驾车使用海岸门口坐标。重启后回到海岸咖啡馆。
 - **街坊**　18 位日程居民沿路往来，Mia 留守咖啡馆。Zoe、Theo、Finn 沿用海岸偶遇。新人物模型和街头聊天近景沿用咖啡馆五官、发束和骨骼。上午、下午和傍晚按小镇日程切换，临近换班时的聊天只结算一次。
 - **协作**　Gemini 完成公园和沙滩布景生成脚本，运行时加载合批后的 `assets/coast/parks.scn`。本机 `agy models` 有过账号状态误报，独立的 `agy --no-server` 在本次协作中有效。设备信息和备份留在本机。
+
+### 早期 0.21.4 验收记录（单地图调整前）
 
 **桌面验证**　构建中的 66 组回归通过。Godot OpenGL 兼容模式下，街区地图 102 项、露台 37 项、首日 88 项、异常深度 21 项通过。在三档画质检查商业街、花店、车站、公园、沙滩的白天和雨夜。另跑了 `coast_routes_test.gd`，17 个目的地之间的步行、跑步、骑行各 272 条，合计 816 条路线均通过。其中 96 条沙滩往返路线检查了过街请求、车流和通行，未跳过路口。实机首次检查发现向海边过街时树冠挡住人物，已按树冠实际尺寸和镜头高度补充遮挡判断。桌面实渲探索 215 项通过，覆盖遮挡消失后恢复树木。
 
@@ -85,7 +85,7 @@
 ```sh
 export GODOT="${GODOT:-godot}"
 "$GODOT" --headless --audio-driver Dummy --import
-for suite in coast_explore_test coast_guide_test coast_river_test coast_travel_test coast_cycle_test coast_neighbors_test life_path_test first_day_test coast_solo_test town_solo_test trade_solo_test terrace_test coast_test coast_home_test coast_town_test trade_test; do
+for suite in coast_explore_test coast_guide_test coast_bay_test coast_travel_test coast_cycle_test coast_neighbors_test life_path_test first_day_test coast_solo_test town_solo_test trade_solo_test terrace_test coast_test coast_home_test coast_town_test trade_test; do
   "$GODOT" --headless --audio-driver Dummy --quit-after 500 -s "tools/$suite.gd" -- --smoke --coast || break
 done
 "$GODOT" --disable-render-loop --fixed-fps 30 --resolution 1560x720 --rendering-method gl_compatibility --audio-driver Dummy --quit-after 500 -s tools/terrace_test.gd -- --smoke --coast --visual

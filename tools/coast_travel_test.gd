@@ -2,8 +2,8 @@ extends "res://tools/coast_test.gd"
 
 # An isolated player buys one bicycle. Only the initial street position is
 # staged. All trips, venue actions and mode changes go through touch input.
-const WEST=Vector2(44.,-18.)
-const EAST=Vector2(56.,-18.)
+const WEST=Vector2(44.,-13.8)
+const EAST=Vector2(56.,-15.9)
 const OUT="res://output/coast_0214/"
 
 func run():

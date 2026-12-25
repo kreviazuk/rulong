@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>枫叶湾 · 海岛环线</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--paper:#faf2e2;--muted:#b9bac2;--line:#304641;--gold:#ffcf84;--coal:#11221f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--coal);color:var(--paper);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:96%;max-width:1920px;margin:auto;padding:14px 0 28px}
+@supports (width:1svh){main{width:min(96%,max(900px,calc((100svh - 166px) * 2)))}}
+header,nav,.controls,.modes,.source,footer,.location{display:flex;align-items:center}
+header{gap:13px;height:42px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+h1{font-size:19px;line-height:1.3;font-weight:650;margin:0;letter-spacing:.06em}
+.leaf{width:27px;height:27px;fill:#f17d59}
+.brand{font-family:Georgia,serif;font-weight:normal;font-size:13px;letter-spacing:.18em;color:var(--gold)}
+.meta{font-size:12px;letter-spacing:.035em;color:var(--muted);margin-left:auto}
+a{color:var(--gold);text-decoration:none;text-underline-offset:4px}
+a:hover{text-decoration:underline}
+header a{font-size:13px;border-left:1px solid var(--line);padding-left:14px}
+button,select{font:inherit;cursor:pointer;background:none;color:inherit;border:0;padding:0}
+button,select,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #97e5f2;outline-offset:2px}
+nav{justify-content:space-between;gap:12px;padding:13px 0}
+.location{gap:16px;min-width:0}
+.controls{gap:5px}
+.controls button{height:38px;width:38px;border:1px solid #45615d;border-radius:50%;display:grid;place-items:center}
+button svg,.picker svg{height:18px;width:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.controls button:hover{color:var(--gold);border-color:var(--gold)}
+.counter{font:14px/1.25 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--muted)}
+#number{color:var(--gold);font-weight:650}
+.picker{position:relative;display:block;min-width:0}
+.picker svg{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--gold);pointer-events:none}
+select{appearance:none;-webkit-appearance:none;max-width:100%;border-radius:3px;font-size:clamp(17px,1.55vw,24px);font-weight:600;letter-spacing:.045em;padding:2px 25px 2px 0;text-overflow:ellipsis}
+select:hover{color:var(--gold)}
+option{font-size:16px;color:var(--paper);background:#24242c}
+.modes{border:1px solid var(--line);padding:3px;gap:2px;border-radius:10px;background:#1b322e;flex:none}
+.modes button{display:flex;align-items:center;justify-content:center;gap:7px;height:33px;padding:0 17px;color:#cecdd2;border-radius:7px;font-size:14px}
+.modes button:hover{background:#2e4b43;color:white}
+.modes button[aria-pressed=true]{background:var(--gold);color:#281b16;font-weight:600}
+figure{position:relative;aspect-ratio:2;margin:0;border-radius:7px;overflow:hidden;background:#090a0d;isolation:isolate;--cut:50%;user-select:none;-webkit-user-select:none}
+figure img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#dark{clip-path:inset(0 0 0 var(--cut))}
+#handle{position:absolute;inset:0 auto 0 var(--cut);width:2px;transform:translateX(-50%);background:var(--paper);box-shadow:0 0 5px #24131380;pointer-events:none}
+#handle svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:38px;width:38px;fill:var(--paper);box-shadow:0 2px 8px #1a142a77;border-radius:50%}
+#split{position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;opacity:0;margin:0;touch-action:pan-y}
+#split:focus-visible+#handle svg{outline:3px solid #8fe5f1;outline-offset:2px}
+#missing{position:absolute;left:50%;top:50%;max-width:85%;transform:translate(-50%,-50%);background:#15161bea;padding:9px 18px;border-radius:6px}
+footer{gap:18px;min-height:46px;font-size:14px;color:var(--muted)}
+.source{margin-left:auto;gap:17px;font-size:13px;white-space:nowrap}
+#hint{color:var(--paper);white-space:nowrap}
+#film{display:flex;gap:10px;padding:13px 2px 10px;border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:thin;scrollbar-color:#484953 transparent}
+#film button{flex:0 0 clamp(122px,10vw,165px);text-align:left;color:var(--muted);font-size:12px;border-radius:5px}
+#film img{display:block;width:100%;aspect-ratio:2;object-fit:cover;border-radius:5px;margin-bottom:6px;opacity:.66;outline:1px solid #fff1;outline-offset:-1px;background:#22232a}
+#film small{display:inline-block;font:11px ui-monospace,Menlo,monospace;margin-right:8px}
+#film button:hover,#film button[aria-current=true]{color:var(--gold)}
+#film button:hover img,#film button[aria-current=true] img{opacity:1}
+#film button[aria-current=true] img{outline:2px solid var(--gold);outline-offset:-2px}
+.keys{font-size:12px;color:#9fa0ab;margin-top:9px}
+kbd{display:inline-block;font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);background:#1d1e24;min-width:22px;text-align:center;padding:2px;border-radius:4px}
+[hidden]{display:none!important}
+@media(max-width:900px){
+ .brand,.keys{display:none}
+ .location{gap:11px}
+ .modes button{padding:0 10px}
+ #label{font-size:13px}
+}
+@media(max-width:700px){
+ main{padding-top:10px;width:95%}
+ header{height:37px;gap:9px}
+ .meta,.counter{display:none}
+ h1{font-size:17px}
+ header a{margin-left:auto;border:0;padding-left:0}
+ nav{align-items:stretch;flex-direction:column;gap:10px;padding:11px 0}
+ .location{justify-content:space-between;flex-direction:row-reverse}
+ .controls{gap:9px}
+ .modes button{flex:1;height:35px}
+ .modes svg{width:16px}
+ .source{margin-left:0}
+ footer{flex-wrap:wrap;gap:6px 12px;padding:11px 0}
+ #label{width:100%}
+ #hint{font-size:12px;margin-left:auto;order:1}
+}
+@media(orientation:landscape) and (max-height:530px){
+ main{width:min(98%,max(600px,calc((100svh - 58px) * 2)));padding:0 0 16px}
+ header{display:none}
+ nav{flex-direction:row;align-items:center;padding:6px 0}
+ .location{flex-direction:row}
+ .controls button,.modes button{height:31px}
+ .controls button{width:31px}
+ .modes button{font-size:13px;padding:0 9px;white-space:nowrap}
+ .modes svg,.counter{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <svg class="leaf" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1l3.1 7.2 4.3-2.6-1.8 9.1 4.9-4.2.6 4.1 4.7-.6-3.1 5.3 1.6 1.1-9.1 4.4.6 3.1-5-1.1.3 4.2h-2.2l.3-4.2-5 1.1.6-3.1-9.1-4.4 1.6-1.1L.2 14l4.7.6.6-4.1 4.9 4.2-1.8-9.1 4.3 2.6Z"/></svg>
+  <h1>枫叶湾 · 海岛环线</h1>
+  <span class="brand" lang="en">MAPLE BAY</span>
+  <span class="meta">Godot 4.5.1　/　macOS 桌面实渲</span>
+  <a href="map.png" target="_blank" rel="noopener">小镇地图 ↗</a>
+ </header>
+ <nav aria-label="街景巡览">
+  <div class="location">
+   <div class="controls">
+    <button id="prev" type="button" aria-label="上一处" title="上一处（←）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="next" type="button" aria-label="下一处" title="下一处（→）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+   </div>
+   <div class="counter"><span id="number">01</span> / <span id="count"></span></div>
+   <label class="picker">
+    <select id="spot" aria-label="选择街景"></select>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+   </label>
+  </div>
+  <div class="modes" role="group" aria-label="光线与对比">
+   <button type="button" data-mode="day" title="白天（1）"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>白天</button>
+   <button type="button" data-mode="night" title="夜景（2）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 15.3A9.4 9.4 0 0 1 8.7 3.2a9.3 9.3 0 1 0 12 12.1Z"/></svg>夜景</button>
+   <button type="button" data-mode="compare" title="拖动对比（3）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M8 5H3v14h5M16 5h5v14h-5"/></svg>昼夜对比</button>
+  </div>
+ </nav>
+ <figure aria-labelledby="label">
+  <img id="light" alt="白天" draggable="false">
+  <img id="dark" alt="夜景" draggable="false">
+  <input id="split" type="range" min="0" max="100" value="50" aria-label="昼夜分界，左侧白天，右侧夜景" hidden>
+  <div id="handle" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20"/><path d="M15 14l-6 6 6 6m10-12 6 6-6 6" fill="none" stroke="#25232a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <span id="missing" role="status" hidden></span>
+ </figure>
+ <footer>
+  <span id="label" aria-live="polite"></span>
+  <span id="hint" hidden>左为白天，右为夜景</span>
+  <div class="source"><a id="dayLink" target="_blank" rel="noopener">白天原图 ↗</a><a id="nightLink" target="_blank" rel="noopener">夜景原图 ↗</a></div>
+ </footer>
+ <div id="film" role="group" aria-label="全部街景缩略图"></div>
+ <div class="keys"><kbd>←</kbd> <kbd>→</kbd> 切换街景　　<kbd>1</kbd> 白天　 <kbd>2</kbd> 夜景　 <kbd>3</kbd> 拖动对比</div>
+</main>
+<script>
+const views=[
+ ['islands','枫叶湾','群岛鸟瞰','从白沙滩出发，沿四座桥环游三座岛。这里用了专门的俯拍镜头。'],
+ ['red_bridge','白沙滩','枫红大桥','红色悬索桥直通花屿公园。'],
+ ['garden','花屿公园','花园凉亭','穿过两排花坛，走到绿顶凉亭下。'],
+ ['arch','花屿公园','晴空大桥','从公园西侧过桥，前方就是海湾机场。'],
+ ['airport','海湾机场','航站楼','塔台、航班牌和行李橱窗。航站楼目前只开放室外区域。'],
+ ['plane','海湾机场','停机坪','沿航站楼北侧走到停机坪，看停在跑道旁的双螺旋桨飞机。'],
+ ['marine','灯塔岛','海风大桥','沿木板路往西北，能看到机场的蓝色屋顶。'],
+ ['lighthouse','灯塔岛','红白灯塔','棕榈树下有躺椅和遮阳伞，灯塔在夜间亮起。'],
+ ['pier','白沙滩','潮汐栈桥','从白沙滩南侧上桥，可以一路走到灯塔脚下。'],
+ ['beach','海岸大道','白沙滩','木栈道连着海滩和沿海步道。'],
+ ['cafe','海岸大道','咖啡馆','回到小镇，在绿白遮阳篷下喝杯咖啡。'],
+ ['flowers','商业街','花艺小铺','沿着商业街的弯道去挑一束花。']
+];
+const el=id=>document.getElementById(id);
+const spot=el('spot'),split=el('split'),film=el('film'),figure=document.querySelector('figure');
+const modes=[...document.querySelectorAll('[data-mode]')];
+const pad=n=>String(n).padStart(2,'0');
+const [start,time]=location.hash.slice(1).split('/');
+let index=Math.max(0,views.findIndex(v=>v[0]===start));
+let mode=modes.some(b=>b.dataset.mode===time)?time:'day';
+const titleOf=([key,area,name])=>name.startsWith(area)?name:area+' · '+name;
+el('count').textContent=pad(views.length);
+const thumbs=views.map((view,i)=>{
+ const [key,area,name]=view;
+ spot.add(new Option(titleOf(view),key));
+ const button=document.createElement('button');
+ button.type='button';
+ button.title=titleOf(view);
+ const img=new Image();
+ img.alt='';
+ img.loading='lazy';
+ img.decoding='async';
+ img.src=key+'_day.png';
+ const number=document.createElement('small');
+ number.textContent=pad(i+1);
+ button.append(img,number,name);
+ button.onclick=()=>show(i);
+ film.append(button);
+ return button;
+});
+const faces=[['light','day','白天'],['dark','night','夜景']];
+function checkFiles(){
+ const missing=faces.filter(([id,part])=>{
+  const img=el(id);
+  return (part===mode||mode==='compare')&&img.complete&&!img.naturalWidth;
+ });
+ el('missing').hidden=!missing.length;
+ el('missing').textContent=missing.length?'未找到 '+missing.map(([id])=>el(id).getAttribute('src')).join('、'):'';
+}
+for(const [id] of faces)el(id).onload=el(id).onerror=checkFiles;
+function cut(){
+ const pct=mode==='day'?100:mode==='night'?0:Number(split.value);
+ figure.style.setProperty('--cut',pct+'%');
+ split.setAttribute('aria-valuetext','白天 '+pct+'%，夜景 '+(100-pct)+'%');
+}
+function lighting(value){
+ mode=value;
+ for(const b of modes)b.setAttribute('aria-pressed',b.dataset.mode===mode);
+ split.hidden=el('handle').hidden=el('hint').hidden=mode!=='compare';
+ el('light').hidden=mode==='night';
+ el('dark').hidden=mode==='day';
+ cut();
+ checkFiles();
+ // file:// viewers may restrict the History API. It is only used for bookmarks.
+ try{history.replaceState(null,'','#'+views[index][0]+'/'+mode)}catch{}
+}
+function show(i){
+ index=(i+views.length)%views.length;
+ const view=views[index],key=view[0];
+ spot.selectedIndex=index;
+ el('number').textContent=pad(index+1);
+ el('label').textContent=view[3];
+ document.title=titleOf(view)+' · 枫叶湾';
+ for(const [id,part,name] of faces){
+  const file=key+'_'+part+'.png';
+  el(id).alt=titleOf(view)+' · '+name;
+  el(id).src=file;
+  el(part+'Link').href=file;
+ }
+ thumbs.forEach((b,k)=>b.setAttribute('aria-current',k===index));
+ const box=thumbs[index].getBoundingClientRect(),strip=film.getBoundingClientRect();
+ if(box.left<strip.left||box.right>strip.right)film.scrollLeft+=box.left-strip.left+(box.width-strip.width)/2;
+ lighting(mode);
+}
+el('prev').onclick=()=>show(index-1);
+el('next').onclick=()=>show(index+1);
+spot.onchange=()=>show(spot.selectedIndex);
+split.oninput=cut;
+// Keep native keyboard controls. A pointer can pick up the divider anywhere.
+function drag(e){
+ const bounds=figure.getBoundingClientRect();
+ split.value=Math.round(100*(e.clientX-bounds.left)/bounds.width);
+ cut();
+}
+split.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ e.preventDefault();
+ split.setPointerCapture(e.pointerId);
+ drag(e);
+};
+split.onpointermove=e=>{if(split.hasPointerCapture(e.pointerId))drag(e)};
+split.onpointerup=()=>split.blur();
+modes.forEach(b=>b.onclick=()=>lighting(b.dataset.mode));
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing||e.target===spot)return;
+ if(['1','2','3'].includes(e.key))lighting(modes[Number(e.key)-1].dataset.mode);
+ if(e.target===split)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault();
+  show(index+(e.key==='ArrowLeft'?-1:1));
+ }
+});
+show(index);
+</script>
+</body>
+</html>

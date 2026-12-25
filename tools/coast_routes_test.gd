@@ -44,17 +44,17 @@ func run():
 
 func trip(i,j,style):
  var d=f.stage.district
- f.point=f.guide.goal(d,i)
+ var start=f.guide.goal(d,i)
+ f.point=start
  var goal=f.guide.goal(d,j)
- var across=f.point.x*goal.x<0.
+ var across=start.x*goal.x<0.
  var waited=false
  var crossed=false
  f.heading=0.
  f.stage.update(0.,f.point,0.,false,true)
  f.guide.start(g,f,j)
- if f.guide.destination!=j or f.stage.travel!=style:return false
- # The far bank adds a full canal crossing to the longest walks.
- for step in 2400:
+ if f.point!=start or f.guide.destination!=j or f.guide.enter_on_arrival or f.stage.travel!=style:return false
+ for step in 2600:
   var prev=f.point
   f.tick(g,.06)
   if f.point.distance_to(prev)>.42 or f.stage._blocked(f.point):return false
@@ -63,5 +63,6 @@ func trip(i,j,style):
    if f.mode!="cross" or not waited or f.stage.traffic.blocks(f.point):return false
    crossed=true
   if f.guide.destination<0:
+   if g.room>=0 or g.nearest()!=(j if j<15 else -1):return false
    return across==crossed and f.mode=="walk" and f.point.distance_to(goal)<.26
  return false

@@ -94,5 +94,5 @@ func daylight(t,wet):
  var strength=[.0,.62,1.][t]
  garden.set_shader_parameter("warmth",strength)
  lantern.set_shader_parameter("warmth",strength)
- halos.visible=t>0
- glow.set_shader_parameter("warmth",strength*(1.12 if wet else .82))
+ if halos:halos.visible=t>0
+ if glow:glow.set_shader_parameter("warmth",strength*(1.12 if wet else .82))

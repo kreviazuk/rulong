@@ -13,7 +13,7 @@ var last_feet=Vector2.INF
 var traffic=Traffic.new()
 var mia
 var garden=preload("res://scripts/features/coast_garden.gd").new()
-var welcome={"pos":Vector2(12.25,-.45),"yaw":1.76,"walking":false,"gesture":"wave"}
+var welcome={"pos":Vector2(12.25,.90),"yaw":1.35,"walking":false,"gesture":"wave"}
 var lens_filter:ShaderMaterial
 const HOUSES=["inn","bakery","home","library","florist","diner","market","museum","clinic","garage","school","post","bank","station","fountain","hedge"]
 var district=preload("res://scripts/features/coast_district.gd").new()
@@ -27,6 +27,7 @@ var reflection:SubViewport
 var env:Environment
 var sky_mat:ShaderMaterial
 var sun:DirectionalLight3D
+var bounce:DirectionalLight3D
 var mats={}
 var colors={}
 var textures={}
@@ -91,7 +92,7 @@ func model(key,pos,ry=0.,sz=1.,role=0,variant=0.):
   if absf(pos.z)<9. and pos.x>10. and key in ["tree_a","planter","verge"]:near=22.5
   if quality<2 and (key.begins_with("tower") or key=="coastal_bush"):near=0.
   if quality==0 and absf(pos.z)>6. and key in ["palm_a","palm_b","tree_a","planter","verge","suv","coupe"]:near=0.
-  if near>0. and (role==1 or pos.z>district.river.LIMIT-near):
+  if near>0. and (role==1 or pos.z> -85.-near):
    distant.append([item,mesh_for(key),item.mesh,near])
  else:item.mesh=mesh_for(key)
  item.name=key
@@ -102,7 +103,7 @@ func model(key,pos,ry=0.,sz=1.,role=0,variant=0.):
  if key in ["bench","hydrant","menu","flowers","mast","verge","tea","signal","bistro","accents","planter","tree_a","coastal_bush","bicycle","wheel"]:
   item.visibility_range_end=[29.,46.,66.][quality]
  elif key in ["palm_a","palm_b"]:item.visibility_range_end=[76.,102.,154.][quality]
- if key in ["tower_a","tower_b","tower_c","gulls","shore","jetty","steelwork","sailboat"] or pos.z<district.river.LIMIT-26.:
+ if key in ["tower_a","tower_b","tower_c","gulls","shore","jetty","steelwork","sailboat"] or pos.z< -110.:
   item.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  # Small props contribute little to the low-resolution reflection.
  if quality==1 and key not in ["palm_a","palm_b","tower_a","tower_b","tower_c","shop","hotel","suv","coupe","sailboat","jetty","shore","mast","signal"]:
@@ -120,7 +121,7 @@ func model(key,pos,ry=0.,sz=1.,role=0,variant=0.):
   var radius=.37
   if key in ["palm_a","palm_b","tree_a"]:radius=.59
   if key in ["bicycle","bench","bistro","tea"]:radius=.82
-  if pos.z>district.river.LIMIT-3. and pos.z<20.:
+  if pos.z> -90. and pos.z<20.:
    var point=Vector2(pos.x,pos.z)
    obstacles.append([point,radius*radius])
    if key in ["palm_a","palm_b","tree_a","mast","signal"]:
@@ -344,6 +345,14 @@ func setup_sky():
  sun.shadow_blur=2.35
  sun.shadow_opacity=.94
  add_child(sun)
+ # Soft reflected light from the open water on east-facing façades.
+ bounce=DirectionalLight3D.new()
+ bounce.light_color=Color("ffedce")
+ bounce.light_specular=.08
+ bounce.light_cull_mask=5
+ bounce.visible=false
+ add_child(bounce)
+ bounce.look_at(Vector3(-1.,-.44,-.26),Vector3.UP)
 
 func daylight(t,wet):
  if hours==t and rain==wet:return
@@ -383,8 +392,7 @@ func avenue():
  floorplate(Vector3(10.25,.15,-45),Vector2(7.5,426),2)
  floorplate(Vector3(-8.15,.15,-45),Vector2(3.3,426),2)
  floorplate(Vector3(-32,-.84,-142),Vector2(1450,1570),1)
- # The remaining foundation is built around the open canal in river.ground().
- slab(Vector3(2.25,-.61,-43),Vector3(23.5,1.18,424.),pigment("7d7466"),2,false)
+ slab(Vector3(2.,-.61,-43),Vector3(23.,1.18,424.),pigment("7d7466"),2,false)
  for sign in [-1.,1.]:
   slab(Vector3(6.515*sign,.064,-45),Vector3(.143,.15,425.),pigment("aea590"),2,false)
   if sign<0:
@@ -420,7 +428,8 @@ func shops():
  var turn=-PI/2
  var cafe=model("shop",ctr,turn,1.135,4)
  var trim=model("accents",ctr,turn,1.135,3)
- district.buildings.append([AABB(Vector3(12.56,0.,-4.),Vector3(5.5,7.,8.)),cafe,trim])
+ district.buildings.append([AABB(Vector3(12.56,0.,-8.04),Vector3(5.5,7.,16.08)),cafe,trim])
+ preload("res://scripts/features/coast_cafe.gd").new().build(self,ctr,turn,1.135)
  var cycle=Vector3(10.1,.151,3.69)
  model("bicycle",cycle,-.28)
  for d in [-.46,.55]:
@@ -432,28 +441,28 @@ func shops():
   tables.append(model("tea",Vector3(11.33,.15,s*2.55),turn+s*.20,1.04,8))
   bulb(Vector3(12.182,2.24,3.42*s),"ffb869",5.,4.15)
   bulb(Vector3(13.34,1.99,2.12*s),"ffbe74",3.2,4.)
-  model("tree_a",Vector3(11.97,.15,s*4.84),.71*s,1.41,3)
+  model("tree_a",Vector3(11.97,.15,s*4.84),.71 if s>0 else -.21,1.41,3)
   model("tree_a",Vector3(15.86,.15,s*5.22),.25*s,1.68,3)
   model("tree_a",Vector3(11.78,.15,s*7.05),.11*s,1.4,3)
   model("tree_a",Vector3(10.79,.15,s*8.96),2.03*s,1.53,3)
   model("coastal_bush",Vector3(11.7,.15,s*6.26),1.4*s,1.2,3)
   model("tree_a",Vector3(19.83,.15,s*3.74),s,1.71,3)
  garden.setup(self)
- for j in range(8):
-  model("sailboat",Vector3(rng.randf_range(-110.,-37.),-.82,rng.randf_range(-143.,34.)),rng.randf_range(0.,PI),rng.randf_range(.9,2.3))
+ # Moor beyond the island chain and clear the bridge approaches.
+ for at in [Vector2(-48,-92),Vector2(-28,-11),Vector2(-93,7),Vector2(-84,-78),Vector2(-75,14),Vector2(-144,-21),Vector2(-101,-96),Vector2(-49,18)]:
+  model("sailboat",Vector3(at.x,-.82,at.y),rng.randf_range(0.,PI),rng.randf_range(.9,2.3))
 
 func seafront():
  drizzle()
- # Keep the old skyline hedge behind the houses on Lantern Lane.
- model("shore",Vector3(0.,0.,-11.),0.,1.,2)
+ model("shore",Vector3.ZERO,0.,1.,2)
  model("steelwork",Vector3.ZERO,0.,1.,0)
- model("jetty",Vector3(-36.45,.138,-31.54),0.,1.,5)
- model("jetty",Vector3(-64.46,.138,-83.54),0.,1.,5)
+ model("jetty",Vector3(-23.87,.138,-31.54),0.,.53,5)
+ model("jetty",Vector3(-35.94,.138,-72.54),0.,1.,5)
  model("gulls",Vector3(-47.,12.13,-47.),-.91,.713)
  model("gulls",Vector3(-16.,18.2,-108.),.8,1.2)
  for k in 7:
-  if k%2==1 or k==2:continue
-  model("sailboat",Vector3(-34.5+k*2.74,-.772,-36.1-.08*k),1.04+.105*k,1.72 if k==4 else (1.155 if k==2 else .945))
+  if k!=4 and k!=6:continue
+  model("sailboat",Vector3(-34.5+k*2.74,-.772,-34.16-.08*k),1.04+.105*k,1.72 if k==4 else (1.155 if k==2 else .945))
  for k in range(13):
   var x=-235.+k*18.57
   if x>-156 and x< -69:continue
@@ -551,11 +560,20 @@ func _camera(point,heading,blend):
  var center=point+family.companion_offset(heading)*(.42/Motion.SPAN)
  var high=smoothstep(.06,.82,pitch)
  var front=(1.-smoothstep(2.3,6.5,absf(center.y)))*smoothstep(6.3,8.2,center.x)*(1.-smoothstep(11.6,15.,center.x))*smoothstep(.56,.98,-sin(angle))*smoothstep(3.7,6.45,lens)
- var portal=smoothstep(3.5,6.6,lens) if center.x>18. and district.entrance(center)>0 else 0.
- # Lift the gaze to the rooftop signs, easing back down when leaving.
- var plaza=1.-smoothstep(.8,4.,center.distance_to(district.SIDE_STOPS[0]))
- var sign_lift=maxf(district.river.shop_focus(center),.72*plaza*smoothstep(.5,.9,cos(angle)))*smoothstep(5.,8.8,lens)
- var eye=Vector3(center.x,1.39+sign_lift*1.37+high*.31+(.15 if absf(center.x)>6.49 else 0.)+1.12*front+.52*portal,center.y-.94*front)
+ var portal=district.storefront(self,center)*smoothstep(3.5,6.6,lens)*smoothstep(.43,.91,absf(cos(angle)))
+ var eye=Vector3(center.x,1.39+high*.31+(.15 if absf(center.x)>6.49 else 0.)+1.12*front+1.16*portal,center.y)
+ # Raise the walking lens gradually at the tall island landmarks.
+ var sea=smoothstep(14.,38.,-center.x)
+ bounce.visible=sea>.001
+ bounce.light_energy=sea*[.57,.34,.165][maxi(0,hours)]*(1.76 if advanced else 1.)
+ var beacon=1.-smoothstep(1.65,8.,center.distance_to(district.bay.GOALS[1]))
+ cam.fov=DEFAULT_FOV+sea*2.8+beacon*13.2
+ if lens_filter:lens_filter.set_shader_parameter("bay_view",sea)
+ if center.x< -38.:
+  var lift=0.
+  for i in district.bay.GOALS.size():
+   lift=maxf(lift,[1.18,1.98,1.66][i]*(1.-smoothstep(1.6,7.,center.distance_to(district.bay.GOALS[i]))))
+  eye.y+=lift*smoothstep(3.4,7.3,lens)
  focus=focus.lerp(eye,blend)
  var ray=Vector3(sin(angle)*cos(pitch),sin(pitch),cos(angle)*cos(pitch))
  var back=lens
@@ -594,8 +612,6 @@ func _camera(point,heading,blend):
  if reflection:
   mirror.position=cam.position*Vector3(1,-1,1)
   if center.x< -6.5 and sin(angle)>.3:mirror.position.y-=1.68
-  elif center.x>district.river.BANK_START:
-   mirror.position.y-=1.68*(1.-smoothstep(12.,17.,absf(center.y-district.river.MID)))
   mirror.rotation=Vector3(-cam.rotation.x,cam.rotation.y,-cam.rotation.z)
   mirror.fov=cam.fov
  if shower and rain:shower.position=cam.position-cam.basis.z*10.
@@ -616,12 +632,11 @@ func update(dt,point,heading,moving,snap=false):
    var desired=info[1] if instance.position.distance_squared_to(cam.position)<cutoff*cutoff else info[2]
    if instance.mesh!=desired:instance.mesh=desired
  family.tick(dt,point,heading,moving,cam.position)
- district.river.stroll(self,point,dt)
  var feet=point if family.show_pair else Vector2(10000.,10000.)
  if feet!=last_feet:
   last_feet=feet
   mat(10).set_shader_parameter("footprint",feet)
-  for role in [12,13,14]:mat(role).set_shader_parameter("footprint",feet)
+  for role in [12,13,14,15,16]:mat(role).set_shader_parameter("footprint",feet)
  mia.body.visible=point.distance_squared_to(welcome.pos)<580.
  welcome.gesture="wave" if fmod(seconds,8.5)<2.5 and point.distance_squared_to(welcome.pos)<36. else "look"
  family.resident(mia,welcome,dt,false,0.)

@@ -30,6 +30,7 @@ func run():
  f.open(g)
  await frame()
  check(f.at_cafe() and f.primary(g)=="cafe","start at the terrace")
+ check(f.point==f.stage.district.door(0) and is_equal_approx(f.heading,-PI*.5),"framed on the cafe door")
  await flower_walk()
  if f.active:
   survey()
@@ -136,10 +137,24 @@ func clear_path(a,b):
 
 func survey():
  var district=f.stage.district
- var r=district.river
- var added=r.FRONTAGES[0].size()+r.FRONTAGES[1].size()+r.BACK.size()+r.EAST_END.size()+r.WEST_END.size()
- check(district.buildings.size()-added==69 and district.plots.size()==50,"69 buildings including theatre and 50 registered plots")
- check(added==37,"37 riverside buildings")
+ check(district.buildings.size()==70 and district.plots.size()==52,"70 buildings with 52 registered plots")
+ var signs=0
+ var cottages=0
+ var stocked=0
+ for row in district.buildings:
+  var model=row[1]
+  if model.has_node("Porch"):cottages+=1
+  if not model.has_node("ShopName"):continue
+  var fascia=model.get_node("ShopName")
+  if fascia.get_child_count()==1 and fascia.get_child(0).mesh is TextMesh:signs+=1
+  for node in model.get_children():
+   if node is MultiMeshInstance3D and node!=fascia and node.name!="RoofTiles" and node.multimesh.instance_count>0:
+    stocked+=1
+    break
+ check(signs==14 and stocked==14,"each town venue has lettering and a display")
+ check(cottages==55,"residential facades without shop labels")
+ var cafe=f.stage.get_node_or_null("CoffeeHouse")
+ check(cafe!=null and cafe.get_child_count()>=7,"cafe side signs and pendants")
  var venues=[]
  for plot in district.plots:
   if plot.id<0:
@@ -148,8 +163,9 @@ func survey():
    check(plot.id not in venues and plot.model==g.Life.KEY[plot.id],"unique shop "+str(plot.id))
    venues.append(plot.id)
  check(venues.size()==14,"all existing venues beyond the terrace")
- for x in AVENUES:clear_path(Vector2(x,-78.),Vector2(x,12.))
- for z in STREETS:clear_path(Vector2(9.,z),Vector2(140.,z))
+ for x in AVENUES:clear_path(district.bay.along(Vector2(x,-78.)),district.bay.along(Vector2(x,12.)))
+ for z in STREETS:
+  for x in range(9,140,2):clear_path(district.bay.along(Vector2(x,z)),district.bay.along(Vector2(mini(140,x+2),z)))
  clear_path(Vector2(-8.35,-48.),Vector2(-32.,-48.))
  for z in [-18.,-48.]:clear_path(Vector2(86.,z),Vector2(86.,-33.+signf(z+33.)*2.6))
  check(f.stage._blocked(Vector2(86.,-33.)),"solid park fountain")
@@ -158,7 +174,7 @@ func survey():
   var p=f.stage.district.door(i)
   check(p.is_finite() and p not in doors and f.stage.can_stand(p,0.),"distinct walkable door "+str(i))
   doors.append(p)
-  var lane=Vector2(p.x,snappedf(p.y+18.,30.)-18.)
+  var lane=Vector2(p.x,p.y-district.ENTRIES[i][2]*4.5)
   clear_path(lane,p)
 
 func pose(p,orbit,tilt=.24,zoom=6.7):
@@ -172,7 +188,7 @@ func pose(p,orbit,tilt=.24,zoom=6.7):
 func entrances():
  for i in range(1,15):
   var p=f.stage.district.door(i)
-  var bearing=0. if p.y<snappedf(p.y+18.,30.)-18. else PI
+  var bearing=0. if f.stage.district.ENTRIES[i][2]<0 else PI
   pose(p,bearing)
   await frame()
   var op="door:"+str(i)
@@ -194,6 +210,6 @@ func postcards():
   await snap(row[0])
  for i in [1,14]:
   var p=f.stage.district.door(i)
-  var lane=snappedf(p.y+18.,30.)-18.
+  var lane=p.y-f.stage.district.ENTRIES[i][2]*4.5
   pose(Vector2(p.x,lane),-.18 if p.y<lane else PI-.18)
   await snap(g.Life.KEY[i])
