@@ -3,6 +3,7 @@ extends RefCounted
 const LifePath=preload("res://scripts/features/life_path.gd")
 const Solo=preload("res://scripts/features/learning_solo.gd")
 const Priority=preload("res://scripts/features/trade_priority.gd")
+const CafeProgress=preload("res://scripts/features/cafe_progress.gd")
 const AREAS=["cafe","home","market","inn","bakery","clinic","school","garage","bank","library","florist","diner","post","museum","station","beach","forest","airport","zoo","park","hospital","university","farm","mall","abroad"]
 const ZH=["咖啡馆","公寓","超市","旅舍","面包房","诊所","学校","车行","银行","图书馆","花店","餐厅","邮局","美术馆","车站","海滨度假区","森林露营区","国际机场","动物园","游乐园","综合医院","大学校园","乡村农场","商业中心","海外海洋馆"]
 const CAP=200
@@ -151,6 +152,7 @@ static func valid_id(d,id):
  return d.get("bonus",{}).has(id) or d.get("custom",{}).has(id)
 static func valid(d,day):
  if not d is Dictionary or not d.get("saved",[]) is Array:return false
+ if d.has(CafeProgress.KEY) and not CafeProgress.valid(d[CafeProgress.KEY],day):return false
  for k in ["known","bonus","bookdays","reviews","custom","people"]:
   if not d.get(k,{}) is Dictionary:return false
  if d.get("custom",{}).size()>200:return false
@@ -172,10 +174,18 @@ static func valid(d,day):
   if not valid_id(d,id) or not r is Array or r.size()!=2 or not integer(r[0],1,day+30) or not integer(r[1],0,4):return false
  for id in d.get("saved",[]):
   if not valid_id(d,id):return false
+ var chat=d.get("chat_progress",{})
+ if not chat is Dictionary or not integer(chat.get("mode",0),0,3) or not integer(chat.get("ease",0),0,12):return false
+ if not chat.get("days",{}) is Dictionary:return false
+ for id in chat.get("days",{}):
+  if not id is String or not id.is_valid_int() or int(id) not in range(16) or not integer(chat.days[id],1,day):return false
  for id in d.get("people",{}):
   var p=d.people[id]
   if not id is String or not p is Dictionary or not integer(p.get("day"),1,day):return false
-  for field in ["like","name","order"]:
+  for field in ["event","plan"]:
+   if p.has(field)!=p.has(field+"_day"):return false
+   if p.has(field) and not integer(p[field+"_day"],1,p.day):return false
+  for field in ["like","name","order","job","event","plan"]:
    if not p.get(field,"") is String or p.get(field,"").length()>80:return false
  return true
 

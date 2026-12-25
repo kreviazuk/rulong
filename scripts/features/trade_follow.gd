@@ -104,6 +104,10 @@ static func examples(npc:int,p:Dictionary)->Array:
   var change="Make it "+temp+"." if qty==1 else "Make them "+temp+"."
   var sugar="No sugar, please." if p.sugar!="no sugar" else "Less sugar, please."
   var size="A large one, please." if p.size!="large" else "A medium one, please."
+  if Catalog._ICED_DRINKS.has(p.drink):
+   size="Make it large." if p.size!="large" else "Make it medium."
+   var count="Actually, make that two." if qty!=2 else "Just one, please."
+   return [take,size,sugar] if quote else [size,sugar,count]
   return [take,change,sugar] if quote else [change,sugar,size]
  var amount="Actually, make that three." if qty!=3 else "Just one, please."
  var price="How much for two?" if qty!=2 else "How much for one?"

@@ -342,6 +342,7 @@ func _pedestrian(a:Actor,dt:float,p:Vector2,q:Vector2,camera_position:Vector3):
 
 func tick(dt:float,point:Vector2,heading:float,moving:bool,camera_position:Vector3):
  if family.is_empty():return
+ var stage=family[0].body.get_parent()
  dt=clampf(dt,0.,.14)
  clock+=dt
  var child:=point+companion_offset(heading)
@@ -360,10 +361,17 @@ func tick(dt:float,point:Vector2,heading:float,moving:bool,camera_position:Vecto
  for i in family.size():
   var a:=family[i]
   var at:=point if i==0 else child
-  a.ground=.15*smoothstep(6.48,6.61,absf(at.x))
+  a.ground=stage.ground_height(at)
   a.body.position=Vector3(at.x,a.ground,at.y)
-  a.body.rotation.y=heading
+  a.body.rotation=Vector3(0.,heading,0.)
   if travel_style=="bike":
+   # The front and rear wheel centres sit at local z = -.55 and +.46.
+   if at.y< -106.:
+    var axis:=Vector2(sin(heading),cos(heading))
+    var front:float=stage.ground_height(at-axis*.55)
+    var rear:float=stage.ground_height(at+axis*.46)
+    a.body.rotation.x=atan2(front-rear,1.01)
+    a.body.position.y=lerpf(rear,front,.46/1.01)
    _ride(a,travel)
    continue
   var run:=travel_style=="run"

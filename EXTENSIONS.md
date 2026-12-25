@@ -6,7 +6,7 @@
 
 ## 海岸大道 · 自由探索小镇 0.21.4
 
-**一张地图，20 个目的地。** 海岸大道是唯一可玩的户外场景。`coast_guide.gd` 的 `NAMES` 依次对应地图上的 20 个标签，`coast_bay_map.gd` 的 `paper()` 把街道坐标投影到地图，`goal()` 返回带路的实际落点。点选地图只带路。首日、住宿和任务通过 `navigate()` 请求自动进门。
+**一张地图，22 个目的地。** 海岸大道是唯一可玩的户外场景。`coast_guide.gd` 的 `NAMES` 依次对应地图上的 22 个标签，`coast_bay_map.gd` 的 `paper()` 把街道坐标投影到地图，`goal()` 返回带路的实际落点。点选地图只带路。首日、住宿和任务通过 `navigate()` 请求自动进门。
 
 | 地图编号 | 落点 | 交互 |
 | --- | --- | --- |
@@ -15,14 +15,23 @@
 | 15 | 枫叶公园，`district.PARK + Vector2(0, 7)` | 室外，避开中央喷泉 |
 | 16 | 白沙滩，`district.BEACH` | 室外，从镇上出发需过斑马线 |
 | 17–19 | 花屿公园、灯塔岛、海湾机场，依次对应 `district.bay.GOALS` | 室外，机场仅开放外景 |
+| 20–21 | 云顶峰、太阳金字塔，依次对应 `district.bay.highlands.GOALS` | 室外，分别停在峰顶和前庭 |
 
-15–19 号只用于地图。新增地点时，保留现有室内场所的 ID，分别检查地图标签、带路落点和进门条件。
+15–21 号只用于地图。新增地点时，保留现有室内场所的 ID，分别检查地图标签、带路落点和进门条件。
 
 **门面与橱窗**　咖啡馆由 `coast_stage.shops()` 组合原模型、露台花园与 `coast_cafe.gd`。其他房屋通过 `coast_district.house()` 挂接 `coast_trim.gd` 和 `coast_displays.gd`。立牌和陈列都在建筑局部坐标中生成，正面朝 +Z。若修改 `art/houses.py` 的窗框、商品或遮阳篷，同时核对 `SIGNS` 的中心与宽高，以及 `_clear_stock()` 的筛选范围。此处只调整场景实例的索引，保留资源库和室内共用的原网格。住宅落点不配置店名。
 
 `coast_batch.gd` 负责合批和立体文字。随距离隐藏的细节应挂在对应楼体下，使用现有遮挡逻辑。门口的两盏补光灯由 `storefront()` 在近处复用，离开时渐暗。新增柜台、盆花和吊灯不要挡住门口、交互按钮或相邻的通路。用 `tools/coast_explore_test.gd` 和[昼夜实渲](HANDOFF.md)复核。
 
 **海岸和桥梁**　`coast_bay.gd` 统一维护岸线、桥面端点 `SPANS`、导航落点和可通行边界。调整海岸时核对 `open_grid()`、人物与车轮碰撞和 `coast_bay_map.gd` 的标签位置。改变街道弯度时同步修改 `assets/coast/ground.gdshader` 的路面偏移。桥梁由 `coast_spans.gd` 生成，花屿公园与灯塔由 `coast_island_life.gd` 生成，机场由 `coast_airport.gd` 生成。复查桥头、护栏、地标遮挡和夜间照明可用 `tools/bay_gallery.gd`。
+
+**松岚大陆**　`coast_highlands.gd` 定义北部岸线、山路中心线 `TRAILS`、坡道高度 `GRADE`、峰顶和前庭。改动后执行下方烘焙命令，一并提交 `assets/coast/highlands.scn`。场景内是地形网格、逐米高程和树木、岩石、花草的实例数据。烘焙只需无窗口模式。地面材质读取 UV 中的路心距离与岸线距离。新增山路时要确认半米导航网格覆盖可走区域，桥面与山脚交接处高度为 0.15 米。
+
+```sh
+"$GODOT" --headless --audio-driver Dummy -s tools/coast_study/pack_highlands.gd
+```
+
+`coast_stage.ground_height()` 按地形三角形插值，人物、自行车两轮、镜头避障和点地射线共用同一高度。路标和观景点由 `coast_trail.gd` 布置，塔身与双碑由 `coast_pyramid.gd` 布置。用 `coast_bay_test` 检查烘焙高度、山路双向通行和斜坡点选，用 `coast_cycle_test` 检查轮胎接地和下车站姿。
 
 **新店先选地块。** `coast_district.gd` 使用 X、Z 平面，向东 X 增大，向北 Z 减小。四条横街的基准 Z 为 12、−18、−48、−78，实际 Z 需加上 `Bay.bend(x)`。纵向通路的 X 为 9、32、68、104、140。玩家和镜头仍由 `coast_stage.gd` 控制。街区与海岸共用同一个视口、天气、主角和时钟。
 
@@ -52,9 +61,9 @@ python3 -B art/bicycle.py --coast
 "$GODOT" --headless --audio-driver Dummy --import
 ```
 
-海岸构建包含六组街区回归。用 `coast_bay_test` 核对海岸边界、双向过桥和跨岛连通性， `coast_explore_test` 核对触控往返、买花和 15 个入口，`coast_guide_test` 核对 20 个目的地、带路与接手，`coast_cycle_test` 核对关节和踏板，`coast_travel_test` 核对购车、速度、画质和重启，`coast_neighbors_test` 核对日程、街聊和奖励。参数为 `-- --smoke --coast`，图形设备可追加 `--visual`。桌面截图留在 `output/coast_0214/`。
+海岸构建包含六组街区回归。用 `coast_bay_test` 核对海岸边界、双向过桥和跨岛连通性， `coast_explore_test` 核对触控往返、买花和 15 个入口，`coast_guide_test` 核对 22 个目的地、带路与接手，`coast_cycle_test` 核对关节和踏板，`coast_travel_test` 核对购车、速度、画质和重启，`coast_neighbors_test` 核对日程、街聊和奖励。参数为 `-- --smoke --coast`，图形设备可追加 `--visual`。桌面截图留在 `output/coast_0214/`。
 
-**扩建后检查所有路线**　可单独运行下面的全镇通行测试。每次只设置起点，之后按正常的角色移动、镜头、车流与信号灯逻辑逐帧推进。开发版有 20 个目的地，步行、跑步和骑行各需检查 380 条有向路线，共 1,140 条。耗时较长，未列入日常构建。可在命令末尾加 `walk`、`run` 或 `bike` 单测一种方式。
+**扩建后检查所有路线**　可单独运行下面的全镇通行测试。每次只设置起点，之后按正常的角色移动、镜头、车流与信号灯逻辑逐帧推进。开发版有 22 个目的地，步行、跑步和骑行各需检查 462 条有向路线，共 1,386 条。耗时较长，未列入日常构建。可在命令末尾加 `walk`、`run` 或 `bike` 单测一种方式。
 
 ```sh
 "$GODOT" --headless --audio-driver Dummy --quit-after 500 -s tools/coast_routes_test.gd -- --smoke --coast
@@ -130,6 +139,52 @@ python3 -B art/bicycle.py --coast
 - 新的户外前景道具可以调用 `track_foreground(node, Vector3(半宽, 高度, 半深))`，以底部中心为原点，节点为 `world` 的直接子节点。该接口在近景时控制可见性，节点离树时自动注销，不影响碰撞和交互。
 - 运行 `godot --headless --audio-driver Dummy -s tools/horizon_test.gd -- --smoke` 验证触控、遮挡和视角恢复。运行 `godot --no-focus --audio-driver Dummy --disable-render-loop --fixed-fps 30 --resolution 1170x540 -s tools/horizon_gallery.gd -- --smoke` 在 `output/horizon_*.png` 查看各时段和镜头限位，两个脚本均使用内存存档。
 
+## 玩遍枫叶湾 · 0.24.0
+
+- 时间菜单和街坊档案调用 `learning.socialize`。聊天编号从 0 开始，比 `Life.PEOPLE` 小 1。单身档显示 15 位居民，Ruby 的资料仅供家庭角色使用。散步招呼按游戏日和人物在内存中去重，不打开麦克风或模型。
+- `social_persona.gd` 提供人设、开场和预设回复，`social_english.gd` 只识别限定表达，`social_chat.gd` 负责追问、好感档位和语句难度。自由闲聊绕过订单解析，普通点单仍走原流程。最近两轮原文留在会话中，不写入存档。
+- `extensions.learning.people` 沿用姓名、喜好和点单，新增可选的 job、event、plan，活动和计划各带对应的游戏日。`chat_progress` 存放每日获得好感的日期、手动难度模式及自动难度分数。自动模式参考回答长度和识别到的错误，不是考试分级。清除某人的记忆不会重置每日奖励。
+- `dart_invite.gd` 复用街头对话界面与学习页输入。接受后只把投掷区手势交给 `dart_board.gd`，`dart_art.gd` 绘制标准分区和准星。双方第三镖落定后才调用 `dart_record.gd` 结算。`extensions.darts` 保存邀约对象与日期、选择、上次对手、成绩、最高分和首胜日期。奖品沿用背包的 coffee 字段。旧档允许缺少以上新增字段。
+
+## 不眠之夜 · 营业与夜间手记
+
+- `coast_night.gd` 以游戏日内分钟为准，开店时刻含、关店时刻不含。`HOURS` 仅影响商业街四店的顾客交易。时间菜单、挂牌、地图、快捷购买、英语确认、超市收银和食材配送共用同一份时间表。画面预览不改变营业状态。
+- `coast_night_lines.gd` 的四幕按开始分钟升序排列。居民沿用原编号，`neighbors.gd` 与 `coast_neighbors.gd` 同步更新活动和街边位置。`coast_night_walk.gd` 处理偶遇、跳时确认与回听。夜间和 Ben 的支线共用 `street_dialogue.gd` 的角色近景、输入框、语音核对、提示及选项。带路标记 `night:序号` 和 `ben` 随路线取消而清除。
+- `extensions.night_walk` 可缺省。每幕按固定字符串 ID 保存首次完成日 `day`、选择序号 `pick` 和独立回答标记 `solo`。首次完成时记录日记、给对应居民增加 2 点友好度并收录新表达。重听和再练不改最初选择，不重复发奖。
+- `coast_night_lights.gd` 挂在四家店原有模型下，按分钟刷新。`coast_night_table.gd` 挂在餐厅立面下，17:00 后显示，读四个选择生成桌上的物件。场景重建时重新挂载，不保存节点或坐标。
+
+## 城市的秘密 · 全镇最短的一单
+
+- `short_ride_lines.gd` 定义两轮英语及其等义表达。首轮序号 0、1、2 分别对应排练、步行和乘车，每条路线有两个细节。已发布的顺序不可改动。识别结果只写进输入框，发送后按当前轮匹配，不由闲聊模型决定剧情。
+- `short_ride.gd` 使用 `learning.gd` 的输入框、语音和返回逻辑。直接选择或查看英文提示后，本轮按借助提示计。到花店时新收录的表达加入复习。重逢时按原选择绘制 `short_ride_ticket.gd` 的纪念票和图章。
+- `short_ride_book.gd` 读取可缺省的 `extensions.short_ride`。字段 `branch`、`detail` 逐轮写入，`solo` 是独立回答次数，`arrived` 是花店到达日，`reunited` 是后续重逢日。后者须晚于前者。首次重逢给 Ben 加 3 点友好度，后续查看车票只读。存档中不保存录音、输入内容或人物轨迹。
+- `coast_guide.gd` 的故事路线与普通进店导航分开。沿路结伴期间 `coast_neighbors.gd` 复用居民 15 的骨架和玩家的步行轨迹。打断导航后可从时间菜单继续。车站和花店仍可正常进门，角色日程在故事结束后恢复。
+
+## 场所图片
+
+店铺和室内场景的专用图片放在 `assets/venues/<场所标识>/<用途>/<品类>/`，场所标识与 `data/venues.json` 一致。按名称复用已有资源。分类、命名与图集替换方法见[场所图片说明](assets/venues/README.md)。
+
+## 咖啡馆店内活动 · 0.24.0
+
+- `art/coffeeroom.py` 生成室内 `room0.glb`。移动家具时同步调整 `cafe_floor.gd` 的坐标和行走边界。摇杆碰撞和点地寻路复用同一套判断，实景任务保持原吧台镜头。空闲页和收起更多菜单的场所页都可以移动。
+- `cafe_store.gd` 负责场内入口。`cafe_items.gd` 通过 image 字段引用 `assets/venues/cafe/menu/` 下的具名资源，饮品在 `drinks/`，点心在 `pastries/`。菜单、点心袋和接单托盘共用图片，商品编号与图片位置独立。饮品 0–6 复用交易报价和背包 coffee 数量。点心 7–11 使用 `extensions.cafe_pastries` 的字符串键和份数，每种 0–999。图文付款只发 `menu_purchase`，不触发英语学习奖励。Mia 聊天中看图会保留未发送的草稿。
+- `cafe_guest_chat.gd` 与 `cafe_guest_book.gd` 使用 `extensions.cafe_guests`。键 0–2 对应 Lars、Nina、Miles，存游戏日 day 和建议 pick（−1、0、1），不写聊天原文。陌生客人与原街坊的记忆独立。旧档可缺少两项新字段。
+- `cafe_shift.gd` 从 9 份订单中按情境各取一份。托盘仅在本班有效，不消耗个人背包。完成 3 单后调用一次 `settle_shift("barista", correct, 3)`，和配拿铁班次共用工资、晋升与每日上限。
+
+## 咖啡馆连续语音 · 0.24.0
+
+- `cafe_voice.gd` 只在咖啡馆内、Mia 柜台页、玩家主动进入时接管语音。准备阶段只请求权限和预热识别。跟踪本轮系统朗读 ID，播报结束或被跳过后留 260 毫秒静音，再启动单轮识别。失焦、切页、暂停、退出和请求取消时停止收音。连续两轮空结果暂停，单轮录音上限 12 秒。
+- `MapleVoice.java` 提供 prepare_mic、listen_cafe 与 partial_text。安卓实时字幕只用于显示。Mac 语音助手的 --prepare 只请求授权，--cafe 做单句停顿检测。都不保存录音文件。语音输入仍与手动单句录音共用同一个取消和轮询入口。
+- `cafe_voice_turn.gd` 用既有规则识别点单、追问、改口和取消。堂食或带走只影响复述和核对页，不改变报价。只对模型发送未被规则处理的闲聊，最多等 8 秒。模型输出不能修改订单。口头确认不调用 commit，付款继续使用既有手动购买入口。语音交谈不写入个人偏好，成功购买仍保存上次的饮品。
+- `cafe_voice_ui.gd` 绘制语音近景。`story_stage.gd` 的 voice_turn 仅在连续语音期间覆盖角色的默认交替说话动画。
+
+## 咖啡馆多轮点单与跨店复习
+
+- `cafe_dialogue.gd` 只保留当前饮品草稿。咖啡馆的购买请求通过 `trade_parser.gd` 的可选参数保留缺失的杯型与冷热。询价、修改和普通练习沿用报价逻辑。冷萃只接受冰饮。场景练习可比较咖啡请求的实际内容，不创建订单。
+- `conversation.gd` 记录本轮展开的提示和整单使用过的最高级别。重听问题不加提示。中文、关键词和完整例句依次为 1、2、3，独立作答为 0。语音识别结果和例句只进入输入框。订单通过 `trade_checkout.gd` 在相应店内确认，独立完成后按最终收据匹配练习卡。
+- `extensions.learning.cafe` 可缺省。只保存次数、游戏日、帮助级别和复习进度。第一次在咖啡馆结账后，从面包房到花店再回到咖啡馆轮换。独立完成按 1、3、7、14、30 个游戏日拉开间隔，借助提示在次日重试。未到期或其他店里的订单不推进复习。
+- `tools/cafe_dialogue_test.gd`、`tools/cafe_progress_test.gd`、`tools/cafe_flow_test.gd` 分别覆盖语句、存档和完整操作。使用 `--headless --audio-driver Dummy -s tools/cafe_flow_test.gd -- --smoke --coast` 跑流程，录音步骤用模拟识别结果，不访问麦克风。
+
 ## 英语足迹、旅行和资产
 
 沿用原来的场所菜单和手机分页。街景只保留原有操作按钮，学习入口放在游戏手机和表达手册里。新场所通过 `venue_actions.gd` 接入，`scripts/features/learning.gd` 负责注册场所动作和返回路径，`learning_ui.gd` 绘制学习页面。从旅行进入当地练习时保留目的地，退出练习后先回现场。
@@ -146,6 +201,13 @@ python3 -B art/bicycle.py --coast
 自定义表达、Ruby 和旅行的额外奖励用 `bonus` 保存英文、中文和游戏日。学习状态还包括 `custom`、`reviews`、`saved`、`people`、`bookdays`。在 `Life.valid` 和对应模块内校验新增字段，允许旧存档缺少新字段。地契只能向上提升，避免因为内容更新导致已领资产消失。
 
 `conversation.gd` 处理角色记忆、意图和订单。模型只能输出对话文本。新增交互时在游戏逻辑中复核场所、价格、库存并让玩家确认。不要把模型生成的文字作为指令执行。`maple_voice.gd` 在 Android 调用 `MapleVoice`，在 Mac 使用包内的 `maplechat` 和 `voice/maplelisten`。退出、切换角色和中断录音时要取消未完成请求。
+
+### 安卓海岸版离线模型（0.23.0）
+
+- `native/fetch.py --coast` 额外准备 `.tools/voice/Qwen3-4B-Q4_K_M.gguf`。只准备权重可用 `python3 -B native/fetch.py --model-only`。文件大小为 2,497,280,256 字节，固定版本和 SHA-256 见该脚本。权重不进 Git 和 APK。
+- `安装海岸版.command` 核对本地模型，完成备份、升级和存档核对后，再用 `run-as` 写入应用私有目录 `no_backup/`。已有相同摘要时跳过传输。传输后先校验临时文件再改名。已升级到兼容版本的调试包可用 `./安装海岸版.command --model-only` 单独补装模型。`--backup-only` 不操作模型。
+- `MapleVoice` 在后台线程选择模型并报告实际回复来源。文件缺失、长度不符或系统报告低内存时走 0.5B。4B 返回空结果时释放模型，同轮尝试 0.5B，60 秒后再允许尝试 4B。取消请求不重试。切后台或闲置 90 秒释放推理模型。Mac 仍用原有 0.5B。
+- `native/dialogue.cpp` 按完整文件名识别 4B，在 ChatML 末尾加上 Qwen3 的非思考前缀。使用 CPU 4 线程、768 个上下文 token，每轮最多生成 48 个 token。更换权重时同步更新下载、安装、Java 与原生代码中的文件约定。
 
 ### 构建和复测
 

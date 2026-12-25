@@ -144,6 +144,10 @@ func shopping_action(op,i):
    approach(4)
   "pay_cash","pay_card":
    if page!="till" or room!=2:return
+   var closed=StoreHours.closed(self,room)
+   if closed!="":
+    notice(closed)
+    return
    receipt=inv.total()
    var bought=s.cart.duplicate()
    if inv.checkout(sim,op=="pay_card"):
@@ -233,12 +237,14 @@ func draw_cart():
  panel(810,460,"Kai   ·   收银台" if pay else "我的购物车   ·   "+str(s.cart.size())+" / 6","cash")
  txt("现金  $"+str(s.cash)+"    银行  $"+str(s.bank),725,35,16,TEAL,2,350)
  var total=inv.total()
+ var closed=StoreHours.closed(self,2)
  last_spoken="Your total is $"+str(total)+". Cash or card?" if pay else "Let's check our shopping list."
- if total==0:last_spoken="Your cart is empty."
+ if closed!="":last_spoken="We're closed. You can pay when we reopen."
+ elif total==0:last_spoken="Your cart is empty."
  elif not miss.is_empty():last_spoken="Did you forget "+inv.need_text(miss)+"?"
  card(rect(21,75,767,68),PAPER,12,1)
  txt(last_spoken,37,96,20,INK,0,669)
- txt(("还缺"+"、".join(miss.map(func(key):return HH.GOODS[key][1])) if not miss.is_empty() else "清单已齐，确认付款后食材才会放进食材袋") if s.cn else "Tap an item to put it back.",37,126,15,SLATE,0,677)
+ txt(closed if closed!="" else ("还缺"+"、".join(miss.map(func(key):return HH.GOODS[key][1])) if not miss.is_empty() else "清单已齐，确认付款后食材才会放进食材袋") if s.cn else "Tap an item to put it back.",37,126,15,SLATE,0,677)
  button(721,86,52,45,"","listen_line",MINT,"sound")
  for i in 6:
   var x=22+(i%3)*258
@@ -252,10 +258,11 @@ func draw_cart():
   txt("$"+str(data[2]),x+76,y+50,16,TEAL)
   button(x+183,y+12,59,48,"放回","remove_cart:"+str(i),CREAM,"",14)
  txt("Total   $"+str(total),25,347,22,INK)
- txt("可以先买一部分，没买齐的食材会保留在清单上。" if miss.size() else "本次购买每种商品一份",785,346,15,SLATE,2,563)
+ if closed=="":txt("可以先买一部分，没买齐的食材会保留在清单上。" if miss.size() else "本次购买每种商品一份",785,346,15,SLATE,2,563)
  button(22,384,237,54,"继续逛逛","resume",PAPER)
  if total:
-  if pay:
+  if closed!="":txt("商品会留在购物车里，开门后再来结账。",526,411,17,TEAL,1,503)
+  elif pay:
    button(270,384,249,54,"Cash  ·  付现金","pay_cash",GOLD)
    button(530,384,256,54,"Card  ·  用存款","pay_card",TEAL)
   else:button(270,384,516,54,"到收银台结账","checkout",TEAL)

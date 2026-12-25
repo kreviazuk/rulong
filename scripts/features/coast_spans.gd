@@ -35,6 +35,7 @@ func build(s,a:Vector2,b:Vector2,style:int):
    1:_boardwalk(x)
    2:_arch(x)
    3:_marina(x)
+   4:_truss(x)
   for end in SIDES:
    var z=end*length*.415
    var y=1.49 if style==1 else 2.47
@@ -69,10 +70,10 @@ func _bead(p,diameter):
 
 func _deck(style):
  # The lower slab shows through the narrow grout / caulking joints.
- var edge=[RED,TIMBER,MINT,CREAM][style]
- var underside=[WINE,"623b31",SEA,"876c53"][style]
+ var edge=[RED,TIMBER,MINT,CREAM,"a7462d"][style]
+ var underside=[WINE,"623b31",SEA,"876c53","663d32"][style]
  body._box(0.,-.082,0.,5.8,.35,length,underside)
- var boards=style in [1,3]
+ var boards=style in [1,3,4]
  var palette=["d89d63","d19358","e5b17d","cc8953"] if boards else ["e2ccb2","f4ddbd","debf9e","efd3ae"]
  var rows=ceili(length/(.31 if boards else .839))
  var step=length/rows
@@ -102,9 +103,9 @@ func _deck(style):
    trim._box(x,-.72,z,.971,.10,1.036,GOLD)
 
 func _rail(x,style):
- var top=[1.16,.97,1.18,1.16][style]
- var enamel=[CREAM,TIMBER,CREAM,SEA][style]
- var cap=[GOLD,"e7b577",MINT,GOLD][style]
+ var top=[1.16,.97,1.18,1.16,1.11][style]
+ var enamel=[CREAM,TIMBER,CREAM,SEA,"924f36"][style]
+ var cap=[GOLD,"e7b577",MINT,GOLD,GOLD][style]
  var n=ceili(length/2.14)
  var pitch=length/n
  body._box(x,top,0.,.146,.102,length,enamel)
@@ -135,7 +136,7 @@ func _rail(x,style):
      prev=pt
 
 func _lamp(x,z,y,style):
- var post=[WINE,TIMBER,SEA,IRON][style]
+ var post=[WINE,TIMBER,SEA,IRON,TIMBER][style]
  body._box(x,(y+.036)*.5,z,.154,y-.27,.154,post)
  trim._box(x,y-.218,z,.24,.086,.24,GOLD)
  glass._piece(Vector3(x,y,z),Vector3(.365,.441,.365),AMBER)
@@ -209,3 +210,20 @@ func _marina(x):
    last=p
   trim._box(x,1.165,offset.z,.18,.129,.18,GOLD)
   _bead(Vector3(x,1.354,offset.z),.251)
+
+# Weathered timber trestle. The open centre frames the mountain pass.
+func _truss(x):
+ var end=length*.36
+ for side in SIDES:
+  var z=side*end
+  var head=Vector3(x,4.42,z)
+  body._box(x,2.23,z,.37,4.48,.36,TIMBER)
+  trim._box(x,4.58,z,.46,.13,.45,GOLD)
+  _bead(head+Vector3.UP*.34,.33)
+  for dir in SIDES:
+   _beam(body,head,Vector3(x,1.13,z+dir*3.93),.169,"a7462d")
+  if x>0.:
+   body._box(0,4.24,z,5.74,.31,.33,TIMBER)
+   trim._box(0,4.39,z,5.84,.086,.39,GOLD)
+   for sign_side in SIDES:
+    _beam(body,Vector3(x*sign_side,2.71,z),Vector3(x*sign_side*.46,4.19,z),.203,TIMBER)

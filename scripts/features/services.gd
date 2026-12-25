@@ -6,6 +6,7 @@ const APPS={
  "bank":["手机银行","banking","Bay Bank",8,"I'd like to make a deposit.","我想存一笔钱。"],
  "rent":["我的家园","keyring","Bayview Apartments",1,"Are utilities included in the rent?","房租里包含水电费吗？"],
  "shop":["食材配送","grocery","Fresh Market",2,"Could you deliver the groceries today?","今天能送货吗？"]}
+const StoreHours=preload("res://scripts/features/coast_night.gd")
 const FEE=2
 var tab=""
 var housing=preload("res://scripts/features/housing.gd").new()
@@ -36,6 +37,10 @@ func cost(t):
  for key in t.missing():amount+=t.GOODS[key][2]
  return amount
 func order(g):
+ var closed=StoreHours.closed(g,2)
+ if closed!="":
+  g.notice(closed)
+  return
  var t=g.sim.tasks
  var items=t.missing()
  if items.is_empty():return
@@ -75,6 +80,7 @@ func draw(g):
   "shop":
    var t=g.sim.tasks
    var need=t.missing()
+   var closed=StoreHours.closed(g,2)
    g.txt(t.menu()[1]+"    /    "+t.menu()[0],25,180,18,g.INK)
    g.txt("现金 $"+str(g.s.cash),672,180,17,g.TEAL,2)
    for i in t.menu()[2].size():
@@ -86,6 +92,7 @@ func draw(g):
     var status="已备好" if key not in need else ("推车内" if key in g.s.cart else "$"+str(t.GOODS[key][2]))
     g.txt(t.GOODS[key][1]+"   "+status,x+74,251,16,g.TEAL,0,129)
    if need.is_empty():g.button(22,290,660,52,"已备齐    ·    去共享厨房",CMD+"cook",g.GOLD)
+   elif closed!="":g.txt(closed+"，暂不配送。",352,316,17,g.SLATE,1,648)
    elif t.missing(true).size()<need.size():g.txt("部分食材已在推车内，请先到超市结账或放回。",352,316,17,g.SLATE,1)
    else:g.button(22,290,660,52,"补齐缺少的食材  $"+str(cost(t))+"   ·   含 $2 配送费   ·   20 分钟",CMD+"order",g.GOLD)
  g.button(22,359,324,52,"返回手机","back",g.PAPER)

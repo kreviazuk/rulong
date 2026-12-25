@@ -360,6 +360,7 @@ func daylight(t,wet):
  rain=wet
  lamp_clock=0.
  if shower:shower.visible=rain
+ district.bay.highlands.surface.set_shader_parameter("humidity",.88 if rain else .08)
  if probe:probe.origin_offset=Vector3(0.,0.,.102+.01*t)
  var az=[-2.22,-.87,-1.07][t]
  var height=[.94,.31,.55][t]
@@ -454,7 +455,8 @@ func shops():
 
 func seafront():
  drizzle()
- model("shore",Vector3.ZERO,0.,1.,2)
+ # The former skyline now sits across the channel beyond the range.
+ model("shore",Vector3(0,0,-98),0.,1.,2)
  model("steelwork",Vector3.ZERO,0.,1.,0)
  model("jetty",Vector3(-23.87,.138,-31.54),0.,.53,5)
  model("jetty",Vector3(-35.94,.138,-72.54),0.,1.,5)
@@ -466,7 +468,7 @@ func seafront():
  for k in range(13):
   var x=-235.+k*18.57
   if x>-156 and x< -69:continue
-  model("palm_a",Vector3(x,.31,-161.9),.625*k,.92+.13*(k%4),3)
+  model("palm_a",Vector3(x,.31,-259.9),.625*k,.92+.13*(k%4),3)
 
  slab(Vector3(-9.88,.17,-31.54),Vector3(1.5,.17,1.81),pigment("695446"))
  for z in [-20.95,-13.05,-60.05,-67.95]:
@@ -521,6 +523,28 @@ func add_rails():
  fence.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  add_child(fence)
 
+func ground_height(p:Vector2)->float:
+ if p.y< -106. and p.x< -18.:return district.bay.highlands.height(p)
+ return .15*smoothstep(6.48,6.61,absf(p.x))
+
+func pick_ground(pixel,point):
+ var origin=cam.project_ray_origin(pixel)
+ var dir=cam.project_ray_normal(pixel)
+ if point.y> -90.:return Plane(Vector3.UP,.15).intersects_ray(origin,dir)
+ # March over the actual relief, then refine the first intersection. Looking
+ # up a slope can hit the road even if the ray never crosses sea level.
+ var prev=origin
+ for i in range(1,113):
+  var v=origin+dir*(.25*i)
+  if v.y<=ground_height(Vector2(v.x,v.z)):
+   for pass_id in 7:
+    var mid=prev.lerp(v,.5)
+    if mid.y>ground_height(Vector2(mid.x,mid.z)):prev=mid
+    else:v=mid
+   return v
+  prev=v
+ return null
+
 func _blocked(p):
  if not district.contains(p):return true
  for item in obstacles:
@@ -562,12 +586,18 @@ func _camera(point,heading,blend):
  var front=(1.-smoothstep(2.3,6.5,absf(center.y)))*smoothstep(6.3,8.2,center.x)*(1.-smoothstep(11.6,15.,center.x))*smoothstep(.56,.98,-sin(angle))*smoothstep(3.7,6.45,lens)
  var portal=district.storefront(self,center)*smoothstep(3.5,6.6,lens)*smoothstep(.43,.91,absf(cos(angle)))
  var eye=Vector3(center.x,1.39+high*.31+(.15 if absf(center.x)>6.49 else 0.)+1.12*front+1.16*portal,center.y)
+ # Keep the summit and capstone in frame as the trail levels out.
+ var hills=district.bay.highlands
+ var pyramid=1.-smoothstep(2.,14.,center.distance_to(hills.PLAZA))
+ var summit=1.-smoothstep(2.,9.,center.distance_to(hills.SUMMIT))
+ if center.y< -90.:
+  eye.y+=ground_height(center)-.15+(pyramid*1.83+summit*1.32)*smoothstep(3.,7.,lens)
  # Raise the walking lens gradually at the tall island landmarks.
  var sea=smoothstep(14.,38.,-center.x)
  bounce.visible=sea>.001
  bounce.light_energy=sea*[.57,.34,.165][maxi(0,hours)]*(1.76 if advanced else 1.)
  var beacon=1.-smoothstep(1.65,8.,center.distance_to(district.bay.GOALS[1]))
- cam.fov=DEFAULT_FOV+sea*2.8+beacon*13.2
+ cam.fov=DEFAULT_FOV+sea*2.8+beacon*13.2+pyramid*13.+summit*7.
  if lens_filter:lens_filter.set_shader_parameter("bay_view",sea)
  if center.x< -38.:
   var lift=0.
@@ -585,6 +615,15 @@ func _camera(point,heading,blend):
  # Lift the view over seats and parked cars in a tight space.
  cam.position=focus+ray*maxf(.4,back)
  cam.position.y=maxf(1.18,cam.position.y)
+ if center.y< -97.:
+  # Lift over the uphill bank when looking downhill or orbiting at a bend.
+  var required=cam.position.y
+  for i in range(1,10):
+   var t=i/9.
+   var probe_point=focus.lerp(cam.position,t)
+   var floor_y=ground_height(Vector2(probe_point.x,probe_point.z))
+   required=maxf(required,focus.y+(floor_y+.56-focus.y)/t)
+  cam.position.y=required
  if back<2.25:cam.position.y=maxf(cam.position.y,focus.y+.52)
  if absf(cam.position.x)<6.55 and cam.position.y<2.12:cam.position.y=2.12
  cam.look_at(focus)
@@ -592,7 +631,7 @@ func _camera(point,heading,blend):
  district.sight(cam.position,eye-Vector3.UP*.54)
  var end=Vector2(cam.position.x,cam.position.z)
  var lens_pos=cam.position*CANOPY_SPACE
- var face=Vector3(center.x,1.59,center.y)*CANOPY_SPACE
+ var face=Vector3(center.x,ground_height(center)+1.44,center.y)*CANOPY_SPACE
  for pair in trees:
   if pair[1].distance_squared_to(center)>144.:
    if not pair[0].visible:pair[0].visible=true
@@ -635,6 +674,7 @@ func update(dt,point,heading,moving,snap=false):
  var feet=point if family.show_pair else Vector2(10000.,10000.)
  if feet!=last_feet:
   last_feet=feet
+  district.bay.highlands.surface.set_shader_parameter("footprint",feet)
   mat(10).set_shader_parameter("footprint",feet)
   for role in [12,13,14,15,16]:mat(role).set_shader_parameter("footprint",feet)
  mia.body.visible=point.distance_squared_to(welcome.pos)<580.

@@ -2,6 +2,8 @@ English-Chinese glosses adapted from ECDICT, via the local WordQuest lexicon.
 https://github.com/skywind3000/ECDICT (MIT, see ECDICT-LICENSE.txt)
 Offline inference uses llama.cpp b6770 (MIT, see llama-license.txt).
 https://github.com/ggml-org/llama.cpp
+Qwen3-4B-GGUF Q4_K_M by the Qwen team, Apache License 2.0 (separate offline file).
+https://huggingface.co/Qwen/Qwen3-4B-GGUF
 Qwen2.5-0.5B-Instruct-GGUF Q4_K_M by the Qwen team, Apache License 2.0.
 https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF
 Vosk Android 0.3.75 and vosk-model-small-en-us-0.15 by Alpha Cephei, Apache License 2.0.

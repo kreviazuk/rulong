@@ -1,0 +1,8 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" uid="uid://b72f1y0rnekqe" path="res://assets/venues/cafe/menu/items_atlas.png" id="1_menu"]
+
+[resource]
+atlas = ExtResource("1_menu")
+region = Rect2(0, 362, 362, 362)
+filter_clip = true

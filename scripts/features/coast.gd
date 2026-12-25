@@ -33,6 +33,11 @@ var quality=1
 var preview=-1
 var running=false
 var guide=preload("res://scripts/features/coast_guide.gd").new()
+var darts=preload("res://scripts/features/dart_invite.gd").new()
+var night_walk=preload("res://scripts/features/coast_night_walk.gd").new()
+var night_table=preload("res://scripts/features/coast_night_table.gd").new()
+var ride=preload("res://scripts/features/short_ride.gd").new()
+var ben_stop=-1
 var neighbors=preload("res://scripts/features/coast_neighbors.gd").new()
 var active=false
 var restore_3d=false
@@ -88,7 +93,9 @@ func rebuild(g):
  _travel(g)
  stage.update(0.,point,heading,false,true)
  town.attach(g,self)
- if not g.sim.with_ruby():neighbors.attach(g,self)
+ if not g.sim.with_ruby():
+  ben_stop=ride.location(g,self)
+  neighbors.attach(g,self)
  held_time=0.
  frame_count=0
  fps=0
@@ -158,6 +165,9 @@ func sync_light(g):
   var mins=g.s.time
   t=2 if mins<360 or mins>=1170 else (1 if mins>=1020 or mins<405 else 0)
  stage.daylight(t,preview==2 or (preview<0 and g.sky.weather(g.s)=="小雨"))
+ stage.district.night_lights(stage,g.s.time)
+ night_walk.active=night_walk.Book.current(g.s.time) if g.sim.is_solo() else -1
+ if g.sim.is_solo():night_table.update(stage,g.s)
 
 func show(g,state):
  if mode=="detail":closeup.leave(stage)
@@ -173,6 +183,9 @@ func leave_home(g):
  rebuild(g)
 
 func back(g):
+ if mode=="night":
+  night_walk.cancel(g,self)
+  return
  if mode=="home":
   if home.mode=="roam":leave_home(g)
   else:home.cancel(g)
@@ -234,7 +247,10 @@ func nearby():
  if town.curb(self):return "cross"
  var door=stage.district.entrance(point)
  if door>=0:return "door:"+str(door)
+ if night_walk.near(self):return "night_meet"
+ if ben_stop==ride.Book.STATION and point.distance_squared_to(stage.district.door(ben_stop))<16.:return "short_ride"
  var neighbor=neighbors.nearby(self)
+ if neighbor==ride.Book.BEN and ben_stop==ride.Book.FLOWERS:return "short_ride"
  if neighbor>=0 and not at_cafe():return "neighbor:"+str(neighbor)
  if at_cafe():return "cafe"
  var best=26.
@@ -264,6 +280,9 @@ func command(g,op):
  if mode=="home":
   home.command(g,op)
   return
+ if mode=="night":
+  night_walk.plan(g,self,op)
+  return
  if mode=="lodging":
   if op in ["inn","apartment"]:
    g.navigate(3 if op=="inn" else 1)
@@ -272,6 +291,23 @@ func command(g,op):
   if op.begins_with("route:") and op.substr(6).is_valid_int():guide.start(g,self,int(op.substr(6)))
   return
  if mode=="menu":
+  if op=="darts":
+   darts.open(g,self)
+   return
+  if op=="casual" and g.sim.is_solo():
+   show(g,"walk")
+   g.venues.learning.socialize(g)
+   return
+  if op=="night":
+   night_walk.open(g,self)
+   return
+  if op=="short_ride":
+   ride.go(g,self)
+   return
+  if op=="order_review":
+   var shop=g.venues.learning.Progress.due(g.s)
+   if shop>=0:g.navigate(shop)
+   return
   if op=="guide":
    show(g,"guide")
    return
@@ -321,6 +357,12 @@ func command(g,op):
   if op in ["answer:0","answer:1","answer:2"]:answer(g,int(op.right(1)))
   return
  if mode!="walk":return
+ if op=="night_meet":
+  if nearby()==op:night_walk.meet(g,self,night_walk.active)
+  return
+ if op=="short_ride":
+  if nearby()==op:ride.go(g,self)
+  return
  if op.begins_with("door:") or op.begins_with("neighbor:"):
   if g.sim.with_ruby() or op!=nearby():return
   var id=int(op.get_slice(":",1))
@@ -358,7 +400,7 @@ func _enter(g,id):
 
 func _travel(g):
  var style="walk"
- if not g.sim.with_ruby() and mode not in ["detail","wait","cross"]:
+ if not g.sim.with_ruby() and mode not in ["detail","wait","cross"] and not (guide.story=="ben" and guide.destination==ride.Book.FLOWERS):
   if g.cycling():style="bike" if guide.dismount<=0. else "walk"
   elif running:style="run"
  stage.travel=style
@@ -402,6 +444,12 @@ func tick(g,dt):
  if mode=="walk":
   g.sim.passive(dt)
   var axis=_axis(g,dt)
+  if guide.story_arrival!="":
+   var story=guide.story_arrival
+   guide.clear()
+   if story=="ben":ride.meet(g,self)
+   elif story.begins_with("night:"):night_walk.meet(g,self,int(story.get_slice(":",1)))
+   return
   if guide.arrival>=0:
    if g.nearest()==guide.arrival:
     _enter(g,guide.arrival)
@@ -426,7 +474,10 @@ func tick(g,dt):
  var facing=1.10 if mode=="detail" and closeup.table<0 else heading
  stage.update(dt,point,facing,old!=point)
  town.update(g,self,dt)
- if not g.sim.with_ruby():neighbors.update(g,self,dt)
+ if not g.sim.with_ruby():
+  ben_stop=ride.location(g,self)
+  neighbors.update(g,self,dt)
+  if g.sim.is_solo():neighbors.greet(g,self)
  if mode=="detail":closeup.update(self,dt)
  frame_count+=1
  held_time+=g.get_process_delta_time()
@@ -472,7 +523,7 @@ func press(g,id,p,down):
    if mode=="walk" and closeup.pick(self,px):
     show(g,"detail")
     return
-   var v=Plane(Vector3.UP,.15).intersects_ray(stage.cam.project_ray_origin(px),stage.cam.project_ray_normal(px))
+   var v=stage.pick_ground(px,point)
    if v!=null:next_point=point+(Vector2(v.x,v.z)-point).limit_length(15.)
 
 func drag(g,id,p):

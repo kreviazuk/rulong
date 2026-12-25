@@ -21,6 +21,9 @@ func draw(g,f):
  g.ui.draw_texture_rect(f.stage.viewport.get_texture(),Rect2(Vector2.ZERO,g.view),false)
  if f.mode in ["photo","detail"]:return
  if District.overlay(g,f):return
+ if f.mode=="night":
+  f.night_walk.Menu.draw(g,f.night_walk)
+  return
  if f.mode=="guide":
   f.guide.draw(g,f)
   return
@@ -42,13 +45,25 @@ func draw(g,f):
    g.card(g.rect(g.margin+126,23,79,32),SEA,16,0)
    g.txt(f.fps_label(),g.margin+165,38,14,g.PAPER,1,65)
   g.quiet.stick(g)
+  if g.sim.is_solo() and f.neighbors.hello!="" and g.time<f.neighbors.hello_until:
+   var center=g.view.x*.5
+   var max_width=minf(606.,g.view.x-2.*(g.margin+210))
+   var text=f.neighbors.hello
+   var width=minf(max_width,g.FONT.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+40)
+   g.card(g.rect(center-width*.5,19,width,42),SEA,21,1,LINE)
+   g.txt(text,center,40,17,g.WHITE,1,width-30.)
   var action=f.nearby()
   if action=="stop":g.quiet.action_button(g,"停止前往"+f.guide.NAMES[f.guide.destination],C+action,"compass")
+  elif action=="night_meet":
+   var row=f.night_walk.Lines.ROWS[f.night_walk.active]
+   g.quiet.action_button(g,g.Life.PEOPLE[row.who]+" · "+row.title,C+action,"moon")
+  elif action=="short_ride":g.quiet.action_button(g,"和 Ben 聊聊",C+action,"chat")
   elif action=="cafe":g.quiet.action_button(g,"进咖啡馆",C+action,"cup")
   elif action=="cross":g.quiet.action_button(g,"过马路",C+action)
   elif action.begins_with("door:"):
    var id=int(action.get_slice(":",1))
-   g.quiet.action_button(g,"进"+g.Life.ZH[id],C+action)
+   var closed=f.night_walk.Book.closed(g,id)!=""
+   g.quiet.action_button(g,"进"+g.Life.ZH[id]+(" · 已打烊" if closed else ""),C+action)
   elif action.begins_with("neighbor:"):
    g.quiet.action_button(g,f.neighbors.label(int(action.get_slice(":",1))),C+action,"chat")
   elif action.begins_with("meet:"):
@@ -104,19 +119,30 @@ const SHORTCUTS=[
 
 func menu(g,f):
  var today=g.venues.first_day.available(g)
+ var review=g.venues.learning.Progress.due(g.s)
  var cafe=f.at_cafe()
- var extra=58 if today or cafe else 0
+ var extra=58 if today or cafe or review>=0 else 0
  var w=338
  var h=385+extra
  g.origin=Vector2(g.margin,16)
  g.card(g.rect(0,0,w,h),g.quiet.SHEET,22,5)
+ if g.sim.is_solo():
+  f.ride.menu(g)
+  f.night_walk.Menu.menu(g)
+  f.darts.menu(g)
+  g.button(351,372,248,58,"找人闲聊",C+"casual",g.GOLD,"chat",18)
  g.txt(f.stage.district.name_at(f.point),21,32,22)
  g.hit(g.rect(0,0,120,62),C+"menu")
  g.pic("rain" if f.stage.rain else ("moon" if f.stage.hours==2 else "sun"),194,32,24)
  g.txt(g.sim.time_label() if f.preview<0 else SKY[f.stage.hours],239,31,16,g.SLATE,1,62)
  g.close_btn(282,12,C+"back")
  if today:g.button(14,67,151 if cafe else 310,46,"初到小镇",C+"first_day",g.NAVY,"planner",16)
- if cafe:g.button(173 if today else 14,67,151 if today else 310,46,"英语点单",C+"order",g.MINT,"cup",16)
+ elif review>=0:
+  var shop=f.guide.NAMES[review]
+  g.button(14,67,151 if cafe else 310,46,"去"+shop+"复习",C+"order_review",g.NAVY,"book",16)
+ if cafe:
+  var split=today or review>=0
+  g.button(173 if split else 14,67,151 if split else 310,46,"英语点单",C+"order",g.MINT,"cup",16)
  for i in SHORTCUTS.size():
   var item=SHORTCUTS[i]
   var x=14+(i%3)*105

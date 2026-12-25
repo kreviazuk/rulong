@@ -37,6 +37,12 @@ var visitors=[]
 var streetlights=[]
 var hero
 var clerk
+const CafeFloor=preload("res://scripts/features/cafe_floor.gd")
+var cafe_floor=CafeFloor.new()
+var cafe_people=[]
+var cafe_approach=-1
+var cafe_zoom=12.8
+var cafe_task=false
 var kid
 var pos=Vector2.ZERO
 var doorway=Vector2.ZERO
@@ -345,6 +351,7 @@ func cell_at(p):
     if grid.is_in_boundsv(cell) and not grid.is_point_solid(cell):return cell
  return null
 func blocked(p):
+ if room==0:return cafe_floor.blocked(p)
  if room>=0:return not Rect2(-2.64,-.17,5.28,3.55).has_point(p)
  if abs(p.x)>28 or p.y< -23 or p.y>25.43:return true
  for box in blocks:
@@ -352,6 +359,9 @@ func blocked(p):
  return false
 func walk_to(point,id=-1):
  stop_walk()
+ if room==0:
+  path=PackedVector2Array(cafe_floor.route(pos,point))
+  return
  if room>=0:
   path.append(point.clamp(Vector2(-2.52,-.09),Vector2(2.52,3.28)))
   return
@@ -361,6 +371,7 @@ func walk_to(point,id=-1):
  path=grid.get_point_path(src,dst)
  auto_id=id
 func stop_walk():
+ cafe_approach=-1
  path.clear()
  auto_id=-1
  finger_axis=Vector2.ZERO
@@ -399,6 +410,15 @@ func start_room(id):
   kid.node.position=Vector3(1.86,.07,1.05)
   kid.aim=-.75
  pos=Vector2(.23,2.08)
+ if id==0:
+  pos=CafeFloor.ENTRY
+  cafe_zoom=12.8
+  for i in CafeFloor.GUESTS.size():
+   var guest=person(17+i,inside)
+   guest.node.position=at(CafeFloor.GUESTS[i])
+   guest.aim=CafeFloor.YAW[i]
+   guest.node.rotation.y=guest.aim
+   cafe_people.append(guest)
  hero.node.position=at(pos)
  hero.aim=PI
  hero.node.rotation.y=PI
@@ -415,6 +435,8 @@ func leave_room():
  hero.node.visible=venues.coast==null
  for n in inside.get_children():n.queue_free()
  clerk=null
+ cafe_people.clear()
+ cafe_task=false
  kid=null
  scene_room=null
  orbit=outdoors_yaw
@@ -435,6 +457,10 @@ func camera_move(dt,snap=false):
  var angle=.55
  var radius=12.65
  var look=Vector3(pos.x*.10,1.05,.01)
+ if room==0 and not cafe_task:
+  angle=.59
+  radius=cafe_zoom
+  look=Vector3(pos.x*.76,1.,clampf(pos.y*.76-.42,-.45,5.25))
  if room<0:
   pitch=lerpf(pitch,desired_pitch,fade)
   angle=pitch
@@ -478,6 +504,7 @@ func move_player(dt,motion):
  var speed=6.7 if cycling() else 4.15
  var step=Vector2.ZERO
  if motion.length()>.08:
+  cafe_approach=-1
   path.clear()
   auto_id=-1
   motion=motion.limit_length().rotated(-yaw)
@@ -507,6 +534,10 @@ func move_player(dt,motion):
 func street_tick(dt):
  if room>=0:
   animate(clerk,Vector2.ZERO,dt)
+  for i in cafe_people.size():
+   var diff=pos-CafeFloor.GUESTS[i]
+   cafe_people[i].aim=atan2(diff.x,diff.y) if diff.length_squared()<4.84 else CafeFloor.YAW[i]
+   animate(cafe_people[i],Vector2.ZERO,dt)
   if kid!=null:animate(kid,Vector2.ZERO,dt)
   return
  for a in residents+visitors:

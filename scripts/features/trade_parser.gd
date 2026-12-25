@@ -1,7 +1,8 @@
 extends RefCounted
 const Guard = preload("res://scripts/features/trade_guards.gd")
+const Catalog = preload("res://scripts/features/trade_catalog.gd")
 const SHOPS = {
- 0: ["cappuccinos", "cappuccino", "americanos", "americano", "lattes", "latte", "mochas", "mocha", "coffees", "coffee", "teas", "tea"],
+ 0: ["cold brews", "cold brew", "cappuccinos", "cappuccino", "americanos", "americano", "lattes", "latte", "mochas", "mocha", "coffees", "coffee", "teas", "tea"],
  2: ["meal kits", "meal kit", "ingredient packs", "ingredient pack", "grocery bags", "grocery bag", "grocery packs", "grocery pack", "food packs", "food pack", "groceries", "ingredients"],
  4: ["bread rolls", "bread roll", "rolls", "roll", "buns", "bun", "bread"],
  7: ["bicycles", "bicycle", "bikes", "bike"],
@@ -45,8 +46,10 @@ static func _parse_qty(p:String,npc:int)->int:
  if amount.length()==2:amount=amount.trim_prefix("x").trim_suffix("x")
  return QTY_WORDS.get(amount,-1)
 
-static func _parse_cafe(p:String,partial=false)->Dictionary:
+static func _parse_cafe(p:String,partial=false,drink="")->Dictionary:
  var cafe={} if partial else {"size":"medium","temp":"hot","sugar":"regular sugar"}
+ var iced_only=Catalog._ICED_DRINKS.has(drink)
+ if iced_only:cafe.temp="iced"
  var seen={}
  for mod in MODIFIERS:
   var rx=Guard._re("\\b(?:"+mod[2]+")\\b")
@@ -56,11 +59,14 @@ static func _parse_cafe(p:String,partial=false)->Dictionary:
   seen[mod[0]]=true
   cafe[mod[0]]=mod[1]
   p=rx.sub(p,"")
+ if iced_only and cafe.temp!="iced":return {}
  if seen.has("sugar"):p=Guard._re("\\bwith\\b").sub(p,"")
  cafe.rem=" ".join(p.split(" ",false))
  return cafe
 
-static func parse(npc:int,text:String)->Dictionary:
+# Only Mia's guided orders ask about omitted choices. Price queries, drills
+# and the other shops always use a complete quote.
+static func parse(npc:int,text:String,ask_cafe=false)->Dictionary:
  if not SHOPS.has(npc) or text.length()>256:return {"kind":"chat","qty":1}
  var t=Guard.clean(text)
  var item=_count_items(t,SHOPS[npc])
@@ -75,16 +81,15 @@ static func parse(npc:int,text:String)->Dictionary:
  var chk=Guard.order_words(item.rem) if kind=="buy" else Guard.price_words(item.rem)
  var cafe={}
  if npc==0:
-  cafe=_parse_cafe(chk)
+  cafe=_parse_cafe(chk,ask_cafe and kind=="buy",item.first.trim_suffix("s"))
   if cafe.is_empty():return unclear
   chk=cafe.rem
+  cafe.erase("rem")
  var qty=_parse_qty(chk,npc)
  var max_q=1 if npc in [7,11] else 3
  if qty<1 or qty>max_q:return unclear
  var res={"kind":kind,"qty":qty}
  if npc==0:
   res.drink=item.first.trim_suffix("s")
-  res.size=cafe.size
-  res.temp=cafe.temp
-  res.sugar=cafe.sugar
+  res.merge(cafe)
  return res

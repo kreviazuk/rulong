@@ -72,6 +72,7 @@ var pieces={}
 var moment=0.
 var accumulator=0.
 var stage_place=""
+var voice_turn=""
 var resident=0
 var item_id=""
 var props={}
@@ -80,6 +81,7 @@ var glints=[]
 var lamp
 
 func release():
+ voice_turn=""
  if is_instance_valid(viewport):
   viewport.render_target_update_mode=SubViewport.UPDATE_DISABLED
   viewport.queue_free()
@@ -356,8 +358,12 @@ func _actor(a,side,speaking):
 
 func _pose():
  var a=.5+.5*sin(moment*1.94-1.411)
- _actor(alex,-1,a)
- _actor(guest,1,1.-a)
+ if voice_turn=="":
+  _actor(alex,-1,a)
+  _actor(guest,1,1.-a)
+ else:
+  _actor(alex,-1,.84 if voice_turn=="alex" else 0.)
+  _actor(guest,1,.91 if voice_turn=="mia" else 0.)
  if is_instance_valid(gift):
   gift.rotation.y=.18*sin(1.85*moment)
   gift.scale=Vector3.ONE*.78*(1.+.093*exp(-3*moment)*sin(9*moment))

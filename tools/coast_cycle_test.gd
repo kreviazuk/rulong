@@ -87,6 +87,19 @@ func run():
  check(a.rig.get_bone_pose_rotation(a.bone[rig.ROOT]).is_equal_approx(Quaternion.IDENTITY),"walk upright")
  rig.set_travel("bike")
  check(bike==rig.cycle and stage.obstacles.size()==obstacles,"reuse bike")
+ # A switchback pitches the frame and both feet with the wheel contacts.
+ var hill=Vector2(-104,-118.33)
+ for heading in [1.44,-1.70]:
+  stage.update(.05,hill,heading,true,true)
+  check(absf(bike.rotation.x)>.07 and bike.transform.is_equal_approx(a.body.transform),"rider on grade")
+  for wheel in bike.wheels:
+   var hub=wheel.global_position
+   var floor_y=stage.ground_height(Vector2(hub.x,hub.z))
+   check(absf(hub.y-floor_y-bike.RADIUS)<.018,"wheel contact on grade")
+ rig.set_travel("walk")
+ stage.update(.05,hill,f.heading,false,true)
+ check(absf(a.body.rotation.x)<.001,"stand upright after a hillside dismount")
+ stage.update(.05,f.point,f.heading,false,true)
  stage.set_companion(true)
  rig.set_travel("bike")
  rig.tick(.02,f.point,f.heading,false,stage.cam.position)

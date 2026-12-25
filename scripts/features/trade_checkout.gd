@@ -1,5 +1,6 @@
 extends RefCounted
 const Catalog = preload("res://scripts/features/trade_catalog.gd")
+const StoreHours=preload("res://scripts/features/coast_night.gd")
 const SHOPS = Catalog.SHOPS
 
 var pending: Dictionary = {}
@@ -17,6 +18,11 @@ func offer(npc: int, parsed: Dictionary) -> bool:
  _npc = npc
  return true
 
+# Voice edits are parsed against a copy. An unclear utterance must not
+# invalidate the quote or mutate the snapshot checked by commit().
+func current_intent(npc:int)->Dictionary:
+ return _intent.duplicate(true) if _npc==npc and not pending.is_empty() else {}
+
 func cancel() -> void:
  pending = {}
  _intent = {}
@@ -29,11 +35,13 @@ func revise(npc: int) -> Dictionary:
  cancel()
  return draft
 
-func commit(g, npc: int) -> String:
+func commit(g, npc: int, from_menu: bool = false) -> String:
  if _busy: return "正在结账，请稍候。"
  if pending.is_empty() or _intent.is_empty() or _npc < 0: return "当前没有待确认的订单。"
  if g == null or typeof(g.s) != TYPE_DICTIONARY or g.sim == null or g.venues == null: return "商店状态异常，无法结账。"
  if not (npc in SHOPS) or npc != _npc or typeof(g.room) != TYPE_INT or g.room != npc: return "地点或店主不符，无法结账。"
+ var closed=StoreHours.closed(g,npc)
+ if closed!="":return closed
  var fresh: Dictionary = Catalog.quote(_npc, _intent)
  if not _valid_quote(fresh, _npc) or not _same_quote(pending, fresh): return "报价已失效或被修改，请取消后重试。"
  var qty: int = fresh["qty"]
@@ -48,7 +56,7 @@ func commit(g, npc: int) -> String:
  _apply_purchase(g, npc, q, qty)
  if npc != 0: g.sim.advance(6)
  g.sim.reward(npc + 1, 1)
- g.venues.emit_event(g, "english_purchase", {"item": q["item"], "qty": qty, "paid": cost, "day": g.s.get("day", 0)}, npc)
+ g.venues.emit_event(g, "menu_purchase" if from_menu else "english_purchase", {"item": q["item"], "qty": qty, "paid": cost, "day": g.s.get("day", 0)}, npc)
  _busy = false
  return ""
 

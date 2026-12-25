@@ -82,7 +82,7 @@ func visit(g,f,i):
  # Same room and actions as walking in from the town. No wallet change on entry.
  shopping=true
  f.begin_chat(g,i)
- f.chat.menu(g,false)
+ if not f.chat.coached():f.chat.menu(g,false)
 
 func back(g,f):
  if f.mode in ["drill","encouraged","round_done"]:
@@ -175,15 +175,21 @@ static func matches(i,card,text):
  var goal=Catalog.quote(i,ref)
  return ref.kind=="buy" and not goal.is_empty() and Catalog.quote(i,said)==goal
 
-func paid(g,i,text):
- # Connect real usage to a matching card only. Don't award an unrelated sentence.
+func paid(g,i,text,receipt):
+ # A final "I'll take them" or "Iced, please" only makes sense in context.
+ # Compare every field of the confirmed order, never just the product name.
+ var target={}
  for entry in Phrases.ROWS.get(i,[]):
   var item=Phrases.for_trip(entry,g.sim.with_ruby())
-  for phrase in [item.say]+item.variants:
-   if English.equivalent(phrase,text):
-    Coach.mark(g.sim,item.id,true)
-    g.venues.learning.earn(g,"shop-"+item.id,item.say,item.zh)
-    return
+  if Catalog.quote(i,Parser.parse(i,item.say))!=receipt:continue
+  # Prefer the precise wording when two cards describe the same purchase.
+  if ([item.say]+item.variants).any(func(phrase):return English.equivalent(phrase,text)):
+   target=item
+   break
+  if target.is_empty() and i in g.venues.learning.Progress.SHOPS:target=item
+ if target.is_empty():return
+ Coach.mark(g.sim,target.id,true)
+ g.venues.learning.earn(g,"shop-"+target.id,target.say,target.zh)
 
 func command(g,f,op):
  if f.mode=="hub" and op=="shops":
@@ -206,6 +212,7 @@ func command(g,f,op):
     return_to_card=true
     visit(g,f,npc)
     suggested=row.say
+    if f.chat.coached():f.chat.help_at(3)
     f.input.text=suggested
     f.chat.status="例句已填好，可以修改后发送。"
    elif op=="model":g.speak(row.say)
@@ -232,11 +239,31 @@ func command(g,f,op):
   return true
  if f.mode!="chat" or f.chat.npc not in Catalog.SHOPS:return false
  var c=f.chat
+ if c.coached() and c.order.is_empty() and f.voice.pending=="":
+  match op:
+   "cn":
+    c.help_at(1 if c.help_level==0 else 0)
+    return true
+   "keywords":
+    f.message=""
+    c.help_at(0 if c.help_level==2 else 2)
+    return true
+   "hear_sample":
+    if c.help_level==3 and suggested!="":g.speak(suggested)
+    return true
+   "example":
+    f.message=""
+    if is_instance_valid(f.input):c.help_at(3)
  if op=="revise" and not c.order.is_empty() and f.voice.pending=="":
   c.revise(g)
   if c.order.is_empty():f.make_input(g)
   return true
+ if op=="photos" and c.npc==0 and g.room==0 and c.order.is_empty() and f.voice.pending=="":
+  g.venues.cafe.menu.preview(g,f)
+  return true
  if op=="menu" and c.order.is_empty() and f.voice.pending=="":
+  suggested=""
+  f.message=""
   c.menu(g,true)
   return true
  if op=="arrive" and not c.order.is_empty() and g.room!=c.npc:

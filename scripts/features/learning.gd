@@ -1,8 +1,10 @@
 extends RefCounted
 const Book=preload("res://scripts/features/learning_book.gd")
+const Progress=preload("res://scripts/features/cafe_progress.gd")
 const PAGE="screen/learning"
 const MODES=["选回答","拼句子","自己说"]
 var ui=preload("res://scripts/features/learning_ui.gd").new()
+var cafe_voice=preload("res://scripts/features/cafe_voice.gd").new()
 var voice=preload("res://scripts/features/maple_voice.gd").new()
 var stage=preload("res://scripts/features/story_stage.gd").new()
 var trade=preload("res://scripts/features/trade.gd").new()
@@ -31,6 +33,8 @@ var reveal=false
 var prompt=""
 var message=""
 var input
+var street
+var from_contacts=false
 var total=0
 var report=[]
 var ready=[]
@@ -52,8 +56,18 @@ func register(v):
  v.learning=self
  v.add_screen("learning",paint,back,command)
  v.occurred.connect(observe)
+ for shop in Progress.SHOPS:
+  var key=v.key_at(shop)
+  v.add_action(key,"counter","和 Mia 点单" if shop==0 else "用英语购物",counter,at_counter.bind(shop))
  for key in v.keys:
   v.add_action(key,"english","场景英语 · 练习与自由说",open)
+
+func at_counter(g,shop):
+ return g.sim.is_solo() and (shop!=4 or not Book.LifePath.first_day(g.s))
+
+func counter(g):
+ if g.room in Progress.SHOPS:chat_here(g,g.room)
+
 func count_all(s):return Book.count_all(s)
 func earn(g,id,en,zh):
  var fresh=Book.lock_in(g.sim,id,en,zh)
@@ -68,7 +82,10 @@ func observe(g,_site,event,details):
  elif event=="reply" and details.get("correct",false) and not details.get("parent",false) and details.get("mode","") in ["practice","review"]:
   if g.venues.estate.has_method("sync"):g.venues.estate.sync(g)
 func paint(g):
- if not trade.paint(g,self):ui.paint(g,self)
+ if cafe_voice.active:cafe_voice.UI.draw(g,self,cafe_voice)
+ elif mode=="darts":street.paint_board(g)
+ elif mode=="street":street.draw(g,self)
+ elif not trade.paint(g,self):ui.paint(g,self)
 func close_input():
  if is_instance_valid(input):
   if input.has_focus():input.release_focus()
@@ -106,11 +123,16 @@ func position_input(g):
  input.position=start+Vector2(22,286 if asking else 276)
  input.size=Vector2(594 if mic else 722,55)
 func capture_input(g,e):
+ if g.page==PAGE and mode=="darts":return street.board.handle(g,e)
  if g.page==PAGE and is_instance_valid(input) and input.has_focus() and e is InputEventKey:
   if e.keycode==KEY_ESCAPE and e.pressed:input.release_focus()
   return true
  return false
 func tick(g,dt):
+ if cafe_voice.active:
+  cafe_voice.tick(g,self)
+  if cafe_voice.active:stage.tick(g,dt)
+  return
  if g.page!=PAGE:
   away=true
   return
@@ -121,6 +143,8 @@ func tick(g,dt):
   if mode=="hub":refresh(g)
   away=false
  if mode=="chat":stage.tick(g,dt)
+ elif mode=="street":street.portrait.tick(g,dt)
+ elif mode=="darts":street.advance(g,dt)
  if is_instance_valid(input):position_input(g)
  if voice.pending=="":return
  var result=voice.poll()
@@ -131,6 +155,7 @@ func tick(g,dt):
  elif result.begins_with("answer:") or result=="model_error":chat.receive(g,result)
  else:message={"granted":"已允许，再点一次开始说英语。","denied":"未授权麦克风，可以键盘输入。","empty":"没听清，请再说一次。","error":"语音识别暂时不可用，可改用键盘。","cancelled":"已停止。"}.get(result,"")
 func show(g,next):
+ cafe_voice.close(g,self,false)
  voice.cancel()
  close_input()
  if next!="chat":stage.release()
@@ -168,6 +193,15 @@ func area(g,i):
  jumped=true
  refresh(g)
  select(g,place)
+func socialize(g,npc=-1):
+ origin=g.page
+ suspended={}
+ jumped=false
+ cn=g.s.cn
+ from_contacts=npc<0
+ if from_contacts:show(g,"contacts")
+ else:begin_chat(g,npc,true)
+
 func chat_here(g,i):
  if i>=15 and not g.sim.has_child():return
  origin=g.page
@@ -176,6 +210,7 @@ func chat_here(g,i):
  jumped=true
  begin_chat(g,place)
 func leave(g):
+ cafe_voice.close(g,self,false)
  close_input()
  voice.cancel()
  stage.release()
@@ -186,9 +221,29 @@ func leave(g):
   suspended={}
   refresh(g)
 func back(g):
+ if cafe_voice.active:
+  cafe_voice.close(g,self)
+  return
  if is_instance_valid(input) and input.has_focus():
   input.release_focus()
   return
+ if mode in ["street","darts"]:
+  street.close(g,self)
+  return
+ if mode=="contacts":
+  leave(g)
+  return
+ if mode=="memory":
+  show(g,"chat")
+  input.text=last_form
+  return
+ if mode=="chat" and chat.order.is_empty():
+  chat.end_visit()
+  trade.suggested=""
+  if chat.casual:
+   if from_contacts:show(g,"contacts")
+   else:leave(g)
+   return
  if trade.back(g,self):return
  match mode:
   "hub":leave(g)
@@ -209,12 +264,13 @@ func back(g):
    show(g,return_to)
    if is_instance_valid(input):input.text=last_form
   _:hub(g)
-func begin_chat(g,i):
+func begin_chat(g,i,free=false):
  if i>=15 and not g.sim.has_child():return
  trade.example=0
  trade.suggested=""
- chat.begin(g,i)
+ chat.begin(g,i,free)
  show(g,"chat")
+ if chat.coached() or free:g.speak(chat.line[0])
 func select(g,i):
  place=i
  Book.load_data()
@@ -324,9 +380,11 @@ func submit(g):
   trade.suggested=""
   input.text=""
   if not chat.order.is_empty():close_input()
+ elif mode=="street":street.submit(g,self,text)
  elif mode=="drill":trade.spoken_answer(g,self,text)
  elif mode=="practice":
-  if trade.English.equivalent(line[0],text):complete(g)
+  var cafe_line=current.is_valid_int() and int(current)<Book.CAP
+  if trade.English.equivalent(line[0],text) or (cafe_line and chat.cafe.same_request(line[0],text)):complete(g)
   else:
    assisted=true
    message="与练习原句有差别，可以修改或看提示。"
@@ -355,6 +413,51 @@ func say(g):
  elif mode=="words":g.speak(words[term])
  elif mode=="chat":g.speak(chat.line[0])
 func command(g,op):
+ if cafe_voice.active:
+  cafe_voice.command(g,self,op)
+  return
+ if op=="voice_order":
+  cafe_voice.begin(g,self)
+  return
+ if mode=="darts":
+  street.play_command(g,self,op)
+  return
+ if mode in ["practice","chat","drill","street"] and is_instance_valid(input):
+  if op=="send":submit(g);return
+  if op=="mic":
+   input.release_focus()
+   message=""
+   voice.mic(g)
+   return
+ if mode=="street":
+  street.command(g,self,op)
+  return
+ if mode=="memory":
+  if op=="forget":
+   Book.read(g.s).get("people",{}).erase(str(chat.npc))
+   g.sim.dirty=true
+   g.sim.save()
+   begin_chat(g,chat.npc,true)
+  return
+ if mode=="chat" and chat.casual:
+  if voice.pending!="":return
+  match op:
+   "difficulty":chat.Social.cycle(g)
+   "listen":say(g)
+   "words":reveal_words(g)
+   "cn":cn=not cn
+   "memory":
+    last_form=input.text
+    show(g,"memory")
+   "switch":
+    from_contacts=true
+    show(g,"contacts")
+   "recast":
+    if not chat.correction.is_empty():g.speak(chat.correction.sentence)
+   "topic":
+    chat.change_topic(g)
+    message=""
+  return
  if trade.command(g,self,op):return
  var cmd=op.get_slice(":",0)
  var arg=op.get_slice(":",1)
@@ -369,13 +472,6 @@ func command(g,op):
  if op=="level" and mode in ["hub","deck","list"]:
   level=(level+1)%3
   return
- if mode in ["practice","chat","drill"] and is_instance_valid(input):
-  if op=="send":submit(g);return
-  if op=="mic":
-   input.release_focus()
-   message=""
-   voice.mic(g)
-   return
  match mode:
   "hub":
    match cmd:
@@ -392,7 +488,9 @@ func command(g,op):
   "chat":
    if voice.pending!="":return
    if op=="example" and is_instance_valid(input):input.text=chat.sample(g)
-   elif op=="words":reveal_words(g)
+   elif op=="words":
+    if chat.coached() and chat.order.is_empty():chat.help_at(2)
+    reveal_words(g)
    elif op=="switch" and chat.order.is_empty() and not trade.shopping:show(g,"people")
    elif op in ["buy","cancel"] and not chat.order.is_empty():
     chat.settle(g,op=="buy")
@@ -402,6 +500,8 @@ func command(g,op):
     g.sim.dirty=true
     g.sim.save()
     begin_chat(g,chat.npc)
+  "contacts":
+   if cmd=="npc" and arg.is_valid_int() and i in range(16):begin_chat(g,i,true)
   "people":
    if cmd=="npc" and i in range(16):begin_chat(g,i)
   "places":

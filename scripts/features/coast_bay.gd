@@ -2,15 +2,18 @@ extends RefCounted
 
 # One shoreline in X/Z metres for the 3D terrain, foot traffic and paper map.
 # Land at the boardwalk, the garden, the lighthouse, then the airfield.
+const Highlands=preload("res://scripts/features/coast_highlands.gd")
 const SPANS=[
  [Vector2(-36,-54),Vector2(-51,-60),"枫红大桥"],
  [Vector2(-30,-38.6),Vector2(-45,-19),"潮汐栈桥"],
  [Vector2(-74,-60),Vector2(-94,-46),"晴空大桥"],
- [Vector2(-65,-11),Vector2(-92,-25),"海风大桥"]
+ [Vector2(-65,-11),Vector2(-92,-25),"海风大桥"],
+ [Vector2(-63,-74),Highlands.LANDING,"松岚大桥"]
 ]
 const NAMES=["白沙滩","花屿公园","灯塔岛","海湾机场"]
 const GOALS=[Vector2(-63,-60),Vector2(-48,-9),Vector2(-96,-34)]
 const HALF=2.27
+var highlands=Highlands.new()
 var shores=[]
 var inland=[]
 var decks=[]
@@ -52,7 +55,8 @@ func _round(points):
  return outline
 
 func contains(p):
- if p.x< -131. or p.y< -80. or p.y>6.:return false
+ if p.y< -80.:return Geometry2D.is_point_in_polygon(p,decks[-1]) or highlands.contains(p)
+ if p.x< -131. or p.y>6.:return false
  for deck in decks:
   if Geometry2D.is_point_in_polygon(p,deck):return true
  for island in inland:
@@ -62,6 +66,7 @@ func contains(p):
 func label(p):
  for i in decks.size():
   if Geometry2D.is_point_in_polygon(p,decks[i]):return SPANS[i][2]
+ if p.y< -80. and highlands.contains(p):return highlands.label(p)
  for i in shores.size():
   if Geometry2D.is_point_in_polygon(p,shores[i]):return NAMES[i]
  return "海岸大道"
@@ -69,7 +74,7 @@ func label(p):
 # Rasterise polygon spans once when the first route is requested. A small
 # inset keeps the steering tolerance clear of shorelines and parapets.
 func open_grid(grid,step):
- for shape in inland+decks:
+ for shape in inland+decks+highlands.paths:
   var poly=Geometry2D.offset_polygon(shape,-.31)[0]
   var bounds=Rect2(poly[0],Vector2.ZERO)
   for p in poly:bounds=bounds.expand(p)
@@ -92,6 +97,7 @@ func build(s):
   _land(s,shores[i],[4,5,4,6][i],"Island"+str(i))
  var bridges=preload("res://scripts/features/coast_spans.gd").new()
  for i in SPANS.size():bridges.build(s,SPANS[i][0],SPANS[i][1],i)
+ highlands.build(s)
  preload("res://scripts/features/coast_island_life.gd").new().build(s)
  preload("res://scripts/features/coast_airport.gd").new().build(s)
  # Shelter the terminal forecourt. Keep both bridge approaches clear.

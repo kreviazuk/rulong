@@ -54,7 +54,9 @@ func trip(i,j,style):
  f.stage.update(0.,f.point,0.,false,true)
  f.guide.start(g,f,j)
  if f.point!=start or f.guide.destination!=j or f.guide.enter_on_arrival or f.stage.travel!=style:return false
- for step in 2600:
+ # Allow for the extra bridge and switchbacks on cross-town walks.
+ var limit=4200 if style=="walk" and (i>=20 or j>=20) else 2600
+ for step in limit:
   var prev=f.point
   f.tick(g,.06)
   if f.point.distance_to(prev)>.42 or f.stage._blocked(f.point):return false

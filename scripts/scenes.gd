@@ -51,6 +51,7 @@ func leave_room():
 
 func end_scene():
  if not is_instance_valid(activity_root):return
+ cafe_task=false
  activity_root.visible=false
  activity_root.queue_free()
  transfer_time=0.
@@ -82,6 +83,11 @@ func begin_scene():
  if room<0:return
  end_scene()
  open("explore")
+ if room==0:
+  cafe_task=true
+  pos=Vector2(.23,2.08)
+  hero.node.position=at(pos)
+  hero.aim=PI
  activity_root=Node3D.new()
  inside.add_child(activity_root)
  pointers=[]

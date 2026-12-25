@@ -15,6 +15,7 @@ const _SIZES = {"small": [4, "小杯"], "medium": [5, "中杯"], "large": [6, "�
 const _TEMPS = {"hot": "热", "iced": "冰"}
 const _SUGARS = {"regular sugar": "正常糖", "less sugar": "少糖", "no sugar": "无糖"}
 const _DRINKS = {"coffee": "咖啡", "tea": "茶", "mocha": "摩卡", "latte": "拿铁", "cappuccino": "卡布奇诺", "americano": "美式"}
+const _ICED_DRINKS = {"cold brew": "冷萃咖啡"}
 const _THANKS = {
  0: ["Thanks! Enjoy your order and have a lovely day.", "谢谢惠顾！祝您慢用，今天愉快。"],
  2: ["Thanks! Hope you enjoy cooking at home.", "谢谢惠顾！祝您在家做饭愉快。"],
@@ -39,19 +40,22 @@ static func _cafe(qty: int, p: Dictionary) -> Dictionary:
  var size = p.get("size")
  var temp = p.get("temp")
  var sugar = p.get("sugar")
- if typeof(drink) != TYPE_STRING or not _DRINKS.has(drink):
+ if typeof(drink) != TYPE_STRING:
   return {}
  if typeof(size) != TYPE_STRING or not _SIZES.has(size):
   return {}
  if typeof(temp) != TYPE_STRING or not _TEMPS.has(temp):
   return {}
+ var name_zh: String = _DRINKS.get(drink, "")
+ if temp == "iced" and _ICED_DRINKS.has(drink): name_zh = _ICED_DRINKS[drink]
+ if name_zh.is_empty(): return {}
  if typeof(sugar) != TYPE_STRING or not _SUGARS.has(sugar):
   return {}
  var sz: Array = _SIZES[size]
  var cost: int = int(sz[0]) * qty
  var item: String = "%s %s %s" % [size, temp, drink]
  var label: String = _label(qty, item)
- var summary: String = "%d × %s%s%s（%s），共 $%d" % [qty, sz[1], _TEMPS[temp], _DRINKS[drink], _SUGARS[sugar], cost]
+ var summary: String = "%d × %s%s%s（%s），共 $%d" % [qty, sz[1], _TEMPS[temp], name_zh, _SUGARS[sugar], cost]
  var question: String = "%s with %s for $%d. Is that right?" % [label, sugar, cost]
  return _pack(0, qty, cost, item, sugar, summary, question, label)
 

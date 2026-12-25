@@ -1,4 +1,8 @@
-"""Maple Café. A cutaway room, looking north from the south entrance (+Z)."""
+"""Maple Café. A cutaway room, looking north from the south entrance (+Z).
+
+Keep the till, pastry case and first table fixed for the indoor tasks.
+The walking surface and furniture footprints are in cafe_floor.gd.
+"""
 from math import sin, cos, tau
 from random import Random
 from mesh import Model
@@ -134,41 +138,44 @@ def windows(x):
                 start=t
 
 def architecture():
-    b(0,-.166,0,11,.29,8,WOOD)
+    b(0,-.166,2,17.4,.29,12,WOOD)
     tones=('e0a367','dfa064','e7ac71','e9aa69','eeb379','eca96a')
-    for k in range(19):
-        a=-5.5
-        while a<5.49:
-            n=min(5.5,a+(rng.uniform(1.1,3.6) if a<2.4 else 3.1))
-            if n>4.87:n=5.5
-            b((a+n)/2,-.021,4-(k+.5)*8/19,n-a-.012,.042,8/19-.013,rng.choice(tones))
+    for k in range(29):
+        a=-8.7
+        while a<8.69:
+            n=a+rng.uniform(1.1,3.6)
+            if n>8.1:n=8.7
+            b((a+n)/2,-.021,8-(k+.5)*12/29,n-a-.012,.042,12/29-.013,rng.choice(tones))
             a=n
-    b(0,-.05,4.008,11.036,.137,.085,'b16a42')
-    b(0,1.896,-3.962,11,3.806,.108,'ffe1a3')
-    b(0,.502,-3.850,10.87,1.025,.123,TEAL)
-    b(0,1.021,-3.838,10.87,.102,.185,OAK)
+    b(0,-.05,8.008,17.436,.137,.085,'b16a42')
+    b(0,1.896,-3.962,17.4,3.806,.108,'ffe1a3')
+    b(0,.502,-3.850,17.27,1.025,.123,TEAL)
+    b(0,1.021,-3.838,17.27,.102,.185,OAK)
     for s in (-1,1):
-        x=s*5.453
+        x=s*8.653
         b(x,1.887,-2.029,.11,3.807,3.929,'ffe1a3')
-        b(x,.261,1.966,.115,.542,4.060,TEAL)
+        b(x,.261,3.966,.115,.542,8.060,TEAL)
         b(x,.593,-2,.152,1.205,3.974,'69bba0')
-        b(s*5.36,1.187,-2,.121,.086,4.029,WOOD)
-        b(x,.551,1.969,.183,.1,4.028,HONEY,.02)
+        b(s*8.56,1.187,-2,.121,.086,4.029,WOOD)
+        b(x,.551,3.969,.183,.1,8.028,HONEY,.02)
         for j in range(-5,6):
             b(x-s*.088,.584,-1.987+j*.327,.047,1.16,.067,TEAL)
-            b(x-s*.056,.276,1.998+j*.343,.07,.484,.071,MINT)
+        for j in range(23):
+            b(x-s*.056,.276,.15+j*.35,.07,.484,.071,MINT)
         for zz in (-3.871,-.097):
-            b(s*5.378,1.892,zz,.218,3.842,.22,WOOD)
+            b(s*8.578,1.892,zz,.218,3.842,.22,WOOD)
         b(x,3.664,-1.984,.235,.204,4.045,WOOD)
         b(x-s*.088,3.495,-1.984,.116,.09,4.047,BRASS)
-        b(s*5.526,1.187,-2,.086,.124,4.022,HONEY)
-        b(s*5.540,3.429,-2,.088,.131,4.022,HONEY)
+        b(s*8.726,1.187,-2,.086,.124,4.022,HONEY)
+        b(s*8.740,3.429,-2,.088,.131,4.022,HONEY)
         for zz in (-3.899,-.109):
-            b(s*5.535,1.892,zz,.122,3.772,.174,WOOD)
-        windows(s*3.960)
-        b(s*2.579,1.824,-3.860,.165,3.657,.174,OAK)
-    b(0,3.672,-3.880,11.031,.221,.231,WOOD)
-    b(0,3.525,-3.741,10.924,.102,.091,HONEY)
+            b(s*8.735,1.892,zz,.122,3.772,.174,WOOD)
+        for v in (3.96,7.09):
+            windows(s*v)
+        for v in (2.579,5.50):
+            b(s*v,1.824,-3.860,.165,3.657,.174,OAK)
+    b(0,3.672,-3.880,17.431,.221,.231,WOOD)
+    b(0,3.525,-3.741,17.324,.102,.091,HONEY)
     for j in range(9):
         b((j-4)*.541,1.430,-3.888,.523,.734,.079,'ffefcc' if j%2 else 'ffdfa2')
     # Woven mat. No solid furniture inside the playable aisle.
@@ -200,8 +207,8 @@ def menu():
     face(0,2.618,z,4.016,.017,'abcda9')
     sign('LATTE',-1.244,2.398,z,.19,WHITE)
     sign('MOCHA',-1.244,2.097,z,.19,WHITE)
-    sign('MINT TEA',1.239,2.398,z,.183,WHITE)
-    sign('COCOA',1.239,2.097,z,.183,WHITE)
+    sign('TEA',1.239,2.398,z,.183,WHITE)
+    sign('COLD BREW',1.239,2.097,z,.159,WHITE)
     for s in (-1,1):
         for t in (0,1):
             oval(1.986*s,2.099+.300*t,z,.038,.038,BRASS,6)
@@ -215,7 +222,7 @@ def menu():
 
 def lamps():
     for s in (-1,1):
-        for x,y,z in [(s*2.79,2.785,-2.645),(s*4.32,2.681,-1.98)]:
+        for x,y,z in [(s*2.79,2.785,-2.645),(s*4.32,2.681,-1.98),(s*6.9,2.776,-2.036)]:
             m.beam((x,3.737,-3.879),(x,3.737,z),.033,BARK,6)
             cyl(x,(3.722+y)/2,z,.018,3.735-y,BARK,6)
             cyl(x,y+.26,z,.078,.108,BRASS,8)
@@ -283,7 +290,7 @@ def backbar():
         plant(x,0,-2.971,1.655,TEAL)
     for s in (-1,1):
         # Side wall frames, with a mountain skyline.
-        x=s*5.312
+        x=s*8.512
         b(x,2.301,-2.045,.144,1.61,1.915,WOOD)
         b(x-s*.075,2.301,-2.045,.031,1.469,1.774,CREAM)
         b(x-s*.093,2.301,-2.045,.026,1.317,1.622,'ffc377')
@@ -391,46 +398,161 @@ def stool(x,z):
     cyl(x,.552,z,.301,.077,'ffb954',12,.263)
 def seating():
     for s in (-1,1):
-        x=s*4.935
-        d=3.748 if s<0 else 2.090
-        z=1.666 if s<0 else .784
+        x=s*8.135
+        d=5.46
+        z=2.6
         b(x,.191,z,.778,.381,d,WOOD,.061)
         b(x,.461,z,.907,.229,d+.070,'b5463f',.087)
-        b(s*5.219,.785,z,.272,.837,d+.040,BARK,.079)
-        count=4 if s<0 else 2
+        b(s*8.419,.785,z,.272,.837,d+.040,BARK,.079)
+        count=6
         for j in range(count):
             v=z+(j-(count-1)/2)*(d/count)
             b(x,.540,v,.820,.159,d/count-.021,'f77752',.069)
-            b(s*5.082,.931,v,.254,.681,d/count-.027,'d95045',.085,rot=(0,0,-s*6))
-            orb(s*4.944,.972,v,.026,.041,.041,CREAM,6)
+            b(s*8.282,.931,v,.254,.681,d/count-.027,'d95045',.085,rot=(0,0,-s*6))
+            orb(s*8.144,.972,v,.026,.041,.041,CREAM,6)
         for j in range(count//2):
             zz=.778+1.821*j
-            table(s*4.022,zz,j)
-            stool(s*3.123,zz+.037)
+            table(s*7.222,zz,j)
+            # Keep a wide path to the cold brew stand beside the task table.
+            if j==2 or (j==0 and s<0):stool(s*6.323,zz+.037)
+    # Original right-hand table for the receipt and birthday missions.
+    table(4.022,.778,0)
+    stool(3.123,.815)
+    stool(4.90,.815)
+    table(-3.858,2.610,1)
+    stool(-3.852,3.510)
     for s in (-1,1):
-        shadow(s*4.394,-1.475,.582,.498)
-        plant(s*4.394,0,-1.475,1.827,ROSE if s==-1 else 'e8994f')
+        shadow(s*3.93,-1.367,.421,.393)
+        plant(s*3.93,0,-1.367,1.502,ROSE if s==-1 else 'e8994f')
     # Bulletin table and a low fern on the right as a counterweight.
-    b(4.278,.336,2.677,1.734,.672,.718,PINE,.042)
-    b(4.278,.701,2.677,1.854,.131,.798,OAK,.046)
-    b(4.278,.357,3.043,1.534,.487,.051,WOOD)
+    b(7.478,.336,6.477,1.734,.672,.718,PINE,.042)
+    b(7.478,.701,6.477,1.854,.131,.798,OAK,.046)
+    b(7.478,.357,6.843,1.534,.487,.051,WOOD)
     for j in range(11):
         h=rng.uniform(.249,.411)
-        b(3.652+j*.119,.139+h/2,3.084,.103,h,.161,(ROSE,MINT,BRASS,CREAM,TEAL)[j%5])
-        face(3.652+j*.119,.086+h,3.166,.089,.022,'ffd78f')
-    plant(4.747,.771,2.682,.948,'fff0c1',True)
-    b(3.947,1.091,2.703,.763,.683,.061,BARK,.022,rot=(-12,0,0))
-    b(3.947,1.091,2.743,.679,.601,.035,CREAM,rot=(-12,0,0))
+        b(6.852+j*.119,.139+h/2,6.884,.103,h,.161,(ROSE,MINT,BRASS,CREAM,TEAL)[j%5])
+        face(6.852+j*.119,.086+h,6.966,.089,.022,'ffd78f')
+    plant(7.947,.771,6.482,.948,'fff0c1',True)
+    b(7.147,1.091,6.503,.763,.683,.061,BARK,.022,rot=(-12,0,0))
+    b(7.147,1.091,6.543,.679,.601,.035,CREAM,rot=(-12,0,0))
     # A seaside sunset in a small walnut frame.
-    b(3.947,1.097,2.768,.577,.505,.013,'ffaf57',rot=(-12,0,0))
-    orb(3.891,1.120,2.780,.145,.142,.018,'fff2b9',14,rot=(-12,0,0))
+    b(7.147,1.097,6.568,.577,.505,.013,'ffaf57',rot=(-12,0,0))
+    orb(7.091,1.120,6.580,.145,.142,.018,'fff2b9',14,rot=(-12,0,0))
     for j,col in enumerate(('387c73','5bc0b0','1f5c5b')):
-        b(3.947,.883+.057*j,2.832-.012*j,.577,.064,.014,col,rot=(-12,0,0))
+        b(7.147,.883+.057*j,6.632-.012*j,.577,.064,.014,col,rot=(-12,0,0))
     for j in (0,1):
         for t in (-1,1):
-            b(4.094+t*.028-.061*j,1.197+.072*j,2.762-.016*j,.071,.013,.012,BARK,rot=(-12,0,t*17))
-    b(3.954,.792,2.759,.862,.068,.234,WOOD)
+            b(7.294+t*.028-.061*j,1.197+.072*j,6.562-.016*j,.071,.013,.012,BARK,rot=(-12,0,t*17))
+    b(7.154,.792,6.559,.862,.068,.234,WOOD)
 
+def display(x,w,label,accent):
+    z=-1.52
+    b(x,.433,z,w-.164,.863,.883,accent,.036)
+    b(x,.082,z,w-.09,.132,.955,WOOD,.022)
+    b(x,.803,z,w-.08,.065,.98,BRASS)
+    b(x,.89,z,w,.120,1.047,OAK,.036)
+    b(x,.966,z,w-.036,.053,1.032,'ffce86',.018)
+    for s in (-1,1):
+        for j in range(3):
+            b(x+s*(w*.5-.20-j*.11),.483,z+.451,.062,.591,.031,HONEY)
+    face(x,.467,z+.45,2.04,.515,BRASS)
+    face(x,.467,z+.46,1.97,.461,CHALK)
+    sign(label,x,.469,z+.47,.206,CREAM)
+    # Raised shelf behind a front row of tasting plates.
+    b(x,1.102,z-.231,w-.249,.219,.511,accent,.026)
+    b(x,1.222,z-.231,w-.164,.055,.549,CREAM,.015)
+
+def bakery():
+    x=-5.80
+    display(x,3.16,'BAKERY','be563e')
+    for j in range(-2,3):
+        u=x+j*.533
+        z=-1.736
+        cyl(u,1.267,z,.247,.035,WHITE,12)
+        if j==0:
+            # A strawberry sponge with cream between the layers.
+            for k in range(2):
+                cyl(u,1.335+k*.144,z,.216,.110,'e59740',14)
+                cyl(u,1.408+k*.144,z,.222,.041,WHITE,14)
+            for k in range(5):
+                a=tau*k/5
+                orb(u+.146*sin(a),1.605,z+.146*cos(a),.050,.061,.05,ROSE,6)
+        elif abs(j)==1:
+            # Crescent-shaped butter croissants.
+            for k in range(-2,3):
+                r=.146-abs(k)*.033
+                orb(u+k*.073,1.332,z-.041+.031*k*k,.071,r*.716,r,
+                    'ee9b37' if k%2 else 'ffc35e',7,rot=(0,-k*19,0))
+        else:
+            cyl(u,1.383,z,.122,.199,'9a503e',10,.156)
+            orb(u,1.492,z,.187,.109,.183,'f5b857',9)
+            for k in range(5):
+                orb(u+.099*cos(tau*k/5),1.573,z+.099*sin(tau*k/5),.036,.035,.039,'453964',6)
+        # Chocolate chip cookies and glazed cinnamon rolls.
+        z=-1.275
+        cyl(u,1.014,z,.213,.043,WHITE,12)
+        if j%2:
+            cyl(u,1.076,z,.174,.081,'e39643',9)
+            for k in range(6):
+                flat(u+.113*sin(k*5),1.119,z+.096*cos(k*5),.034,.034,BARK,6)
+        else:
+            cyl(u,1.101,z,.163,.131,'be6232',10,.186)
+            flat(u,1.169,z,.174,.174,'f2a851')
+            for k in range(18):
+                a=k*.563
+                r=.012+k*.0083
+                paint(u+r*cos(a),1.171+k*.0002,z+r*sin(a),.052,.049,WHITE)
+
+def drinks():
+    x=6.26
+    display(x,3.42,'COLD BREW',TEAL)
+    for j in (-1,0,1):
+        # Brass taps on the three dark glass dispensers.
+        u=x+j*.693
+        cyl(u,1.309,-1.736,.253,.122,PINE,12)
+        cyl(u,1.588,-1.736,.184,.440,'753723',12,.201)
+        cyl(u,1.798,-1.736,.215,.051,BRASS,12)
+        cyl(u,1.846,-1.736,.203,.047,TEAL,12,.099)
+        b(u,1.468,-1.503,.062,.069,.172,BRASS)
+        cyl(u,1.432,-1.419,.035,.132,BRASS,7)
+        oval(u,1.663,-1.537,.105,.110,CREAM,12)
+        maple(u,1.667,-1.532,.149,ROSE)
+    for s in (-1,1):
+        plant(x+1.262*s,1.25,-1.757,.678,ROSE)
+    for j in range(-3,4):
+        u=x+j*.417
+        z=-1.255
+        if abs(j)>1:
+            coffee(u,.993,z,SEAFOAM if j%2 else WHITE,.129)
+            continue
+        cyl(u,1.167,z,.102,.348,'824225',10,.142)
+        cyl(u,1.189,z,.132,.140,MINT if j else ROSE,10,.141)
+        maple(u,1.192,z+.14,.123,CREAM)
+        cyl(u,1.341,z,.152,.031,CREAM)
+        for k in range(3):
+            b(u+.08*sin(k*tau/3),1.367,z+.08*cos(k*tau/3),.075,.060,.070,'ffdeb4',rot=(0,36*k,0))
+        m.beam((u,1.35,z),(u+.071,1.593,z),.017,TEAL,6)
+
+def entrance():
+    for s in (-1,1):
+        table(s*4.27,6.13,1)
+        for a in (3.33,5.21):stool(s*a,6.13)
+        # Low planters leave the view into the room open from the south.
+        u=s*2.19
+        b(u,.142,7.67,1.502,.278,.448,WOOD,.036)
+        b(u,.267,7.67,1.55,.084,.508,HONEY,.019)
+        for j in range(-1,2):
+            plant(u+.475*j,.192,7.67,.539,MINT,True)
+    shadow(-7.42,6.56,.563,.516)
+    plant(-7.42,0,6.56,1.764,TEAL,True)
+    for j,(w,d,c) in enumerate([(2.60,1.55,'b67547'),(2.55,1.504,CREAM),
+                                (2.43,1.387,TEAL),(2.214,1.174,PINE)]):
+        paint(0,.003+j*.002,6.96,w,d,c)
+    for j in range(-2,3):
+        u=j*.403
+        r=.228 if j==0 else .131
+        m.quad((u,.012,6.96+r),(u+.7*r,.012,6.96),(u,.012,6.96-r),
+               (u-.7*r,.012,6.96),BRASS if j==0 else SEAFOAM)
 
 def room():
     architecture()
@@ -439,6 +561,9 @@ def room():
     backbar()
     counter()
     seating()
+    bakery()
+    drinks()
+    entrance()
     return m
 
 if __name__=='__main__':

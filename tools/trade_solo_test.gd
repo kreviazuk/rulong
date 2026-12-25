@@ -69,6 +69,10 @@ func solo_tour():
    check("daughter" not in f.input.text and "Dad" not in f.input.text,"independent sample")
   var card=t.Phrases.for_trip(t.Phrases.ROWS[shop][-1],false)
   if not (await reply(card.say)):return false
+  if shop==0:
+   if not check(f.chat.field=="size" and f.chat.order.is_empty() and g.s.cash==before,"three hot mochas still need a size"):return false
+   if not (await reply("Medium, please.")):return false
+   check(f.chat.order.get("qty")==3 and f.chat.order.get("cost")==15,"keep all three hot mochas")
   var cost=f.chat.order.get("cost",0)
   if not check(cost>0 and g.s.cash==before,"draft only "+str(shop)):return false
   if not (await tap(C+"buy")):return false

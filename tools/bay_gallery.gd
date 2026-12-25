@@ -29,6 +29,12 @@ func run():
   var d=f.stage.district
   await pose("red_bridge",Vector2(-33.8,-51.45),1.17,-.047,8.95,hour)
   await pose("garden",d.bay.GOALS[0],.05,.13,8.3,hour)
+  var hills=d.bay.highlands
+  await pose("pine_bridge",Vector2(-66,-87),.21,.052,7.,hour)
+  await pose("pass",Vector2(-70,-113),0.,.04,7.,hour)
+  await pose("ascent",Vector2(-123,-144),-1.56,.16,6.8,hour)
+  await pose("summit",hills.SUMMIT,-1.91,.38,9.,hour)
+  await pose("pyramid",hills.PLAZA,0.,-.09,9.,hour)
   await pose("lighthouse",d.bay.GOALS[1],1.64,-.069,9.,hour)
   await pose("airport",d.bay.GOALS[2],PI*.5,.115,9.,hour)
   await pose("plane",Vector2(-106,-51.7),2.34,.185,7.4,hour)
@@ -39,6 +45,7 @@ func run():
   await pose("flowers",d.door(10),0.,.19,8.85,hour)
   await pose("cafe",d.door(0),-PI*.5,.12,7.55,hour)
   await overview(hour)
+  await overview(hour,true)
  var html=FileAccess.open(OUT+"index.html",FileAccess.WRITE)
  html.store_string(FileAccess.get_file_as_string("res://tools/coast_study/bay.html"))
  html.close()
@@ -62,7 +69,7 @@ func pose(label,pos,angle,pitch,distance,hour):
  s.update(0.,pos,angle,false,true)
  await shot(label+("_day" if hour==0 else "_night"))
 
-func overview(hour):
+func overview(hour,mountains=false):
  var s=f.stage
  var fog=s.env.fog_enabled
  s.env.fog_enabled=false
@@ -78,15 +85,15 @@ func overview(hour):
  s.bounce.visible=true
  s.bounce.light_energy=.43 if hour==0 else .13
  var camera=s.cam.transform
- s.cam.set_orthogonal(83.,.075,580.)
- var target=Vector3(-69,0,-35)
- s.cam.position=target+Vector3(20.,138.,91.)
+ s.cam.set_orthogonal(126. if mountains else 83.,.075,580.)
+ var target=Vector3(-106,6,-163) if mountains else Vector3(-69,0,-35)
+ s.cam.position=target+(Vector3(-8.,145.,192.) if mountains else Vector3(20.,138.,91.))
  s.cam.look_at(target)
  s.mat(11).set_shader_parameter("use_mirror",false)
  for j in 3:
   await process_frame
   RenderingServer.force_draw(false)
- check(s.viewport.get_texture().get_image().save_png(OUT+"islands"+("_day" if hour==0 else "_night")+".png")==OK,"overview")
+ check(s.viewport.get_texture().get_image().save_png(OUT+("range" if mountains else "islands")+("_day" if hour==0 else "_night")+".png")==OK,"overview")
  s.mat(11).set_shader_parameter("use_mirror",true)
  for pair in saved:pair[0].visibility_range_end=pair[1]
  filter.visible=true

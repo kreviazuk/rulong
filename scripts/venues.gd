@@ -21,6 +21,9 @@ var people
 var seasons
 var growing
 var learning
+var cafe
+var cafe_guests
+var cafe_shift
 var estate
 var journey
 var coast

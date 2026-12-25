@@ -144,8 +144,41 @@ struct Clip {
     explicit Clip(unsigned capacity):pcm(capacity) {}
 };
 
-static NSString *listen() {
-    if (!permissionGranted()) return submit ? @"empty" : @"denied";
+// Inspect only complete, already published 20 ms windows on the control
+// thread. A short click must not count as a reply. Keep the entire clip,
+// including soft initial consonants, for Vosk.
+struct CafePause {
+    unsigned cursor=0, voiced=0, quiet=0;
+    float floor=0;
+    bool ended(const Clip &clip, unsigned window) {
+        const unsigned count=clip.frames.load(std::memory_order_acquire);
+        while (cursor+window<=count) {
+            float energy=0;
+            for (unsigned i=0;i<window;++i) {
+                float sample=clip.pcm[cursor++];
+                energy+=sample*sample;
+            }
+            float rms=std::sqrt(energy/window);
+            if (cursor==window) floor=rms;
+            if (rms>std::max(.0035f,floor*2.4f)) {
+                ++voiced;
+                quiet=0;
+            } else if (++quiet>=45 && voiced>=5) {
+                return true;
+            } else if (quiet>=5 && voiced<5) {
+                voiced=0;
+            }
+            floor+=(rms-floor)*(rms<floor ? .25f : .02f);
+        }
+        return false;
+    }
+};
+
+static NSString *listen(bool cafe=false) {
+    // The café permission dialog belongs to --prepare, before Mia speaks.
+    bool allowed=cafe ? [AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeAudio]==AVAuthorizationStatusAuthorized
+                      : permissionGranted();
+    if (!allowed) return submit ? @"empty" : @"denied";
     if (submit) return @"empty";
     AVAudioEngine *engine=[AVAudioEngine new];
     AVAudioInputNode *input=engine.inputNode;
@@ -170,9 +203,11 @@ static NSString *listen() {
         [engine prepare];
         started=!submit && [engine startAndReturnError:&error];
         const double deadline=NSProcessInfo.processInfo.systemUptime+kSeconds;
+        CafePause pause;
         while (started && !submit && engine.running &&
                clip->frames.load(std::memory_order_acquire)<clip->pcm.size() &&
                NSProcessInfo.processInfo.systemUptime<deadline) {
+            if (cafe && pause.ended(*clip,(unsigned)std::lround(rate*.02))) break;
             [NSThread sleepForTimeInterval:.02];
         }
     } @finally {
@@ -191,6 +226,9 @@ int main(int argc,const char **argv) {
         @try {
             try {
                 if (argc==3 && !strcmp(argv[1],"--sample")) answer=sample(argv[2]);
+                else if (argc==2 && !strcmp(argv[1],"--prepare"))
+                    answer=permissionGranted() ? @"ready" : @"denied";
+                else if (argc==2 && !strcmp(argv[1],"--cafe")) answer=listen(true);
                 else if (argc==1) answer=listen();
             } catch (...) { answer=@"error"; }
         } @catch (NSException *) { answer=@"error"; }

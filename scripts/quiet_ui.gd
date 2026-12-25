@@ -70,6 +70,9 @@ func dock(g,w,label,command,key="",bg=MILK):
  dock_x-=9
 
 func stroll(g):
+ if g.cafe_free():
+  g.venues.cafe.hud(g)
+  return
  clock_button(g,"phone")
  stick(g)
  if g.auto_id>=0:
@@ -168,6 +171,9 @@ func greeting_bubble(g):
  if g.s.cn:g.txt(line[1],left+16,120,15,g.MINT,0,322)
 
 func counter(g):
+ if g.cafe_free():
+  g.venues.cafe.hud(g)
+  return
  var entries=g.choices_for(g.site)
  greeting_bubble(g)
  if g.site_expanded:

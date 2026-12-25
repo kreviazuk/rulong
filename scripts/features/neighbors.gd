@@ -1,4 +1,5 @@
 extends RefCounted
+const Night=preload("res://scripts/features/coast_night.gd")
 const PAGE="screen/neighbors"
 const CMD=PAGE+"/"
 const WHEN=["上午","下午","傍晚"]
@@ -48,6 +49,11 @@ static func valid(data,today=INF):
 func slot(g):return 0 if g.s.time<720 else (1 if g.s.time<1080 else 2)
 func offset(g):return 3 if (g.s.day-1)%7>=5 else 0
 func agenda(g,id):
+ if g.venues.coast!=null and g.sim.is_solo():
+  var i=Night.current(g.s.time)
+  if i>=0 and Night.Lines.ROWS[i].who==id:
+   var scene=Night.Lines.ROWS[i]
+   return [g.Life.KEY[scene.place],scene.activity]
  var entry=catalog.get(str(id))
  return entry.agenda[slot(g)+offset(g)] if entry else ["",""]
 func place(g,person_id):return agenda(g,person_id)[0]
@@ -190,7 +196,9 @@ func command(g,op):
   cn=audio or not cn
   audio=false
  elif mode=="profile":
-  if op=="go":visit(g)
+  if op=="casual" and who in range(1,16) and g.sim.is_solo():
+   g.venues.learning.socialize(g,who-1)
+  elif op=="go":visit(g)
   elif op=="replay":replay(g)
   elif op=="like":g.speak(catalog[str(who)].like[0])
   elif op=="close":close(g)
@@ -278,8 +286,13 @@ func draw_profile(g,bio):
  elif not present(g):message="去"+g.Life.ZH[current]+"见 "+name(g)+"    ·    聊天 10 分钟"
  g.txt(message,645,355,17,g.TEAL,1,509)
  var split=not memory.is_empty()
- if split:g.button(383,387,196,60,"回听上次对话",CMD+"replay",g.PAPER,"book",17)
- var x=590 if split else 383
+ var x=383
+ if who in range(1,16) and g.sim.is_solo():
+  g.button(x,387,151,60,"英语闲聊",CMD+"casual",g.MINT,"chat",17)
+  x+=161
+ if split:
+  g.button(x,387,144,60,"回听上次",CMD+"replay",g.PAPER,"book",16)
+  x+=154
  if done or late:
   g.button(x,387,907-x,60,"明天见",CMD+"close",g.MINT,"sun")
  else:

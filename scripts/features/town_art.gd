@@ -66,7 +66,7 @@ void fragment() {
  float shade=.71+.29*smoothstep(.0,.34,p.y);
  if(interior) {
   // Tighten the contact edge along walls without darkening the whole floor.
-  float walls=max(abs(p.x)-4.3,-p.z-3.02);
+  float walls=max(abs(p.x)-(cafe ? 7.5 : 4.3),-p.z-3.02);
   shade=mix(.96,shade,smoothstep(.015,.15,p.y));
   shade*=1.-.18*smoothstep(0.,.83,walls)*(1.-smoothstep(.08,1.44,p.y));
  }

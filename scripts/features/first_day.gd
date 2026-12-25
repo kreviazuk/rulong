@@ -24,7 +24,7 @@ func order(g):
  if g.room not in [2,4] or not available(g):return
  var lesson=g.venues.learning
  lesson.chat_here(g,g.room)
- lesson.chat.menu(g,false)
+ if not lesson.chat.coached():lesson.chat.menu(g,false)
 
 func open(g):
  if not available(g) or g.page not in ["","phone","screen/coast"]:return
@@ -58,7 +58,7 @@ func draw(g):
  g.close_btn(w-60,15)
  g.txt("今天想去哪儿？随时可以换个计划。",26,76,16,g.SLATE)
  var title="去"+g.Life.ZH[g.Life.KEY.find(job.place)]+"上一班" if hired else "找 Mia 聊聊咖啡师的工作"
- var info="工作结束，工资已经到账。" if working else ("也可以在手机的职业中心换份工作。" if hired else "进店后选「参加英语面试」。")
+ var info="工作结束，工资已经到账。" if working else ("也可以在手机的职业中心换份工作。" if hired else "进店后选「应聘店员」，参加英语面试。")
  row(g,106,"briefcase","上过班了" if working else title,info,working)
  g.button(402,127,123,48,job.title if hired else "咖啡馆",C+"job",g.MINT,"",16)
  row(g,206,"grocery","已买好食物" if picked else "用英语买点吃的","选「用英语购物」，发出订单后再确认。",picked)

@@ -1,5 +1,6 @@
 extends "res://scripts/interface.gd"
 
+const StoreHours=preload("res://scripts/features/coast_night.gd")
 var applicant="barista"
 const HAGGLE=[
  ["It's eighty dollars a week, including utilities.","每周八十美元，水电费包含在内。","想问房租能便宜一点吗。","Would you be willing to lower the rent?","Can I have a glass of water?","Do you take credit cards?"],
@@ -57,12 +58,21 @@ func enter(id):
  sim.reward(id+1,0)
  sim.save()
  open("site")
+ var closed=StoreHours.closed(self,id)
+ if closed!="":notice(closed)
 func choices_for(i):
  var entries=venues.choices(self,i)
  # Keep deliveries and extension-provided primary actions ahead of defaults.
  if sim.has_child() or entries.is_empty():return entries
  var action=""
- if entries[0][1]=="book" and i==6:action="talk"
+ var closed=StoreHours.closed(self,i)
+ if closed!="":
+  entries=entries.filter(func(row):return not row[1].begins_with("buy:"))
+  for row in entries:
+   if row[1] in ["ext/"+Life.KEY[i]+"/counter","ext/"+Life.KEY[i]+"/first_order"]:row[0]="英语购物练习  ·  已打烊"
+ elif venues.learning!=null and venues.learning.Progress.due(s)==i and s.route!=i:
+  action="ext/"+Life.KEY[i]+"/counter"
+ elif entries[0][1]=="book" and i==6:action="talk"
  elif entries[0][1]=="cook" and (s.meals==0 or sim.late()):action="sleep"
  if action!="":
   var index=entries.find_custom(func(entry):return entry[1]==action)
@@ -76,6 +86,8 @@ func site_first():
  if (s.compact or not sim.has_child()) and not site_expanded:return entries[0][1]
  return entries[posmod(site_page,site_pages(entries))*4][1]
 func greeting():
+ var closed=StoreHours.closed(self,site)
+ if closed!="":return ["We’re closed, but we can still chat.",closed]
  var line=venues.greeting(self,site)
  if not line.is_empty():return line
  if sim.tasks.stage(site)>0:return ["Ready to finish that favor?","还记得上次的小任务吗？"]

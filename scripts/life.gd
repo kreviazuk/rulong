@@ -10,6 +10,8 @@ const Household=preload("res://scripts/household.gd")
 var tasks
 var careers
 const Careers=preload("res://scripts/career_progress.gd")
+const CafeItems=preload("res://scripts/features/cafe_items.gd")
+const CafeGuestBook=preload("res://scripts/features/cafe_guest_book.gd")
 const LifePath=preload("res://scripts/features/life_path.gd")
 const PATH="user://maple-bay-v1.json"
 const KEY=["cafe","home","market","inn","bakery","clinic","school","garage","bank","library","florist","diner","post","museum","station"]
@@ -20,6 +22,9 @@ const JOB=["面试、配咖啡赚工资","租房、做饭、休息","买食材�
 const Climate=preload("res://scripts/features/climate.gd")
 const SeasonBook=preload("res://scripts/features/season_book.gd")
 const GrowthBook=preload("res://scripts/features/growth_book.gd")
+const NightBook=preload("res://scripts/features/coast_night.gd")
+const ShortRideBook=preload("res://scripts/features/short_ride_book.gd")
+const DartRecord=preload("res://scripts/features/dart_record.gd")
 const LearningBook=preload("res://scripts/features/learning_book.gd")
 const Estate=preload("res://scripts/features/estate.gd")
 const Journey=preload("res://scripts/features/journey.gd")
@@ -100,7 +105,12 @@ func valid(record):
  if not ext is Dictionary or not LifePath.valid(ext) or not RubyBook.valid(ext.get("ruby",{}),record.get("day",0)):return false
  if not _natural(record.get("day")) or not SeasonBook.valid(ext.get("seasons",{}),record.get("day",0)):return false
  if not GrowthBook.valid(ext.get("growth",{}),record.get("day",0)):return false
+ if not CafeItems.valid(ext.get(CafeItems.KEY,{})):return false
+ if not CafeGuestBook.valid(ext.get("cafe_guests",{}),record.day):return false
  if not LearningBook.valid(ext.get("learning",{}),record.day):return false
+ if not DartRecord.valid(ext.get(DartRecord.KEY,{}),record.day):return false
+ if not NightBook.valid(ext.get(NightBook.KEY,{}),record.day):return false
+ if not ShortRideBook.valid(ext.get(ShortRideBook.KEY,{}),record.day):return false
  if not Wardrobe.valid(ext.get("wardrobe",{}),record.day):return false
  if not Estate.valid(ext.get("estate",{}),record.day) or not Journey.valid(ext.get("journey",{}),record.day):return false
  if not Neighbors.valid(ext.get("neighbors",{}),record.get("day",0)):return false
@@ -286,6 +296,11 @@ func sleep_at(which):
  if which==1 and not housed():return false
  if which==3 and s.day>3 and not pay(24):
   event("The inn offered me a night in the guest room.")
+ var orders=LearningBook.CafeProgress.info(s)
+ if orders.today_solo+orders.today_assisted>0:
+  var note="英语点单  ·  独立 %d 次，借助提示 %d 次"%[orders.today_solo,orders.today_assisted]
+  if orders.target>=0 and orders.due<=s.day+1:note+="  ·  明天去"+LearningBook.ZH[orders.target]+"试试"
+  event(note)
  if s.today.is_empty():event("I spent a quiet day exploring the town.")
  s.diary.append({"day":s.day,"earned":s.pay,"cash":s.cash,"talk":LearningBook.count_all(s),"lines":s.today.duplicate()})
  if s.diary.size()>120:s.diary.pop_front()

@@ -3,10 +3,11 @@ extends RefCounted
 # The map and walking assistance share exact doorstep coordinates with the
 # player and the neighbourhood timetable. Never move the player directly.
 const C="screen/coast/"
-const NAMES=["咖啡馆","公寓","超市","旅舍","面包房","诊所","学校","车行","银行","图书馆","花店","餐厅","邮局","美术馆","车站","公园","沙滩","花屿公园","灯塔岛","海湾机场"]
+const NAMES=["咖啡馆","公寓","超市","旅舍","面包房","诊所","学校","车行","银行","图书馆","花店","餐厅","邮局","美术馆","车站","公园","沙滩","花屿公园","灯塔岛","海湾机场","云顶峰","太阳金字塔"]
 const PARK=15
 const BEACH=16
 const FIRST_ISLAND=17
+const FIRST_HIGHLAND=20
 const STEP=.5
 const CROSS=Vector2(8.35,-29.)
 var grid:AStarGrid2D
@@ -15,6 +16,8 @@ var cursor=0
 var destination=-1
 var enter_on_arrival=false
 var arrival=-1
+var story=""
+var story_arrival=""
 var crossing=false
 var stuck=0.
 var dismount=0.
@@ -25,6 +28,8 @@ func clear():
  destination=-1
  enter_on_arrival=false
  arrival=-1
+ story=""
+ story_arrival=""
  crossing=false
  stuck=0.
  dismount=0.
@@ -32,6 +37,7 @@ func clear():
 func goal(d,id):
  if id==PARK:return d.PARK+Vector2(0,7.)
  if id==BEACH:return d.BEACH
+ if id>=FIRST_HIGHLAND:return d.bay.highlands.GOALS[id-FIRST_HIGHLAND]
  if id>=FIRST_ISLAND:return d.bay.GOALS[id-FIRST_ISLAND]
  return d.door(id)
 
@@ -44,7 +50,8 @@ func _wall(box,solid=true):
 func _build(stage):
  var d=stage.district
  grid=AStarGrid2D.new()
- grid.region=Rect2i(-264,-186,554,233)
+ # Cover the paths and the plaza, without allocating cells for the north cliffs.
+ grid.region=Rect2i(-322,-374,612,421)
  grid.cell_size=Vector2.ONE*STEP
  grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
  grid.update()
@@ -80,7 +87,7 @@ func _nearest(p):
     found=test
  return found
 
-func start(g,f,id,enter_room=false):
+func start(g,f,id,enter_room=false,story_route=""):
  if id<0 or id>=NAMES.size():return
  clear()
  if absf(f.point.x)<6.5:
@@ -94,12 +101,22 @@ func start(g,f,id,enter_room=false):
  if not grid.is_in_boundsv(origin) or grid.is_point_solid(origin):
   g.notice("先往街口走两步吧")
   return
- path=grid.get_point_path(origin,_nearest(target))
+ # Follow the signposted switchbacks when arriving from the bay. The
+ # saddle remains the direct route from the summit down to the pyramid.
+ var hills=f.stage.district.bay.highlands
+ if id==FIRST_HIGHLAND and not crossing and f.point.y>=hills.LANDING.y:
+  var bend=_nearest(hills.WEST_BEND)
+  path=grid.get_point_path(origin,bend)
+  var climb=grid.get_point_path(bend,_nearest(target))
+  if path.is_empty() or climb.is_empty():path.clear()
+  else:path.append_array(climb.slice(1))
+ else:path=grid.get_point_path(origin,_nearest(target))
  if path.is_empty():
   g.notice("这里太挤了，换个位置再试吧")
   return
  path.append(target)
  destination=id
+ story=story_route
  enter_on_arrival=enter_room and id<PARK
  f.show(g,"walk")
  # Starting a new leg also ends any brief dismount at the last door.
@@ -110,7 +127,7 @@ func start(g,f,id,enter_room=false):
 func advance(g,f,dt):
  dismount=maxf(0.,dismount-dt)
  if crossing and f.point.x*goal(f.stage.district,destination).x>0.:
-  start(g,f,destination,enter_on_arrival)
+  start(g,f,destination,enter_on_arrival,story)
   return Vector2.ZERO
  while cursor<path.size() and path[cursor].distance_squared_to(f.point)<.0625:cursor+=1
  if cursor>=path.size():
@@ -120,6 +137,12 @@ func advance(g,f,dt):
    if destination==0:f.reset_lens(0)
    elif destination==PARK:f.stage.orbit=.09
    elif destination==BEACH:f.stage.orbit=1.37
+   elif destination>=FIRST_HIGHLAND:
+    var summit=destination==FIRST_HIGHLAND
+    f.stage.orbit=-1.91 if summit else 0.
+    f.stage.elevation=.38 if summit else -.09
+    f.stage.zoom=9.
+    f.heading=f.stage.orbit
    elif destination>=FIRST_ISLAND:
     var view=[[.05,.13,8.3],[1.64,-.069,9.],[PI*.5,.115,9.]][destination-FIRST_ISLAND]
     f.stage.orbit=view[0]
@@ -131,7 +154,9 @@ func advance(g,f,dt):
     f.stage.elevation=.19
     f.stage.zoom=8.85
    var room=destination if enter_on_arrival else -1
+   var visit=story
    clear()
+   story_arrival=visit
    arrival=room
   return Vector2.ZERO
  var delta=path[cursor]-f.point

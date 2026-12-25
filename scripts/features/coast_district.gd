@@ -23,6 +23,7 @@ var landmarks=[]
 var details=preload("res://scripts/features/coast_trim.gd").new()
 var displays=preload("res://scripts/features/coast_displays.gd").new()
 var fill_lights=[]
+var evening=preload("res://scripts/features/coast_night_lights.gd").new()
 var buildings=[]
 var addresses={}
 var plots=[]
@@ -77,6 +78,7 @@ func storefront(s,center):
   var side=ENTRIES[nearest][2]
   var at=door(nearest)
   energy=([1.14 if side>0 else 0.,.72,1.68][maxi(0,s.hours)])*fade
+  energy=evening.fill(nearest,energy)
   if s.advanced:energy*=1.31
   for j in 2:
    fill_lights[j].position=Vector3(at.x+(-2.57 if j==0 else 2.57),2.68,at.y-side*1.04)
@@ -84,6 +86,9 @@ func storefront(s,center):
   lamp.visible=energy>.001
   lamp.light_energy=energy
  return fade
+
+func night_lights(s,minutes):
+ evening.update(s,minutes)
 
 func setup(s):
  for i in 2:
@@ -122,7 +127,8 @@ func setup(s):
      trim.layers=4
      trim.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
      buildings[-1].append(trim)
-     s.bulb(Vector3(x,2.46,street+side*4.86),"ffb462",5.8,5.6)
+     var lamp=s.bulb(Vector3(x,2.46,street+side*4.86),"ffb462",5.8,5.6)
+     evening.install(s,buildings[-1][1],id,lamp)
      for dir in [-1.,1.]:
       s.obstacles.append([Vector2(x+dir*3.46,street+side*5.28),.78*.78])
     for dir in [-1.,1.]:

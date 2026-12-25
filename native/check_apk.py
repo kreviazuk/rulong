@@ -31,8 +31,10 @@ def check_coast(app):
     require(assets, "missing coast source assets")
     sources = list(Path("scripts/features").glob("coast*.gd"))
     sources.extend(Path("scripts/features").glob("trade*.gd"))
+    sources.extend(Path("scripts/features").glob("cafe_*.gd"))
+    sources.extend(Path("scripts/features").glob("short_ride*.gd"))
     sources.extend(Path("scripts/features", name + ".gd") for name in
-                   ("save_recovery", "life_slots", "first_day", "life_path", "learning_solo"))
+                   ("street_dialogue", "save_recovery", "life_slots", "first_day", "life_path", "learning_solo"))
     require(Path("scripts/features/coast.gd") in sources, "missing coast entry point")
     for path in assets + sources:
         key = "assets/" + path.as_posix()
@@ -62,7 +64,7 @@ tool = Path(os.environ["ANDROID_HOME"]) / "build-tools/35.0.0"
 subprocess.run([tool / "zipalign", "-c", "-P", "16", "4", apk], check=True)
 badging = subprocess.check_output([tool / "aapt", "dump", "badging", apk], text=True)
 if args.coast:
-    package, code, version, label = "com.ubes.maplebay.coast", 27, "0.21.4", "枫叶湾·海岸"
+    package, code, version, label = "com.ubes.maplebay.coast", 30, "0.24.0", "枫叶湾·海岸"
 else:
     package, code, version, label = "com.ubes.maplebay", 17, "0.16.1", "枫叶湾"
 require(f"package: name='{package}' versionCode='{code}' versionName='{version}'" in badging,
