@@ -30,7 +30,7 @@ case "${1:-}" in
     extra_suites+=(first_date_lines_test first_date_book_test coast_first_date_test)
     extra_suites+=(coast_home_layout_test coast_crowd_test coast_game_table_test bay_board_test bay_mahjong_test coast_bay_games_test)
     extra_suites+=(coast_daily_test coast_home_living_test coast_neighborhood_test coast_pastimes_test coast_wardrobe_test)
-    extra_suites+=(coast_home_words_test)
+    extra_suites+=(coast_home_words_test coast_life_day_test coast_arcade_test coast_home_prize_test)
     ;;
   *) echo "Usage: ./build.sh [--verify-apk|--coast|--verify-coast]" >&2; exit 2 ;;
 esac

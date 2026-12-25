@@ -14,7 +14,7 @@ func capture(label):
 
 func content():
  var keys=Words.pool({},true)
- check(keys.size()==34 and Phrase.size()==keys.size(),"coverage")
+ check(keys.size()==34 and Layout.FOX not in keys and Phrase.size()==keys.size()+1,"base catalogue plus arcade prize")
  var clues={}
  for id in keys:
   var row=Phrase[id]

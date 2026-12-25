@@ -16,7 +16,8 @@ const SIGNS={
  "diner":["DINER",3.337,2.253,3.635,.871,"a7222e"],
  "post":["POST",3.376,2.178,2.705,.883,"aa3033"],
  "museum":["MUSEUM",3.486,2.369,4.238,.833,"274744"],
- "station":["STATION",3.234,2.079,4.174,.784,"1e3a50"]
+ "station":["STATION",3.234,2.079,4.174,.784,"1e3a50"],
+ "arcade":["ARCADE",3.134,2.381,4.206,.848,"244e62"]
 }
 const IVORY="fff1cc"
 const BRASS="e7b775"
@@ -53,10 +54,11 @@ func _batch(s,model,label,distances):
  return trim
 
 func build(s,model,key,id):
- if PITCH.has(key):
-  if not roofs.has(key):roofs[key]=_roof(PITCH[key])
+ var roof="cottage3" if key=="arcade" else key
+ if PITCH.has(roof):
+  if not roofs.has(roof):roofs[roof]=_roof(PITCH[roof])
   var tiles=_batch(s,model,"RoofTiles",[14.,26.,40.])
-  tiles.multimesh=roofs[key]
+  tiles.multimesh=roofs[roof]
   tiles.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  if id>=1:
   var panel=_batch(s,model,"ShopName",[26.,47.,68.])

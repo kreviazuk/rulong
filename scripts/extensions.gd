@@ -31,6 +31,7 @@ static func configure(venues,sim,coast=false):
  venues.install(Careers.new(sim.careers.jobs))
  for module in FEATURES:venues.install(module.new())
  if coast:
+  venues.install(preload("res://scripts/features/arcade.gd").new())
   venues.install(preload("res://scripts/features/donki_floor.gd").new())
   venues.install(preload("res://scripts/features/word_park.gd").new())
   venues.install(preload("res://scripts/features/venue_visit.gd").new())

@@ -3,6 +3,7 @@ extends "res://scripts/features/decor_room.gd"
 # All furniture uses the same wood and lacquer as the small decoration studio.
 # One mesh per unit, shared by the live room and the one-shot catalogue.
 const Layout=preload("res://scripts/features/coast_home_layout.gd")
+const ClawArt=preload("res://scripts/features/claw_art.gd")
 const IVORY="fff2d4"
 const IRON="334552"
 const SAGE="78bba6"
@@ -10,10 +11,12 @@ const TOMATO="ec5844"
 const BRASS="eda850"
 const PIXELS=112
 var symbols={}
+var pages=[]
 
-func setup(home_theme):
+func setup(s):
  _primitives()
- c=PALETTES[home_theme]
+ c=PALETTES[Layout.theme(s)]
+ pages=Layout.catalogue(s)
  atlas=_viewport(self,Vector2i(5,7)*PIXELS)
  _world(atlas)
  atlas.add_child(camera)
@@ -21,16 +24,21 @@ func setup(home_theme):
  camera.position=Vector3(0,0,9)
  camera.current=true
  var index=0
- for group in Layout.PAGES:
+ for group in pages:
   for id in group:
-   if id in Layout.KITCHEN:_unit(id)
-   elif id in Layout.EXTRA:_appliance(id)
-   else:_furniture(id)
-   var item=MeshInstance3D.new()
-   item.mesh=_mesh()
+   var item
+   if id==Layout.FOX:
+    item=ClawArt.fox()
+    item.scale=Vector3.ONE*.9
+   else:
+    if id in Layout.KITCHEN:_unit(id)
+    elif id in Layout.EXTRA:_appliance(id)
+    else:_furniture(id)
+    item=MeshInstance3D.new()
+    item.mesh=_mesh()
+    item.scale=Vector3.ONE*.60
    pieces[id]=item
    add_child(item)
-   item.scale=Vector3.ONE*.60
    if id in Plan.FURNITURE:_contact_shadow(item,id)
    var bounds=item.mesh.get_aabb()
    var holder=Node3D.new()

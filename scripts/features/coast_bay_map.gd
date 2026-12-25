@@ -189,7 +189,7 @@ static func draw(g,f,guide):
  g.ui.draw_colored_polygon(PackedVector2Array([n+Vector2(0,-7),n+Vector2(-6,7),n+Vector2(0,4),n+Vector2(6,7)]),DEEP)
  for id in guide.NAMES.size():
   var p=paper(guide.goal(d,id))
-  var outdoor=id>=guide.PARK and id!=guide.DONKI
+  var outdoor=id>=guide.PARK and id not in d.ENTRIES
   if id==0:p+=Vector2(40.,-6.)
   elif id==guide.PARK:p=paper(d.PARK)
   elif id==guide.WORD_PARK:
@@ -206,6 +206,7 @@ static func draw(g,f,guide):
    if id==10:p.x-=4.
    if id==2:p.x+=4.
    if id==13:p.y+=4.
+   if id==guide.ARCADE:p.x+=30.
   var w=guide.NAMES[id].length()*15+14
   var box=g.rect(p.x-w*.5,p.y-15,w,30)
   var closed=f.night_walk.Book.closed(g,id)!=""

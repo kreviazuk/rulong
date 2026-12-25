@@ -172,8 +172,8 @@ func animate(a,motion,dt):
  a.parts[3].rotation.x=-swing*.78
  a.parts[4].rotation.x=swing*.78
 
-func in_donki():return false
-func cycling():return room<0 and not in_donki() and s.bike and s.ride_on
+func in_coast_hall():return false
+func cycling():return room<0 and not in_coast_hall() and s.bike and s.ride_on
 func setup_lighting():
  var space=WorldEnvironment.new()
  add_child(space)
@@ -205,7 +205,7 @@ func setup_lighting():
  fx_light.light_color=Color("ffdda6")
  fx_light.light_energy=.95
 func lighting():
- var outside=room<0 and not in_donki()
+ var outside=room<0 and not in_coast_hall()
  if outside and venues.coast!=null:return
  var hour=sky.current_time(s)/60.
  var weather=sky.weather(s)

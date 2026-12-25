@@ -3,9 +3,10 @@ extends RefCounted
 # The map and walking assistance share exact doorstep coordinates with the
 # player and the neighbourhood timetable. Never move the player directly.
 const C="screen/coast/"
-const NAMES=["咖啡馆","公寓","超市","旅舍","面包房","诊所","学校","车行","银行","图书馆","花店","餐厅","邮局","美术馆","车站","公园","沙滩","花屿公园","灯塔岛","海湾机场","云顶峰","太阳金字塔","唐吉诃德","单词游乐场"]
+const NAMES=["咖啡馆","公寓","超市","旅舍","面包房","诊所","学校","车行","银行","图书馆","花店","餐厅","邮局","美术馆","车站","公园","沙滩","花屿公园","灯塔岛","海湾机场","云顶峰","太阳金字塔","唐吉诃德","单词游乐场","娱乐中心"]
 const DONKI=preload("res://scripts/features/coast_district.gd").DONKI
 const WORD_PARK=23
+const ARCADE=preload("res://scripts/features/coast_district.gd").ARCADE
 const PARK=15
 const BEACH=16
 const FIRST_ISLAND=17
@@ -38,7 +39,7 @@ func clear():
 
 func goal(d,id):
  if id==WORD_PARK:return d.Fair.GATE
- if id==DONKI:return d.door(id)
+ if id in d.ENTRIES:return d.door(id)
  if id==PARK:return d.PARK+Vector2(0,7.)
  if id==BEACH:return d.BEACH
  if id>=FIRST_HIGHLAND:return d.bay.highlands.GOALS[id-FIRST_HIGHLAND]

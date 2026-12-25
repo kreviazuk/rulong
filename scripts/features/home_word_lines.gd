@@ -38,4 +38,5 @@ const LINES={
  "computer":["I write code at my computer desk.","我在电脑桌前写代码。","I hold a monitor and a keyboard."],
  "runner":["I walk on the treadmill on rainy days.","下雨天我在跑步机上走路。","I let you run indoors without moving ahead."],
  "bath":["Fill the bathtub with warm water.","往浴缸里放满温水。","I let you soak in warm water and bubbles."],
- "toilet":["Please flush the toilet when you're done.","用完马桶后请冲水。","I have a seat and a bowl that you flush."]}
+ "toilet":["Please flush the toilet when you're done.","用完马桶后请冲水。","I have a seat and a bowl that you flush."],
+ "maple_fox":["I won this Maple fox plush at the arcade.","我在游戏厅赢了这只枫叶小狐。","I'm a cuddly prize with two pointy ears."]}

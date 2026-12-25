@@ -66,6 +66,7 @@ func build(s,model,id):
   12:_post()
   13:_museum()
   14:_station()
+  24:_arcade()
   _:return
  for pair in [[boxes,boxes.cube],[rods,stems],[bowls,cups],[rounds,sphere],[petals,blade]]:
   if pair[0].pieces.is_empty():continue
@@ -209,6 +210,58 @@ func _spray(base,height,kind,count):
  for i in 11:
   var a=TAU*i/11
   _leaf(base+Vector3(.122*cos(a),.01,.122*sin(a)),-1.31*cos(a),.211,.114,LEAVES[i%4],1.16*sin(a))
+
+# The fox on the marquee is repeated in miniature behind the two claws.
+func _fox(p,k):
+ var fur="ed7933"
+ _oval(p,1.04*k,.72*k,.45*k,fur)
+ for side in SIDES:
+  for r in [[.29,.39,"713935",-.035],[.24,.34,fur,.04],[.126,.20,"ffb19c",.112]]:
+   _box(p+Vector3(.369*side,.248,r[3])*k,r[0]*k,r[1]*k,.116*k,r[2],side*.37)
+  _oval(p+Vector3(.22*side,-.132,.168)*k,.495*k,.293*k,.13*k,IVORY,side*.24)
+  _oval(p+Vector3(.209*side,.021,.229)*k,.084*k,.11*k,.06*k,INK)
+  _oval(p+Vector3(.195*side,.046,.26)*k,.025*k,.026*k,.013*k,PAPER)
+  _oval(p+Vector3(.302*side,-.068,.233)*k,.10*k,.049*k,.03*k,"ff917f")
+ _oval(p+Vector3(0,-.064,.252)*k,.111*k,.081*k,.082*k,INK)
+
+func _arcade():
+ # Brass-edged theatre marquee. The existing street shader illuminates
+ # the round bulbs at dusk, so this costs no extra per-window lights.
+ _box(Vector3(0,3.13,2.287),4.57,1.091,.276,"ba4141")
+ _box(Vector3(0,3.13,2.43),4.46,1.,.061,"ee6542")
+ _fox(Vector3(0,3.941,2.27),1.36)
+ for side in SIDES:
+  for i in 18:
+   _oval(Vector3((i-8.5)*.251,3.134+side*.462,2.493),.082,.082,.079,GLOW)
+  for i in 3:
+   _oval(Vector3(side*2.165,2.90+i*.239,2.493),.084,.084,.086,GLOW)
+  var x=side*2.04
+  # A striped canvas hood, swinging paw, and a shelved prize nestled
+  # among the balls. Each booth faces the street in the plot frame.
+  for i in 7:
+   var col=IVORY if i%2 else "e75d4b"
+   var u=x+(i-3)*.28
+   boxes._box(u,2.47,2.42,.28,.093,.85,col,.34)
+   _box(Vector3(u,2.285,2.808),.28,.133,.072,col)
+   _oval(Vector3(u,2.222,2.808),.279,.154,.075,col)
+  _box(Vector3(x,1.534,2.164),1.447,1.466,.069,"265269")
+  for end in SIDES:
+   _box(Vector3(x+end*.731,1.514,2.256),.072,1.584,.26,GOLD)
+   _box(Vector3(x+end*.67,1.531,2.214),.026,1.448,.025,"4afff2")
+  _shelf(Vector3(x,.956,2.38),1.622,"ba4141",.46)
+  _fox(Vector3(x+.08*side,1.356,2.338),.626)
+  for j in 9:
+   var u=(j-4)*.159
+   var y=1.061+.039*(j%2)+.28*pow(absf(u),3.)
+   _oval(Vector3(x+u,y,2.518),.207,.202,.221,["f5b343","5bc8b7","fa7759","ffc8a8"][j%4])
+  var hinge=Vector3(x-.132*side,1.952,2.439)
+  _rod(hinge,hinge+Vector3.UP*.344,.023,INK)
+  _disk(hinge,.097,.127,GOLD)
+  for dir in SIDES:
+   var joint=hinge+Vector3(.231*dir,-.143,0)
+   _rod(hinge,joint,.032,IVORY)
+   _rod(joint,joint+Vector3(-.084*dir,-.145,0),.032,IVORY)
+   _disk(joint,.047,.089,GOLD,true)
 
 func _florist():
  for side in SIDES:

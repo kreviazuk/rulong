@@ -7,6 +7,7 @@ const NAVY=Color("173b41f3")
 const MOVES={KEY_A:Vector2i.LEFT,KEY_D:Vector2i.RIGHT,KEY_W:Vector2i.UP,KEY_S:Vector2i.DOWN,
  KEY_LEFT:Vector2i.LEFT,KEY_RIGHT:Vector2i.RIGHT,KEY_UP:Vector2i.UP,KEY_DOWN:Vector2i.DOWN}
 var items={}
+var pages=[]
 var trial=false
 var big=false
 var tab=0
@@ -20,6 +21,7 @@ var preview_nav=Layout.Nav.new([])
 var problem=""
 
 func load_home(g,h):
+ pages=h.stage.furniture.pages
  trial=not g.sim.housed()
  big=not trial and Layout.enlarged(g.s)
  items=Layout.DEFAULT.duplicate(true) if trial else Layout.read(g.s)
@@ -46,8 +48,8 @@ func open(g,h):
 
 func select(h,id):
  pick=id
- for i in Layout.PAGES.size():
-  if id in Layout.PAGES[i]:tab=i
+ for i in pages.size():
+  if id in pages[i]:tab=i
  cursor=items[id].duplicate() if id in items else Layout.locate(items,id,0,big)
  _preview(h)
 
@@ -81,7 +83,7 @@ func command(g,h,op):
    reset(h)
  elif op.begins_with("piece:"):
   var id=op.get_slice(":",1)
-  if id in Layout.PAGES[tab]:select(h,id)
+  if id in pages[tab]:select(h,id)
  elif op=="finish":
   reset(h)
   h.cancel(g)
@@ -203,8 +205,8 @@ func _catalog(g,models):
   g.button(start,49,width,42,NAMES[n],C+"tab:"+str(n),g.TEAL if n==tab else g.PALE,"",14)
   start+=width+4
  var step=(height-139.)/3.
- for i in Layout.PAGES[tab].size():
-  var id=Layout.PAGES[tab][i]
+ for i in pages[tab].size():
+  var id=pages[tab][i]
   var x=11+(i%3)*96
   var y=100+floori(i/3.)*step
   var card=g.rect(x,y,91,step-5)
@@ -219,8 +221,9 @@ func _catalog(g,models):
    g.txt("$%d"%price,x+69,y+10,13,g.INK,1,40)
   var name=Layout.english(id)
   if " " in name and g.FONT.get_string_size(name,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x>86:
-   g.txt(name.get_slice(" ",0),x+45,y+step-29,14,g.INK,1,86)
-   g.txt(name.get_slice(" ",1),x+45,y+step-14,14,g.INK,1,86)
+   var split=name.rfind(" ")
+   g.txt(name.left(split),x+45,y+step-29,14,g.INK,1,86)
+   g.txt(name.substr(split+1),x+45,y+step-14,14,g.INK,1,86)
   else:g.txt(name,x+45,y+step-20,15,g.INK,1,86)
   g.hit(card,C+"piece:"+id)
  g.txt("Select an item to hear its name." if pick=="" else "Tap the speaker to listen.",152,height-20,15,g.SLATE,1,282)

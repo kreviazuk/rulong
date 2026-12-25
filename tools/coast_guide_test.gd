@@ -1,6 +1,6 @@
 extends "res://tools/coast_test.gd"
 
-const OUT="res://output/coast_0214/"
+const OUT="res://output/coast_guide/"
 const Places=preload("res://scripts/features/world_places.gd")
 
 func run():
@@ -21,6 +21,8 @@ func run():
  f.open(g)
  g.activate(C+"word_park")
  check(f.at_cafe() and g.page==f.PAGE,"cannot enter Word Park from the cafe")
+ g.activate(C+"door:24")
+ check(f.at_cafe() and g.page==f.PAGE,"cannot enter arcade from the cafe")
  await tap(C+"menu")
  await snap("menu")
  await tap(C+"guide")
@@ -28,14 +30,15 @@ func run():
  var routes=[]
  for hit in g.hitboxes:
   if hit[1].begins_with(C+"route:"):routes.append(hit[1].get_slice(":",1).to_int())
-  if hit[1] in [C+"route:20",C+"route:21",C+"route:22",C+"route:23"]:
+  if hit[1] in [C+"route:20",C+"route:21",C+"route:22",C+"route:23",C+"route:24"]:
    var clear=true
    for other in g.hitboxes:
     if other[1]!=hit[1] and hit[0].intersects(other[0]):clear=false
    check(clear,"unobstructed map target "+hit[1])
  routes.sort()
- check(f.guide.NAMES.size()==24 and f.guide.PARK==15 and f.guide.BEACH==16,"sixteen venues and eight outdoor stops")
- check(routes==range(24),"one map shows all twenty-four destinations once")
+ check(f.guide.NAMES.size()==25 and f.guide.PARK==15 and f.guide.BEACH==16,"seventeen venues and eight outdoor stops")
+ check(routes==range(25),"one map shows all twenty-five destinations once")
+ check(f.guide.ARCADE==24 and f.guide.NAMES[24]=="娱乐中心","arcade appended after Word Park")
  check(f.guide.NAMES.slice(20,22)==["云顶峰","太阳金字塔"],"mainland destinations follow the islands")
  check(f.guide.DONKI==22 and f.guide.NAMES[22]=="唐吉诃德","new shop follows all previous destinations")
  for alias in ["Don Quijote","Donki","the convenience store"]:
@@ -44,7 +47,10 @@ func run():
  for alias in ["Word Park","the Ferris wheel","the amusement park"]:
   var reply=Places.answer(g,"Where is "+alias+"?",Places.locate(g),0)
   check(reply.get("target",-1)==23 and "North Oak Street" in reply.pair[0],"directions to "+alias)
- g.activate(C+"route:24")
+ for alias in ["the arcade","the claw machine","the entertainment centre"]:
+  var reply=Places.answer(g,"Where is "+alias+"?",Places.locate(g),0)
+  check(reply.get("target",-1)==24 and "east of the post office" in reply.pair[0],"directions to "+alias)
+ g.activate(C+"route:25")
  check(f.mode=="guide" and f.guide.destination==-1,"ignore an out-of-range destination")
  await snap("map")
  await tap(C+"route:10")
@@ -55,7 +61,7 @@ func run():
  await tap(C+"bike")
  check(not g.s.bike and f.guide.destination==7,"find the garage without paying")
  takeover()
- for id in [10,4,2,8,11,7,15,14,12,22,13,3,1,5,6,23,9,16,17,20,21,19,18,0]:
+ for id in [10,4,2,8,11,7,15,14,24,12,22,13,3,1,5,6,23,9,16,17,20,21,19,18,0]:
   if id==4:
    await tap(C+"menu")
    await tap(C+"run")
@@ -90,11 +96,16 @@ func run():
    check(f.stage.cam.is_position_in_frustum(actor.position+Vector3.UP),"framed above sea level "+str(id))
    var tip=f.stage.get_node("SunPyramid").position+Vector3.UP*21.25
    check(f.stage.cam.is_position_in_frustum(tip),"capstone visible from "+str(id))
-  if id in [10,15,14,16,20,21,22,23,0]:await snap("route_"+str(id))
+  if id in [10,15,14,16,20,21,22,23,24,0]:await snap("route_"+str(id))
   if id==f.guide.DONKI:
    var here=Places.locate(g)
    check(here.here==id and "Don Quijote" in here.hint,"recognize the convenience store at its door")
    check(f.primary(g)=="door:22" and g.room<0,"ready to enter Don Quijote")
+  elif id==f.guide.ARCADE:
+   var here=Places.locate(g)
+   check(here.here==id and "Maple Arcade" in here.hint and not here.inside,"arcade recognized on Shopping Street")
+   await frame()
+   check(g.nearest()==-1 and f.primary(g)=="door:24" and g.hitboxes.size()==2,"one arcade action without a legacy venue")
   elif id==f.guide.WORD_PARK:
    await check_park()
   elif id<15:

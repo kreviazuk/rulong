@@ -130,7 +130,7 @@ func play():
  await shot("03_catalog")
  check(h.mode=="furnish" and h.stage.editing,"placement mode")
  check(grid_matches(Layout.Nav.new()),"original family floor still matches movement")
- check(h.stage.furniture.pieces.size()==Layout.KITCHEN.size()+Layout.Plan.FURNITURE.size()+Layout.EXTRA.size(),"whole catalogue")
+ check(h.stage.furniture.pieces.size()==34 and Layout.FOX not in h.stage.furniture.pieces,"base catalogue without arcade prize")
  for corner in [Vector2i.ZERO,Layout.FLOOR.size]:
   check(editor.area(g).has_point(editor._pixel(g,h.stage,corner)),"floor inside work area")
  for group in Layout.PAGES:

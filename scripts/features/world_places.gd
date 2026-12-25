@@ -19,6 +19,7 @@ const ALIASES={
  4:"bakery|baker's",5:"clinic",6:"school",7:"garage|bike shop",8:"bank",9:"library",10:"florist|flower shop",
  11:"restaurant|diner",12:"post office",13:"museum|art gallery",14:"station",17:"flower island|island park",
  Guide.WORD_PARK:"word park|word playground|amusement park|ferris wheel|vocabulary park",
+ Guide.ARCADE:"arcade|entertainment cent(?:er|re)|claw machine|claw game",
  15:"park",16:"beach",18:"lighthouse",19:"airport",21:"pyramid",20:"peak|mountain[s]?|summit",
  Guide.DONKI:"don quijote|don quixote|donki|convenience store|discount store"}
 static var goals=[]
@@ -28,6 +29,7 @@ static func name_en(id:int)->String:
  if id<0 or id>=Guide.NAMES.size():return "Maple Bay"
  if id==Guide.DONKI:return "Don Quijote"
  if id==Guide.WORD_PARK:return "Word Park"
+ if id==Guide.ARCADE:return "Maple Arcade"
  return Life.EN[id] if id<Guide.PARK else LANDMARKS[id-Guide.PARK]
 
 static func name_zh(id:int)->String:
@@ -56,13 +58,14 @@ static func _distance(p,q):
 
 static func locate(g)->Dictionary:
  var room=_read(g,"room")
- # The convenience store has its own scene and no legacy Life room index.
+ # These storefronts have their own scenes and no legacy Life room index.
  if _read(g,"page")=="screen/donki":room=Guide.DONKI
+ elif _read(g,"page")=="screen/arcade":room=Guide.ARCADE
  var coast=_read(_read(g,"venues"),"coast")
  var point=_read(coast,"point")
  var district=_read(_read(coast,"stage"),"district")
  if not district is District:district=null
- var inside=room is int and (room in range(Guide.PARK) or room==Guide.DONKI)
+ var inside=room is int and (room==0 or room in District.ENTRIES)
  var result={"here":-1,"nearby":[],"hint":"","inside":inside,"area":""}
  if not inside and not point is Vector2:return result
  _map(district)
@@ -76,7 +79,7 @@ static func locate(g)->Dictionary:
  var distances=[]
  for i in goals.size():
   var gap=_distance(point,goals[i])
-  if not inside and result.here<0 and gap<(4. if i>=Guide.PARK and i!=Guide.DONKI else 2.):result.here=i
+  if not inside and result.here<0 and gap<(4. if i>=Guide.PARK and i not in District.ENTRIES else 2.):result.here=i
   distances.append(gap)
  result.point=point
  var ids=range(goals.size())
@@ -110,6 +113,8 @@ static func route(id,places):
   return _reply("Use the crosswalk on Coast Avenue, then follow the route to "+en+".","先走海岸大道的斑马线，再跟着路线去"+zh+"。",id)
  if id==Guide.DONKI:
   return _reply("Don Quijote is on Shopping Street, across from the post office.","唐吉诃德在商业街，邮局正对面。",id)
+ if id==Guide.ARCADE:
+  return _reply("Maple Arcade is on Shopping Street, just east of the post office.","娱乐中心在商业街，紧挨着邮局东侧。",id)
  if id==Guide.WORD_PARK:
   return _reply("Look for the Ferris wheel on North Oak Street, east of the school.","沿橡树北街从学校往东走，摩天轮下就是单词游乐场。",id)
  if id>=Guide.FIRST_HIGHLAND:
@@ -123,7 +128,7 @@ static func route(id,places):
 
 static func hours(id,minutes,target):
  if not Hours.HOURS.has(id):
-  if id in [Guide.DONKI,Guide.WORD_PARK] or id in Catalog.SHOPS:return _reply(name_en(id)+" is open now.",name_zh(id)+"现在营业。",target)
+  if id in [Guide.DONKI,Guide.WORD_PARK,Guide.ARCADE] or id in Catalog.SHOPS:return _reply(name_en(id)+" is open now.",name_zh(id)+"现在营业。",target)
   return _reply("I don't have opening hours for "+name_en(id)+".","我没有"+name_zh(id)+"的营业时间。",target)
  var span=Hours.HOURS[id]
  var start=Hours.clock(span[0])

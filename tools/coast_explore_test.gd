@@ -155,9 +155,9 @@ func survey():
    if node is MultiMeshInstance3D and node!=fascia and node.name!="RoofTiles" and node.multimesh.instance_count>0:
     stocked+=1
     break
- check(signs==14 and stocked==14,"each town venue has lettering and a display")
+ check(signs==15 and stocked==15,"each town venue has lettering and a display")
  check(donki_sign,"Don Quijote has its own shop sign")
- check(cottages==54,"residential facades without shop labels")
+ check(cottages==53,"residential facades without shop labels")
  var cafe=f.stage.get_node_or_null("CoffeeHouse")
  check(cafe!=null and cafe.get_child_count()>=7,"cafe side signs and pendants")
  var venues=[]
@@ -165,10 +165,10 @@ func survey():
   if plot.id<0:
    check(plot.model.begins_with("cottage"),"reserved frontage without misleading signage")
   else:
-   var expected="donki" if plot.id==district.DONKI else g.Life.KEY[plot.id]
+   var expected="donki" if plot.id==district.DONKI else ("arcade" if plot.id==district.ARCADE else g.Life.KEY[plot.id])
    check(plot.id not in venues and plot.model==expected,"unique shop "+str(plot.id))
    venues.append(plot.id)
- check(venues.size()==15 and district.DONKI in venues,"all existing venues beyond the terrace")
+ check(venues.size()==16 and district.DONKI in venues and district.ARCADE in venues,"all existing venues beyond the terrace")
  for x in AVENUES:clear_path(district.bay.along(Vector2(x,-78.)),district.bay.along(Vector2(x,12.)))
  for z in STREETS:
   for x in range(9,140,2):clear_path(district.bay.along(Vector2(x,z)),district.bay.along(Vector2(mini(140,x+2),z)))

@@ -7,6 +7,7 @@ const UI=preload("res://scripts/features/home_words_ui.gd")
 const C="screen/coast/word:"
 var mode="browse"
 var all_items=false
+var total=0
 var ids=[]
 var current=""
 var translated=false
@@ -33,6 +34,7 @@ func open(g,h):
  if not g.sim.is_solo() or h.mode!="roam" or h.stage.furniture==null:return
  var near=h.nearby()
  practice={} if h.editor.trial else null
+ total=h.stage.furniture.pieces.size()
  h.cancel(g)
  h.stage.layout_camera(g,area(g))
  h.stage.daylight(0,false)
@@ -42,7 +44,7 @@ func open(g,h):
 func browse(h,everything,id):
  mode="browse"
  all_items=everything or h.editor.items.is_empty()
- ids=Book.pool(h.editor.items,all_items)
+ ids=Book.pool(h.editor.items,all_items,h.editor.pages)
  current=id if id in ids else ids[0]
  finger=-1
  hint=""

@@ -17,6 +17,7 @@ const ACTIONS={
  "runner":["Jog",25,10,{"hygiene":-18,"fun":15},"sport","I ran on my treadmill."],
  "bookshelf":["Read",25,0,{"fun":18},"","I read a book at home."],
  "tank":["Watch",10,0,{"fun":9},"","I watched the fish swim."],
+ Layout.FOX:["Hug",5,0,{"fun":6},"","I gave my Maple fox plush a hug."],
  "globe":["Explore",20,1,{"fun":12},"","I found a new island on the globe."]}
 const COOK=["Cook",45,-40,{"hunger":48,"fun":6},"cooking","I made a meal in my new kitchen."]
 const SWATCHES=[["f4dda7","69bcaa","d37194"],["dfa35f","934d35","6eb0a1"]]
@@ -62,7 +63,7 @@ func use(g,id):
  var msg=label(id)
  if a[4]!="":
   msg+="  ·  "+Daily.TITLES[Daily.SKILLS.find(a[4])]+" Lv."+str(Daily.level(g.s,a[4]))
- if id in ["bath","toilet","tv","bookshelf","tank","globe"]:
+ if id in ["bath","toilet","tv","bookshelf","tank","globe",Layout.FOX]:
   var key="hygiene" if id=="bath" else ("bladder" if id=="toilet" else "fun")
   msg+="  ·  "+Daily.LABELS[Daily.NEEDS.find(key)]+" "+str(Daily.value(g.s,key))
  elif g.s.energy>energy:msg+="  ·  体力 +"+str(g.s.energy-energy)

@@ -35,6 +35,7 @@ var cafe_paths
 var market
 var market_pantry
 var donki
+var arcade
 var word_park
 var visit
 var estate

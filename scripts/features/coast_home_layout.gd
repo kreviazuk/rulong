@@ -5,6 +5,8 @@ extends RefCounted
 const Plan=preload("res://scripts/features/decor_layout.gd")
 const Nav=preload("res://scripts/features/coast_home_nav.gd")
 const Path=preload("res://scripts/features/life_path.gd")
+const Prize=preload("res://scripts/features/claw_prize.gd")
+const FOX="maple_fox"
 const KEY="home_layout"
 const ORIGIN=Vector2(-5.7,-3.45)
 const CELL=.30
@@ -17,7 +19,8 @@ const WALLS=["奶油条纹","薄荷花格","蔷薇点点"]
 const FLOORS=["浅枫木","胡桃木","青瓷砖"]
 const EXTRA={
  "bath":["Bathtub","浴缸",0,6,3],"toilet":["Toilet","马桶",0,3,3],
- "computer":["Computer desk","电脑桌",68,5,3],"runner":["Treadmill","跑步机",58,3,6]}
+ "computer":["Computer desk","电脑桌",68,5,3],"runner":["Treadmill","跑步机",58,3,6],
+ FOX:["Maple fox plush","枫叶小狐",0,3,3]}
 const ENTRY=Vector2(-.99,1.17)
 const GALLEY=Vector2(-4.02,-2.36)
 const EXIT=Vector2(0,3.18)
@@ -36,6 +39,14 @@ const PAGES=[
  ["sofa","armchair","table","rug","lamp","tv","tank","kitty","plant"],
  ["bed","stand","wardrobe","dresser","bear","chair","desk","bookshelf","cart"],
  ["canvas","globe","piano","computer","runner","bath","toilet"]]
+
+# The catalogue, its thumbnail atlas and Room English share this snapshot.
+# Rebuild it on entry, since the player may have visited the arcade.
+static func catalogue(s):
+ if not Prize.owned(s):return PAGES
+ var pages=PAGES.duplicate(true)
+ pages[-1].append(FOX)
+ return pages
 
 static func upgrades(s):return s.extensions.get(UPGRADES,{})
 static func enlarged(s):return upgrades(s).get("expanded",false)
@@ -73,6 +84,7 @@ static func info(id):
 static func english(id):
  return info(id)[0]
 static func owned(s,id):
+ if id==FOX:return Prize.owned(s)
  if id in EXTRA:return EXTRA[id][2]==0 or id in upgrades(s).get("appliances",[])
  if id in KITCHEN or id in Plan.BASE:return true
  var old=s.extensions.get("decor")
@@ -186,6 +198,7 @@ static func valid(record):
 # in the same save, so storing and taking out the same item costs nothing.
 static func apply(sim,items,id,p,trial):
  if not sim.is_solo() or not p is Array or (id not in KITCHEN and id not in Plan.FURNITURE and id not in EXTRA):return "This item is unavailable."
+ if id==FOX and not owned(sim.s,id):return "Win this prize at the arcade first."
  if not trial and not sim.housed():return "Renew your lease first."
  var big=not trial and enlarged(sim.s)
  var next=items.duplicate(true)

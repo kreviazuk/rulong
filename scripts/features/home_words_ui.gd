@@ -46,7 +46,7 @@ static func draw(g,h,f):
  g.card(g.rect(0,0,width,46),OCEAN,19,2)
  g.pic("stories",26,23,30)
  g.txt("Room English",49,22,20,g.WHITE)
- var progress="%d / %d learned"%[count,f.LINES.size()]
+ var progress="%d / %d learned"%[count,f.total]
  if trial:progress="Practice only    ·    "+progress
  if review>0 and f.mode=="browse":
   g.button(width-124,3,120,40,"Review   "+str(review),f.C+"review",g.GOLD,"",16)
@@ -150,7 +150,7 @@ static func card(g,h,f):
  if learn:
   var n=h.editor.items.size()
   g.button(13,12,133,42,"In room  "+str(n),c+"room" if n else "",g.TEAL if not f.all_items else g.PALE,"",16)
-  g.button(153,12,119,42,"All  "+str(f.LINES.size()),c+"all",g.TEAL if f.all_items else g.PALE,"",16)
+  g.button(153,12,119,42,"All  "+str(f.total),c+"all",g.TEAL if f.all_items else g.PALE,"",16)
  else:
   g.txt("Found it!" if id in f.misses else "That's right!",18,33,22,JADE)
  g.card(g.rect(14,66,308,169),LEAF if not learn else SKY,17,1)

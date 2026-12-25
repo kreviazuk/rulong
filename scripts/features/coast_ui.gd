@@ -67,7 +67,7 @@ func draw(g,f):
   elif action.begins_with("door:"):
    var id=int(action.get_slice(":",1))
    var closed=f.night_walk.Book.closed(g,id)!=""
-   var shop=f.guide.NAMES[id] if id==f.guide.DONKI else g.Life.ZH[id]
+   var shop=f.guide.NAMES[id] if id>=f.guide.PARK else g.Life.ZH[id]
    g.quiet.action_button(g,"进"+shop+(" · 已打烊" if closed else ""),C+action)
   elif action.begins_with("neighbor:"):
    g.quiet.action_button(g,f.neighbors.label(int(action.get_slice(":",1))),C+action,"chat")

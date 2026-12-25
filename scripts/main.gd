@@ -312,12 +312,14 @@ func market_free():
  return room==2 and page in ["","site"] and not site_expanded and venues.market.active()
 func visit_free():
  return page in ["","site"] and not site_expanded and visiting()
-func in_donki():return page=="screen/donki"
-func donki_free():return in_donki() and venues.donki.free_roam(self)
-func roam_controls():return page=="" or cafe_free() or market_free() or visit_free() or donki_free()
+func in_coast_hall():return page in ["screen/donki","screen/arcade"]
+func arcade_free():return page=="screen/arcade" and venues.arcade.free_roam(self)
+func donki_free():return page=="screen/donki" and venues.donki.free_roam(self)
+func roam_controls():return page=="" or cafe_free() or market_free() or visit_free() or donki_free() or arcade_free()
 func adjust_zoom(amount):
  if visit_free():venues.visit.zoom=clampf(venues.visit.zoom+amount,7.,17.)
  elif donki_free():venues.donki.zoom_by(amount)
+ elif arcade_free():venues.arcade.zoom_by(amount)
  elif market_free():venues.market.zoom=clampf(venues.market.zoom+amount,9.3,19.0)
  elif cafe_free():cafe_zoom=clampf(cafe_zoom+amount,10.5,16.0)
  else:desired_zoom=clampf(desired_zoom+amount,7.6,18.5)
@@ -553,6 +555,9 @@ func handle_press(id,p,down):
  if visit_free():
   if pressed_at.distance_to(p)<=22:venues.visit.tap(self,p)
   return
+ if arcade_free():
+  if pressed_at.distance_to(p)<=22:venues.arcade.tap(self,p)
+  return
  if donki_free():
   if pressed_at.distance_to(p)<=22:venues.donki.tap(self,p)
   return
@@ -593,7 +598,7 @@ func handle_drag(id,p):
    elif dragged or p.distance_to(pressed_at)>9:
     dragged=true
     orbit-=(p.x-last_at.x)*.0075
-    if room>=0 or in_donki():orbit=clampf(orbit,-.48,.48)
+    if room>=0 or in_coast_hall():orbit=clampf(orbit,-.48,.48)
     else:desired_pitch=clampf(desired_pitch+(p.y-last_at.y)*.0036,MIN_PITCH,MAX_PITCH)
   last_at=p
 func talk_pedestrian(p):
@@ -638,6 +643,7 @@ func pad(key,down):
  if key=="confirm":
   if visit_free():activate("visit_use")
   elif donki_free():activate("screen/donki/use")
+  elif arcade_free():activate("screen/arcade/use")
   elif market_free():activate("market_use")
   elif cafe_free():activate("cafe_use")
   elif page=="":activate("use")
@@ -697,7 +703,7 @@ func _process(delta):
   if cafe_approach>=0 and cafe_free():venues.cafe.approach(self)
   if arrived>=0:enter(arrived)
  elif page=="explore":move_player(dt,Vector2.ZERO)
- elif not in_donki():animate(hero,Vector2.ZERO,dt)
+ elif not in_coast_hall():animate(hero,Vector2.ZERO,dt)
  scene_tick(dt)
  venues.update_clock(self)
  street_tick(dt)

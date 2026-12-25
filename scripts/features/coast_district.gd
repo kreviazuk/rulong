@@ -9,8 +9,10 @@ const LOTS=[23.,44.,56.,80.,92.,116.,128.]
 const PARK=Vector2(86,-33)
 const BEACH=Vector2(-26,-48)
 const DONKI=22
+const ARCADE=24
 const ENTRIES={
  DONKI:[116.,-18.,1.],
+ ARCADE:[128.,-18.,-1.],
  10:[23.,-18.,-1.],4:[44.,-18.,-1.],2:[56.,-18.,-1.],
  11:[44.,-18.,1.],7:[56.,-18.,1.],8:[80.,-18.,1.],
  12:[116.,-18.,-1.],3:[23.,12.,1.],13:[92.,12.,-1.],
@@ -118,6 +120,7 @@ func setup(s):
     var id=addresses.get(address,-1)
     var kind="cottage"+str(posmod(index+int(x)+int(side),6))
     if id==DONKI:kind="donki"
+    elif id==ARCADE:kind="arcade"
     elif id>=0:kind=Life.KEY[id]
     var scale_by=1.19 if id>=0 else 1.04+.15*(index%3)
     var street=z+Bay.bend(x)
@@ -210,7 +213,11 @@ func setup(s):
 const Life=preload("res://scripts/life.gd")
 
 func house(s,key,p,yaw,scale_by,id=-1):
- var model=s.model(key,Vector3(p.x,.15,p.y),yaw,scale_by,2,1. if id>=0 else 2.)
+ # The arcade occupies a converted single-storey cottage. Keep its tiled
+ # roof and arched doorway, with a distinct marquee and prize windows.
+ var shell="cottage3" if id==ARCADE else key
+ var model=s.model(shell,Vector3(p.x,.15,p.y),yaw,scale_by,2,1. if id>=0 else 2.)
+ if id==ARCADE:model.name=key
  if id==DONKI:
   var sign=MeshInstance3D.new()
   sign.name="ShopName"

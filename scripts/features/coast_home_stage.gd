@@ -76,7 +76,7 @@ func compose(g,level):
  if g.sim.is_solo():
   furniture=Furniture.new()
   add_child(furniture)
-  furniture.setup(Furniture.Layout.theme(g.s))
+  furniture.setup(g.s)
  var cloth_mat=_surface(false)
  _add_piece("interior",_surface(true))
  for key in ["balcony","kitchen"]:_add_piece(key,cloth_mat)

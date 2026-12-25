@@ -6,7 +6,7 @@
 
 ## 海岸大道 · 自由探索小镇 0.21.4
 
-**一张地图，24 个目的地。** 海岸大道是唯一可玩的户外场景。`coast_guide.gd` 的 `NAMES` 依次对应地图上的 24 个标签，`coast_bay_map.gd` 的 `paper()` 把街道坐标投影到地图，`goal()` 返回带路的实际落点。点选地图只带路。首日、住宿和任务通过 `navigate()` 请求自动进门。
+**一张地图，25 个目的地。** 海岸大道是唯一可玩的户外场景。`coast_guide.gd` 的 `NAMES` 依次对应地图上的 25 个标签，`coast_bay_map.gd` 的 `paper()` 把街道坐标投影到地图，`goal()` 返回带路的实际落点。点选地图只带路。首日、住宿和任务通过 `navigate()` 请求自动进门。
 
 | 地图编号 | 落点 | 交互 |
 | --- | --- | --- |
@@ -18,6 +18,7 @@
 | 20–21 | 云顶峰、太阳金字塔，依次对应 `district.bay.highlands.GOALS` | 室外，分别停在峰顶和前庭 |
 | 22 | 唐吉诃德，使用 `district.door(22)` | 独立商店页面 |
 | 23 | 单词游乐场，使用 `district.Fair.GATE` | 在售票亭前由 `Fair.at_gate()` 判定，进入 `screen/word_park` |
+| 24 | 娱乐中心，使用 `district.door(24)` | 校验门口后进入 `screen/arcade` |
 
 15–21 号只用于地图。新增地点时，保留现有室内场所的 ID，分别检查地图标签、带路落点和进门条件。
 
@@ -48,19 +49,19 @@
 
 **新店先选地块。** `coast_district.gd` 使用 X、Z 平面，向东 X 增大，向北 Z 减小。四条横街的基准 Z 为 12、−18、−48、−78，实际 Z 需加上 `Bay.bend(x)`。纵向通路的 X 为 9、32、68、104、140。玩家和镜头仍由 `coast_stage.gd` 控制。街区与海岸共用同一个视口、天气、主角和时钟。
 
-1. 从 `district.plots` 选择 `id == -1` 的记录。每个地址包含 X、横街 Z、街侧，−1 代表北侧，1 代表南侧。枫叶公园占用 4 个位置，余下 52 个地块中已有 14 处室内入口、38 个预留门面。加上原咖啡馆和 17 栋外围布景，全镇共 70 栋建筑。
+1. 从 `district.plots` 选择 `id == -1` 的记录。每个地址包含 X、横街 Z、街侧，−1 代表北侧，1 代表南侧。枫叶公园占用 4 个位置，余下 52 个地块中已有 16 处室内入口、36 个预留门面。加上原咖啡馆和 17 栋外围布景，全镇共 70 栋建筑。
 2. 已有花店在 `ENTRIES[10] = [23., -18., -1.]`。迁址时保持 ID 不变，修改地址，`door()` 生成落点，`entrance()` 检查距离，`house()` 建立墙体和遮挡。新增场所仍需遵循下文室内模型、商家、场景和场所注册约定。勿复用已发布编号。扩充可进门的场所时也要更新 `coast_guide.gd` 的地图标签和各户外地点的本地目标编号，避免重叠。
 3. 进店经 `coast._enter()` 调用游戏原有的 `enter()`。出门由 `display("")` 统一恢复海岸位置、角度和缩放。公交与自驾使用 `arrive_outside()`，任务自动进门调用 `navigate()`，地图选点只带路。同一个场所追加活动时用 `add_action`，沿路事件可监听 `entered`、`door_exit` 和 `neighbor_chat`。保持选择和支付在原有确认流程里。
 4. `coast_guide.gd` 按需建半米网格，用建筑与道具碰撞框规划路段。主路两端由 `coast_town.gd` 的信号灯状态机衔接。带路和摇杆最终都经 `stage.walk()`，骑行同时检查前后轮。加街道时同步检查 `contains()`、网格边界和开口、地图投影、地面着色器以及 `coast_explore_test` 的巡检范围。
 5. `coast_neighbors.gd` 从 `neighbors.gd` 读取日程、地点和原居民 ID，按视距使用人物骨骼。街上选择答案时再次校验距离，使用原有每日结算和隔日回忆。街头对话使用 `coast_neighbor_portrait.gd`，室内沿用原舞台。
 
-**预留门面速查**　表内列出开发版已建好外观的 38 个空闲地块。要在商业街花店对面开店，可选 `[23., -18., 1.]`。要在车站旁边开店，可选 `[116., -48., -1.]`。扩建前请用 `district.plots` 确认地址仍可用。
+**预留门面速查**　表内列出开发版已建好外观的 36 个空闲地块。要在商业街花店对面开店，可选 `[23., -18., 1.]`。要在车站旁边开店，可选 `[116., -48., -1.]`。扩建前请用 `district.plots` 确认地址仍可用。
 
 | 横街 Z | 北侧空闲 X（−1） | 南侧空闲 X（1） |
 | --- | --- | --- |
 | −78 | 23、56、80、92、116、128 | 23、44、56、92、116、128 |
 | −48 | 23、80、92、116 | 23、44、56、116、128 |
-| −18 | 128 | 23、92、116、128 |
+| −18 | 无 | 23、92、128 |
 | 12 | 23、44、56、80、116、128 | 44、56、80、92、116、128 |
 
 **资源重建**　有修改时从项目根目录运行对应命令。公园和沙滩通过带图形设备的 Godot 烘焙，保留花丛实例变换、灯光和碰撞信息。合批后的场景随包分发，手机不需要在每次出门时重建花朵和遮阳伞。
@@ -74,9 +75,9 @@ python3 -B art/bicycle.py --coast
 "$GODOT" --headless --audio-driver Dummy --import
 ```
 
-海岸构建包含六组街区回归。用 `coast_bay_test` 核对海岸边界、双向过桥和跨岛连通性， `coast_explore_test` 核对触控往返、买花和 15 个入口，`coast_guide_test` 核对 22 个目的地、带路与接手，`coast_cycle_test` 核对关节和踏板，`coast_travel_test` 核对购车、速度、画质和重启，`coast_neighbors_test` 核对日程、街聊和奖励。参数为 `-- --smoke --coast`，图形设备可追加 `--visual`。桌面截图留在 `output/coast_0214/`。
+海岸构建包含六组街区回归。用 `coast_bay_test` 核对海岸边界、双向过桥和跨岛连通性， `coast_explore_test` 核对触控往返、买花和 17 个入口，`coast_guide_test` 核对 25 个目的地、带路与接手，`coast_cycle_test` 核对关节和踏板，`coast_travel_test` 核对购车、速度、画质和重启，`coast_neighbors_test` 核对日程、街聊和奖励。参数为 `-- --smoke --coast`，图形设备可追加 `--visual`。街区导览截图留在 `output/coast_guide/`，早期街景截图在 `output/coast_0214/`。
 
-**扩建后检查所有路线**　可单独运行下面的全镇通行测试。每次只设置起点，之后按正常的角色移动、镜头、车流与信号灯逻辑逐帧推进。开发版有 22 个目的地，步行、跑步和骑行各需检查 462 条有向路线，共 1,386 条。耗时较长，未列入日常构建。可在命令末尾加 `walk`、`run` 或 `bike` 单测一种方式。
+**扩建后检查所有路线**　可单独运行下面的全镇通行测试。每次只设置起点，之后按正常的角色移动、镜头、车流与信号灯逻辑逐帧推进。开发版有 25 个目的地，步行、跑步和骑行各需检查 600 条有向路线，共 1,800 条。耗时较长，未列入日常构建。可在命令末尾加 `walk`、`run` 或 `bike` 单测一种方式。
 
 ```sh
 "$GODOT" --headless --audio-driver Dummy --quit-after 500 -s tools/coast_routes_test.gd -- --smoke --coast
@@ -221,6 +222,8 @@ python3 -B art/bicycle.py --coast
 
 ## 我的生活
 
+跨天回归入口为 `tools/coast_life_day_test.gd`，使用独立测试档预设婚后生活，覆盖穿搭、遛狗、钓鱼、冷藏、洗澡、配偶回家、共进晚餐、睡觉和重启后的早餐。运行参数与下方家庭测试一致。加 `--visual` 时，截图保存在测试目录的 `user://life_day/`。
+
 - `extensions.gd` 注册日常、街坊和兴趣模块，`venues.gd` 保留各自的屏幕控制器。街上通过 `coast_ui.gd` 的时间菜单进入，在已入住的公寓也可以打开。退出时回到原场景。棋牌仍然只在港湾旅舍房间内触发。
 - `daily_book.gd` 读写单人档的可选 `extensions.daily`。查看时沿用默认值，时间首次推进或玩家做出选择才创建状态。`Life.advance` 按跨过的整分钟边界计算饱腹、卫生、如厕、社交和娱乐变化。精力继续读取 `s.energy`。上班、用餐、跑步、骑行、打牌、约会和家具互动调用 `benefit`，睡醒调用 `rested`。体力满但仍有需求时可以进食或使用日用品。
 - `daily_events.gd` 用季节存档种子和日期固定当天来信，逢五岁生日优先选生日聚会。记录回复日、来信编号与选项，同一天交接后仍可回看。`daily_skills.gd` 每门技能有两个练习和一份委托。英文步骤顺序完成后复核时间、精力和当日委托，再一次性结算。等级阈值为 3、7、12、18、25。心愿按编号去重，同一代每项只奖一次。
@@ -239,10 +242,18 @@ python3 -B art/bicycle.py --coast
 - `wardrobe.gd` 沿用 `extensions.wardrobe.style`。街景和室内调用 `apply_coast`，为主角单独复制材质，配饰绑定骨骼。六套衣服、四款发型、四种发色、五种配饰选项共 480 种组合，60 岁起逐渐灰发。
 - `tools/coast_pastimes_test.gd` 和 `tools/coast_wardrobe_test.gd` 用 `-- --coast --smoke`，加 `--visual` 截图。衣帽间加 `--all` 可遍历所有搭配。
 
+## 娱乐中心 · 抓娃娃
+
+- 商业街北侧 `[128., -18., -1.]` 的空铺改为娱乐中心。地图 ID 24 只用于海岸导航，沿用原有 `Life.KEY`。街上的入口和室内的 Play 分别检查门位与机台距离，`arcade.gd` 接管独立页面和室内漫游，离开时还原街上位置与镜头。
+- `arcade_stage.gd` 生成大厅、机台和抓爪，`claw_art.gd` 生成机内、公寓和目录共用的玩偶。`claw_round.gd` 用同一套 X/Z 坐标驱动俯视瞄准和三维动画，按水平偏差判定抓空、滑落或夹稳。进入出奖口并落到托盘高度才转为 landed。未完成的回合只存在内存中。
+- `claw_prize.gd` 在首次落盘时写入 `extensions.claw_prize = {"fox":true}`，未获奖的旧档可以没有此字段。Take it 只提取展示并开启对话。问句与两种回答分别按 `arcade-where`、`arcade-fox-0`、`arcade-fox-1` 收录，沿用英语足迹的文本去重。
+- `Layout.catalogue(s)` 在原有 34 件目录末尾按所有权追加 `maple_fox`。公寓室内、目录和词卡使用同一份清单。玩偶不能用钱购买，位置与旋转保存在 `home_layout.items`。读档时检查奖品、摆放和词卡进度，防止凭空解锁。
+- 在隔离用户目录中运行 `godot --headless --audio-driver Dummy -s tools/coast_arcade_test.gd -- --smoke --coast`。另跑 `coast_home_prize_test.gd` 检查摆放和练习，`coast_guide_test.gd` 检查地图与问路。实渲参数同下方 Room English，输出依次在 `output/arcade/`、`output/coast_home_layout/`、`output/coast_guide/`。
+
 ## Room English · 在家学英语
 
 - `coast_home.gd` 的 `words` 状态复用布置镜头、模型和目录图集。使用 `home_words.gd` 处理点击、翻页、听词、猜谜和复习，`home_words_ui.gd` 投影当前家具的包围盒并摆放字母标记。图卡保留为遮挡、小物件和未摆放物品的备选操作。退出练习时恢复房间镜头和光照。
-- `home_word_lines.gd` 中的每项对应 `Layout.PAGES` 里的稳定编号。单词统一从 `Layout.english` 获取，内容依次为例句、中文译文和第一人称线索。新增物品时补齐三项并检查字号和换行。
+- `home_word_lines.gd` 中的每项对应 `Layout.catalogue(s)` 里的稳定编号。单词统一从 `Layout.english` 获取，内容依次为例句、中文译文和第一人称线索。新增物品时补齐三项并检查字号和换行。
 - 可选的单人存档 `extensions.home_words` 以物品编号保存进度。位 1 为听词独立答对，位 2 为猜谜独立答对，位 4 为待复习。首次点错或看答案标记复习，下次首次独立答对后清除。例句经 `Learning.lock_in` 按 `room-word-<id>` 去重。样板间仅使用内存记录。进度与家庭资产一样保留到下一代。
 - 使用隔离用户目录执行 `godot --headless --audio-driver Dummy -s tools/coast_home_words_test.gd -- --coast --smoke`。实渲时去掉 `--headless`，加 `--disable-render-loop --fixed-fps 30 --resolution 1544x696` 和用户参数 `--visual`，输出到 `output/home_words/`。
 

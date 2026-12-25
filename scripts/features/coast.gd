@@ -452,6 +452,9 @@ func command(g,op):
    if op=="order":g.venues.learning.chat_here(g,0)
 
 func _enter(g,id):
+ if id==guide.ARCADE:
+  g.venues.arcade.enter(g)
+  return
  close(g)
  if id==guide.DONKI:
   g.venues.donki.enter(g)

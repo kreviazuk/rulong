@@ -18,12 +18,14 @@
 
 [扩建前的小镇地图](docs/screenshots/coast_bay/map.jpg) · [咖啡馆雨夜](docs/screenshots/coast_compact/cafe_night.jpg) · [花艺小铺](docs/screenshots/coast_compact/flowers_day.jpg) · [蜂蜜面包房](docs/screenshots/coast_compact/bakery_day.jpg) · [日落餐厅](docs/screenshots/coast_compact/restaurant_night.jpg)
 
-海岸大道是唯一的户外地图。小镇的 70 栋建筑沿 5 条纵向通路和 4 条弯街分布。白沙滩外，4 座桥把 3 座岛连成环线，第 5 座桥通往北方的松岚大陆。**按 X 或点左上角时间，打开「街区地图」。** 红点表示当前位置。点选下列 24 个目的地中的任意一个，Alex 就会沿街走过去。前往室内场所时，带路会停在门前，由你决定是否进店。拨动摇杆或点「停止前往」可随时接手。
+海岸大道是唯一的户外地图。小镇的 70 栋建筑沿 5 条纵向通路和 4 条弯街分布。白沙滩外，4 座桥把 3 座岛连成环线，第 5 座桥通往北方的松岚大陆。**按 X 或点左上角时间，打开「街区地图」。** 红点表示当前位置。点选下列 25 个目的地中的任意一个，Alex 就会沿街走过去。前往室内场所时，带路会停在门前，由你决定是否进店。拨动摇杆或点「停止前往」可随时接手。
 
 | 地点 | 地图上的目的地 |
 | --- | --- |
-| 可以进门的 16 个场所 | 咖啡馆、公寓、超市、旅舍、面包房、诊所、学校、车行、银行、图书馆、花店、餐厅、邮局、美术馆、车站、唐吉诃德 |
+| 可以进门的 17 个场所 | 咖啡馆、公寓、超市、旅舍、面包房、诊所、学校、车行、银行、图书馆、花店、餐厅、邮局、美术馆、车站、唐吉诃德、[娱乐中心](#娱乐中心--抓娃娃) |
 | 户外 8 处 | 枫叶公园、白沙滩、花屿公园、灯塔岛、海湾机场、云顶峰、太阳金字塔、单词游乐场 |
+
+**去娱乐中心**　点[街区地图](docs/screenshots/arcade/map.png)上的「娱乐中心」，到商业街邮局东侧的 [ARCADE 门口](docs/screenshots/arcade/door.png)进店。[抓只小狐带回家](#娱乐中心--抓娃娃)，也可以先用英语问街坊 *Where is the claw machine?*
 
 **去单词游乐场（当前源码）**　点左上角时间 → 街区地图 → 单词游乐场。跟着路线走到学校东边的摩天轮下，点「进单词游乐场」。也可以用英语问街坊 *Where is Word Park?*
 
@@ -63,6 +65,16 @@
 - 进店后点「更多」→「逛逛」，再点时间可使用职业中心、英语足迹、背包和设置。
 
 **旧版升级**会自动接着已有的人生档玩。原来只玩过家庭模式的玩家会从独立的新人生开始。旧家庭进度和备份保留在本机，海岸版不再提供切换入口。遇到无法读取的进度会暂停保存，请检查存储空间或恢复备份后重试。
+
+## 娱乐中心 · 抓娃娃
+
+点一下[正中的抓娃娃机](docs/screenshots/arcade/near.png)，或用摇杆走近，右下角出现 **Play** 时就能玩。第一台机器免费，五只小狐挑一只就行。旁边的两台街机是陈设，棋牌仍在港湾旅舍。
+
+![五只枫叶小狐与左上角的俯视瞄准图，Godot 桌面实渲](docs/screenshots/arcade/aim.png)
+
+- **瞄准**　看左上角的俯视图。Left、Right 调整左右，Far 往机器深处移，Near 往自己这边移。白圈对准小狐时出现 Ready，点 **Drop** 放爪。也可用方向键和空格键。抓偏会滑落，点 Try again 再来。
+- **领奖**　看着[抓爪把小狐送到左边](docs/screenshots/arcade/carry.png)。只有[落进出奖口](docs/screenshots/arcade/prize.png)后才自动收藏。点 **Take it**，听 [Eli 问你](docs/screenshots/arcade/chat.png) *Where will you put it?* 试着答 *On the shelf by my bed.* 右上角可切换中文提示。下次再玩是练习，同一只玩偶只送一次。
+- **带回家**　返回大厅、出门，点时间 → 家与住宿 → 回家 → 布置家具 → [More](docs/screenshots/coast_home_layout/fox_catalogue.png)。选 **Maple fox plush**，点空地再点 Place。走近能抱抱小狐，也可以在 [Room English](docs/screenshots/home_words/fox.png) 里点它听词、猜谜。没有租房也能先收藏和试摆，入住后才会保存摆放位置。
 
 ## 约朋友出门
 
@@ -165,7 +177,7 @@
 
 ![在自己布置的家里点煎锅学习 frying pan](docs/screenshots/home_words/card.png)
 
-- **In room** 按实际摆设选词。点房间里的物品，或用左右箭头翻卡片。喇叭读单词，Listen 读例句，Meaning 可[显示或隐藏中文](docs/screenshots/home_words/meaning.png)。切到 **All** 可以学习全部 34 件，无需购买。如果房间里摆了不到三件物品，切到 All 就能开始挑战。
+- **In room** 按实际摆设选词。点房间里的物品，或用左右箭头翻卡片。喇叭读单词，Listen 读例句，Meaning 可[显示或隐藏中文](docs/screenshots/home_words/meaning.png)。切到 **All** 可以学习 34 件基础物品，无需购买。赢得枫叶小狐后会增加第 35 张词卡。如果房间里摆了不到三件物品，切到 All 就能开始挑战。
 - **[Listen & find](docs/screenshots/home_words/listen.png)** 播放英文单词，在房间内点对应物品或字母，也可以点右侧物品图。Replay 可重听。没听清可以点 Show word 查看拼写。
 - **[Riddles](docs/screenshots/home_words/riddle.png)** 根据英文线索猜物品。例如 *I have a long handle and a sizzling egg.* 找到煎锅后，试着说 *Crack an egg into the frying pan.*
 - **[Review](docs/screenshots/home_words/results.png)** 每轮最多 5 道，首次作答正确且没看提示才算独立完成。[答对后](docs/screenshots/home_words/answer.png)可以跟读例句，答错可以[继续尝试](docs/screenshots/home_words/retry.png)。点错或查看答案的词会优先出现，在结果页可以重练。回到词卡页点左上方学习进度旁的 Review，可用猜谜复习全部待练词，已收纳的家具也在其中。
@@ -178,7 +190,7 @@
 
 点「布置家具」→ More，可摆放免费的 Bathtub 和 Toilet，也能买Computer desk（68 美元）或 Treadmill（58 美元）。点家具走过去，靠近后可洗澡、看电视、弹琴、画画、编程或慢跑。在「我的生活」查看需求和技能。
 
-在厨房点「Open fridge」，最多冷藏 12 份快捷食材。点「Quick meal」做简餐用 10 分钟，走近厨具做饭用 45 分钟，先消耗背包食材，再用冷藏食材。床边可午睡 45 分钟，也能选「睡到明早」→「晚安」，醒来就是次日早上 8 点。
+点厨房左侧冰箱的上半扇门，避开前面的烤面包机。走近后点「Open fridge」，最多冷藏 12 份快捷食材。点「Quick meal」做简餐用 10 分钟，走近厨具做饭用 45 分钟，先消耗背包食材，再用冷藏食材。床边可午睡 45 分钟，也能选「睡到明早」→「晚安」，醒来就是次日早上 8 点。
 
 [墙纸和地板](docs/screenshots/coast_home_layout/11_design.png) · [扩建工作室](docs/screenshots/coast_home_layout/12_studio.png) · [冰箱](docs/screenshots/coast_home_layout/13_fridge.png) · [电脑桌](docs/screenshots/coast_home_layout/14_work.png)
 
@@ -186,7 +198,7 @@
 
 把炖锅和砧板拼成一排操作台，留一条从厨房通向客厅的小路。再把地毯铺到沙发前，放一盏落地灯。点「Done」，就能让 Alex 在刚刚布置好的家里走一圈。
 
-1. **先试摆**　街上点左上角时间 →「家与住宿」→「样板间  ·  免费试摆」。还没入住也能试用全部家具和厨具。试摆不扣现金，回到房间能看到效果，出门后不会保存。
+1. **先试摆**　街上点左上角时间 →「家与住宿」→「样板间  ·  免费试摆」。还没入住也能试用基础目录里的家具和厨具，以及已赢得的玩偶。试摆不扣现金，回到房间能看到效果，出门后不会保存。
 2. **布置自己的家**　租下或买下海景公寓后，同一位置会显示「回家  ·  自由布置」。也能从海景公寓大厅或「我的家园」进入。点「布置家具」，右侧有 Kitchen、Lounge、Bedroom 和 More 四栏，共 21 件原有家具、4 件卫浴和家电、9 件自带操作台的厨具，每种各一件。厨房里有炖锅、煎锅、烧水壶、烤面包机、咖啡机、搅拌机、电饭锅、烤箱和砧板。目录卡片直接显示英文名。选中物品后，点左下角的小喇叭听英文发音。试着找找 *kettle*、*cutting board* 和 *armchair*。
 3. **移动和收纳**　从右侧选一件，再点空地或拖动，也可以直接拖房间里的家具。点 Rotate 旋转 90 度，点 Place 放好，点 Store 收纳。红框表示位置有冲突，换到空地再试。地毯能铺在家具下面，固定橱柜、餐桌椅和木隔断留在原处。放好前还会检查厨房和门口能不能走通。
 4. **确认再付款**　厨具、浴缸、马桶和六件基础家具免费。想买落地灯时，点「Buy $18」才扣现金。放好和收纳都会自动保存，已买过的家具可以免费拿出来再摆。原有 21 件家具的购买记录和装修挑战共用，摆放位置分别保存。租期到了，续租后还能看到原来的布局。

@@ -19,11 +19,12 @@ static func valid(s):
  if not data is Dictionary or not Layout.Path.is_solo(s):return false
  for id in data:
   if not id is String or id not in Lines.LINES or not Learning.integer(data[id],1,7):return false
+  if id==Layout.FOX and not Layout.owned(s,id):return false
  return true
 
-static func pool(items,all_items):
+static func pool(items,all_items,pages=Layout.PAGES):
  var ids=[]
- for page in Layout.PAGES:
+ for page in pages:
   for id in page:
    if all_items or id in items:ids.append(id)
  return ids
@@ -49,6 +50,7 @@ static func count_for(record,flag):
 
 static func record_result(sim,id,skill,clean,practice):
  if not sim.is_solo() or id not in Lines.LINES or skill not in [LISTEN,RIDDLE]:return
+ if id==Layout.FOX and not Layout.owned(sim.s,id):return
  var temporary=practice!=null
  if not temporary and (not sim.housed() or sim.source=="blocked"):return
  var data=practice if temporary else sim.extension_state(KEY)
