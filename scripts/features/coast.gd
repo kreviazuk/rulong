@@ -351,9 +351,12 @@ func command(g,op):
    show(g,"walk")
    stroll.start(g,self)
    return
-  if op=="daily" and g.sim.is_solo():
+  if op in ["daily","hearth_fast"] and g.sim.is_solo():
    show(g,"walk")
    g.venues.daily.open(g)
+   if op=="hearth_fast" and g.s.extensions.get("lights",{}).get("build",{}).get("owned",false):
+    g.venues.lights.open(g)
+    g.venues.lights.command(g,"hearth")
    return
   if op=="darts":
    darts.open(g,self)

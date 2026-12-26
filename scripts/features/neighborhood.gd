@@ -147,7 +147,8 @@ func overview(g):
   hint="第 %d 天住到一起"%f.since
   if not f.wedding:hint+="   ·   19:00 回家"
   if f.wedding:hint+="   ·   第 %d 天结婚"%f.wedding
-  if f.due:hint+="   ·   "+("第 %d 天迎接宝宝"%f.due if not f.born else f.name+"  %d 岁   亲密 %d"%[Book.child_age(s),f.bond])
+  if f.due:hint+="   ·   "+("第 %d 天迎接宝宝"%f.due if not f.born else f.name+"  %d 岁   亲密 %d"%[Book.child_age(s),Book.child_bond(s)])
+  if f.born and not Book.child_at_home(s):hint+="  ·  周末回家"
  elif Book.visitor(s)==who:hint="做客到 "+n.Night.clock(Book.data(s).until)
  g.txt(hint,402,173,16,g.GOLD,0,484)
  var opts=choices(s)

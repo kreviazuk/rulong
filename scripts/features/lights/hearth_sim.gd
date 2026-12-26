@@ -1,0 +1,449 @@
+extends RefCounted
+const B=preload("res://scripts/features/lights/hearth_book.gd")
+const P=B.P
+const A=B.A
+const D=B.Daily
+const V=B.Visits
+const CROPS=["小萝卜","番茄","南瓜"]
+const COLORS=["暖杏","海盐","樱花","松林"]
+const DELIVERY=[4,7,11]
+const VALUE=[12,24,36]
+var members={}
+var plan={}
+var visual={}
+var wait={}
+var minutes=0.
+var busy={}
+var saved_at=0.
+
+static func point(i):
+ return Vector2(int(i)%9,(int(i)%54)/9)
+
+func prepare(h):
+ var d=h.data
+ if d.is_empty():d.merge(B.initial(h.s))
+ D.state(h.sim)
+ if d.day!=h.s.day:B.overnight(h.sim)
+ var base=h.sim.extension_state("lights").get_or_add("build",{})
+ if base.is_empty():base.merge(P.create(0))
+ plan=base
+ members=B.roster(h.sim)
+ for k in d.actors.keys():
+  if not B.roster(h.sim,true).has(k):d.actors.erase(k)
+ visual.clear()
+ busy.clear()
+ wait.clear()
+ var n=0
+ for k in members:
+  var pos=[49,40,41,48,50][n]
+  n+=1
+  var r=d.actors.get_or_add(k,B.new_actor(k,h.s.day,(n*3+int(members[k].id))%10,pos))
+  if plan.cells[int(r.cell)][1]!=0:r.cell=P.ENTRY
+  if not plan.owned:
+   r.queue.clear()
+   r.progress=0
+  for i in range(r.queue.size()-1,-1,-1):
+   var j=r.queue[i]
+   if (j[2]!="" and not members.has(j[2])) or (j[2]=="" and int(plan.cells[int(j[0])][1]) not in A.info(j[1])[0]):
+    r.queue.remove_at(i)
+    if not i:r.progress=0
+  visual[k]={"at":point(r.cell),"pose":"idle","target":-1,"route":[]}
+  if r.progress>0:
+   visual[k].pose=A.info(r.queue[0][1])[6]
+   visual[k].target=int(r.queue[0][0])%54
+  wait[k]=n+1.
+ if not members.has(d.selected):d.selected="me"
+ for s in d.locks.keys():
+  var cell=plan.cells[int(s)]
+  if not B.roster(h.sim,true).has(d.locks[s]) or (int(cell[1]) not in [1,29] and cell[2]!=2 and cell[3]!=2):d.locks.erase(s)
+ h.save()
+
+func reserve(h):
+ busy.clear()
+ for k in members:
+  var r=h.data.actors[k]
+  if not r.queue.is_empty() and r.progress>0 and r.queue[0][2]=="":busy[int(r.queue[0][0])]=k
+
+func path(h,k,dest):
+ var start=int(h.data.actors[k].cell)
+ var cells=plan.cells
+ var locks=h.data.locks
+ for index in locks:
+  if locks[index]==k:continue
+  var row=cells[int(index)]
+  if int(row[1]) in [1,29]:continue
+  if is_same(cells,plan.cells):cells=cells.duplicate()
+  row=row.duplicate()
+  if row[2]==2:row[2]=1
+  if row[3]==2:row[3]=1
+  cells[int(index)]=row
+ var level=start/54
+ var floor_to=dest/54
+ var steps=[]
+ if floor_to!=level:
+  var first=P.route(cells,level,start%54,P.ENTRY)
+  if first.is_empty():return []
+  for i in first:steps.append(level*54+int(i))
+  start=P.ENTRY
+ var last=P.route(cells,floor_to,start%54,dest%54)
+ if last.is_empty():return []
+ for i in last:steps.append(floor_to*54+int(i))
+ return steps
+
+func wear(i):
+ return int(P.USE[int(plan.cells[i][1])][5])
+
+func reason(h,k,j,planned=false):
+ var d=h.data
+ var i=int(j[0])
+ var id=int(plan.cells[i][1])
+ var op=j[1]
+ var a=A.info(op)
+ if not plan.owned:return "先购地入住"
+ if members[k].age<a[7]:return "满 %d 岁就能做这件事"%a[7]
+ if not j[2].is_empty():
+  if not members.has(j[2]) or k==j[2]:return "对方不在家"
+  if op=="feedbaby" and members[j[2]].age>=3:return "这位已经可以自己吃饭啦"
+ elif id not in a[0]:return "家具搬走了，请再安排一次"
+ if id in [1,29] and d.locks.get(str(i),k)!=k:return "这是 "+B.roster(h.sim,true)[d.locks[str(i)]].name+" 的床"
+ if j[2]=="" and wear(i):
+  var broken=plan.wear[wear(i)]>=4
+  if broken and op!="repair":return "设备坏了，请先维修"
+  if not broken and op=="repair":return "设备已经修好了"
+ if op in ["3","6","31","bake","party"]:
+  var meals=h.s.meals
+  if planned:
+   for step in h.data.actors[k].queue:
+    if step[1]=="supply":meals+=3
+    if step[1] in ["6","3","bake","31","party"]:meals-=2 if step[1]=="party" else 1
+  if meals<(2 if op=="party" else 1):return "食材不够，在冰箱或电脑上补货"
+ if op=="supply" and h.s.cash<12:return "买三份食材需要 12 元"
+ if op=="18" and plan.water==h.s.day:return "果树今天浇过水了"
+ if op=="tidy" and plan.clean==h.s.day:return "屋里已经打扫过了"
+ if op in A.PET or op in ["22","30"]:
+  if B.pet(h.s,d)==0:return "先在宠物页领养伙伴"
+  if op in A.PET and (d[op]==h.s.day or (op=="feed" and B.pet(h.s,d)==2 and B.dog(h.s).get("feed")==h.s.day)):return "今天做过啦，明天再来"
+ if op in A.FARM:
+  var state=B.plants(h.s,d)
+  if op=="sow" and state:return "还有作物在地里呢"
+  if op=="water" and state!=1:return "播种后浇一次水即可"
+  if op in ["sell","pick"] and state!=3:return "先播种浇水，等到成熟吧"
+ if B.needs(h.s,d.actors[k],k)[1]<a[3]:return "精力不足，先休息吧"
+ return ""
+
+func queue(h,k,i,op,to="",front=false,automatic=false):
+ var r=h.data.actors[k]
+ var job=[int(i),op,to]
+ var msg=reason(h,k,job,not front)
+ if msg=="" and r.queue.size()>=6:msg="每人可同时安排六件事"
+ if msg=="" and path(h,k,int(i)).is_empty():msg="路被挡住了，检查门和家具"
+ if msg!="":
+  if not automatic:h.toast(msg)
+  return false
+ if front:
+  reset(h,k)
+  r.queue.push_front(job)
+ else:r.queue.append(job)
+ if not automatic:
+  h.toast(members[k].name+"  ·  "+A.info(op)[1]+" 已安排")
+  h.save()
+ return true
+
+func reset(h,k):
+ var r=h.data.actors[k]
+ r.progress=0
+ visual[k].route.clear()
+ visual[k].at=point(r.cell)
+ visual[k].pose="idle"
+ visual[k].target=-1
+ wait[k]=3.
+
+func cancel(h,k,index):
+ var r=h.data.actors[k]
+ if index<0 or index>=r.queue.size():return
+ r.queue.remove_at(index)
+ if index==0:reset(h,k)
+ h.save()
+
+func auto(h,k):
+ var r=h.data.actors[k]
+ var stats=B.needs(h.s,r,k)
+ var low=stats.find(stats.min())
+ var options=[[6,3,7],[1,29,21,2],[4,26],[5],[7,12,32],[25,2,11,13,9,16]]
+ var ids=options[low]
+ if stats[low]>=55:
+  ids=[[3,31,7],[13,12,8],[10,20],[25,7],[17,18],[14,23],[4,26],[21,1],[9,11],[16,15]][int(r.trait)]
+ if low==4 and stats[low]<50:
+  for target in members:
+   if target!=k and h.data.actors[target].queue.is_empty() and queue(h,k,h.data.actors[target].cell,"chat",target,false,true):return
+ for id in ids+[2,25,16,1,8]:
+  for index in plan.cells.size():
+   if plan.cells[index][1]!=id or busy.has(index):continue
+   if id in [3,6,31] and (low!=0 or stats[0]>=55):continue
+   if queue(h,k,index,str(id),"",false,true):return
+
+func move(h,k,dt):
+ var r=h.data.actors[k]
+ var obj=visual[k]
+ if r.queue.is_empty():
+  if not r.free:return
+  wait[k]-=dt
+  if wait[k]<=0:
+   wait[k]=4.
+   auto(h,k)
+  return
+ var j=r.queue[0]
+ var i=int(j[0])
+ if j[2]!="":
+  var partner=h.data.actors[j[2]]
+  if i!=int(partner.cell):
+   i=int(partner.cell)
+   j[0]=i
+   reset(h,k)
+ if r.progress>0:return
+ if obj.route.is_empty():
+  var msg=reason(h,k,j)
+  if msg=="":
+   obj.route=path(h,k,i)
+   if j[2]!="" and obj.route.size()>1 and int(obj.route[-2])/54==i/54:obj.route.pop_back()
+   if obj.route.is_empty():msg="这里过不去，试试移动家具"
+  if msg!="":
+   cancel(h,k,0)
+   h.toast(msg)
+   return
+ if obj.route.size()>1:
+  var goal=int(obj.route[1])
+  obj.at=obj.at.move_toward(point(goal),dt*2.6)
+  obj.pose="walk"
+  obj.target=goal%54
+  if obj.at==point(goal):
+   r.cell=goal
+   obj.route.pop_front()
+  return
+ if j[2]=="" and busy.get(i,k)!=k:
+  obj.pose="idle"
+  return
+ if j[2]=="":busy[i]=k
+ obj.pose=A.info(j[1])[6]
+ obj.target=i%54
+
+func step(h,dt):
+ var speed=int(h.data.speed)
+ if not plan.owned or not speed or h.s.time>=1439:return
+ reserve(h)
+ # A single clock advances all family members. Movement never skips a wall.
+ var scale=speed
+ for k in members:
+  var r=h.data.actors[k]
+  if not r.queue.is_empty() and r.queue[0][1] in ["1","29"] and r.progress>0 and k==h.data.selected:scale=4
+ var elapsed=dt*scale
+ for k in members:move(h,k,elapsed)
+ minutes+=elapsed*4.
+ while minutes>=1. and h.s.time<1439:
+  minutes-=1.
+  var before=int(h.s.time)
+  h.sim.advance(1.)
+  var decay=D.Pace.decay(h.s)
+  if decay and before/60!=int(h.s.time)/60:h.s.energy=maxi(0,h.s.energy-2/decay)
+  for k in members:
+   var r=h.data.actors[k]
+   if k!="me" and decay:
+    for index in 6:
+     var span=decay*[9,30,19,12,26,22][index]
+     if before/span!=int(h.s.time)/span:r.needs[index]=maxi(0,int(r.needs[index])-1)
+   if r.queue.is_empty() or visual[k].pose in ["idle","walk"] and r.queue[0][1]!="0":continue
+   var other=r.queue[0][2]
+   if other!="" and r.queue[0][0]!=h.data.actors[other].cell:
+    reset(h,k)
+    continue
+   if r.queue[0][1]=="0" and int(r.cell)!=int(r.queue[0][0]):continue
+   r.progress+=1
+   if r.progress>=A.cost(r.queue[0][1],int(r.trait)):finish(h,k)
+  saved_at+=1
+  if saved_at>=30:
+   saved_at=0
+   h.save()
+ if h.s.time>=1439:
+  h.data.speed=0
+  h.toast("夜深啦，点右下方的过夜休息")
+  h.save()
+
+
+func finish(h,k):
+ var d=h.data
+ var r=d.actors[k]
+ var j=r.queue.pop_front()
+ var i=int(j[0])
+ var op=j[1]
+ var to=j[2]
+ var a=A.info(op)
+ var msg=reason(h,k,j)
+ reset(h,k)
+ if msg!="":
+  h.toast(msg)
+  h.save()
+  return
+ if op=="0":
+  h.save()
+  return
+ var change=a[4].duplicate()
+ var quality=int(d.quality.get(str(i),0))
+ var cost=int(a[3])
+ var skill=a[5]
+ var emotion=8 if skill!="" else 1
+ var result=a[1]
+ var tag=wear(i)
+ if to!="":
+  var other=d.actors[to]
+  var angry=int(other.trait)==9 or B.mood(h.s,other,to) in [3,5,10]
+  var points=2
+  if op=="tease" and angry:
+   B.feel(h.s,other,3)
+   emotion=4
+   points=0
+   result="恶作剧惹恼了 "+members[to].name
+  else:
+   if op=="feedbaby":B.benefit(h.sim,to,other,{"hunger":56},0)
+   if op=="makeup":points=3 if B.mood(h.s,other,to)==3 else 1
+   if op=="hug" and not k.begins_with("c") and not to.begins_with("c"):emotion=7
+   B.feel(h.s,other,emotion)
+   B.benefit(h.sim,to,other,{"social":17,"fun":12},0)
+   result="和 "+members[to].name+" "+result
+  if points:
+   B.gain(h,k,members[k],points)
+   B.gain(h,to,members[to],points)
+   for who in [k,to]:
+    if who.begins_with("p"):V.remember(h.sim,members[who].id,result)
+ elif op=="repair":
+  plan.wear[tag]=0
+  emotion=6
+ elif op=="supply":
+  h.sim.pay(12)
+  h.s.meals+=3
+ elif op=="tidy":plan.clean=h.s.day
+ elif op in A.FARM:
+  if op=="sow":
+   d.plant=h.s.day
+   result="种下"+CROPS[d.crop]+"，记得浇水"
+  elif op=="water":
+   d.water=h.s.day
+   result="浇好水，第 %d 天收获"%(d.water+d.crop+1)
+  else:
+   if op=="sell":
+    h.s.cash+=VALUE[d.crop]
+    h.s.pay+=VALUE[d.crop]
+    result=CROPS[d.crop]+" 赚了 $%d"%VALUE[d.crop]
+   else:
+    h.s.meals+=DELIVERY[d.crop]
+    result="食材 +%d"%DELIVERY[d.crop]
+   d.plant=0
+   d.water=0
+   emotion=6
+ elif op=="18":
+  if plan.water>plan.harvest and h.s.day>plan.water:
+   plan.harvest=plan.water
+   h.s.meals+=1
+   result="收获果实，食材 +1"
+  else:plan.water=h.s.day
+ elif op in A.PET:
+  d[op]=h.s.day
+  var dog=B.dog(h.s) if B.pet(h.s,d)==2 else {}
+  if dog.is_empty():d.bond=mini(100,int(d.bond)+4)
+  else:
+   if op=="feed":dog.feed=h.s.day
+   dog.bond=mini(100,int(dog.bond)+4)
+  result+="  ·  亲密 %d"%dog.get("bond",d.bond)
+ elif op in A.CREATIVE:
+  d.works=mini(999999,int(d.works)+1)
+  result="完成第 %d 件作品  ·  "%d.works+result
+  emotion=6
+ if op in ["3","6","31","bake","party"]:
+  h.s.meals-=2 if op=="party" else 1
+  if op in ["bake","31"] and D.level(h.s,"cooking")==0 and (h.s.day+int(plan.wear[tag]))%4==0:
+   change={"fun":-4}
+   emotion=2
+   result="烤焦了，下次火小一点"
+   plan.clean=maxi(1,int(h.s.day)-3)
+ if op in ["party","tale","cards"]:
+  var count=0
+  for who in members:
+   if who!=k and (op!="tale" or who.begins_with("c")):
+    B.benefit(h.sim,who,d.actors[who],{"social":14,"fun":14,"hunger":42 if op=="party" else 0},0)
+    B.feel(h.s,d.actors[who],1)
+    B.gain(h,who,members[who],2)
+    count+=1
+  if count:result+="  ·  共 %d 人"%(count+1)
+ if tag and op!="repair" and to=="":plan.wear[tag]=mini(4,int(plan.wear[tag])+1)
+ if cost<0:cost-=quality*4+(10 if r.trait==7 else 0)
+ if r.trait==9 and to=="":change.social=change.get("social",0)+4
+ if r.trait==8 and change.has("fun"):change.fun+=7
+ if quality>0:change.fun=change.get("fun",0)+4*quality
+ if h.s.day-plan.clean>=3:change.fun=change.get("fun",0)-5
+ B.benefit(h.sim,k,r,change,cost,skill)
+ if op in A.CATEGORIES[int(r.goal)]:
+  var idx=int(r.goal)
+  r.counts[idx]=mini(5,int(r.counts[idx])+1)
+  if r.counts[idx]==5 and not (int(r.badges)&(1<<idx)):
+   r.badges=int(r.badges)|(1<<idx)
+   emotion=9
+   h.s.cash+=30
+   result="实现心愿「"+A.GOALS[idx]+"」  +$30"
+   h.sim.event(members[k].name+" "+result)
+ B.feel(h.s,r,emotion)
+ B.note(h,members[k].name+"  ·  "+result)
+ h.save()
+
+func people(h,level):
+ var list=[]
+ for k in members:
+  var r=h.data.actors[k]
+  if int(r.cell)/54!=level:continue
+  var v=visual[k]
+  list.append({"key":k,"id":members[k].id,"age":members[k].age,"x":v.at.x,"y":v.at.y,
+   "pose":v.pose,"target":v.target,"active":h.data.selected==k})
+ var guest=B.N.villa_visitor(h.s)
+ if level==0 and guest>0 and not members.has("p"+str(guest)):
+  var spot=P.ENTRY
+  for i in [31,30,23,38,41,50]:
+   if plan.cells[i][1]==0 and not P.route(plan.cells,0,P.ENTRY,i).is_empty():
+    spot=i
+    break
+  list.append({"key":"guest","id":guest,"age":28,"x":spot%9,"y":spot/9,"pose":"talk","target":P.ENTRY,"active":false})
+ return list
+
+func decor(h):
+ return {"theme":int(h.data.theme),"turns":h.data.turns,"locks":h.data.locks,
+  "pet":B.pet(h.s,h.data),"plants":B.plants(h.s,h.data),"style":h.s.extensions.get("wardrobe",{}).get("style",[0,0,0,0])}
+
+# Moves and structural changes are transactional. Reject a layout that would
+# trap an occupant or leave an inaccessible piece of furniture on this floor.
+func edit(h,level,proposed):
+ for i in 54:
+  var n=level*54+i
+  if proposed[n][1]!=0 and (i==P.ENTRY or P.route(proposed,level,P.ENTRY,i).is_empty()):
+   h.toast("请给入口和家具留出通道")
+   return false
+ for r in h.data.actors.values():
+  var idx=int(r.cell)
+  if proposed[idx][1]!=0 or (idx/54==level and P.route(proposed,level,P.ENTRY,idx%54).is_empty()):
+   h.toast("这里有人，先请他走开")
+   return false
+ plan.cells=proposed
+ for k in members:
+  var r=h.data.actors[k]
+  reset(h,k)
+  for n in range(r.queue.size()-1,-1,-1):
+   var job=r.queue[n]
+   if job[2]=="" and int(proposed[int(job[0])][1]) not in A.info(job[1])[0]:r.queue.remove_at(n)
+ return true
+
+func adoption(h,cat):
+ if B.pet(h.s,h.data)>0:return
+ if cat:
+  h.data.cat=true
+  h.data.bond=1
+ else:
+  h.sim.extension_state("pastimes").dog={"id":0,"day":h.s.day,"follow":true,"feed":0,"pat":0,"walk":0,"log":0,"meters":0.,"bond":1}
+ h.sim.event("奶泡来家里了！" if cat else "栗子来家里了！")
+ B.note(h,("奶泡" if cat else "栗子")+" 搬了进来，愿意一起玩啦")
+ h.save()

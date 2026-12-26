@@ -27,14 +27,16 @@ static func draw(h,f):
  h.box(0,0,1000,450,"eee2c8")
  h.box(0,0,1000,71,INK)
  var menu=1 if f.mode in ["quote","shops"] else (2 if f.mode=="manage" else 0)
- for i in 3:
+ if f.mode=="rentals":menu=3
+ for i in 4:
   h.btn(15+i*162,12,151,48,f.BAR[i],GOLD if i==menu else "34626b",INK if i==menu else PAPER,18)
- h.text("第 %d 天   %s"%( [h.s.day,h.sim.time_label()] ),592,36,17,"d3f6df")
  h.text("精力  %d"%h.s.energy,747,36,17,PAPER)
  h.box(815,13,169,46,"12343a",16)
  h.text("现金   %d"%h.s.cash,900,36,19,GOLD,158)
  match f.mode:
   "jobs":jobs(h,f)
+  "craft":f.craft.draw(h)
+  "rentals":f.flats.draw(h)
   "brief","shift","result":brief(h,f)
   "shops":shops(h,f)
   "quote":quote(h,f)
@@ -58,7 +60,7 @@ static func jobs(h,f):
   h.face(f.STAFF[(n+2)%19],x+37,y+38,48)
   h.text(role[0],x+130,y+28,19,INK,115)
   h.text(SKILL[role[1]]+"  ·  "+f.LEVEL[f.rank_of(h,n)],x+128,y+52,14,SEAS[f.page],114)
-  h.text(role[2],x+98,y+86,17,INK,170)
+  h.text(("★  " if n in f.Craft.JOBS else "")+role[2],x+98,y+86,17,INK,170)
   h.box(x+15,y+109,169,9,"e4daca",4)
   h.box(x+15,y+109,maxi(7,int(h.data.xp[n])*169/9),9,SEAS[f.page],4)
  h.box(652,84,330,334,"1d605d",21)
@@ -74,7 +76,7 @@ static func jobs(h,f):
  h.text("★",816,184,28,GOLD)
  h.text("一天一份兼职，保留原工作",817,258,19,PAPER)
  h.text("75 分钟  ·  9 精力",817,293,18,"a8e4ce")
- h.text("按顺序完成三个步骤",817,323,17,PAPER)
+ h.text("带星号的兼职可以实操",817,323,17,PAPER)
  h.text("每岗独立晋升  ·  影响工资",817,350,17,PAPER)
  var label=f.blocked(h)
  h.text(label if label!="" else "挑一张卡，查看今日任务",817,391,17,GOLD,300)
@@ -107,7 +109,9 @@ static func brief(h,f):
  else:
   h.text("预计收入 %d   ·   答错一次少 3，最多扣 9"%f.wage(h),675,186,19,TEAL)
   h.text("练习"+SKILL[role[1]]+"    /    75 分钟    /    9 精力",675,234,18,INK)
-  h.text(f.blocked(h) if f.blocked(h)!="" else "退出这份任务不会扣除精力或时间",675,286,16,"895041")
+  if f.job in f.Craft.JOBS:
+   h.btn(392,253,554,63,"★  "+f.Craft.TITLES[f.Craft.JOBS.find(f.job)]+"实操    ·    最高多赚 12","b9e5ca")
+  else:h.text(f.blocked(h) if f.blocked(h)!="" else "退出这份任务不会扣除精力或时间",675,286,16,"895041")
   h.btn(614,337,329,68,"开始兼职",GOLD if f.blocked(h)=="" else "cad5d3")
  h.btn(391,337,203,68,"回招募栏","d9eade")
 
@@ -193,11 +197,11 @@ static func manage(h,f):
  for i in 6:
   var r=action(i)
   h.btn(r.position.x,r.position.y,r.size.x,r.size.y,f.TOOLS[i],MILK,INK,19)
- var career=f.SPECIALIST[f.shop]
- h.text("每日一班  ·  %s接待 +%d"%[f.JOBS[career][0],f.rank_of(h,career)],539,349,17,INK,290)
- h.text("耗时 %d 分钟   精力 -%d"%[sale.minutes,sale.drain],539,384,16,TEAL)
+ var delegated=a.get("delegate",false)
+ h.btn(402,333,280,65,"代管中   ·   点此关闭" if delegated else "委托店员   ·   每班 4 元","afe2c8" if delegated else MILK,INK,18)
  h.btn(702,333,275,72,"今天已打烊" if a.day==h.s.day else "开门营业",GOLD if a.day!=h.s.day else "bcd6cf",INK,23)
- h.text(f.message if f.message else "点「开店选址」可切换店铺或投资新店",686,429,16,"794f38",590)
+ var note="亲自开门 %d 分钟，精力 -%d。托管次日生效，缺货或亏损暂停"%[sale.minutes,sale.drain]
+ h.text(f.message if f.message else note,686,427,16,"794f38",581)
 
 static func popup(h,f):
  var a=f.current(h)

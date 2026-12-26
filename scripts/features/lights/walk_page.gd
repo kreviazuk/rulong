@@ -188,6 +188,10 @@ func draw(h):
  h.btn(37,362,148,57,"取消约定" if booked else ("今日来信" if recall else "今天婉拒"),"efdcc0",A.INK,17)
  h.btn(193,362,221,57,"继续同行" if booked else "出门散步",A.GOLD,A.INK,20)
 
+func memory(h):
+ var row=h.data.cards[str(selected)]
+ return row if row.pick==branch else row.get("other",{})
+
 func draw_album(h):
  if selected<0:
   A.vignette(h,29,24,391,h.time,15)
@@ -196,14 +200,15 @@ func draw_album(h):
   h.text("每处有两种结局，保留最近六处合影",223,323,16)
   return
  var a=h.data.cards[str(selected)]
- if texture:A.cover(h,texture,Rect2(31,26,387,175))
+ if texture and a.pick==branch:A.cover(h,texture,Rect2(31,26,387,175))
  else:A.vignette(h,30,36,389,h.time,selected)
  A.stamp(h,376,58,selected)
  h.box(42,38,88,33,"16434bdc",14)
  h.text("展开看",86,54,16,A.MILK)
- var mate=h.sim.PEOPLE[a.who]+(" 和 "+a.kid if a.kid!="" else "")
+ var m=memory(h)
+ var mate="早期收藏" if m.is_empty() else h.sim.PEOPLE[int(m.who)]+(" 和 "+m.kid if m.kid!="" else "")
  h.text(Guide.NAMES[selected]+"   ·   "+Words.ROWS[selected][0],224,224,21,A.SEA,380)
- h.text("第 %d 天   %02d:%02d   /   "%[a.day,int(a.time)/60,int(a.time)%60]+mate,225,257,16,"976141",369)
+ h.text(mate if m.is_empty() else "第 %d 天   %02d:%02d   /   "%[m.day,int(m.time)/60,int(m.time)%60]+mate,225,257,16,"976141",369)
  A.lines(h,Words.ROWS[selected][5+branch],225,312,16,19)
  h.btn(39,368,372,54,"再看另一个结局" if a.seen==3 else "重游这里，试试另一条路",A.MINT)
 
@@ -211,15 +216,16 @@ func draw_full(h):
  var a=h.data.cards[str(selected)]
  var words=Words.ROWS[selected]
  h.box(15,16,637,418,A.MILK,20)
- if texture:
+ if texture and a.pick==branch:
   A.cover(h,texture,Rect2(27,29,613,338))
  else:
   A.vignette(h,27,30,613,h.time,selected)
-  h.face(a.who,333,251,130)
-  h.text("相册保留最近六处合影，故事会一直留着",334,342,18,A.SEA)
+  if not memory(h).is_empty():h.face(memory(h).who,333,251,130)
+  h.text("这里保留了当时的故事",334,342,18,A.SEA)
  A.stamp(h,594,375,selected)
- var mate=h.sim.PEOPLE[a.who]+(" 和 "+a.kid if a.kid!="" else "")
- h.text("第 %d 天   ·   "%a.day+Guide.NAMES[selected]+"   /   "+mate,314,398,21,A.SEA,495)
+ var m=memory(h)
+ var mate="早期收藏" if m.is_empty() else h.sim.PEOPLE[int(m.who)]+(" 和 "+m.kid if m.kid!="" else "")
+ h.text(("" if m.is_empty() else "第 %d 天   ·   "%m.day)+Guide.NAMES[selected]+"   /   "+mate,314,398,21,A.SEA,495)
  h.text(words[0],823,53,25,A.SEA)
  A.lines(h,words[2],824,119,15,18)
  h.box(694,171,260,40,A.MINT,16)

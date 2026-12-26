@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Climate=preload("res://scripts/features/climate.gd")
 const Years=preload("res://scripts/features/lights/years.gd")
 
 const KEY="neighborhood"
@@ -12,7 +13,20 @@ static func family(s):return data(s).get("family",{})
 
 static func child_age(s):
  var born=int(family(s).get("born",0))
- return -1 if not born else mini(18,Years.age(s,born))
+ return -1 if not born else Years.age(s,born)
+
+# The apartment and the first child's lessons used to have their own totals.
+# Keep each source intact for older saves, including independent daily caps.
+static func child_bond(s):
+ var k=s.get("extensions",{}).get("lights",{}).get("kids",{}).get("first",{})
+ return mini(100,int(family(s).get("bond",0))+int(k.get("bond",0))+int(k.get("diary",{}).get("care",0)))
+
+static func present(s,k):
+ return not k.get("away",false) or Climate.weekend(s.day)
+
+static func child_at_home(s):
+ if not family(s).get("born",0):return false
+ return present(s,s.extensions.get("lights",{}).get("kids",{}).get("first",{}))
 
 static func guest(s):
  var friend=visitor(s)
@@ -104,6 +118,7 @@ static func blocked(sim,id,op):
  if op=="wed" and s.day<=f.engaged:return "婚礼最早可以安排在明天"
  if op=="baby" and s.day<=f.wedding:return "先享受今天的婚礼吧"
  if op=="birth" and s.day<f.due:return "第 %d 天可以迎接宝宝"%f.due
+ if op in KIDS and not child_at_home(s):return "孩子住在外面，周末回家再聊吧"
  if op in KIDS and f.get("care",0)==s.day:return "今天已经一起玩过了，明天再来"
  return ""
 

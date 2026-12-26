@@ -15,6 +15,7 @@ var settled=false
 var new_best=false
 var cabinet=false
 var source="street"
+var companion=-1
 
 func register(v):
  v.festival=self
@@ -36,6 +37,13 @@ func from_club(g,key):
  sim=g.sim
  play(g,key)
 
+func with_guest(g,who):
+ if not g.sim.is_solo() or not g.Life.FirstDate._adult(who):return
+ source="club"
+ companion=int(who)
+ sim=g.sim
+ play(g,"ghost")
+
 func from_beach(g):
  var f=g.venues.pastimes
  if g.page!=f.PAGE or f.mode!="fish" or f.fishing or not f.location(g,"fish") or not g.sim.is_solo():return
@@ -56,10 +64,13 @@ func from_home(g):
 
 func exit_to_world(g):
  var route=source
+ var completed=settled
  release(g)
  match route:
   "beach":g.venues.pastimes.show(g,"fish")
-  "club":g.display(g.venues.lights.PAGE)
+  "club":
+   g.venues.lights.return_game(completed)
+   g.display(g.venues.lights.PAGE)
   "home":g.venues.coast.home.cancel(g)
   _:g.venues.coast.show(g,"walk")
 
@@ -84,6 +95,7 @@ func reset():
 
 func release(g):
  reset()
+ companion=-1
  sim=null
  cabinet=false
  if source=="home" and is_instance_valid(g.venues.coast.home.stage):
@@ -107,6 +119,7 @@ func play(g,key):
  new_best=false
  stage.persist=commit_round
  stage.begin(Catalog.GAMES[id],Catalog.read(sim.s,id).data)
+ if id=="ghost" and companion>0:stage.game.friend=companion
  g.display(PAGE)
 
 func commit_round():
@@ -118,8 +131,9 @@ func commit_round():
  var row={"rounds":int(old.rounds),"best":int(old.best),"data":stage.data.duplicate(true)}
  if stage.done:
   settled=true
+  if id=="ghost" and companion>0:sim.Lights.Hearth.Visits.remember(sim,companion,"一起去老旅舍探险")
   new_best=stage.score>row.best
-  row.rounds=mini(999999999,row.rounds+1)
+  if id!="auction" or not stage.game.withdrawn:row.rounds=mini(999999999,row.rounds+1)
   row.best=maxi(row.best,stage.score)
  if row==old:return
  sim.extension_state(Catalog.KEY)[id]=row

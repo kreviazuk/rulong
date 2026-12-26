@@ -138,11 +138,40 @@ func collect():
   bad.route=record
   check(not Walk.valid(bad,s),"bad invitation")
 
+func memories():
+ var sim=fresh()
+ var name=Words.ROWS[15][0]
+ check(Walk.begin(sim,1,15,""),"visit with Mia")
+ var reward=Walk.finish(sim,15,0,"",name)
+ check(reward.contains("烹饪 +2") and Life.Daily.points(sim.s,"cooking")==2,"actual mood bonus")
+ sim.sleep_at(3)
+ var chum=Walk.invitation(sim.s)[0]
+ sim.rent()
+ check(Walk.N.finish(sim,chum,"visit") and Walk.N.finish(sim,chum,"invite"),"guest in apartment")
+ check(Walk.invitation(sim.s)[0]!=chum,"busy guest not invited")
+ check(Walk.begin(sim,2,15,""),"revisit with Arthur")
+ sim.reward(2,100)
+ reward=Walk.finish(sim,15,1,"",name)
+ check(reward.contains("好感 +0"),"actual capped bond")
+ var h=Desk.new()
+ h.open(sim,"walk",Page)
+ h.game.album(h)
+ check(h.game.memory(h).who==2 and h.game.memory(h).day==2,"recent companion")
+ h.game.branch=0
+ check(h.game.memory(h).who==1 and h.game.memory(h).day==1,"original companion")
+ var copy=JSON.parse_string(JSON.stringify(sim.s))
+ check(sim.valid(copy),"both memories roundtrip")
+ copy.extensions.lights.walk.cards["15"].other.time=1550
+ check(not sim.valid(copy),"reject invalid memory")
+ copy.extensions.lights.walk.cards["15"].erase("other")
+ check(sim.valid(copy),"legacy dual ending card")
+
 func _init():
  if "--smoke" not in OS.get_cmdline_user_args():
   quit(2)
   return
  contents()
+ memories()
  menu()
  collect()
  print("Lights walk: ",checks," checks, failures=",failures)

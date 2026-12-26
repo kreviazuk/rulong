@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Kids=preload("res://scripts/features/lights/kids.gd")
+const House=preload("res://scripts/features/lights/hearth_book.gd")
 const Book=preload("res://scripts/features/daily_book.gd")
 const PERSONAL=["neighborhood","first_date","friend_stories","friend_plans","neighbors","picnic","handover","midnight","dawn","sun","camp"]
 
@@ -21,7 +22,7 @@ static func blocked(s):
 
 static func heir(s):
  var child=family(s).get("name","")
- if child!="":return child
+ if child!="":return Kids.stored(s).get("heir",child)
  return "River" if Book.name_of(s)!="River" else "Casey"
 
 # Time never forces an ending. Build and validate the successor as a copy first.
@@ -36,7 +37,21 @@ static func inherit_home(sim):
  var history={"friends":s.friends.duplicate(),"skills":current.skills.duplicate(),"goals":current.earned.duplicate()}
  var stars=0
  for skill in Book.SKILLS:stars+=Book.level(s,skill)
+ var business=s.extensions.get("lights",{}).get("business",{})
+ var story="把家里的老照片和日记也交给了 "+heir(s)
+ for k in Kids.profiles(s):
+  if k.name!=heir(s):continue
+  var entries=k.get("diary",{}).get("turns",[])
+  if not entries.is_empty():story=k.name+"  ·  "+Kids.Days.caption(entries.back())
+  break
+ history.estate={
+  "summary":"现金 %d    存款 %d    技能总计 %d 级"%[s.cash,s.bank,stars],
+  "stores":"店铺 %d 家    出租房 %d 处    明信片 %d 张"%[
+   business.get("stores",{}).size(),business.get("rentals",{}).size(),
+   s.extensions.get("lights",{}).get("walk",{}).get("cards",{}).size()],
+  "story":story}
  Kids.archive(candidate,history)
+ House.inherit_house(candidate,history)
  # Keep household competitions and daily limits. A new heir chooses
  # their own traits and actions, keeping the player's time settings.
  var town=candidate.extensions.get("lights",{})

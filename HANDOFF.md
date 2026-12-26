@@ -4,6 +4,14 @@
 
 [版本路线图](ROADMAP.md) · [玩法与实渲截图](README.md) · [扩展接口](EXTENSIONS.md) · [场所图片归档](assets/venues/README.md) · [Gemini 协作](GEMINI.md)
 
+## 有人等你回家 · 海岸开发版
+
+2026 年 12 月 26 日，[十二项家庭玩法](HEARTH.md)首版已接入。点 **时间 → 我的生活 → [万家灯火](docs/screenshots/hearth/directory.png) → 回家 · 三维生活**，从「海边造家」也能进入。买地后时间菜单可[直接回家](docs/screenshots/hearth/shortcut.png)，当天有散步约定时优先续走。保留单人开局、原公寓和已有住宅。初次建家可先看样板。
+
+在[三维住宅](docs/screenshots/hearth/family.png)切换家人，安排做饭、休息和亲子游戏。自主行动只在住宅生活视图内推进。另有「串门与回忆」、分龄课堂、三份职业实操、托管开店、出租房和指定继承人。[扩展说明](EXTENSIONS.md#三维家庭与街坊互动)记录了读档和页面切换细节。
+
+使用临时目录与静音输出，29 组无窗口测试共 11,050 项通过。macOS 沙箱有读取系统证书的提示。Godot 4.5.1 桌面 OpenGL 在 1544 × 696 和 1024 × 768 各通过 139 项家庭流程检查，截图在 `docs/screenshots/hearth/`。尚未打包或安装本次安卓版本。
+
 ## 一起散步 · 海岸开发版
 
 2026 年 12 月 26 日，点 **时间 → 我的生活 → [万家灯火](docs/screenshots/together/directory.png) → 散步来信**。每天可约一位街坊，也可换人和地点。与伴侣最多带一名满三岁的孩子[沿街同行](docs/screenshots/together/family_walk.png)。到达后选角度和回应，在 25 个地点收集 50 个结局。最近六处会保存实景合影。六项公共建设的两级外观已接入海岸街景。详见[试玩清单](LIGHTS.md#一起散步)与[扩展说明](EXTENSIONS.md#散步合影与公共设施)。
@@ -329,6 +337,8 @@ Mac 上已下载官方 Q4_K_M 文件并核对 SHA-256，保存在 `.tools/voice/
 实机截图只留本机，目录为 `output/coast_0214/`。初测有 `phone_portrait.png`、`phone_brunch.png`、`phone_flower.png`、`phone_florist.png`、`phone_return.png`、`phone_arch.png` 和 `phone_station.png`。修正版见 `phone_signal_1.png` 至 `phone_signal_5.png`、`phone_sand.png`、`phone_day_cafe.png`、`phone_rain_cafe.png` 和 `phone_final_map.png`。
 
 ## 下一步 · 海岸版生活体验验收
+
+下次装机前备份现有主档和备份档。使用测试档复核旧住宅迁移、时间菜单回家、近看与切层、点选花圃与门、多人共用家具、切后台和重启续排、跨代交接。比较夜间多人同屏时的帧率和发热。
 
 下一次打包需一起验收[万家灯火](LIGHTS.md)和[海湾游乐节](README.md#海湾游乐节)。先带家人过桥，中途开时间菜单、切后台、重启后继续。到达后切三种角度，重复点选检查奖励，拍满七处后回看第一张的两种结局。夜间检查建设灯光和帧率。再核对八项清单，复测建房拖动、社团返回、存档重启和手机切后台，按下方记录复测旧功能。
 

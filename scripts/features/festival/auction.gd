@@ -23,6 +23,7 @@ var tick_bid=0.
 var last_bid=""
 var note=""
 var site=0
+var withdrawn=false
 
 
 static func valid(d):
@@ -129,6 +130,7 @@ func resale(h,index):
 func stop(h):
  if mode!="bid" or tick_bid>0:return
  h.data.cash=mini(99999999,int(h.data.cash)+35)
+ withdrawn=true
  h.finish(0,"放弃竞拍，帮码头搬货赚了 35 张票")
 
 func input(h,kind,p):

@@ -5,6 +5,8 @@ extends RefCounted
 const Book=preload("res://scripts/features/daily_book.gd")
 const Num=preload("res://scripts/features/learning_book.gd")
 const Weather=preload("res://scripts/features/climate.gd")
+const Craft=preload("res://scripts/features/lights/career_play.gd")
+const Flats=preload("res://scripts/features/lights/career_flats.gd")
 const UI=preload("res://scripts/features/lights/business_ui.gd")
 const GROUPS=["美味与手艺","艺术与舞台","探索与运动","创意与服务"]
 const LEVEL=["学徒","熟手","领班","大师"]
@@ -44,7 +46,7 @@ const SHOPS=[
 # A matching career rank increases the number of customers served per shift.
 const SPECIALIST=[4,0,1,15,17,18,19,5,13,16]
 const STAFF=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,18,19,20]
-const BAR=["兼职体验","开店选址","店铺管理"]
+const BAR=["兼职体验","开店选址","店铺管理","出租房"]
 const TOOLS=["进货","定价","雇员","广告","装修","扩建"]
 const FEES=[0,85,175]
 const LIMIT=99999999
@@ -58,11 +60,14 @@ var slips=0
 var order=[0,1,2]
 var message=""
 var shift_day=0
+var craft
+var flats=Flats.new()
 
 static func valid(d,s):
  if not d is Dictionary:return false
  if d.is_empty():return true
- if d.size()!=4 or not Num.integer(d.get("last"),0,s.day) or not Num.integer(d.get("career"),0,JOBS.size()-1):return false
+ if d.has("rentals") and not Flats.valid(d.rentals,s.day):return false
+ if d.size()!=4+int(d.has("rentals")) or not Num.integer(d.get("last"),0,s.day) or not Num.integer(d.get("career"),0,JOBS.size()-1):return false
  if not d.get("xp") is Array or d.xp.size()!=JOBS.size() or not d.get("stores") is Dictionary:return false
  var used=[]
  var experience=0
@@ -74,7 +79,7 @@ static func valid(d,s):
  for k in d.stores:
   if not k is String or not k.is_valid_int() or str(int(k))!=k or int(k) not in range(SHOPS.size()):return false
   var a=d.stores[k]
-  if not a is Dictionary or a.size()!=10 or not a.get("ad") is bool:return false
+  if not a is Dictionary or a.size()!=10+int(a.has("delegate")) or not a.get("ad") is bool:return false
   if not Num.integer(a.get("tier"),0,2) or not Num.integer(a.get("stock"),0,20+10*a.tier):return false
   if not Num.integer(a.get("sold"),0,LIMIT) or not Num.integer(a.get("profit"),-LIMIT,LIMIT):return false
   if not Num.integer(a.get("price"),-2,2) or not Num.integer(a.get("staff"),0,20):return false
@@ -83,6 +88,7 @@ static func valid(d,s):
   if (a.day==0)!=(a.sold==0) or (a.day==0 and a.profit):return false
   if a.sold>(a.day-a.start+1)*22 and a.day>0:return false
   if a.sold<[0,10,30][a.tier]:return false
+  if not a.get("delegate",false) is bool or (a.get("delegate",false) and not a.staff):return false
   if a.staff!=0:
    if int(a.staff) not in STAFF or int(a.staff) in used:return false
    used.append(int(a.staff))
@@ -98,9 +104,10 @@ func start(h):
  page=job/6
  if not h.data.stores.is_empty():shop=int(h.data.stores.keys()[0])
 
-func tick(_h,_dt):pass
+func tick(_h,dt):
+ if mode=="craft":craft.tick(dt)
 
-func rank_of(h,j):
+static func rank_of(h,j):
  var n=int(h.data.xp[j])
  for i in range(3,0,-1):
   if n>=STEPS[i]:return i
@@ -115,12 +122,16 @@ func blocked(h):
  if h.s.energy<9:return "精力不足，先去休息"
  return ""
 
-func begin_shift(h):
+func begin_shift(h,field=false):
  var problem=blocked(h)
  if problem!="":
   h.toast(problem)
   return
  mode="shift"
+ if field and job in Craft.JOBS:
+  craft=Craft.new()
+  craft.start(job)
+  mode="craft"
  shift_day=h.s.day
  progress=0
  slips=0
@@ -140,8 +151,14 @@ func task(h,choice):
  progress+=1
  message="做得好，继续下一步"
  if progress<3:return
+ _complete(h,-slips*3)
+
+func _complete(h,extra):
+ if blocked(h)!="" or shift_day!=h.s.day:
+  mode="jobs"
+  return
  var was=rank_of(h,job)
- var reward=wage(h)-slips*3
+ var reward=wage(h)+extra
  h.data.xp[job]=mini(STEPS[-1],int(h.data.xp[job])+1)
  h.data.last=int(h.s.day)
  h.data.career=job
@@ -150,6 +167,7 @@ func task(h,choice):
  h.s.pay+=reward
  Book.benefit(h.sim,{"social":6,"fun":4},Book.SKILLS[JOBS[job][1]])
  var suffix="  ·  晋升"+LEVEL[rank_of(h,job)] if rank_of(h,job)>was else ""
+ if mode=="craft":suffix+="  ·  含实操奖金 %d"%extra
  message="完成%s，工资 +%d%s"%[JOBS[job][2],reward,suffix]
  h.sim.event(JOBS[job][0]+"  ·  "+message)
  mode="result"
@@ -188,8 +206,10 @@ func assigned(h,id):
  return false
 
 func forecast(h):
- var a=current(h)
- var item=SHOPS[shop]
+ return estimate(h,current(h),shop)
+
+static func estimate(h,a,idx):
+ var item=SHOPS[idx]
  var staff=int(a.staff)
  var tier=int(a.tier)
  var salary=0 if staff==0 else (12 if staff==item[5] else 9)
@@ -200,12 +220,12 @@ func forecast(h):
   bonus=int(town.projects[1])+int(town.projects[5])
   for family in town.residents.values():
    if family.until>=h.s.day:bonus+=1
- var visitors=5+posmod(int(h.s.day)*7+shop*3,5)+tier*3+bonus
+ var visitors=5+posmod(int(h.s.day)*7+idx*3,5)+tier*3+bonus
  if Weather.weekend(h.s.day):visitors+=3
  if a.ad:visitors+=5
  if a.style:visitors+=1
  var orders=maxi(1,visitors-2*int(a.price))
- var capacity=6+3*tier+rank_of(h,SPECIALIST[shop])
+ var capacity=6+3*tier+rank_of(h,SPECIALIST[idx])
  if staff:capacity+=7 if staff==item[5] else 4
  var sold=mini(int(a.stock),mini(capacity,orders))
  var revenue=sold*unit
@@ -231,21 +251,44 @@ func serve(h):
  if sale.margin<0 and tool!=6:
   tool=6
   return
- var staff=int(a.staff)
- h.s.cash+=sale.revenue-sale.salary
- h.s.pay+=maxi(0,sale.margin)
+ _settle(h.sim,a,sale,shop)
  h.sim.advance(sale.minutes,sale.drain)
- a.day=h.s.day
+ Book.benefit(h.sim,{"social":11,"fun":5})
+ message="售出 %d 份，收入 %d，工资 %d，本班利润 %d"%[sale.sold,sale.revenue,sale.salary,sale.margin]
+ tool=-1
+ h.save()
+
+static func _settle(sim,a,sale,idx):
+ var staff=int(a.staff)
+ sim.s.cash+=sale.revenue-sale.salary
+ sim.s.pay+=maxi(0,sale.margin)
+ a.day=sim.s.day
  a.sold=mini(LIMIT,int(a.sold)+sale.sold)
  a.profit=clampi(int(a.profit)+sale.margin,-LIMIT,LIMIT)
  a.stock-=sale.sold
  a.ad=false
- if staff:h.sim.reward(staff,1)
- Book.benefit(h.sim,{"social":11,"fun":5})
- message="售出 %d 份，收入 %d，工资 %d，本班利润 %d"%[sale.sold,sale.revenue,sale.salary,sale.margin]
- h.sim.event(SHOPS[shop][0]+"售出 %d 份"%sale.sold)
- tool=-1
- h.save()
+ if staff:sim.reward(staff,1)
+ sim.event(SHOPS[idx][0]+"售出 %d 份"%sale.sold)
+
+# Settle each delegated shop on the new morning. Use the same stock,
+# ad, payroll, rank, and profit calculation as an attended shift.
+static func overnight(sim):
+ var d=sim.s.extensions.get("lights",{}).get("business",{})
+ if d.is_empty():return
+ Flats.collect(sim,d)
+ var desk={"s":sim.s,"data":d}
+ for key in d.stores:
+  var store=d.stores[key]
+  if not store.get("delegate",false) or store.day==sim.s.day:continue
+  var idx=int(key)
+  var sale=estimate(desk,store,idx)
+  if sale.margin<4 or not sale.sold:
+   sim.event(SHOPS[idx][0]+"的店员暂停营业，记得检查库存和售价")
+   continue
+  sale.salary+=4
+  sale.margin-=4
+  _settle(sim,store,sale,idx)
+  sim.event(SHOPS[idx][0]+"由店员代管，扣除工资和代管费后利润 %d"%sale.margin)
 
 func change(h,i):
  var a=current(h)
@@ -263,6 +306,7 @@ func change(h,i):
   2:
    var staff=0 if i==0 else STAFF[i-1]
    if assigned(h,staff):return h.toast("已经在你的其他店铺当班")
+   if a.staff!=staff:a.erase("delegate")
    a.staff=staff
   3:
    if a.ad:return h.toast("本期广告已投放")
@@ -286,6 +330,10 @@ func change(h,i):
  h.save()
 
 func input(h,kind,p):
+ if mode=="craft" and (kind!="down" or p.y>70):
+  craft.input(kind,p)
+  if craft.done:_complete(h,craft.bonus())
+  return
  if kind!="down":return
  if tool>=0:
   if Rect2(757,58,105,47).has_point(p):
@@ -300,10 +348,12 @@ func input(h,kind,p):
   if Rect2(15+i*162,12,151,48).has_point(p):
    if i==2 and h.data.stores.is_empty():return h.toast("先在开店选址里挑一家店")
    if i==2 and current(h).is_empty():shop=int(h.data.stores.keys()[0])
-   mode=["jobs","shops","manage"][i]
+   flats.ask=""
+   mode=["jobs","shops","manage","rentals"][i]
    message=""
    return
  match mode:
+  "rentals":flats.input(h,p)
   "jobs":
    for i in 4:
     if Rect2(16+i*157,78,148,46).has_point(p):page=i
@@ -314,6 +364,7 @@ func input(h,kind,p):
   "brief","result":
    if Rect2(391,337,203,68).has_point(p):mode="jobs"
    elif mode=="brief" and Rect2(614,337,329,68).has_point(p):begin_shift(h)
+   elif mode=="brief" and job in Craft.JOBS and Rect2(392,253,554,63).has_point(p):begin_shift(h,true)
   "shift":
    for i in 3:
     if Rect2(380+i*200,242,186,112).has_point(p):
@@ -332,6 +383,12 @@ func input(h,kind,p):
     if UI.action(i).has_point(p):
      tool=i
      return
+   if Rect2(402,333,280,65).has_point(p):
+    var a=current(h)
+    if not a.staff:return h.toast("先雇一位店员，就可以托管")
+    a.delegate=not a.get("delegate",false)
+    message="明早自动营业，另付 4 元。缺货或预计亏损会暂停" if a.delegate else "已关闭托管，改为亲自营业"
+    h.save()
    if Rect2(702,333,275,72).has_point(p):serve(h)
 
 func draw(h):UI.draw(h,self)

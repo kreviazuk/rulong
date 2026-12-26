@@ -378,5 +378,8 @@ func sleep_at(which):
  Daily.rested(self)
  Lights.Planner.rested(s)
  Lights.Residents.checkin(self)
+ if is_solo():
+  Lights.Hearth.overnight(self)
+  Lights.MODULES.business.overnight(self)
  save()
  return true

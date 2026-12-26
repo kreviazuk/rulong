@@ -48,7 +48,7 @@ func _init():
  bad.cells[49][1]=0
  bad.cells[3][1]=2.75
  check(not Build.valid(bad,s),"fractional id")
- bad.cells[3][1]=25
+ bad.cells[3][1]=33
  check(not Build.valid(bad,s),"unknown item")
  bad=Plan.create(0)
  bad.wear[2]=5

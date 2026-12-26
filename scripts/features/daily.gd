@@ -27,10 +27,14 @@ func menu(g,cmd):
  var box=g.rect(612,y,248,113)
  g.card(box,Color("24566a"),19,4)
  var route=g.Life.Lights.Walk.route(g.s)
- if not route.is_empty():
+ if not route.is_empty() or g.s.extensions.get("lights",{}).get("build",{}).get("owned",false):
   g.pic("house",645,y+27,34)
   g.txt("我的生活",738,y+26,20,g.WHITE,1,158)
   g.hit(g.rect(612,y,248,52),cmd)
+  if route.is_empty():
+   var news=g.Life.Lights.Hearth.Visits.notice(g.s)
+   g.button(619,y+55,234,50,"回家  ·  "+(news if news!="" else "三维生活"),g.venues.coast.CMD+"hearth_fast",g.GOLD,"",17)
+   return
   var dest=g.venues.coast.guide.NAMES[int(route.site)]
   g.button(619,y+55,234,50,"继续和 "+g.Life.PEOPLE[int(route.who)]+" 去"+dest,g.venues.coast.CMD+"walk_continue",g.GOLD,"",17)
   return

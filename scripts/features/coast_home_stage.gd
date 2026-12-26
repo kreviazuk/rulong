@@ -152,7 +152,7 @@ func redecorate(s,trial):
 
 func update_guests(g,nav,trial,dt):
  var who=-1 if trial else Neighbors.guest(g.s)
- var age=-1 if trial else Neighbors.child_age(g.s)
+ var age=-1 if trial or not Neighbors.child_at_home(g.s) else Neighbors.child_age(g.s)
  if guest_id!=who or age!=child:
   for guest in visitors:
    guest.actor.body.visible=false

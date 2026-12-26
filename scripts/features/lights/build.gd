@@ -130,6 +130,22 @@ func drag(i):
  paint(i)
  previous=i
 
+# Only a committed stroke can detach upgrades. Cancel and undo preserve them.
+func clear_fittings(h,changed):
+ var room=h.s.extensions.get("lights",{}).get("hearth",{})
+ var old={}
+ if room.is_empty():return old
+ for i in changed:
+  var before=changed[i]
+  var after=plan.cells[i]
+  var key=str(i)
+  for field in ["turns","quality","locks"]:
+   if not room[field].has(key):continue
+   if after[1]==before[1] and (field!="locks" or int(before[1]) in [1,29] or after[2]==2 or after[3]==2):continue
+   old.get_or_add(field,{})[key]=room[field][key]
+   room[field].erase(key)
+ return old
+
 func end_paint(h,cancelled):
  painting=false
  previous=-1
@@ -137,7 +153,7 @@ func end_paint(h,cancelled):
   if cancelled:
    for i in stroke:plan.cells[i]=stroke[i]
   else:
-   edits.append(stroke)
+   edits.append([stroke,clear_fittings(h,stroke)])
    if edits.size()>20:edits.pop_front()
    store(h)
  if not h.data.is_empty():plan=h.data
@@ -163,7 +179,10 @@ func quote():
 
 func confirm(h):
  if prompt=="fresh":
+  var prior={}
+  for i in plan.cells.size():prior[i]=plan.cells[i]
   plan.cells=Plan.create(site).cells
+  clear_fittings(h,prior)
   edits.clear()
   reset_walk()
   store(h)
@@ -377,7 +396,9 @@ func input(h,event,p):
   elif Rect2(290,400,109,45).has_point(p):
    if edits.is_empty():h.toast("没有可撤销的操作")
    else:
-    var prev=edits.pop_back()
+    var item_old=edits.pop_back()
+    var prev=item_old[0]
+    for field in item_old[1]:h.s.extensions.lights.hearth[field].merge(item_old[1][field],true)
     for j in prev:plan.cells[j]=prev[j]
     level=int(prev.keys()[0])/Plan.SIZE
     store(h)

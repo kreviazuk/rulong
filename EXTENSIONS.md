@@ -6,12 +6,19 @@
 
 ## 万家灯火
 
-- 海岸注册 `scripts/features/lights/lights.gd`，仅从人生档的 `screen/daily` 首页进入 `screen/lights`。街头和公寓分别停绘对应视口，返回时恢复。社团调用 `festival.from_club`，经游乐节暂停或结算回到原社团，视口一直暂停到退出万家灯火。
+- 海岸注册 `scripts/features/lights/lights.gd`，由人生档的 `screen/daily` 首页进入 `screen/lights`。已购地的玩家可从时间菜单用 `hearth_fast` 连续打开这两页并回家，当日散步入口优先。街头和公寓分别停绘对应视口，返回时恢复。社团调用 `festival.from_club`，经游乐节暂停或结算回到原社团，视口一直暂停到退出万家灯火。
 - `lights/book.gd` 的 `MODULES` 按入口顺序注册八个永久键。各模块提供 `start(h)`、`tick(h, dt)`、`draw(h)`、`input(h, kind, p)` 和静态 `valid(d, s)`。`desk.gd` 复用游乐节绘图工具。标题栏高 50，内容坐标 1000 × 450。宿主一次接收一个触点，切后台时取消拖动和队列执行。
 - `extensions.lights` 仅允许人生档使用。缺少记录表示尚未进入。每页持有自己的字典，修改完成后调用 `h.save()`。读档先由 `years.gd` 检查成长速度时间表，再检查模块。年龄只按变更后的时间段换算，过夜更新街坊通讯、清空未执行的行动。重新打开页面不会自动消费。
 - 街坊日程读取原成年 ID、约会和访客。公寓与造家访客互斥。额外住宅由 `build` 记录，床铺过夜走 `sleep_at(4)`。家庭和首胎仍用 `neighborhood.family`，其余子女进 `kids`。交接时先在候选副本归档家庭、子女和主角安排。保留成长设置、街坊、游乐节与社团奖、住宅、经营和小镇记录。
 - 社团报名读取 `extensions.festival` 已结算的局数和历史纪录。只在社团领奖时增加人生现金。新住户独立使用短租编号，不能拿来索引原居民或替换主街对象。
 - 海岸构建增加 `lights_life_test`、`lights_build_test`、`lights_family_test`、`lights_town_test` 和 `coast_lights_test`。均传 `--headless --audio-driver Dummy -s tools/测试名.gd -- --smoke`，最后一组追加 `--coast`。图形验证将无窗口参数换为 `--disable-render-loop --fixed-fps 30` 并追加 `--visual`，平板另加 `--tablet`。
+
+### 三维家庭与街坊互动
+
+- `lights.gd` 的 `SUB` 注册 `hearth` 与 `visits`。进入子页前暂停当前页，用 `trail` 保存返回路径。离开住宅要释放三维视口。亲友邀约带上街坊 ID，散步出发回到街头，旅舍探险由 `festival.with_guest` 接管。
+- `extensions.lights.build` 仍是户型和家具的唯一来源。`hearth_book.gd` 管理 `extensions.lights.hearth` 中的成员、行动和居家状态。替换格子要同步处理床位、门锁和品质，撤销时一并恢复。`hearth_sim.gd` 共用游戏时钟，按成员推进队列，离家暂停，过夜清空。原计划页的计时独立。
+- `visit_book.gd` 管理 `extensions.lights.visits`，`visit_stories.gd` 提供来访事件。新键缺失的旧档仍可打开，已存在的键由 `lights/book.gd` 分别校验。交接在候选副本上归档上一代关系和回忆，保留家庭住宅与经营记录。
+- `grow_days.gd` 接入分龄陪伴和课堂，`career_play.gd` 负责职业实操，`career_flats.gd` 管理出租房。测试入口是 `lights_hearth_test`、`lights_stage_test`、`lights_visits_test`、`lights_growth_test` 和 `coast_hearth_test`。最后一组沿用上文的海岸图形参数，详见[家庭试玩与验收](HEARTH.md#验收)。
 
 ### 散步、合影与公共设施
 

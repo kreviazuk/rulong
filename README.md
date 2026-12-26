@@ -14,7 +14,7 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 
 在海岸大道点 **时间 → 我的生活 → 万家灯火**，或从公寓里的「我的生活」进入。八项玩法可以自由选择。详见[逐项试玩清单和验收记录](LIGHTS.md)。
 
-[![万家灯火入口，Godot 桌面实渲](docs/screenshots/together/directory.png)](LIGHTS.md)
+[![万家灯火入口，Godot 桌面实渲](docs/screenshots/hearth/directory.png)](LIGHTS.md)
 
 第一次玩可以在「我的一天」选“快手”和“艺术家”，排好午睡与写生。去社团跑一场四驱车，带着奖金挑块地。到「海边造家」改门窗和花园，入住后请朋友来喝茶。想先赚钱可以选一份兼职或开店，攒下贝壳能帮小镇修码头。当天过夜后，记得看看街坊通讯。
 
@@ -23,6 +23,18 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 | ![在新家待客](docs/screenshots/lights/villa.png) | ![和朋友去海边](docs/screenshots/lights/evening.png) |
 | [经营咖啡馆](docs/screenshots/lights/cafe.png) | [春季花雨接力](docs/screenshots/lights/spring.png) |
 | ![咖啡店经营](docs/screenshots/lights/cafe.png) | ![春季接花游戏](docs/screenshots/lights/spring.png) |
+
+### 有人等你回家
+
+点 **万家灯火 → 回家 · 三维生活**。先看看海滩木屋里的样板间，或直接回到你在「海边造家」设计的房子。入住后，时间菜单也有[回家快捷入口](docs/screenshots/hearth/shortcut.png)。
+
+可以先按暂停，点冰箱买菜，再点灶台安排做饭。让时间走起来，看看家人各自在忙什么。门口有人在敲门，能抽空帮邻居修车吗？记得第二天去看回信。更多玩法见[十二项试玩清单](HEARTH.md)。
+
+| 一家人的下午 | 晚上回家 |
+| --- | --- |
+| ![三维住宅里的家人和猫](docs/screenshots/hearth/family.png) | ![夜间灯光](docs/screenshots/hearth/night.png) |
+| 亲子翻牌 | 街坊登门 |
+| ![和家人轮流翻牌](docs/screenshots/hearth/pairs.png) | ![帮邻居想想办法](docs/screenshots/hearth/door.png) |
 
 ### 散步来信与明信片
 

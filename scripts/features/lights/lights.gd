@@ -3,7 +3,11 @@ extends RefCounted
 const Book=preload("res://scripts/features/lights/book.gd")
 const Desk=preload("res://scripts/features/lights/desk.gd")
 const WalkPage=preload("res://scripts/features/lights/walk_page.gd")
-var previous
+const House=preload("res://scripts/features/lights/hearth.gd")
+const Visits=preload("res://scripts/features/lights/visits.gd")
+const SUB={"walk":WalkPage,"hearth":House,"visits":Visits}
+const TITLES={"walk":"散步与明信片","hearth":"一家人的一天","visits":"串门与回忆"}
+var trail=[]
 const PAGE="screen/lights"
 const C=PAGE+"/"
 const NAMES=["街坊人生","我的一天","社团与趣事","海边造家","相伴与家务","成长与家谱","工作与开店","节庆与建设"]
@@ -28,7 +32,34 @@ func open(g):
  else:c.stage.set_rendering(false)
  g.display(PAGE)
 
+func push_page(g,key,who=-1):
+ suspend()
+ var old=desk
+ if key=="hearth" and old.key=="build" and old.data.is_empty():old.game.store(old)
+ trail.append(old)
+ desk=Desk.new()
+ desk.action=jump.bind(g)
+ desk.open(g.sim,key,SUB[key] if SUB.has(key) else Book.MODULES[key])
+ if key=="hearth":desk.game.mount(desk,g)
+ if key=="visits":
+  desk.game.focus(desk,who)
+  if who==0:
+   desk.game._tab(desk,1)
+   desk.game.panel="roster"
+ if key=="walk":
+  desk.game.focus(desk,old)
+  if who>0 and Book.Walk.route(g.s).is_empty():desk.game.who=who
+ g.display(PAGE)
+
 func jump(kind,id,g):
+ if g.page!=PAGE:return
+ if kind=="visits":return push_page(g,"visits",id)
+ if kind=="visit_walk":return push_page(g,"walk",id)
+ if kind=="design":return push_page(g,"build")
+ if kind=="visit_game" and desk.key in ["visits","hearth"]:
+  suspend()
+  g.venues.festival.with_guest(g,id)
+  return
  if kind=="depart" and g.page==PAGE and desk.key=="walk":
   var c=g.venues.coast
   release(g)
@@ -44,9 +75,11 @@ func suspend():
  if finger>=0:desk.event("cancel",Vector2.ZERO)
  finger=-1
  if desk.key=="planner":desk.game.running=false
+ if desk.key=="hearth":desk.game.suspend(desk)
 
 func close_page():
  suspend()
+ if desk.key=="hearth":desk.game.release()
  desk.action=Callable()
  desk.game=null
  desk.key=""
@@ -55,7 +88,10 @@ func close_page():
  desk.s=null
 
 func release(g):
- previous=null
+ for old in trail:
+  if old.key=="hearth":old.game.release()
+  old.action=Callable()
+ trail.clear()
  close_page()
  opened=false
  var c=g.venues.coast
@@ -64,14 +100,18 @@ func release(g):
 
 func back(g):
  if g.page!=PAGE:return
+ if desk.key=="hearth" and desk.game.back(desk):return
  if desk.key=="walk" and desk.game.full:
   desk.game.full=false
   return
  if desk.key!="":
   close_page()
-  if previous:
-   desk=previous
-   previous=null
+  if not trail.is_empty():
+   desk=trail.pop_back()
+   if desk.key=="hearth":desk.game.resume(desk)
+   if desk.key=="build":
+    desk.game.start(desk)
+    desk.game.edits.clear()
   g.display(PAGE)
  else:
   release(g)
@@ -80,22 +120,27 @@ func back(g):
 func command(g,op):
  if g.page!=PAGE or not g.sim.is_solo():return
  if op=="back":back(g)
- elif op=="walk" and walk_label(g)!="":
-  suspend()
-  previous=desk
-  desk=Desk.new()
-  desk.action=jump.bind(g)
-  desk.open(g.sim,"walk",WalkPage)
-  desk.game.focus(desk,previous)
-  g.display(PAGE)
+ elif op=="walk" and walk_label(g)!="":push_page(g,"walk")
+ elif op=="hearth" and can_live():push_page(g,"hearth")
+ elif op=="visits" and desk.key=="":push_page(g,"visits")
  elif desk.key=="" and Book.MODULES.has(op):
   desk.action=jump.bind(g)
   desk.open(g.sim,op,Book.MODULES[op])
   g.display(PAGE)
 
+func can_live():
+ if desk.key=="":return true
+ return desk.key=="build" and trail.is_empty() and not desk.game.painting and desk.game.prompt==""
+
+func return_game(completed):
+ if desk.key=="hearth":desk.game.resume(desk)
+ if desk.key=="visits":desk.game.response="这次的探险会留在共同回忆里" if completed else "有空一起再来吧"
+
 func tick(g,dt):
  if not opened:return
- if g.page==PAGE:desk.step(dt)
+ if g.page==PAGE:
+  if desk.key=="hearth" and desk.game.suspended and g.get_window().has_focus():desk.game.refocus()
+  desk.step(dt)
  elif g.page!=g.venues.festival.PAGE or g.venues.festival.source!="club":release(g)
 
 func origin(g):
@@ -154,7 +199,7 @@ func draw(g):
   directory(g,desk)
  else:
   desk.game.draw(desk)
-  title="散步与明信片" if desk.key=="walk" else NAMES[Book.MODULES.keys().find(desk.key)]
+  title=TITLES.get(desk.key,NAMES[Book.MODULES.keys().find(desk.key)])
  g.ui.draw_set_transform(o)
  # Trees and hills in the seasonal scenes extend beyond the playfield.
  if o.x>0:
@@ -168,14 +213,24 @@ func draw(g):
  g.hit(g.rect(12,2,112,44),C+"back")
  desk.text(title,237,24,22,"fff2c8",202)
  var label=g.sim.day_label()+"    "+g.sim.time_label()+"      $%d"%g.s.cash
- if desk.key!="" and desk.time<desk.until:label=desk.message
+ if desk.key=="hearth" and desk.game.world.plan.owned and not desk.data.speed:label="时间暂停    "+label
+ if desk.key!="" and desk.time<desk.until:
+  label=(g.sim.time_label()+"    " if desk.key=="hearth" else "")+desk.message
  var shortcut=walk_label(g)
+ if can_live():
+  desk.btn(341,2,202,44,"回家  ·  三维生活","a4e1cf","173f48",19)
+  g.hit(g.rect(341,2,202,44),C+"hearth")
+  if desk.key=="":
+   var msg=Visits.notice(g.s)
+   desk.btn(550,2,236,44,("串门与回忆" if msg=="" else msg+"  ·  串门与回忆"),"fff1d2","264852",17)
+   g.hit(g.rect(550,2,236,44),C+"visits")
+  else:desk.text(label,776,24,18,"ffdb8d",426)
  if shortcut!="":
   desk.btn(803,2,185,44,shortcut,"ffcc6a","244752",18)
   g.hit(g.rect(803,2,185,44),C+"walk")
   if shortcut=="散步来信":desk.dot(963,15,5,"ce5532")
-  desk.text(label,562,24,18,"ffdb8d",450)
- else:desk.text(label,666,24,18,"ffdb8d",634)
+  if not can_live():desk.text(label,562,24,18,"ffdb8d",450)
+ elif not can_live():desk.text(label,666,24,18,"ffdb8d",634)
  g.ui.draw_set_transform(Vector2.ZERO)
  desk.ui=null
 

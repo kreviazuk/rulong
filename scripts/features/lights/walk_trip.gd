@@ -144,8 +144,9 @@ func draw(g,c):
  if decision<0:
   A.lines(h,story[2],807,200,15,19)
   h.text("选一个做法，留下合影",807,263,17,"96704c")
-  button(g,c,646,294,323,61,story[3],"walk_a",A.GOLD)
-  button(g,c,646,369,323,61,story[4],"walk_b",A.MINT)
+  var seen=int(Book.read(g.s).get("cards",{}).get(str(site),{}).get("seen",0))
+  button(g,c,646,294,323,61,story[3]+("  ·  已选" if seen==1 else ""),"walk_a",A.GOLD)
+  button(g,c,646,369,323,61,story[4]+("  ·  已选" if seen==2 else ""),"walk_b",A.MINT)
   button(g,c,37,41,153,50,["换到近景","换个角度","回到正面"][pose],"walk_angle",A.MILK)
   h.text("共用时 25 分钟",805,458,15,A.SEA)
   button(g,c,489,41,95,50,"稍后","walk_close",A.MILK)

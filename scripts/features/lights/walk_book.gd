@@ -2,6 +2,7 @@ extends RefCounted
 
 const N=preload("res://scripts/features/neighborhood_book.gd")
 const Kids=preload("res://scripts/features/lights/kids.gd")
+const Visits=preload("res://scripts/features/lights/visit_book.gd")
 const Residents=preload("res://scripts/features/lights/residents.gd")
 const Num=N.Learning
 const IDS=N.Date.ADULTS
@@ -41,7 +42,10 @@ static func valid(d,s):
  for key in d.cards:
   if not key is String or not key.is_valid_int() or str(int(key))!=key or int(key)<0 or int(key)>24:return false
   var a=d.cards[key]
-  if not _party(a,s) or a.size()!=6:return false
+  if not _party(a,s) or a.size()!=(7 if a.has("other") else 6):return false
+  if a.has("other"):
+   var b=a.other
+   if not _party(b,s) or b.size()!=4 or b.day>a.day or not Num.integer(b.get("time"),0,1439) or a.get("seen")!=3:return false
   if not Num.integer(a.get("pick"),0,1) or not Num.integer(a.get("seen"),1,3) or not (int(a.seen)&(1<<int(a.pick))):return false
   if not Num.integer(a.get("time"),0,1439):return false
   recent=maxi(recent,int(a.day))
@@ -59,7 +63,7 @@ static func children(s,who):
  var f=N.family(s)
  if f.get("who",-1)!=who or not f.get("born",0):return result
  for k in Kids.profiles(s):
-  if Kids.Years.age(s,k.born)>=3:result.append(k.name)
+  if Kids.at_home(s,k) and Kids.Years.age(s,k.born)>=3:result.append(k.name)
  return result
 
 static func age(s,kid):
@@ -81,6 +85,11 @@ static func blocked(s,who,kid):
 static func invitation(s):
  var day=int(s.day)-1
  var who=IDS[day*7%19]
+ for n in IDS.size():
+  var candidate=IDS[(day*7+n)%IDS.size()]
+  if blocked(s,candidate,"")=="":
+   who=candidate
+   break
  var first=(day*7)%25
  # Prefer unopened locations and rotate the invitation every day.
  var cards=read(s).get("cards",{})
@@ -120,7 +129,12 @@ static func finish(sim,site,pick,jpg,title):
  var fresh=not (seen&(1<<pick))
  var who=int(r.who)
  var name=sim.PEOPLE[who]+(" 和 "+r.kid if r.kid!="" else "")
+ var old=d.cards.get(key,{})
  d.cards[key]={"who":who,"day":s.day,"kid":r.kid,"time":int(s.time),"pick":pick,"seen":seen|(1<<pick)}
+ if not old.is_empty():
+  if old.pick!=pick:
+   d.cards[key].other={"day":old.day,"time":old.time,"who":old.who,"kid":old.kid}
+  elif old.has("other"):d.cards[key].other=old.other
  d.route={}
  d.today=s.day
  # Each place keeps its latest story. Bound the photo strip separately.
@@ -134,11 +148,16 @@ static func finish(sim,site,pick,jpg,title):
  sim.advance(25)
  var detail="新结局" if fresh else "再游留念"
  if first:
+  var skill=(int(site)+pick)%5
+  var kind=N.Daily.SKILLS[skill]
+  var before=N.Daily.points(s,kind)
+  var bond=sim.greet(who)
   sim.reward(who,2)
-  N.Daily.benefit(sim,{"social":18,"fun":18},N.Daily.SKILLS[(int(site)+pick)%5])
-  detail+="  ·  好感 +2，技能 +1"
+  N.Daily.benefit(sim,{"social":18,"fun":18},kind)
+  detail+="  ·  好感 +%d，%s +%d"%[sim.greet(who)-bond,N.Daily.TITLES[skill],N.Daily.points(s,kind)-before]
   var note="和 "+name+" 一起散步  ·  "+title
   sim.event(note)
+  Visits.remember(sim,who,title)
   if Residents.active(s):Residents.bulletin(sim,note)
  sim.save()
  return detail

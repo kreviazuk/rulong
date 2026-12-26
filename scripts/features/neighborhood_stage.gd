@@ -44,7 +44,7 @@ func show_pair(g,id,action,done):
  var family=entry.family(g.s)
  var family_scene=family.get("who")==id
  var item=entry.ACTIVITIES[action][6] if action!="" else "food_juice"
- var kids=family_scene and entry.child_age(g.s)>=0 and (action in entry.KIDS or action=="birth" or action=="")
+ var kids=family_scene and entry.child_at_home(g.s) and (action in entry.KIDS or action=="birth" or action=="")
  host=id
  compose(g,"florist" if action=="wed" else "home",id,"" if kids else item,done)
  if kids and child_actor==null:

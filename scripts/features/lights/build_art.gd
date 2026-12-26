@@ -209,6 +209,16 @@ static func thing(h,id,x,y,night=false):
    h.box(x-14,y-13,29,15,"76c6cd",6)
    h.box(x-27,y-3,54,17,"fe8058",6)
    for dx in [-21,21]:h.dot(x+dx,y+4,4,PAPER)
+  25,26,27,28,29,30,31,32:
+   var colors=["e69057","77b3bc","966850","d5ac82","98bfb5","d79467","586272","c67a57"]
+   h.box(x-21,y-12,42,29,colors[int(id)-25],6)
+   h.box(x-22,y-15,44,9,"ffdeb1",5)
+   if id==26:
+    h.dot(x,y+4,10,PAPER)
+    h.dot(x,y+4,8,AZURE)
+   elif id==29:
+    for dx in [-15,1]:h.box(x+dx,y-13,14,10,PAPER,4)
+   else:h.text(["玩","洗","衣","书","床","猫","烤","茶"][int(id)-25],x,y+4,16,PAPER)
   24:
    h.oval(x,y+11,26,11,"a6a196")
    h.oval(x,y+7,26,11,PAPER)
