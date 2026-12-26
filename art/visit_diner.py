@@ -80,8 +80,8 @@ class Diner(Hall):
                 self.post(x,2.737,-1.069,.372,.068,SUN,12)
         self.shake(-1.332,1.07,-1.034,'F69590')
         self.shake(-.785,1.07,-1.06,MINT)
-        self.stop((0,-1.034,4.57,.96,1.98),(0,.84),'Order counter','点餐台',
-                  'Can we get a table for two?', '请问有两人桌吗？')
+        self.stop((0,-1.034,4.57,.96,1.98),(0,.84),'Order counter','Order counter',
+                  'Can we get a table for two?', 'Table')
         x=-4.804
         self.island(x,-.936,3.831,1.115,.951)
         self.b(x,1.616,-1.29,3.13,1.30,.326,IRON)
@@ -94,8 +94,8 @@ class Diner(Hall):
             self.dot(u,1.85,-.845,.121,c)
             self.post(u,1.161,-.769,.14,.421,c,12,.183)
             self.post(u,1.369,-.769,.186,.035,MILK)
-        self.stop((x,-.936,3.87,1.16,2.47),(x,.464),'Soda fountain','汽水吧',
-                  'Could I have a cherry soda with ice?', '请给我一杯加冰的樱桃汽水。')
+        self.stop((x,-.936,3.87,1.16,2.47),(x,.464),'Soda fountain','Soda fountain',
+                  'Could I have a cherry soda with ice?', 'Cherry · soda · ice')
         x=4.81
         self.island(x,-.936,3.808,1.449,.816)
         self.b(x,1.028,-1.266,3.76,.425,.654,TEAL)
@@ -113,17 +113,17 @@ class Diner(Hall):
                     for t in (-1,0,1):
                         self.b(u+.135*t,y+.274+s*.012,z,.037,.017,.56 if t==0 else .49,SAND,0)
                         self.b(u,y+.274+s*.012,z+.135*t,.56 if t==0 else .49,.017,.037,SAND)
-        self.stop((x,-.936,3.86,1.48,2.24),(x,.464),'Pie stand','水果派展柜',
-                  'Would you like a slice of peach pie?', '想来一块蜜桃派吗？')
+        self.stop((x,-.936,3.86,1.48,2.24),(x,.464),'Pie stand','Pie stand',
+                  'Would you like a slice of peach pie?', 'Slice · peach · pie')
         self.booth(-5.34,False)
         self.booth(5.34,True)
-        self.stop((-5.34,2.04,3.71,1.96,1.91),(-5.34,3.811),'Burger booth','汉堡卡座',
-                  'I would like a cheeseburger, please.', '请给我一个芝士汉堡。')
-        self.stop((5.34,2.04,3.71,1.96,1.91),(5.34,3.811),'Pancakes','松饼卡座',
-                  'The pancakes come with maple syrup.', '松饼配有枫糖浆。')
+        self.stop((-5.34,2.04,3.71,1.96,1.91),(-5.34,3.811),'Burger booth','Burger booth',
+                  'I would like a cheeseburger, please.', 'Cheeseburger')
+        self.stop((5.34,2.04,3.71,1.96,1.91),(5.34,3.811),'Pancakes','Pancakes',
+                  'The pancakes come with maple syrup.', 'Pancakes · maple · syrup')
         self.jukebox(-5.95,5.54)
-        self.stop((-5.95,5.661,2.276,1.316,2.694),(-5.95,7.064),'Jukebox','点唱机',
-                  'Which record would you pick?', '你会选哪张唱片？')
+        self.stop((-5.95,5.661,2.276,1.316,2.694),(-5.95,7.064),'Jukebox','Jukebox',
+                  'Which record would you pick?', 'Record · pick')
         self.island(5.04,5.61,3.47,1.151,.77)
         for k in (-1,0,1):
             x=5.04+k*1.098
@@ -135,8 +135,8 @@ class Diner(Hall):
             self.oval(x,1.314,5.761,.149,.066,SUN)
             self.b(x,.942,5.96,.841,.342,.342,MILK)
             self.b(x,.987,5.96,.864,.061,.365,RED)
-        self.stop((5.04,5.61,3.54,1.188,1.968),(5.04,7.079),'Takeout shelf','外带取餐架',
-                  'Could you pack this up to go?', '可以帮我把这个打包吗？')
+        self.stop((5.04,5.61,3.54,1.188,1.968),(5.04,7.079),'Takeout shelf','Takeout shelf',
+                  'Could you pack this up to go?', 'Pack')
 
 def build():
     r=Diner(11)

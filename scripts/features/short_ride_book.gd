@@ -29,12 +29,12 @@ static func target(s):
 
 static func label(s):
  var r=read(s)
- if r.has("reunited"):return "回看 Ben 的纪念车票"
- if r.get("arrived",0)==s.day:return "明天回车站找 Ben"
- if r.has("arrived"):return "回车站听 Ben 的好消息"
- if r.has("detail"):return "去花店找 Ben"
- if r.has("branch"):return "回车站继续和 Ben 聊"
- return "去海滨车站找 Ben"
+ if r.has("reunited"):return "View Ben's ticket"
+ if r.get("arrived",0)==s.day:return "See Ben at the station tomorrow"
+ if r.has("arrived"):return "Hear Ben's news at the station"
+ if r.has("detail"):return "Find Ben at the florist"
+ if r.has("branch"):return "Keep talking at the station"
+ return "Find Ben at Seaside Station"
 
 static func choose(g,branch,index,solo):
  var r=read(g.s)

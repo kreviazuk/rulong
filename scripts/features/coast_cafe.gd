@@ -47,8 +47,8 @@ func build(s,center,turn,scale_by):
   _box(u,2.845,.82,.612,1.36,.551,tone)
   for dx in [-1.,1.]:
    _box(u+dx*.282,2.845,1.106,.021,1.33,.026,AMBER)
-   _words(s,board,"咖\n啡\n馆",Vector3(u+dx*.323,2.845,.82),.411,1.16,dx*PI*.5)
-  _words(s,board,"自\n家\n焙\n煎" if red else "昭\n和\n茶\n房",Vector3(u,2.845,1.117),.461,1.245)
+   _words(s,board,"C\nA\nF\nÉ",Vector3(u+dx*.323,2.845,.82),.411,1.16,dx*PI*.5)
+  _words(s,board,"B\nR\nE\nW" if red else "T\nE\nA",Vector3(u,2.845,1.117),.461,1.245)
   var hanger=side*.872
   _box(hanger,2.54,.698,.025,.256,.025,WOOD)
   for y in [2.064,2.421]:

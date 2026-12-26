@@ -3,7 +3,7 @@ extends SceneTree
 const Table=preload("res://scripts/features/story_table.gd")
 const ROUTE={
  "find":"bakery",
- "clue":["This one has pink frosting and a cherry on top.","这份点心抹了粉色糖霜，顶上还有颗樱桃。"],
+ "clue":["This one has pink frosting and a cherry on top.","Pink frosting and cherry"],
  "items":["prop_cake","food_bread","food_yogurt"]}
 var g
 var module
@@ -100,7 +100,7 @@ func run():
  check(module.mode=="audio","audio only")
  await shoot("audio")
  await hit("cn")
- check(module.mode=="cn","bilingual")
+ check(module.mode=="cn","hints enabled")
  var winner=module.options.find("prop_cake")
  var other=(winner+1)%3
  spin_one(other)
@@ -129,7 +129,7 @@ func run():
  for index in range(0,keys.size(),3):
   var items=keys.slice(index,index+3)
   while items.size()<3:items.append(keys[items.size()])
-  var route={"find":"library","items":items,"clue":["What can you see?","你能看到什么？"]}
+  var route={"find":"library","items":items,"clue":["What can you see?","Look around"]}
   module.start(g,route,finished)
   for name in items:
    check(module.label(name).size()==2 and name in module.options,"supported model "+name)

@@ -20,20 +20,20 @@ def stops():
     def item(en, zh, line, cn, box, stand):
         return dict(en=en, zh=zh, line=line, cn=cn, box=box, stand=stand)
     return [
-        item("Bakery counter", "面包房柜台", "Could you slice this loaf for me?",
-             "可以帮我把这条面包切片吗？", [0,-1.03,4.25,1.13,1.8], [0,.7]),
-        item("Brick oven", "砖砌烤炉", "When will the next batch be ready?",
-             "下一炉什么时候出炉？", [-5.85,-1.99,4.13,3.42,3.54], [-5.85,.61]),
-        item("Bread rack", "法棍与乡村面包", "Which loaves just came out of the oven?",
-             "哪些面包是刚出炉的？", [5.81,-1.63,4.42,2.50,2.68], [5.81,.58]),
-        item("Baking bench", "揉面工作台", "How long does the dough need to rise?",
-             "面团要发酵多久？", [-5.75,2.5,4.02,1.68,1.89], [-5.75,4.26]),
-        item("Cake display", "鲜奶油蛋糕柜", "Could I order a birthday cake for Saturday?",
-             "我能订一个周六取的生日蛋糕吗？", [5.5,2.39,4.51,1.68,1.89], [5.5,4.16]),
-        item("Pastry cart", "牛角包小推车", "Are these croissants made with butter?",
-             "这些牛角包是用黄油做的吗？", [-4.2,5.94,3.65,1.26,1.29], [-4.2,7.23]),
-        item("Honey and jam", "蜂蜜与果酱", "Which jam goes best with this bread?",
-             "这款面包配哪种果酱最好吃？", [4.42,5.95,3.47,1.33,1.66], [4.42,7.27])
+        item("Bakery counter", "Bakery counter", "Could you slice this loaf for me?",
+             "Slice · loaf", [0,-1.03,4.25,1.13,1.8], [0,.7]),
+        item("Brick oven", "Brick oven", "When will the next batch be ready?",
+             "Next · batch · ready", [-5.85,-1.99,4.13,3.42,3.54], [-5.85,.61]),
+        item("Bread rack", "Bread rack", "Which loaves just came out of the oven?",
+             "Loaves · came · oven", [5.81,-1.63,4.42,2.50,2.68], [5.81,.58]),
+        item("Baking bench", "Baking bench", "How long does the dough need to rise?",
+             "Long · does · rise", [-5.75,2.5,4.02,1.68,1.89], [-5.75,4.26]),
+        item("Cake display", "Cake display", "Could I order a birthday cake for Saturday?",
+             "Order · birthday · saturday", [5.5,2.39,4.51,1.68,1.89], [5.5,4.16]),
+        item("Pastry cart", "Pastry cart", "Are these croissants made with butter?",
+             "These · croissants · butter", [-4.2,5.94,3.65,1.26,1.29], [-4.2,7.23]),
+        item("Honey and jam", "Honey and jam", "Which jam goes best with this bread?",
+             "Jam · goes · bread", [4.42,5.95,3.47,1.33,1.66], [4.42,7.27])
     ]
 
 

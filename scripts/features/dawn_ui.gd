@@ -10,7 +10,7 @@ const SKY=Color("b5e1e0")
 const RUST=Color("c75636")
 const BUTTER=Color("ffd375")
 const LABELS=[
- ["The apartments","海景公寓"],["White Sand Beach","白沙滩"],["Lighthouse Island","灯塔岛"]]
+ ["The apartments","Bayview Apartments"],["White Sand Beach","White Beach"],["Lighthouse Island","Lighthouse Island"]]
 # Break at a phrase boundary in the portrait panel. Speech and the notebook
 # keep the uninterrupted sentence.
 const SECOND_LINE={
@@ -18,13 +18,13 @@ const SECOND_LINE={
  "gus":"by the tide pools","island_route":"on Lighthouse Island",
  "rowan":"My sister","dawn":"before the boats"}
 const REPLIES={
- "nell":["What did you find?","你捡到了什么？","ask"],
- "pin":["I'll try to return it.","我去把它还给主人。","take"],
- "beach_route":["Take me to White Sand Beach.","带我去白沙滩。","go"],
- "gus":["Can I see the sketch?","可以给我看看素描吗？","sketch"],
- "island_route":["Let's go to Lighthouse Island.","去灯塔岛找他。","go"],
- "rowan":["Here you go. Why so early?","还给你。为什么这么早出门？","return_pin"],
- "dawn":["Show me this morning's footage.","让我看看今天清晨的录像吧。","watch"]}
+ "nell":["What did you find?","What did you find?","ask"],
+ "pin":["I'll try to return it.","Try · return","take"],
+ "beach_route":["Take me to White Sand Beach.","White · sand · beach","go"],
+ "gus":["Can I see the sketch?","See · sketch","sketch"],
+ "island_route":["Let's go to Lighthouse Island.","Lighthouse · island","go"],
+ "rowan":["Here you go. Why so early?","Here · why · early","return_pin"],
+ "dawn":["Show me this morning's footage.","Show · morning's · footage","watch"]}
 
 static func draw(g,f):
  g.ui.draw_texture_rect(g.venues.coast.stage.viewport.get_texture(),Rect2(Vector2.ZERO,g.view),false)
@@ -34,7 +34,7 @@ static func draw(g,f):
 
 static func controls(g,f,w):
  g.button(w-211,12,51,45,"",C+"listen",g.GOLD,"sound")
- g.button(w-150,12,79,45,"收起" if f.cn else "中文",C+"cn",g.MINT,"",16)
+ g.button(w-150,12,79,45,"Hide" if f.cn else "Hints",C+"cn",g.MINT,"",16)
  g.close_btn(w-58,13)
 
 static func talk(g,f):
@@ -105,10 +105,10 @@ static func sheet(g,f,w,h,title):
  controls(g,f,w)
 
 static func sketch(g,f):
- sheet(g,f,808,418,"海边的素描" if f.cn else "A sketch from the beach")
+ sheet(g,f,808,418,"Seaside sketch" if f.cn else "A sketch from the beach")
  g.card(g.rect(21,75,306,325),Color("dbeae1"),17,1)
  drawing(g,g.origin+Vector2(174,212),(f.turns+2)*PI*.5)
- g.button(58,343,232,46,"转动素描   Turn",C+"turn",g.GOLD)
+ g.button(58,343,232,46,"Turn sketch",C+"turn",g.GOLD)
  g.txt(f.line()[0],352,101,20,DEEP,0,431)
  if f.cn:g.txt(f.line()[1],352,135,16,g.SLATE,0,432)
  for i in 3:
@@ -120,7 +120,7 @@ static func sketch(g,f):
 static func watch(g,f):
  var card=f.mode=="card"
  var picking=f.mode=="choice"
- var title="Rowan 的观鸟卡" if f.cn else "Rowan's field notes"
+ var title="Rowan's bird card" if f.cn else "Rowan's field notes"
  if not card:title=f.line()[0]
  sheet(g,f,888,470,title)
  var box=g.rect(59,71,770,300)
@@ -129,12 +129,12 @@ static func watch(g,f):
  if card:
   g.card(g.rect(353,14,250,39),DEEP,19,2)
   var job=["Sketch","Tally"][f.progress.choice]
-  if f.cn:job=["素描","记录"][f.progress.choice]
-  var note="%d gulls"%f.progress.birds if not f.cn else "%d 只海鸥"%f.progress.birds
+  if f.cn:job=["Sketch","Journal"][f.progress.choice]
+  var note="%d gulls"%f.progress.birds if not f.cn else "%d gulls"%f.progress.birds
   g.txt(job+"    /    "+note,478,33,17,PAPER,1,218)
   g.txt(f.line()[0],35,407 if f.cn else 419,19,DEEP,0,584)
   if f.cn:g.txt(f.line()[1],35,437,16,g.SLATE,0,596)
-  g.button(643,397,211,51,"再看一次" if f.cn else "Watch again",C+"watch",g.TEAL)
+  g.button(643,397,211,51,"Watch again" if f.cn else "Watch again",C+"watch",g.TEAL)
   return
  if f.hint:
   var i=1
@@ -150,8 +150,8 @@ static func watch(g,f):
    g.button(x,392,411,48,reply[0],C+"choice:"+str(i),g.TEAL if i==0 else g.GOLD,"",18)
    if f.cn:g.txt(reply[1],x+205,454,15,g.SLATE,1,380)
   return
- g.button(27,396,144,50,"收起提示" if f.hint else "提示  Hint",C+"hint",g.MINT,"",17)
- var message=f.error[int(f.cn)] if not f.error.is_empty() else ("数清礁石上的海鸥" if f.cn else "Lighthouse Island   /   Dawn")
+ g.button(27,396,144,50,"Hide hints" if f.hint else "Hint",C+"hint",g.MINT,"",17)
+ var message=f.error[int(f.cn)] if not f.error.is_empty() else ("Count the gulls on the rocks" if f.cn else "Lighthouse Island   /   Dawn")
  g.txt(message,192,420,17,RUST if not f.error.is_empty() else g.SLATE,0,310)
  for i in 3:
   g.button(521+i*115,395,105,53,str(i+3),C+"count:"+str(i+3),g.GOLD,"",21)

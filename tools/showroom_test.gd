@@ -87,6 +87,7 @@ func run():
  g.activate(Showroom.CMD+"pick:"+str(showroom.answer))
  g.activate(Showroom.CMD+"bargain")
  check(showroom.stage=="browse" and showroom.price(g,"auto1")==270 and g.sim.greet(8)==favor+2,"single deal")
+ check(showroom._line(g)[0].contains("$270") and showroom.deal_accepted,"salesperson confirms the agreed price")
  g.back()
  check(closed==1 and g.page=="site" and previous.is_current(),"restore camera")
  g.s.extensions=JSON.parse_string(JSON.stringify(g.s.extensions))

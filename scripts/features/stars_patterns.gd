@@ -2,8 +2,8 @@ extends RefCounted
 
 # Local shapes imagined by the campers. IDs are shared by the journal and
 # the two island charts. The last star closes the smaller outlines in LINKS.
-const NAMES=[["Kite","风筝"],["Teacup","茶杯"],["Tulip","郁金香"],
- ["Sailboat","帆船"],["Whale","鲸鱼"],["Lighthouse","灯塔"]]
+const NAMES=[["Kite","Kite"],["Teacup","Teacup"],["Tulip","Tulip"],
+ ["Sailboat","Sailboat"],["Whale","Whale"],["Lighthouse","Lighthouse"]]
 const PATHS=[
  [Vector2(125,322),Vector2(200,272),Vector2(294,288),Vector2(306,146),Vector2(456,83),Vector2(502,219)],
  [Vector2(157,126),Vector2(210,292),Vector2(385,292),Vector2(440,126),Vector2(534,147),Vector2(505,231),Vector2(409,221)],
@@ -19,9 +19,9 @@ const OTHER=[
  [Vector2(118,107),Vector2(486,134),Vector2(592,190)],
  [Vector2(238,78),Vector2(561,122),Vector2(394,224)],
  [Vector2(107,280),Vector2(560,139),Vector2(489,296)]]
-const DIRECTIONS=[["right","向右"],["down and right","向右下"],["down","向下"],["down and left","向左下"],
- ["left","向左"],["up and left","向左上"],["up","向上"],["up and right","向右上"]]
-const COLORS=[["gold","金色"],["blue","蓝色"],["pink","粉色"],["white","白色"],["green","绿色"]]
+const DIRECTIONS=[["right","Right"],["down and right","Down-right"],["down","Down"],["down and left","Down-left"],
+ ["left","Left"],["up and left","Up-left"],["up","Up"],["up and right","Up-right"]]
+const COLORS=[["gold","gold"],["blue","blue"],["pink","pink"],["white","white"],["green","green"]]
 
 static func sentence(id):
  return "I can see a %s in the stars."%NAMES[id][0].to_lower()
@@ -44,30 +44,30 @@ static func palette(id):
  return tones
 
 static func clue(id,step,tones):
- if step==0:return ["Start with the gold star.","从金色的星星开始。"]
+ if step==0:return ["Start with the gold star.","Find the gold star first."]
  var path=PATHS[id]
  var d=DIRECTIONS[direction(path[step]-path[step-1])]
  var color=COLORS[tones[step]]
- return ["Go %s to the %s star."%[d[0],color[0]],"%s连到%s的星星。"%[d[1],color[1]]]
+ return ["Go %s to the %s star."%[d[0],color[0]],"%s → %s star"%[d[1],color[1]]]
 
 # Each friend tells their own short memory under either sky.
 const TALES={
- 1:["I drew stars in Dad's coffee. He drank the moon first.","我在爸爸的咖啡上画了星星。他先把月亮喝掉了。"],
- 2:["We used to race home before the first star came out.","小时候，我们总抢在第一颗星出现前跑回家。"],
- 3:["I sold my last peach for a lesson in stargazing.","我用最后一颗桃子，换来了一堂观星课。"],
- 4:["A guest once booked a room just to watch the moon.","有位客人订了房间，就为了看月亮。"],
- 5:["I shared warm bread with the night watchman.","那晚，我和守夜人分了一块热面包。"],
- 6:["On night shifts, one star kept me company till dawn.","值夜班时，有一颗星总陪着我到天亮。"],
- 7:["My class cheered for a shooting star. It was a plane!","全班都为一颗流星欢呼。结果是架飞机！"],
- 8:["We fixed a flat tire by moonlight and rode home.","我们借着月光补好车胎，骑车回家了。"],
- 9:["I saved up for a telescope in a little glass jar.","为了买望远镜，我把零钱攒在一个小玻璃罐里。"],
- 10:["My cat used to chase moonlight across the rug.","我家猫以前总追着地毯上的月光跑。"],
- 11:["One summer night I sorted lilies by scent alone.","一个夏夜，我只靠花香就分好了百合。"],
- 12:["We ate on the roof when the lights went out.","那次停电，我们就到屋顶上吃晚饭。"],
- 13:["I mailed my first star map to a friend far away.","我把第一张星图寄给了远方的朋友。"],
- 14:["I once painted a whole night sky with a toothbrush.","我曾用一把牙刷画出整片夜空。"],
- 15:["I took the last train just to see these lights.","那天我坐上末班车，只为来看这片灯火。"],
- 17:["That lighthouse felt like someone waving me home.","那座灯塔像是有人在朝我招手，唤我回家。"],
- 18:["My first night run ended with a meteor shower.","第一次夜跑结束时，我看到了一场流星雨。"],
- 19:["I recorded the night sky. All I got was crickets!","我给夜空录了音，录到的全是蟋蟀声！"],
- 20:["I spilled silver paint, and suddenly I had stars.","我打翻了银色颜料，画里一下就有了星星。"]}
+ 1:["I drew stars in Dad's coffee. He drank the moon first.","I drew stars in Dad's coffee. He drank the moon first."],
+ 2:["We used to race home before the first star came out.","As kids, we raced home before the first star came out."],
+ 3:["I sold my last peach for a lesson in stargazing.","I traded my last peach for a lesson in stargazing."],
+ 4:["A guest once booked a room just to watch the moon.","A guest booked a room just to see the moon."],
+ 5:["I shared warm bread with the night watchman.","I shared a warm loaf with the night guard."],
+ 6:["On night shifts, one star kept me company till dawn.","One star kept me company all night at work."],
+ 7:["My class cheered for a shooting star. It was a plane!","My class cheered for a shooting star. It was a plane!"],
+ 8:["We fixed a flat tire by moonlight and rode home.","We fixed a tire by moonlight and rode home."],
+ 9:["I saved up for a telescope in a little glass jar.","I kept coins in a little jar to buy a telescope."],
+ 10:["My cat used to chase moonlight across the rug.","My cat chased patches of moonlight across the rug."],
+ 11:["One summer night I sorted lilies by scent alone.","One summer night I sorted lilies by scent alone."],
+ 12:["We ate on the roof when the lights went out.","The power went out, so we ate on the roof."],
+ 13:["I mailed my first star map to a friend far away.","I sent my first star chart to a faraway friend."],
+ 14:["I once painted a whole night sky with a toothbrush.","I painted the whole night sky with a toothbrush."],
+ 15:["I took the last train just to see these lights.","I took the last bus just to see these lights."],
+ 17:["That lighthouse felt like someone waving me home.","That lighthouse felt like a wave calling me home."],
+ 18:["My first night run ended with a meteor shower.","My first night run ended in a meteor shower."],
+ 19:["I recorded the night sky. All I got was crickets!","I recorded the night sky. All I got was crickets!"],
+ 20:["I spilled silver paint, and suddenly I had stars.","I spilled silver paint and suddenly I had stars."]}

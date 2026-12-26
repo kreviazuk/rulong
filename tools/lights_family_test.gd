@@ -115,7 +115,7 @@ func couple():
  tap(60,380)
  tap(912,42)
  tap(700,230)
- check(h.game.ask=="express" and h.game.detail.contains("伴侣关系"),"explain change before accepting")
+ check(h.game.ask=="express" and h.game.detail.contains("relationship"),"explain change before accepting")
  tap(620,298)
  check(street.attached(sim.s,20)<0,"no overlapping partnership")
  check(D.book(sim,20,sim.s.day) and D.wait_until(sim,20) and D.finish(sim,20,0,true) and D.decide(sim,20,true),"first date")

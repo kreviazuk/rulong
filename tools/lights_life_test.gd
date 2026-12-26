@@ -63,7 +63,7 @@ func residents():
  var mate=R.peer(s,id)
  s.extensions.first_date={"active":{"step":"booked","who":id,"day":s.day}}
  s.time=960
- check(R.protected(s,id) and Clock.at(g,id)[1].contains("赴约"),"honor date")
+ check(R.protected(s,id) and Clock.at(g,id)[1].contains("beach date"),"honor date")
  check(not Clock.at(g,mate)[1].contains(Life.PEOPLE[id]),"do not announce absent friend")
  s.extensions.erase("first_date")
  h.game.index=R.IDS.find(id)
@@ -75,15 +75,15 @@ func residents():
  var home=Life.Lights.MODULES.build.Plan.create(0)
  home.merge({"owned":true,"clean":1,"invite":1,"until":1170,"host":id},true)
  s.extensions.lights.build=home
- check(N.villa_visitor(s)==id and N.blocked(sim,id,"invite").contains("新家"),"no double invitations")
- check(Clock.at(g,id)[0]=="home" and Clock.at(g,id)[1].contains("新家"),"villa guest")
+ check(N.villa_visitor(s)==id and N.blocked(sim,id,"invite").contains("seaside"),"no double invitations")
+ check(Clock.at(g,id)[0]=="home" and Clock.at(g,id)[1].contains("seaside"),"villa guest")
  s.time=1171
  check(N.villa_visitor(s)<0,"visit expires")
  sim.sleep_at(3)
  d.links[0].trust=65
  d.links[0].fight=0
  tap(844,398)
- check(R.attached(s,id)==mate and R.status(s,id)=="交往中","matchmaking")
+ check(R.attached(s,id)==mate and R.status(s,id)=="Dating","matchmaking")
  R.new_date(sim,id)
  check(R.attached(s,id)==-1,"resolve previous match")
  tap(870,32)

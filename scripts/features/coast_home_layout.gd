@@ -15,21 +15,21 @@ const EXTENDED=Rect2i(0,0,38,36)
 const BACK=Vector2(0,6.79)
 const UPGRADES="apartment"
 const PRICE=180
-const WALLS=["奶油条纹","薄荷花格","蔷薇点点"]
-const FLOORS=["浅枫木","胡桃木","青瓷砖"]
+const WALLS=["Cream Stripe","Mint Check","Rose Dots"]
+const FLOORS=["Pale Maple","Walnut","Jade Tile"]
 const EXTRA={
- "bath":["Bathtub","浴缸",0,6,3],"toilet":["Toilet","马桶",0,3,3],
- "computer":["Computer desk","电脑桌",68,5,3],"runner":["Treadmill","跑步机",58,3,6],
- FOX:["Maple fox plush","枫叶小狐",0,3,3]}
+ "bath":["Bathtub","Bathtub",0,6,3],"toilet":["Toilet","Toilet",0,3,3],
+ "computer":["Computer desk","Desk",68,5,3],"runner":["Treadmill","Treadmill",58,3,6],
+ FOX:["Maple fox plush","Maple Fox",0,3,3]}
 const ENTRY=Vector2(-.99,1.17)
 const GALLEY=Vector2(-4.02,-2.36)
 const EXIT=Vector2(0,3.18)
 # The built-in kitchen, dining set and wooden screen belong to the building.
 const FITTED=[Rect2i(0,0,11,2),Rect2i(0,10,9,5),Rect2i(26,0,2,8)]
 const KITCHEN={
- "pot":["Soup pot","炖锅"],"pan":["Frying pan","煎锅"],"kettle":["Kettle","烧水壶"],
- "toaster":["Toaster","烤面包机"],"coffee":["Coffee maker","咖啡机"],"blender":["Blender","搅拌机"],
- "rice":["Rice cooker","电饭锅"],"oven":["Oven","烤箱"],"board":["Cutting board","砧板"]}
+ "pot":["Soup pot","Soup pot"],"pan":["Frying pan","Frying pan"],"kettle":["Kettle","Kettle"],
+ "toaster":["Toaster","Toaster"],"coffee":["Coffee maker","Coffee maker"],"blender":["Blender","Blender"],
+ "rice":["Rice cooker","Rice cooker"],"oven":["Oven","Oven"],"board":["Cutting board","Cutting board"]}
 const DEFAULT={
  "rug":[15,5,0],"sofa":[15,1,0],"plant":[23,2,0],"bed":[31,0,0],
  "desk":[32,10,0],"chair":[34,15,2],"bath":[0,19,0],"toilet":[6,19,0],
@@ -53,17 +53,17 @@ static func enlarged(s):return upgrades(s).get("expanded",false)
 static func floor_box(big):return EXTENDED if big else FLOOR
 
 static func change(sim,field,choice):
- if not sim.housed() or not sim.is_solo():return "请先入住公寓"
+ if not sim.housed() or not sim.is_solo():return "Move into the apartment first."
  if field=="expanded":
-  if enlarged(sim.s):return "已扩建"
-  if not passable(read(sim.s),null,true):return "请先把门口的家具移到两侧"
-  if choice!=1 or not sim.pay(PRICE):return "现金不足"
+  if enlarged(sim.s):return "Already expanded"
+  if not passable(read(sim.s),null,true):return "Move the furniture away from the door first."
+  if choice!=1 or not sim.pay(PRICE):return "Not enough cash"
   sim.extension_state(UPGRADES).expanded=true
   sim.event("I added a studio to my apartment.")
  elif field in ["wall","floor"] and choice in range(3):
   sim.extension_state(UPGRADES)[field]=choice
   sim.event("I changed the look of my apartment.")
- else:return "请选择一种样式"
+ else:return "Choose a style first."
  sim.save()
  return ""
 

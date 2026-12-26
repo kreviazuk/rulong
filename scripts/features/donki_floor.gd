@@ -257,21 +257,21 @@ func draw(g):
   shift.draw(g)
   return
  if mode=="walk":
-  g.button(g.margin,16,211,46,"唐吉诃德  ·  导览",C+"map",g.GOLD,"compass",17)
-  g.button(g.view.x-g.margin-90,16,90,46,"出门",C+"exit")
+  g.button(g.margin,16,211,46,"Don Quijote  ·  Guide",C+"map",g.GOLD,"compass",17)
+  g.button(g.view.x-g.margin-90,16,90,46,"Exit",C+"exit")
   g.quiet.stick(g)
   var index=nearest(g.pos)
-  var label="查看商品" if index<0 else "%02d  %s"%[index+1,sections[index].zh]
+  var label="View item" if index<0 else "%02d  %s"%[index+1,sections[index].zh]
   var person=shift.nearby(g)
   if dest>=0:
    var place=sections[dest].zh if dest<sections.size() else shift.NAMES[dest-sections.size()]
-   label="停止  ·  前往"+place
-  elif person>=0:label="和 "+shift.NAMES[person]+" 聊聊"
+   label="Stop  ·  To "+place
+  elif person>=0:label="Chat with "+shift.NAMES[person]+"…"
   else:shift.bubble(g)
   g.quiet.action_button(g,label,C+"use","chat" if person>=0 and dest<0 else "play_market")
   return
  var group=sections[aisle]
- var title="唐吉诃德   /   Don Quijote" if mode=="map" else "%02d   %s   /   %s"%[aisle+1,group.zh,group.en]
+ var title="Don Quijote" if mode=="map" else "Aisle %02d   /   %s"%[aisle+1,group.en]
  g.panel(914,446,title,"play_market")
  if mode=="map":
   if not shift.staff.is_empty():g.button(571,12,265,45,shift.counter_label(g),C+"counter",g.GOLD,"chat",17)
@@ -283,11 +283,11 @@ func draw(g):
    _picture(g,i,0,x+9,y+4,72)
    _picture(g,i,1,x+72,y+10,62)
    g.txt("%02d   %s"%[i+1,sections[i].zh],x+149,y+28,19,g.INK,0,256)
-   g.txt(sections[i].en,x+149,y+55,16,g.SLATE)
+   g.txt("%d items"%sections[i].items.size(),x+149,y+55,16,g.SLATE)
    g.hit(box,C+"shelf:"+str(i))
   return
- g.button(562,12,123,45,"导览",C+"map",g.PAPER,"compass",16)
- g.button(694,12,137,45,"带我去",C+"go",g.MINT,"map",16)
+ g.button(562,12,123,45,"Guide",C+"map",g.PAPER,"compass",16)
+ g.button(694,12,137,45,"Take me",C+"go",g.MINT,"map",16)
  if mode=="shelf":
   for i in group.items.size():
    var item=group.items[i]
@@ -298,7 +298,7 @@ func draw(g):
    _picture(g,aisle,i,x+54,y+2,104)
    g.txt(item.zh,x+13,y+120,18,g.INK,0,130)
    g.txt("$%d"%item.price,x+197,y+120,19,g.TEAL,2,51)
-   g.txt(item.en,x+13,y+147,16,g.SLATE,0,186)
+   g.txt(item.unit,x+13,y+147,16,g.SLATE,0,186)
    g.hit(box,C+"item:"+str(i))
   return
  var row=group.items[slot]
@@ -306,9 +306,9 @@ func draw(g):
  if is_instance_valid(studio.preview):
   g.ui.draw_texture_rect(studio.preview.get_texture(),g.rect(39,64,314,314),false)
  g.button(39,358,66,48,"←",C+"turn:-1",g.PAPER,"",22)
- g.txt("旋转查看",196,381,17,g.SLATE,1,157)
+ g.txt("Rotate",196,381,17,g.SLATE,1,157)
  g.button(287,358,66,48,"→",C+"turn:1",g.PAPER,"",22)
  g.txt(row.zh,406,140,29,g.INK,0,355)
  g.txt("$%d"%row.price,864,140,31,g.TEAL,2,96)
- g.button(403,190,459,62,row.en,C+"listen",g.PAPER,"sound",22)
- g.button(403,344,459,62,"继续逛店",C+"browse",g.GOLD,"play_market",19)
+ g.button(403,190,459,62,"Listen",C+"listen",g.PAPER,"sound",22)
+ g.button(403,344,459,62,"Keep shopping",C+"browse",g.GOLD,"play_market",19)

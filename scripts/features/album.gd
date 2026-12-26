@@ -108,25 +108,25 @@ func command(g,op):
   "cn":caption=not caption
 func draw(g):
  if pages.is_empty():
-  g.panel(608,300,"亲子相册","book")
-  g.txt("第一张合影，等你和 Ruby 来拍。",304,129,22,g.TEAL,1)
-  g.txt("在车库点「亲子兜风」，到达后完成英语接话。",304,175,16,g.SLATE,1)
-  g.button(24,221,560,54,"回车库","back",g.GOLD)
+  g.panel(608,300,"Family album","book")
+  g.txt("Take your first photo with Ruby.",304,129,22,g.TEAL,1)
+  g.txt("Choose Family Drive at the garage. Reply when you arrive.",304,175,16,g.SLATE,1)
+  g.button(24,221,560,54,"Garage","back",g.GOLD)
   return
- g.panel(864,457,"亲子相册   ·   %d / %d"%[pages.size(),stops.size()],"book")
- g.button(654,14,122,44,"中文 "+("开" if caption else "关"),CMD+"cn",g.PAPER,"",16)
+ g.panel(864,457,"Family album   ·   %d / %d"%[pages.size(),stops.size()],"book")
+ g.button(654,14,122,44,"Hints "+("On" if caption else "Off"),CMD+"cn",g.PAPER,"",16)
  postcard(g,pages[page],CMD)
- g.button(22,381,190,54,"上一张",CMD+"prev" if pages.size()>1 else "",g.PAPER)
+ g.button(22,381,190,54,"Previous",CMD+"prev" if pages.size()>1 else "",g.PAPER)
  g.txt("%d / %d"%[page+1,pages.size()],258,408,17,g.TEAL,1)
- g.button(307,381,190,54,"下一张",CMD+"next" if pages.size()>1 else "",g.PAPER)
- g.button(511,381,331,54,"返回车库","back",g.GOLD)
+ g.button(307,381,190,54,"Next",CMD+"next" if pages.size()>1 else "",g.PAPER)
+ g.button(511,381,331,54,"Garage","back",g.GOLD)
 func postcard(g,code,cmd):
  var item=stops[code]
  var place=g.Life.KEY.find(item.place)
  var day=int(data(g,code).get("day",g.s.day))
  g.card(g.rect(21,72,351,290),g.PAPER,14,3)
  if is_instance_valid(viewport):g.ui.draw_texture_rect(viewport.get_texture(),g.rect(31,82,331,248),false)
- g.txt(g.Life.ZH[place]+"   ·   "+g.Life.EN[place],197,345,16,g.INK,1,325)
+ g.txt(g.Life.EN[place],197,345,16,g.INK,1,325)
  g.card(g.rect(388,72,454,290),g.PAPER,15,2)
  for j in 2:
   var y=95+j*89

@@ -2,7 +2,7 @@ extends RefCounted
 
 # The counter owns these training orders. No part of a ticket is a purchase.
 const Menu=preload("res://scripts/features/cafe_items.gd")
-const TITLES=["Sam 的外带单","Lena 的外带单","Dev 的外带单","Ava 的外带单"]
+const TITLES=["Sam's pickup","Lena's pickup","Dev's pickup","Ava's pickup"]
 const ORDERS=[
  {"name":"Sam","items":[0,7],"tray":[2,7],"minutes":[2,6,9]},
  {"name":"Lena","items":[5,8],"tray":[5,10],"minutes":[4,7,10]},
@@ -44,9 +44,9 @@ func _init(scenario:int):
 
 func prompt(step):
  if step==0:
-  return ["Which order is due for pickup first?","哪位顾客最早来取餐？先安排这一单。"]
+  return ["Which order is due for pickup first?","Who arrives first? Prepare their order first."]
  return ["Check %s's order. Replace just the wrong item on the tray."%order.name,
-         "核对 %s 的外带单，只换掉托盘上配错的那一样。"%order.name]
+         "Check %s's pickup. Swap only the wrong item."%order.name]
 
 func command(f,op)->int:
  if f.step==0:
@@ -55,10 +55,10 @@ func command(f,op)->int:
    f.warning=""
   elif op=="prioritize":
    if selected<0:
-    f.warning="先点选一张外带单。"
+    f.warning="Pick a takeout order first."
     return 0
    if queue[selected].minutes!=order.minutes[0]:
-    f.warning="还有人更早来取餐，比较一下剩余分钟数。"
+    f.warning="Someone arrives sooner. Compare the minutes left."
     return -1
    f.warning=""
    return 1
@@ -71,14 +71,14 @@ func command(f,op)->int:
    f.warning=""
   elif op=="serve":
    if swap_index<0:
-    f.warning="先从右边选一样餐品，换掉托盘上配错的那一份。"
+    f.warning="Pick a replacement from the right."
     return 0
    if tray!=order.items:
     var slot=swap_index/3
     if order.tray[slot]==order.items[slot]:
-     f.warning="原来的饮品没错，换点心就好。" if slot==0 else "原来的点心没错，换饮品就好。"
+     f.warning="The drink was right. Swap the snack." if slot==0 else "The snack was right. Swap the drink."
     else:
-     f.warning="饮品还没配对，再看看外带单。" if slot==0 else "点心还没配对，再看看外带单。"
+     f.warning="Check the drink against the order." if slot==0 else "Check the snack against the order."
     return -1
    f.warning=""
    return 1
@@ -91,7 +91,7 @@ func draw(g,f):
  var line=prompt(f.step)
  g.card(g.rect(20,68,886,63),g.NAVY,15,1)
  g.card(g.rect(33,80,112,39),g.GOLD,11,0)
- g.txt("高峰排单" if f.step==0 else "核对托盘",89,99,17,g.INK,1)
+ g.txt("Rush orders" if f.step==0 else "Check tray",89,99,17,g.INK,1)
  g.txt(line[0],163,86 if f.cn else 99,21,g.WHITE,0,721)
  if f.cn:g.txt(line[1],163,114,16,g.MINT,0,721)
  if f.step==0:_tickets(g,f)
@@ -109,7 +109,7 @@ func _tickets(g,f):
   if chosen:g.txt("✓",x+25,173,15,g.WHITE,1)
   g.txt(row.name,x+46,173,21,g.INK,0,91)
   g.card(g.rect(x+143,155,130,36),CLOCK,11,0)
-  g.txt(("还剩 %d 分钟" if f.cn else "In %d min")%row.minutes,x+208,173,17,COFFEE,1,122)
+  g.txt(("%d min left" if f.cn else "In %d min")%row.minutes,x+208,173,17,COFFEE,1,122)
   g.ui.draw_dashed_line(g.origin+Vector2(x+13,202),g.origin+Vector2(x+273,202),g.SLATE,1.,5.)
   for j in 2:
    var id=row.items[j]
@@ -117,15 +117,15 @@ func _tickets(g,f):
    Menu.draw(g,id,center-54,215,108,108)
    g.txt(_name(id,f.cn),center,342,16,g.INK,1,132)
   g.hit(box,f.CMD+"task:order:"+str(i))
- var message="点一张外带单，确认后交给新店员准备。"
- if selected>=0:message="先做 "+queue[selected].name+" 的订单    ·    还有 %d 分钟取餐"%queue[selected].minutes
+ var message="Choose an order and assign it to the trainee."
+ if selected>=0:message="First up · "+queue[selected].name+"    ·    Pickup in %d min"%queue[selected].minutes
  g.txt(f.warning if f.warning!="" else message,28,416,17,g.CORAL if f.warning!="" else g.SLATE,0,554)
- g.button(598,385,308,60,"确认优先单",f.CMD+"task:prioritize",g.TEAL)
+ g.button(598,385,308,60,"Assign order",f.CMD+"task:prioritize",g.TEAL)
 
 func _counter(g,f):
  g.card(g.rect(20,144,352,228),g.PAPER,16,2)
  g.txt(TITLES[index],38,167,20,g.INK)
- g.txt("取餐还剩 %d 分钟"%order.minutes[0],354,167,15,g.TEAL,2,143)
+ g.txt("Pickup in %d min"%order.minutes[0],354,167,15,g.TEAL,2,143)
  g.txt(_name(order.items[0],f.cn)+"   +   "+_name(order.items[1],f.cn),38,197,17,COFFEE,0,315)
  g.card(g.rect(30,217,332,145),TRAY,16,0)
  for j in 2:
@@ -134,8 +134,8 @@ func _counter(g,f):
   g.card(g.rect(x,224,156,131),g.MINT if swapped else LINER,11,0,g.TEAL if swapped else null,2)
   Menu.draw(g,tray[j],x+31,228,94,94)
   g.txt(_name(tray[j],f.cn),x+78,336,16,g.INK,1,145)
- g.txt("点图换一样",388,157,18,g.INK)
- g.txt("上排换饮品，下排换点心",904,157,15,g.SLATE,2)
+ g.txt("Tap to swap",388,157,18,g.INK)
+ g.txt("Drinks above, snacks below",904,157,15,g.SLATE,2)
  for i in 6:
   var x=386+(i%3)*176
   var y=178+(i/3)*101
@@ -148,8 +148,8 @@ func _counter(g,f):
    g.ui.draw_circle(g.origin+Vector2(x+147,y+20),12,g.TEAL,true,-1.,true)
    g.txt("✓",x+147,y+20,15,g.WHITE,1)
   g.hit(box,f.CMD+"task:swap:"+str(i))
- var message="左边是新人配好的托盘，核对上方的外带单。"
- if swap_index>=0:message="已换成 "+_name(goods[swap_index],f.cn)+"，另一样保持原样。"
+ var message="Check the trainee's tray on the left against the order above."
+ if swap_index>=0:message="Swapped in "+_name(goods[swap_index],f.cn)+". Kept the other item."
  g.txt(f.warning if f.warning!="" else message,28,416,17,g.CORAL if f.warning!="" else g.SLATE,0,475)
- g.button(515,385,133,60,"还原托盘",f.CMD+"task:reset",g.PAPER,"",17)
- g.button(660,385,246,60,"交给 "+order.name,f.CMD+"task:serve",g.TEAL)
+ g.button(515,385,133,60,"Reset tray",f.CMD+"task:reset",g.PAPER,"",17)
+ g.button(660,385,246,60,"Serve "+order.name,f.CMD+"task:serve",g.TEAL)

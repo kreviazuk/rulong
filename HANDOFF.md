@@ -4,6 +4,14 @@
 
 [版本路线图](ROADMAP.md) · [玩法与实渲截图](README.md) · [扩展接口](EXTENSIONS.md) · [场所图片归档](assets/venues/README.md) · [Gemini 协作](GEMINI.md)
 
+## 全英文界面 · 海岸开发版
+
+2026 年 12 月 26 日，游戏运行界面和内置文案已统一为英文。街头点[左上角时钟](docs/screenshots/hearth/shortcut.png)，选 **My Life → [Town Life](docs/screenshots/hearth/directory.png) → Home Life**，进入 [Family Time](docs/screenshots/hearth/family.png)。游乐节入口为 **Bay Festival**。购买住宅后可直接点 **Home**。以下历史记录和旧截图沿用对应版本的叫法。安卓 0.27.0 下载包仍为旧版。
+
+- 500 组场景对话、5,000 条练习和 4,866 张词卡保留原英文与顺序。Hints 切换英文提示。Word Park 交替练习看单词选拼写线索、看线索选单词。离线查词显示英文释义。
+- 旧字段名、人物 ID 和存档路径不变。运行时显示姓名别名和旧记录对应的英文，原记录留在档内。构建前执行 `python3 -B tools/check_english.py`。兼容逻辑和语料约定见[扩展说明](EXTENSIONS.md#英文界面与原存档)。
+- 验证使用独立临时目录。167 组无窗口回归通过，另验收了 [Donki 英文标牌](docs/screenshots/english/shop.png)和商品摆放。用 b9b1846 生成旧档再用英文版读取通过。桌面 OpenGL 在 1544 × 696 和 1024 × 768 各通过 139 项家庭流程检查。复查了英文按钮、时钟菜单和活动卡。无窗口检查中有 macOS 读取系统证书的沙箱提示。尚未打包、安装或在安卓上验收这一版。
+
 ## 有人等你回家 · 海岸开发版
 
 2026 年 12 月 26 日，[十二项家庭玩法](HEARTH.md)首版已接入。点 **时间 → 我的生活 → [万家灯火](docs/screenshots/hearth/directory.png) → 回家 · 三维生活**，从「海边造家」也能进入。买地后时间菜单可[直接回家](docs/screenshots/hearth/shortcut.png)，当天有散步约定时优先续走。保留单人开局、原公寓和已有住宅。初次建家可先看样板。

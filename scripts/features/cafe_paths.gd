@@ -92,7 +92,7 @@ func _finish(g):
  receipt=g.settle_shift("barista",issues.count(false),3,hook)
  if receipt.is_empty():
   _hub(g)
-  warning="班次未能结算，请核对上班条件。"
+  warning="Couldn't finish the shift. Check the requirements."
   return
  if receipt.coaching.fresh:g.venues.estate.sync(g)
  g.display(PAGE)
@@ -164,8 +164,8 @@ func draw(g):
   "album":UI.album(g,self)
   "work":
    g.panel(926,466,Book.TITLES[path],"cup" if path=="lab" else "briefcase")
-   g.txt("第 %d / 3 步    ·    首次通过 %d 项"%[step+1,step-issues.slice(0,step).count(true)],238,34,17,g.TEAL,0,327)
-   g.button(573,12,131,45,"收起中文" if cn else "看中文",CMD+"cn",g.MINT,"",16)
-   g.button(718,12,125,45,"听回应" if step==1 and answered else "再听",CMD+"listen",g.GOLD,"sound",17)
+   g.txt("Step %d / 3    ·    First try %d"%[step+1,step-issues.slice(0,step).count(true)],238,34,17,g.TEAL,0,327)
+   g.button(573,12,131,45,"Hide hints" if cn else "Hints",CMD+"cn",g.MINT,"",16)
+   g.button(718,12,125,45,"Listen" if step==1 and answered else "Replay",CMD+"listen",g.GOLD,"sound",17)
    if step==1:UI.dialogue(g,self)
    else:task.draw(g,self)

@@ -5,14 +5,14 @@ const Num=preload("res://scripts/features/learning_book.gd")
 const Date=preload("res://scripts/features/first_date_book.gd")
 const Daily=preload("res://scripts/features/daily_book.gd")
 const IDS=Date.ADULTS
-const JOBS=["咖啡师","园艺师","采购员","接待员","烘焙师","护理员","老师","技师","会计","编辑","花艺师","厨师","邮递员","策展人","司机"]
-const HOMES=["老街阁楼","海景公寓","山坡小屋","花园洋房"]
-const SPEND=["添了一盆绿植","换了新沙发","买下心仪的自行车","买了二手小车"]
-const PLANS=["想在窗前种一排薄荷","想有个看得见海的房间","想办一场自己的画展","想当赛车俱乐部的领队","想和老朋友搭伙开店"]
-const SECRETS=["午休时偷偷写起了侦探小说","珍藏着一张没有寄出的明信片","打算领养码头那只橘猫","连续半年给灯塔守夜人送早餐","小时候曾是四驱车比赛冠军"]
+const JOBS=["Barista","Horticulturist","Buyer","Receptionist","Baker","Caregiver","Teacher","Technician","Accountant","Editor","Florist","Chef","Mail carrier","Curator","Driver"]
+const HOMES=["Old Town Loft","Ocean Apartment","Hill Cottage","Garden House"]
+const SPEND=["added a houseplant","bought a sofa","bought a dream bike","bought a used car"]
+const PLANS=["Plant mint by the window","A room with a sea view","Put on a solo art show","Lead the racing club","Open a shop with an old friend"]
+const SECRETS=["I write a mystery novel over lunch","I keep an unsent postcard","I want to adopt the ginger cat on the pier","I took breakfast to the keeper for six months","I won a Mini 4WD race as a kid"]
 const SPOTS=[2,9,13,4,3,11,10,7,14,6]
-const VERBS=["买菜","读书","看展","买面包","下棋","吃点心","挑花","看车","拍照","跑步"]
-const TRAITS=["慢热","热心","好胜","爱家","浪漫"]
+const VERBS=["Shop","Read","See art","Buy bread","Play chess","Grab a snack","Pick flowers","See cars","Shoot","Run"]
+const TRAITS=["Shy","Kind","Competitive","Homebody","Romantic"]
 var index=0
 var logs=false
 var offset=0
@@ -58,7 +58,7 @@ static func setup(sim):
  for id in IDS:
   d.people.append({"job":(id-1)%15,"level":0,"money":42+number(sim.s,id)%120,"home":id%2,"items":0,"worked":0})
  for j in 9:d.links.append({"trust":17+j*4,"phase":0,"fight":0,"since":sim.s.day})
- bulletin(sim,"街坊通讯开张了！过夜后再来看看吧。")
+ bulletin(sim,"Town News is live! Check back tomorrow.")
  sim.dirty=true
 
 static func pos(d,id):
@@ -82,16 +82,16 @@ static func protected(s,id):
 static func status(s,id):
  var d=world(s)
  var i=pos(d,id)
- if i<0 or i>=18:return "独自活动"
+ if i<0 or i>=18:return "Solo"
  var pair=d.links[i/2]
- if pair.fight:return "闹别扭"
+ if pair.fight:return "Quarreling"
  if pair.phase and not protected(s,id) and not protected(s,peer(s,id)):
-  return ["","交往中","新婚家庭","有了宝宝"][pair.phase]
- return "挚友" if pair.trust>=66 else ("好朋友" if pair.trust>=35 else "点头之交")
+  return ["","Dating","Newlyweds","New parents"][pair.phase]
+ return "Best friends" if pair.trust>=66 else ("Close friends" if pair.trust>=35 else "Acquaintances")
 
 static func bulletin(sim,line):
  var news=world(sim.s).news
- news.push_front("第 %d 天    %s"%[sim.s.day,line])
+ news.push_front("Day %d    %s"%[sim.s.day,line])
  if news.size()>36:news.pop_back()
 
 static func checkin(sim):
@@ -113,16 +113,16 @@ static func checkin(sim):
   if work and r.worked>=3 and r.level<3 and roll%4<2:
    r.worked=0
    r.level+=1
-   bulletin(sim,name+(" 开了自己的工作室" if r.level==3 else " 晋升为"+title(r)))
+   bulletin(sim,name+(" opened a studio" if r.level==3 else " was promoted to "+title(r)))
   elif work and r.worked>=5 and roll%6==0:
    r.job=(int(r.job)+1+roll%12)%15
    r.level=0
    r.worked=0
-   bulletin(sim,name+" 换了工作，当上了"+title(r))
+   bulletin(sim,name+" switched jobs to "+title(r))
   if r.money>=210 and r.home<3 and roll%3==0:
    r.money-=155
    r.home+=1
-   bulletin(sim,name+" 搬到了"+HOMES[r.home])
+   bulletin(sim,name+" moved to "+HOMES[r.home])
   elif r.money>=85 and roll%7==0:
    var k=mini(int(r.items),3)
    var cost=[27,61,84,165][k]
@@ -134,7 +134,7 @@ static func checkin(sim):
   var link=d.links[i]
   var a=int(d.order[i*2])
   var b=int(d.order[i*2+1])
-  var names=sim.PEOPLE[a]+" 和 "+sim.PEOPLE[b]
+  var names=sim.PEOPLE[a]+" and "+sim.PEOPLE[b]
   var roll=number(s,int(s.day)*79+i*11)
   var safe=protected(s,a) or protected(s,b)
   if safe and link.phase:
@@ -143,12 +143,12 @@ static func checkin(sim):
   if link.fight:
    if s.day-link.fight>=3:
     link.fight=0
-    bulletin(sim,names+" 又坐到一张桌前了")
+    bulletin(sim,names+" are talking again")
    continue
   if roll%13==0:
    link.fight=s.day
    link.trust=maxi(0,int(link.trust)-12)
-   bulletin(sim,names+" 因为比赛输赢闹了别扭")
+   bulletin(sim,names+" fell out over a game")
    continue
   link.trust=mini(100,int(link.trust)+3+roll%6)
   if safe or link.trust<65 or s.day-link.since<3 or link.phase==3:continue
@@ -156,9 +156,9 @@ static func checkin(sim):
   if link.phase>0 and roll%3!=0:continue
   link.phase+=1
   link.since=s.day
-  bulletin(sim,names+[""," 开始交往了"," 在海边办了婚礼"," 迎来了宝宝"][link.phase])
+  bulletin(sim,names+[""," started dating"," married by the sea"," had a baby"][link.phase])
  var solo=int(d.order[18])
- bulletin(sim,sim.PEOPLE[solo]+" 今天想一个人去"+VERBS[(9+int(s.day))%10])
+ bulletin(sim,sim.PEOPLE[solo]+" is going solo today · "+VERBS[(9+int(s.day))%10])
  sim.dirty=true
 
 static func date_guest(s):
@@ -180,7 +180,7 @@ static func new_date(sim,id):
  var link=d.links[pos(d,id)/2]
  link.phase=0
  link.since=s.day
- bulletin(sim,sim.PEOPLE[id]+" 和 "+sim.PEOPLE[other]+" 决定回到朋友关系。")
+ bulletin(sim,sim.PEOPLE[id]+" and "+sim.PEOPLE[other]+" chose to stay friends.")
 
 static func outing(g,id):
  var s=g.s
@@ -188,19 +188,19 @@ static func outing(g,id):
  if not active(s) or id not in IDS:return []
  var person=d.people[IDS.find(id)]
  if s.time>=780 and s.time<900 and (int(s.day)-1)%7<5:
-  return [g.Life.KEY[person.job],title(person)+"值班"]
+  return [g.Life.KEY[person.job],title(person)+" on duty"]
  if s.time<900 or s.time>=1020:return []
  var i=pos(d,id)
  var pair=peer(s,id)
  var idx=(i/2+int(s.day))%10
  var companion=""
  if pair>0 and d.links[i/2].fight==0 and pair not in [Neighborhood.visitor(s),Neighborhood.guest(s),Neighborhood.villa_visitor(s),date_guest(s)]:
-  companion="和 "+g.Life.PEOPLE[pair]+" "
+  companion="With "+g.Life.PEOPLE[pair]+" · "
  elif i%2:idx=(idx+5)%10
  return [g.Life.KEY[SPOTS[idx]],companion+VERBS[idx]]
 
 static func title(r):
- return ["见习","资深","首席","独立"][r.level]+JOBS[r.job]
+ return ["Junior ","Senior ","Head ","Independent "][r.level]+JOBS[r.job]
 
 func start(h):
  setup(h.sim)
@@ -212,28 +212,28 @@ func help_out(h,romance):
  var s=h.s
  var id=IDS[index]
  var other=peer(s,id)
- if not d.on:return h.toast("先恢复街坊日程")
- if d.help==s.day:return h.toast("今天已牵过一次线，明天再来吧")
- if other<0:return h.toast("他想独自逛逛，不妨换一位街坊")
+ if not d.on:return h.toast("Turn neighbor schedules back on first")
+ if d.help==s.day:return h.toast("Already played matchmaker today")
+ if other<0:return h.toast("They'd like some time alone. Try another neighbor.")
  var link=d.links[pos(d,id)/2]
  if romance and (link.phase!=0 or link.fight or link.trust<35 or protected(s,id) or protected(s,other)):
-  return h.toast("两位单身好友才能牵线，先看看关系吧")
- if s.time+25>1439:return h.toast("今天太晚了，明天再约")
- var text="去喝茶谈心"
+  return h.toast("Both friends need to be single. Check their status.")
+ if s.time+25>1439:return h.toast("Too late. Invite tomorrow.")
+ var text="shared tea and a chat"
  if romance:
   link.phase=1
   link.since=s.day
-  text="在你的撮合下开始交往"
+  text="started dating thanks to you"
  elif link.fight:
   link.fight=0
-  text="在你的调解下和好了"
+  text="made up with your help"
  link.trust=mini(100,int(link.trust)+15)
  d.help=s.day
  h.sim.advance(25)
  h.sim.reward(id,1)
  h.sim.reward(other,1)
  Daily.benefit(h.sim,{"fun":9,"social":26})
- var line=h.sim.PEOPLE[id]+" 和 "+h.sim.PEOPLE[other]+" "+text
+ var line=h.sim.PEOPLE[id]+" and "+h.sim.PEOPLE[other]+" "+text
  bulletin(h.sim,line)
  h.sim.event(line)
  h.save()
@@ -264,17 +264,17 @@ func draw(h):
  var s=h.s
  var d=h.data
  h.box(0,0,1000,450,"f6ebd7")
- h.btn(20,14,174,50,"返回街坊" if logs else "街坊通讯","237269","ffffff")
- h.text(d.news[0] if d.news.size() else "今日街坊",479,38,18,"244456",530)
- h.btn(770,14,210,50,"自主日程  ·  开" if d.on else "自主日程  ·  关","c5ebd8" if d.on else "fffdf7")
+ h.btn(20,14,174,50,"Neighbors" if logs else "Town News","237269","ffffff")
+ h.text(d.news[0] if d.news.size() else "Around town",479,38,18,"244456",530)
+ h.btn(770,14,210,50,"Schedules  ·  On" if d.on else "Schedules  ·  Off","c5ebd8" if d.on else "fffdf7")
  if logs:
   h.box(19,79,961,282,"fffdf7",18)
   for j in mini(6,d.news.size()-offset):
    h.dot(55,103+j*46,6,"e77951")
    h.text(d.news[j+offset],500,103+j*46,19,"153d4b",810)
-  h.text("每次过夜，记下街坊的新鲜事。保留最近 36 条",290,404,16,"497877",524)
-  h.btn(647,378,150,54,"上一页","fffdf7")
-  h.btn(810,378,160,54,"下一页","fffdf7")
+  h.text("Updated overnight. Keeps the last 36 stories.",290,404,16,"497877",524)
+  h.btn(647,378,150,54,"Previous","fffdf7")
+  h.btn(810,378,160,54,"Next","fffdf7")
   return
  for i in 19:
   var r=seat(i)
@@ -293,13 +293,13 @@ func draw(h):
  h.face(id,528,158,102)
  h.text(h.sim.PEOPLE[id]+"  ·  "+TRAITS[seed_id%5],760,118,22,"fff6d9")
  h.text(title(a)+"   /   "+HOMES[a.home],761,157,18,"bcf6e0")
- h.text("余钱 $%d   ·   添置 %d 件物品"%[a.money,a.items],761,193,17,"ffdb99")
+ h.text("Cash $%d   ·   Bought %d items"%[a.money,a.items],761,193,17,"ffdb99")
  if other>0:
   var link=d.links[pos(d,id)/2]
   h.face(other,507,267,58)
-  h.text(h.sim.PEOPLE[other]+"   ·   "+label+"   /   默契 %d"%link.trust,742,266,19)
- else:h.text("今天独自出门，享受一个人的时光",707,263,19)
- var clue=SECRETS[seed_id%5] if h.sim.greet(id)>=4 else "心愿  ·  "+PLANS[seed_id%5]+"   好感 4 解锁秘密"
+  h.text(h.sim.PEOPLE[other]+"   ·   "+label+"   /   Trust %d"%link.trust,742,266,19)
+ else:h.text("Enjoying a day alone",707,263,19)
+ var clue=SECRETS[seed_id%5] if h.sim.greet(id)>=4 else "Wish  ·  "+PLANS[seed_id%5]+"   Bond 4 reveals a secret"
  h.text(clue,710,321,17,"9a5440",488)
- h.btn(459,366,246,58,("帮忙调解" if label=="闹别扭" else "约两人喝茶")+" · 25 分","cbece1")
- h.btn(719,366,247,58,"帮忙牵线 · 25 分")
+ h.btn(459,366,246,58,("Mediate" if label=="Quarreling" else "Invite for tea")+" · 25 min","cbece1")
+ h.btn(719,366,247,58,"Set up date · 25m")

@@ -75,7 +75,7 @@ func apply(season:int,weather:String,night:float,wind:float):
   plant.set_shader_parameter("wind",wind)
  for key in ["island","lagoon"]:
   if current!=season:materials[key].set_shader_parameter("season",season)
-  materials[key].set_shader_parameter("rain","雨" in weather)
+  materials[key].set_shader_parameter("rain","Rain" in weather)
  for mat in [materials.lagoon,ripple]:
   mat.set_shader_parameter("wind",wind)
  ripple.set_shader_parameter("night",night)

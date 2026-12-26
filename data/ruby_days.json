@@ -1,359 +1,359 @@
 {
   "red_socks": {
-    "room": "bedroom", "day": 1, "title": "红袜子赛跑", "item": "socks",
-    "ask": ["Daddy, I can't find my socks!", "爸爸，我找不到袜子了！"],
-    "hint": ["Look under the bed for two little red toes.", "看看床底下，有两个红红的袜尖。"],
-    "say": ["They're", "under", "your bed."], "zh": "在你的床底下。",
-    "question": ["Can you help me put them on?", "你能帮我穿上吗？"],
+    "room": "bedroom", "day": 1, "title": "Red Sock Race", "item": "socks",
+    "ask": ["Daddy, I can't find my socks!", "Find socks"],
+    "hint": ["Look under the bed for two little red toes.", "Under the bed"],
+    "say": ["They're", "under", "your bed."], "zh": "Socks · under the bed",
+    "question": ["Can you help me put them on?", "Help · put · them"],
     "together": {
-      "line": ["I'll do one foot. You do the other. Ready, set, go!", "我帮你穿一只，你自己穿另一只。预备，开始！"],
-      "reaction": ["It's a tie! Both feet are warm now.", "平手！现在两只脚都暖和啦。"],
-      "later": ["Can we have another sock race? One foot each!", "今天再比一场穿袜子吧？一人一只！"]
+      "line": ["I'll do one foot. You do the other. Ready, set, go!", "Foot · other · set"],
+      "reaction": ["It's a tie! Both feet are warm now.", "Tie · both · warm"],
+      "later": ["Can we have another sock race? One foot each!", "Another · sock · each"]
     },
     "solo": {
-      "line": ["Try sliding your toes in first. I'm right here.", "试试先把脚趾伸进去。爸爸就在这儿。"],
-      "reaction": ["One little wiggle and my heel's in!", "扭一扭，脚后跟就进去啦！"],
-      "later": ["Look, Daddy! I got both socks on all by myself!", "爸爸快看，两只袜子都是我自己穿的！"]
+      "line": ["Try sliding your toes in first. I'm right here.", "Try · sliding · here"],
+      "reaction": ["One little wiggle and my heel's in!", "Little · wiggle · heel's"],
+      "later": ["Look, Daddy! I got both socks on all by myself!", "Look · got · myself"]
     }
   },
   "pencil_portrait": {
-    "room": "classroom", "day": 1, "title": "爸爸的笑脸", "item": "pencil",
-    "ask": ["I want to draw you, Daddy. Where's my pencil?", "爸爸，我想画你。我的铅笔呢？"],
-    "hint": ["Check the top of the table.", "看看桌面上。"],
-    "say": ["Your pencil", "is on", "the table."], "zh": "你的铅笔在桌上。",
-    "question": ["How do I draw your smile?", "你的笑脸要怎么画呀？"],
+    "room": "classroom", "day": 1, "title": "Daddy's Smile", "item": "pencil",
+    "ask": ["I want to draw you, Daddy. Where's my pencil?", "Find pencil"],
+    "hint": ["Check the top of the table.", "On the table"],
+    "say": ["Your pencil", "is on", "the table."], "zh": "Pencil · on the table",
+    "question": ["How do I draw your smile?", "Draw · smile"],
     "together": {
-      "line": ["I'll draw a little curve. You add the dimples.", "我画一道小弧线，你添上酒窝吧。"],
-      "reaction": ["Two dots! Now it looks like you.", "点两下！这下像你了。"],
-      "later": ["I showed Emma the smile we drew. She loved the dimples!", "我给艾玛看了咱们画的笑脸。她喜欢那对酒窝！"]
+      "line": ["I'll draw a little curve. You add the dimples.", "Draw · little · dimples"],
+      "reaction": ["Two dots! Now it looks like you.", "Dots · looks"],
+      "later": ["I showed Emma the smile we drew. She loved the dimples!", "Showed · emma · dimples"]
     },
     "solo": {
-      "line": ["Watch me smile. What shape do you see?", "看看爸爸笑起来，像什么形状？"],
-      "reaction": ["A banana! I'll draw a tiny banana.", "像香蕉！我来画一根小香蕉。"],
-      "later": ["You still have that banana smile I drew yesterday!", "你笑起来还跟我昨天画的香蕉一样！"]
+      "line": ["Watch me smile. What shape do you see?", "Watch · smile · see"],
+      "reaction": ["A banana! I'll draw a tiny banana.", "Banana · draw · tiny"],
+      "later": ["You still have that banana smile I drew yesterday!", "Still · banana · yesterday"]
     }
   },
   "fox_story": {
-    "room": "lounge", "day": 1, "title": "狐狸的晚安", "item": "book",
-    "ask": ["Where's our book about the little fox?", "咱们那本小狐狸的书在哪儿？"],
-    "hint": ["Look on the sofa where we sit together.", "在咱俩常坐的沙发上找找。"],
-    "say": ["It's", "on", "the sofa."], "zh": "在沙发上。",
-    "question": ["Can we read one more page before bed?", "睡前能再读一页吗？"],
+    "room": "lounge", "day": 1, "title": "Goodnight, Fox", "item": "book",
+    "ask": ["Where's our book about the little fox?", "Find book"],
+    "hint": ["Look on the sofa where we sit together.", "On the sofa"],
+    "say": ["It's", "on", "the sofa."], "zh": "Book · on the sofa",
+    "question": ["Can we read one more page before bed?", "Read · more · bed"],
     "together": {
-      "line": ["Sure. I'll be the fox. You be the owl.", "好呀。我来演狐狸，你演猫头鹰。"],
-      "reaction": ["Hoo, hoo! Time for bed, little fox!", "咕咕！小狐狸，该睡觉啦！"],
-      "later": ["My owl wants to hear your sleepy fox voice again.", "我的猫头鹰还想听你学困得打哈欠的小狐狸。"]
+      "line": ["Sure. I'll be the fox. You be the owl.", "Sure · fox · owl"],
+      "reaction": ["Hoo, hoo! Time for bed, little fox!", "Hoo · time · fox"],
+      "later": ["My owl wants to hear your sleepy fox voice again.", "Owl · wants · again"]
     },
     "solo": {
-      "line": ["Pick a picture and tell me how the story ends.", "挑一幅图，讲给我听故事是怎么结尾的。"],
-      "reaction": ["The fox curls up inside the moon. Good night!", "小狐狸蜷在月亮里。晚安！"],
-      "later": ["I made up a new ending for my moon fox!", "我给月亮里的小狐狸想了个新结局！"]
+      "line": ["Pick a picture and tell me how the story ends.", "Pick · picture · ends"],
+      "reaction": ["The fox curls up inside the moon. Good night!", "Fox · curls · night"],
+      "later": ["I made up a new ending for my moon fox!", "Made · new · fox"]
     }
   },
   "teddy_breakfast": {
-    "room": "bedroom", "day": 2, "title": "熊熊起床啦", "item": "teddy",
-    "ask": ["Is Teddy still asleep? I can't see him.", "熊熊还在睡吗？我没看见他。"],
-    "hint": ["Peek next to your pillow.", "朝枕头旁边瞧一瞧。"],
-    "say": ["He's", "next to", "your pillow."], "zh": "他就在你的枕头旁边。",
-    "question": ["How should I wake him up?", "我该怎么叫醒他呢？"],
+    "room": "bedroom", "day": 2, "title": "Wake Up, Teddy", "item": "teddy",
+    "ask": ["Is Teddy still asleep? I can't see him.", "Find Teddy"],
+    "hint": ["Peek next to your pillow.", "Near the pillow"],
+    "say": ["He's", "next to", "your pillow."], "zh": "Teddy · near the pillow",
+    "question": ["How should I wake him up?", "Wake · him"],
     "together": {
-      "line": ["Let's sing our good morning song really softly.", "咱们轻轻地唱首早安歌吧。"],
-      "reaction": ["His ears are wiggling. He likes our song!", "他的耳朵在动呢。他喜欢咱们的歌！"],
-      "later": ["Teddy and I saved the last line of our song for you.", "我和熊熊把早安歌的最后一句留给你唱。"]
+      "line": ["Let's sing our good morning song really softly.", "Sing · good · softly"],
+      "reaction": ["His ears are wiggling. He likes our song!", "Ears · wiggling · song"],
+      "later": ["Teddy and I saved the last line of our song for you.", "Teddy · saved · song"]
     },
     "solo": {
-      "line": ["Try whispering his name and see if he stirs.", "试试轻声叫他的名字，看他动不动。"],
-      "reaction": ["Teddy? Oh, he just gave me a hug!", "熊熊？呀，他刚刚抱了我一下！"],
-      "later": ["I whispered to Teddy again. He gave me two hugs today!", "我又悄悄叫醒了熊熊。今天他抱了我两次！"]
+      "line": ["Try whispering his name and see if he stirs.", "Try · whispering · stirs"],
+      "reaction": ["Teddy? Oh, he just gave me a hug!", "Teddy · oh · hug"],
+      "later": ["I whispered to Teddy again. He gave me two hugs today!", "Whispered · teddy · today"]
     }
   },
   "library_page": {
-    "room": "classroom", "day": 2, "title": "借来的故事书", "item": "book",
-    "ask": ["I need to return my book. Did I leave it here?", "我得还书了。我是不是把书落在这儿了？"],
-    "hint": ["Check the seat of the chair.", "看看刚才坐的那把椅子上。"],
-    "say": ["You left it", "on", "the chair."], "zh": "你把它落在椅子上了。",
-    "question": ["Can I keep it a little longer?", "我还能多借几天吗？"],
+    "room": "classroom", "day": 2, "title": "A Borrowed Book", "item": "book",
+    "ask": ["I need to return my book. Did I leave it here?", "Find book"],
+    "hint": ["Check the seat of the chair.", "On the chair"],
+    "say": ["You left it", "on", "the chair."], "zh": "Book · on the chair",
+    "question": ["Can I keep it a little longer?", "Keep · little · longer"],
     "together": {
-      "line": ["Let's go ask Rosa together. She's at the desk.", "咱们一起去问问罗莎吧。她就在服务台那儿。"],
-      "reaction": ["Will you hold my hand while I ask?", "我问的时候，你能牵着我的手吗？"],
-      "later": ["I'm glad you came with me. Rosa gave us another week!", "还好你陪我去了。罗莎让咱们再借一周！"]
+      "line": ["Let's go ask Rosa together. She's at the desk.", "Ask · rosa · desk"],
+      "reaction": ["Will you hold my hand while I ask?", "Hold · hand · ask"],
+      "later": ["I'm glad you came with me. Rosa gave us another week!", "Glad · came · week"]
     },
     "solo": {
-      "line": ["Try asking Rosa, 'May I renew this book?'", "试着问罗莎，“这本书能续借吗？”"],
-      "reaction": ["May I renew this book? I can say that!", "这本书能续借吗？这句我会说！"],
-      "later": ["I asked Rosa all by myself. I got another week!", "我自己问了罗莎。又能借一周了！"]
+      "line": ["Try asking Rosa, 'May I renew this book?'", "Try · asking · book"],
+      "reaction": ["May I renew this book? I can say that!", "Renew · book · say"],
+      "later": ["I asked Rosa all by myself. I got another week!", "Asked · rosa · week"]
     }
   },
   "teddy_blanket": {
-    "room": "lounge", "day": 2, "title": "小熊的被窝", "item": "teddy",
-    "ask": ["Daddy, where did Teddy go after his bath?", "爸爸，熊熊洗完澡去哪儿了？"],
-    "hint": ["Look beside the sofa, down near the floor.", "往沙发旁边的地上看看。"],
-    "say": ["Teddy's", "right beside", "the sofa."], "zh": "熊熊就在沙发旁边。",
-    "question": ["What can we use for his blanket?", "拿什么给他当被子好呢？"],
+    "room": "lounge", "day": 2, "title": "Teddy's Bed", "item": "teddy",
+    "ask": ["Daddy, where did Teddy go after his bath?", "Find Teddy"],
+    "hint": ["Look beside the sofa, down near the floor.", "Near the sofa"],
+    "say": ["Teddy's", "right beside", "the sofa."], "zh": "Teddy · near the sofa",
+    "question": ["What can we use for his blanket?", "Use · blanket"],
     "together": {
-      "line": ["Let's fold this towel in half and tuck him in.", "咱们把毛巾对折，给他盖好吧。"],
-      "reaction": ["You tuck in his feet. I'll cover his tummy.", "你盖好他的脚，我盖好他的小肚子。"],
-      "later": ["Teddy kicked off the towel we tucked him in with!", "咱们给熊熊盖的毛巾让他踢掉啦！"]
+      "line": ["Let's fold this towel in half and tuck him in.", "Fold · towel · him"],
+      "reaction": ["You tuck in his feet. I'll cover his tummy.", "Tuck · feet · tummy"],
+      "later": ["Teddy kicked off the towel we tucked him in with!", "Teddy · kicked · him"]
     },
     "solo": {
-      "line": ["Pick something soft that's just his size.", "你挑个软乎乎、大小正合适的东西吧。"],
-      "reaction": ["My scarf! It even has little stars on it.", "我的围巾！上面还有小星星呢。"],
-      "later": ["I think my starry scarf gave Teddy sweet dreams.", "我觉得我的星星围巾让熊熊做了个美梦。"]
+      "line": ["Pick something soft that's just his size.", "Pick · something · size"],
+      "reaction": ["My scarf! It even has little stars on it.", "Scarf · even · stars"],
+      "later": ["I think my starry scarf gave Teddy sweet dreams.", "Think · starry · dreams"]
     }
   },
   "shoe_loops": {
-    "room": "bedroom", "day": 3, "title": "两只兔耳朵", "item": "shoes",
-    "ask": ["I'm ready to go! Where are my shoes?", "我准备好出门啦！我的鞋呢？"],
-    "hint": ["Can you see a pair of shoes on the rug?", "看看地毯上有没有一双鞋。"],
-    "say": ["Both shoes", "are on", "the rug."], "zh": "两只鞋都在地毯上。",
-    "question": ["My shoelace came undone. What do I do?", "我的鞋带松了，怎么办呀？"],
+    "room": "bedroom", "day": 3, "title": "Bunny Ears", "item": "shoes",
+    "ask": ["I'm ready to go! Where are my shoes?", "Find shoes"],
+    "hint": ["Can you see a pair of shoes on the rug?", "On the rug"],
+    "say": ["Both shoes", "are on", "the rug."], "zh": "Shoes · on the rug",
+    "question": ["My shoelace came undone. What do I do?", "Shoelace · came · undone"],
     "together": {
-      "line": ["I'll make two loops. Let's pull them tight together.", "我来绕两个圈，咱们一起拉紧。"],
-      "reaction": ["They look like bunny ears! One for each of us.", "像兔耳朵！咱俩一人拉一只。"],
-      "later": ["The bow we tied stayed put all day yesterday!", "咱俩系的蝴蝶结昨天一整天都没松！"]
+      "line": ["I'll make two loops. Let's pull them tight together.", "Loops · pull · together"],
+      "reaction": ["They look like bunny ears! One for each of us.", "Look · bunny · each"],
+      "later": ["The bow we tied stayed put all day yesterday!", "Bow · tied · yesterday"]
     },
     "solo": {
-      "line": ["Make two bunny ears, cross them and tuck one through.", "绕两个兔耳朵，交叉后把一只穿过去。"],
-      "reaction": ["Oops! Let me try again. There, I did it!", "哎呀！让我再试一次。好啦，我会了！"],
-      "later": ["I tied my own shoes again. The bunny ears worked!", "我又自己系好了鞋带。兔耳朵这招真管用！"]
+      "line": ["Make two bunny ears, cross them and tuck one through.", "Bunny · ears · through"],
+      "reaction": ["Oops! Let me try again. There, I did it!", "Oops · let · again"],
+      "later": ["I tied my own shoes again. The bunny ears worked!", "Tied · own · worked"]
     }
   },
   "bag_pockets": {
-    "room": "classroom", "day": 3, "title": "书包里的秘密", "item": "bag",
-    "ask": ["Where's my backpack? I've got something for you.", "我的书包呢？我有东西要送你。"],
-    "hint": ["Bend down and look under the table.", "弯下腰，看看桌子底下。"],
-    "say": ["Your backpack", "is under", "the table."], "zh": "你的书包在桌子底下。",
-    "question": ["Can you guess which pocket your surprise is in?", "猜猜你的惊喜藏在哪个口袋里？"],
+    "room": "classroom", "day": 3, "title": "Backpack Secrets", "item": "bag",
+    "ask": ["Where's my backpack? I've got something for you.", "Find backpack"],
+    "hint": ["Bend down and look under the table.", "Under the table"],
+    "say": ["Your backpack", "is under", "the table."], "zh": "Backpack · under the table",
+    "question": ["Can you guess which pocket your surprise is in?", "Guess · pocket · surprise"],
     "together": {
-      "line": ["I'll feel the front pocket. You give me a clue.", "我摸摸前面的口袋，你给我点提示吧。"],
-      "reaction": ["It's flat and it says 'I love you' inside!", "扁扁的，里面写着“我爱你”！"],
-      "later": ["Did my clue help you find the card in my backpack?", "我给的提示帮你找到书包里的卡片了吗？"]
+      "line": ["I'll feel the front pocket. You give me a clue.", "Feel · front · clue"],
+      "reaction": ["It's flat and it says 'I love you' inside!", "Flat · says · inside"],
+      "later": ["Did my clue help you find the card in my backpack?", "Clue · help · backpack"]
     },
     "solo": {
-      "line": ["You be the magician. I'll close my eyes.", "你来当魔术师，我闭上眼睛。"],
-      "reaction": ["Ta-da! A paper heart, just for you!", "当当！一颗纸折的心，专门送给你！"],
-      "later": ["Your little magician made another paper heart today!", "你的小魔术师今天又折了一颗纸心！"]
+      "line": ["You be the magician. I'll close my eyes.", "Magician · close · eyes"],
+      "reaction": ["Ta-da! A paper heart, just for you!", "Ta-da · paper · heart"],
+      "later": ["Your little magician made another paper heart today!", "Little · magician · today"]
     }
   },
   "soft_pass": {
-    "room": "lounge", "day": 3, "title": "客厅小球门", "item": "ball",
-    "ask": ["My soccer ball rolled away. Can you spot it?", "我的足球滚走了。你看见它了吗？"],
-    "hint": ["Take a look under the table.", "往桌子下面看一眼。"],
-    "say": ["It rolled", "under", "the table."], "zh": "它滚到桌子下面去了。",
-    "question": ["Can I play ball inside if I'm careful?", "我要是小心点，能在屋里玩球吗？"],
+    "room": "lounge", "day": 3, "title": "Living Room Soccer", "item": "ball",
+    "ask": ["My soccer ball rolled away. Can you spot it?", "Find ball"],
+    "hint": ["Take a look under the table.", "Under the table"],
+    "say": ["It rolled", "under", "the table."], "zh": "Ball · under the table",
+    "question": ["Can I play ball inside if I'm careful?", "Play · ball · careful"],
     "together": {
-      "line": ["Sure. Let's sit on the floor and roll it back and forth.", "可以。咱俩坐地上，把球滚来滚去吧。"],
-      "reaction": ["Here it comes! Roll it back to me!", "球来啦！再把球滚回我这儿吧！"],
-      "later": ["Can we roll the ball to each other again after dinner?", "晚饭后咱俩能再像昨天那样互相滚球吗？"]
+      "line": ["Sure. Let's sit on the floor and roll it back and forth.", "Sure · sit · forth"],
+      "reaction": ["Here it comes! Roll it back to me!", "Here · comes · back"],
+      "later": ["Can we roll the ball to each other again after dinner?", "Roll · ball · dinner"]
     },
     "solo": {
-      "line": ["Try rolling it gently between two cushions.", "试试把球轻轻滚过两个靠垫中间。"],
-      "reaction": ["Goal! The cushions didn't even move!", "进球啦！靠垫连动都没动！"],
-      "later": ["I made my cushion goal a little narrower today!", "今天我把靠垫球门摆得更窄了些！"]
+      "line": ["Try rolling it gently between two cushions.", "Try · rolling · cushions"],
+      "reaction": ["Goal! The cushions didn't even move!", "Goal · cushions · move"],
+      "later": ["I made my cushion goal a little narrower today!", "Made · cushion · today"]
     }
   },
   "morning_pack": {
-    "room": "bedroom", "day": 4, "title": "出门前数一数", "item": "bag",
-    "ask": ["Have you seen my backpack? I need to pack my lunch.", "你看到我的书包了吗？我得装午饭了。"],
-    "hint": ["Try looking on your chair.", "试着往椅子上看看。"],
-    "say": ["Your backpack", "is on", "your chair."], "zh": "你的书包就在你的椅子上。",
-    "question": ["How can I remember everything I need?", "怎么才能记住要带的所有东西？"],
+    "room": "bedroom", "day": 4, "title": "Count Before We Go", "item": "bag",
+    "ask": ["Have you seen my backpack? I need to pack my lunch.", "Find backpack"],
+    "hint": ["Try looking on your chair.", "On the chair"],
+    "say": ["Your backpack", "is on", "your chair."], "zh": "Backpack · on the chair",
+    "question": ["How can I remember everything I need?", "Remember · everything"],
     "together": {
-      "line": ["Let's count them together. Lunch, water, and what else?", "咱俩数数看。午饭、水，还有什么？"],
-      "reaction": ["My spoon! That's three things.", "我的勺子！一共三样。"],
-      "later": ["Lunch, water, spoon! Our little list worked, Daddy.", "午饭、水、勺子！爸爸，咱俩的清单真管用。"]
+      "line": ["Let's count them together. Lunch, water, and what else?", "Count · them · else"],
+      "reaction": ["My spoon! That's three things.", "Spoon · that's · things"],
+      "later": ["Lunch, water, spoon! Our little list worked, Daddy.", "Lunch · water · worked"]
     },
     "solo": {
-      "line": ["Draw a picture of each thing and check as you pack.", "把每样东西画下来，装一样核对一样。"],
-      "reaction": ["I'll draw a big spoon so I won't forget it!", "我得画把大勺子，这样就不会忘啦！"],
-      "later": ["Look! I packed my bag using my own picture list.", "看！我照着自己画的清单装好了书包。"]
+      "line": ["Draw a picture of each thing and check as you pack.", "Draw · picture · pack"],
+      "reaction": ["I'll draw a big spoon so I won't forget it!", "Draw · big · forget"],
+      "later": ["Look! I packed my bag using my own picture list.", "Look · packed · list"]
     }
   },
   "apple_sticker": {
-    "room": "classroom", "day": 4, "title": "苹果小贴纸", "item": "apple",
-    "ask": ["It's snack time! Where did I put my red apple?", "吃点心啦！我把红苹果放哪儿了？"],
-    "hint": ["Look for something red by the window.", "在窗边找找红色的东西。"],
-    "say": ["It's", "by", "the window."], "zh": "就在窗边。",
-    "question": ["Can I save this little sticker?", "我能留着这张小贴纸吗？"],
+    "room": "classroom", "day": 4, "title": "Apple Stickers", "item": "apple",
+    "ask": ["It's snack time! Where did I put my red apple?", "Find apple"],
+    "hint": ["Look for something red by the window.", "Near the window"],
+    "say": ["It's", "by", "the window."], "zh": "Apple · near the window",
+    "question": ["Can I save this little sticker?", "Save · little · sticker"],
     "together": {
-      "line": ["Hold the apple steady. I'll peel the sticker off.", "你拿稳苹果，我把贴纸撕下来。"],
-      "reaction": ["It came off in one piece! Let's put it on our card.", "完整撕下来啦！咱们贴在卡片上吧。"],
-      "later": ["Our apple sticker is still stuck to the card!", "咱俩从苹果上揭的贴纸还牢牢贴在卡片上呢！"]
+      "line": ["Hold the apple steady. I'll peel the sticker off.", "Hold · apple · off"],
+      "reaction": ["It came off in one piece! Let's put it on our card.", "Came · off · card"],
+      "later": ["Our apple sticker is still stuck to the card!", "Apple · sticker · card"]
     },
     "solo": {
-      "line": ["Start at the edge and peel it back slowly.", "从边上开始，慢慢地往回揭。"],
-      "reaction": ["I did it! It's going on my lunch box.", "我揭下来啦！我要贴在饭盒上。"],
-      "later": ["I knew which lunch box was mine by the apple sticker!", "看到苹果贴纸，我一下就认出了自己的饭盒！"]
+      "line": ["Start at the edge and peel it back slowly.", "Start · edge · slowly"],
+      "reaction": ["I did it! It's going on my lunch box.", "Going · lunch · box"],
+      "later": ["I knew which lunch box was mine by the apple sticker!", "Knew · lunch · sticker"]
     }
   },
   "apple_sharing": {
-    "room": "lounge", "day": 4, "title": "咱俩分苹果", "item": "apple",
-    "ask": ["Is there an apple we can share after dinner?", "晚饭后有苹果可以一起吃吗？"],
-    "hint": ["Look for a red apple on the table.", "找找桌面上的红苹果。"],
-    "say": ["There's one", "on", "the table."], "zh": "桌上有一个。",
-    "question": ["How can we share it fairly?", "咱们怎么分才公平呢？"],
+    "room": "lounge", "day": 4, "title": "Share an Apple", "item": "apple",
+    "ask": ["Is there an apple we can share after dinner?", "Find apple"],
+    "hint": ["Look for a red apple on the table.", "On the table"],
+    "say": ["There's one", "on", "the table."], "zh": "Apple · on the table",
+    "question": ["How can we share it fairly?", "Share · fairly"],
     "together": {
-      "line": ["I'll slice it. Let's take turns picking a piece.", "我切成片，咱们轮流挑一片吧。"],
-      "reaction": ["You go first. I'm picking the funny-shaped one!", "你先选。我要挑那片形状怪怪的！"],
-      "later": ["Can we take turns with the orange like we did with the apple?", "能像昨天分苹果那样，轮流挑橙子片吗？"]
+      "line": ["I'll slice it. Let's take turns picking a piece.", "Slice · turns · piece"],
+      "reaction": ["You go first. I'm picking the funny-shaped one!", "First · picking · funny-shaped"],
+      "later": ["Can we take turns with the orange like we did with the apple?", "Turns · orange · apple"]
     },
     "solo": {
-      "line": ["I'll cut it up. You can make two equal piles.", "我来切开，你试着分成一样多的两堆。"],
-      "reaction": ["One for you, one for me. Four each!", "你一片，我一片。每人四片！"],
-      "later": ["I split my crackers into two equal piles, too!", "我也把小饼干分成一样多的两堆了！"]
+      "line": ["I'll cut it up. You can make two equal piles.", "Cut · equal · piles"],
+      "reaction": ["One for you, one for me. Four each!", "Four · each"],
+      "later": ["I split my crackers into two equal piles, too!", "Split · crackers · too"]
     }
   },
   "map_pencil": {
-    "room": "bedroom", "day": 5, "title": "画一张藏宝图", "item": "pencil",
-    "ask": ["I'm making a treasure map. Can you find my pencil?", "我要画藏宝图。你能找到我的铅笔吗？"],
-    "hint": ["Look on top of your desk.", "看看你书桌的桌面。"],
-    "say": ["I see it", "on", "your desk."], "zh": "我看见了，就在你的书桌上。",
-    "question": ["How do I show where the treasure is?", "怎么标出宝藏藏在哪儿呢？"],
+    "room": "bedroom", "day": 5, "title": "Draw a Treasure Map", "item": "pencil",
+    "ask": ["I'm making a treasure map. Can you find my pencil?", "Find pencil"],
+    "hint": ["Look on top of your desk.", "On the desk"],
+    "say": ["I see it", "on", "your desk."], "zh": "Pencil · on the desk",
+    "question": ["How do I show where the treasure is?", "Show · treasure"],
     "together": {
-      "line": ["I'll draw a path. You put an X at the end.", "我来画条小路，你在尽头画个叉。"],
-      "reaction": ["Our path goes all the way around the bed!", "咱们的小路绕着床转了一整圈！"],
-      "later": ["I followed our map around the bed and found the X!", "我跟着咱俩的地图绕过床，找到了那个叉！"]
+      "line": ["I'll draw a path. You put an X at the end.", "Draw · path · end"],
+      "reaction": ["Our path goes all the way around the bed!", "Path · goes · bed"],
+      "later": ["I followed our map around the bed and found the X!", "Followed · map · X"]
     },
     "solo": {
-      "line": ["Invent a secret sign that only you know.", "你来想个只有自己懂的秘密记号吧。"],
-      "reaction": ["A tiny paw print! Teddy will know, too.", "一个小爪印！熊熊也会懂的。"],
-      "later": ["Teddy found my secret paw print on the map!", "熊熊发现地图上的秘密小爪印了！"]
+      "line": ["Invent a secret sign that only you know.", "Invent · secret · know"],
+      "reaction": ["A tiny paw print! Teddy will know, too.", "Tiny · paw · too"],
+      "later": ["Teddy found my secret paw print on the map!", "Teddy · found · map"]
     }
   },
   "team_pass": {
-    "room": "classroom", "day": 5, "title": "给新朋友传球", "item": "ball",
-    "ask": ["We're going outside. Where's the soccer ball?", "我们要出去玩啦。足球在哪儿？"],
-    "hint": ["Look for the ball on the rug.", "在地毯上找找球。"],
-    "say": ["The ball", "is on", "the rug."], "zh": "球在地毯上。",
-    "question": ["The new kid looks shy. How can I ask him to play?", "新来的小朋友有点害羞。我怎么请他一起玩？"],
+    "room": "classroom", "day": 5, "title": "Pass to a New Friend", "item": "ball",
+    "ask": ["We're going outside. Where's the soccer ball?", "Find ball"],
+    "hint": ["Look for the ball on the rug.", "On the rug"],
+    "say": ["The ball", "is on", "the rug."], "zh": "Ball · on the rug",
+    "question": ["The new kid looks shy. How can I ask him to play?", "New · kid · play"],
     "together": {
-      "line": ["Let's walk over together and ask, 'Want to join us?'", "咱们一起过去问问，“想加入我们吗？”"],
-      "reaction": ["He nodded! Let's make room for him.", "他点头啦！咱们给他腾个地方吧。"],
-      "later": ["The boy we invited to play waved at me today!", "咱俩昨天邀请来踢球的男孩今天跟我招手了！"]
+      "line": ["Let's walk over together and ask, 'Want to join us?'", "Walk · together · join"],
+      "reaction": ["He nodded! Let's make room for him.", "Nodded · room · him"],
+      "later": ["The boy we invited to play waved at me today!", "Boy · invited · today"]
     },
     "solo": {
-      "line": ["Try saying, 'Hi, I'm Ruby. Can I pass you the ball?'", "试着说，“你好，我叫露比。能传球给你吗？”"],
-      "reaction": ["I asked him, and he passed it right back!", "我问他了，他马上就把球传回来了！"],
-      "later": ["My new friend asked me for the first pass today!", "我的新朋友今天让我先把球传给他！"]
+      "line": ["Try saying, 'Hi, I'm Ruby. Can I pass you the ball?'", "Try · saying · ball"],
+      "reaction": ["I asked him, and he passed it right back!", "Asked · him · back"],
+      "later": ["My new friend asked me for the first pass today!", "New · friend · today"]
     }
   },
   "milk_pour": {
-    "room": "lounge", "day": 5, "title": "一小杯牛奶", "item": "milk",
-    "ask": ["I'd like some milk. Where's the carton?", "我想喝点牛奶。牛奶盒在哪儿？"],
-    "hint": ["Try looking by the window.", "去窗边找找。"],
-    "say": ["The milk", "is by", "the window."], "zh": "牛奶就在窗边。",
-    "question": ["What if I spill it when I pour?", "倒牛奶的时候洒出来怎么办？"],
+    "room": "lounge", "day": 5, "title": "A Little Milk", "item": "milk",
+    "ask": ["I'd like some milk. Where's the carton?", "Find milk"],
+    "hint": ["Try looking by the window.", "Near the window"],
+    "say": ["The milk", "is by", "the window."], "zh": "Milk · near the window",
+    "question": ["What if I spill it when I pour?", "Spill · pour"],
     "together": {
-      "line": ["I'll steady the cup. Let's pour a little at a time.", "我扶稳杯子，咱们一点一点倒。"],
-      "reaction": ["Stop! That's just enough for my little cup.", "停！我的小杯子装这么多刚刚好。"],
-      "later": ["Will you steady my cup again while I pour?", "我倒的时候，你还能像昨天那样帮我扶着杯子吗？"]
+      "line": ["I'll steady the cup. Let's pour a little at a time.", "Steady · cup · time"],
+      "reaction": ["Stop! That's just enough for my little cup.", "Stop · that's · cup"],
+      "later": ["Will you steady my cup again while I pour?", "Steady · cup · pour"]
     },
     "solo": {
-      "line": ["Give it a try. You can wipe up any little spills.", "试试看。洒了一点，自己擦干净就好。"],
-      "reaction": ["Just one drop. I wiped it up!", "只洒了一滴。我擦干净啦！"],
-      "later": ["I poured my milk today without spilling a drop!", "今天我自己倒了牛奶，一滴也没洒！"]
+      "line": ["Give it a try. You can wipe up any little spills.", "Give · try · spills"],
+      "reaction": ["Just one drop. I wiped it up!", "Drop · wiped"],
+      "later": ["I poured my milk today without spilling a drop!", "Poured · milk · drop"]
     }
   },
   "rainy_train": {
-    "room": "bedroom", "day": 6, "title": "开往大海的车", "item": "book",
-    "ask": ["Can we find my big book of trains?", "能找找我的火车大画册吗？"],
-    "hint": ["Look down under your desk.", "低头看看书桌底下。"],
-    "say": ["It's", "under", "your desk."], "zh": "在你的书桌下面。",
-    "question": ["Can we pretend we're on a train?", "咱们能假装在坐火车吗？"],
+    "room": "bedroom", "day": 6, "title": "A Ride to the Sea", "item": "book",
+    "ask": ["Can we find my big book of trains?", "Find book"],
+    "hint": ["Look down under your desk.", "Under the desk"],
+    "say": ["It's", "under", "your desk."], "zh": "Book · under the desk",
+    "question": ["Can we pretend we're on a train?", "Pretend · train"],
     "together": {
-      "line": ["I'll check the tickets. You call out the next stop.", "我来检票，你来报下一站。"],
-      "reaction": ["All aboard! Next stop, the beach!", "请大家上车！下一站，海滩！"],
-      "later": ["Tickets, please! Can we switch jobs on our train today?", "请出示车票！今天咱们开火车能换换角色吗？"]
+      "line": ["I'll check the tickets. You call out the next stop.", "Check · tickets · stop"],
+      "reaction": ["All aboard! Next stop, the beach!", "Aboard · next · beach"],
+      "later": ["Tickets, please! Can we switch jobs on our train today?", "Tickets · switch · today"]
     },
     "solo": {
-      "line": ["You're the driver. Where will you take us?", "你来当司机。你要带我们去哪儿？"],
-      "reaction": ["Through a tunnel and right out to sea!", "穿过一条隧道，一直开到大海上！"],
-      "later": ["My train has a new stop today. Dolphin Island!", "我的火车今天多了一站。海豚岛！"]
+      "line": ["You're the driver. Where will you take us?", "Driver"],
+      "reaction": ["Through a tunnel and right out to sea!", "Through · tunnel · sea"],
+      "later": ["My train has a new stop today. Dolphin Island!", "Train · new · island"]
     }
   },
   "bear_show": {
-    "room": "classroom", "day": 6, "title": "小熊上台啦", "item": "teddy",
-    "ask": ["The puppet show's starting! Where's our teddy bear?", "木偶戏要开始了！我们的玩具熊呢？"],
-    "hint": ["Check the top of the cabinet.", "看看柜子顶上。"],
-    "say": ["He's", "on top of", "the cabinet."], "zh": "他在柜子顶上。",
-    "question": ["What should Teddy say when he comes onstage?", "熊熊上台时该说什么呢？"],
+    "room": "classroom", "day": 6, "title": "Teddy on Stage", "item": "teddy",
+    "ask": ["The puppet show's starting! Where's our teddy bear?", "Find Teddy"],
+    "hint": ["Check the top of the cabinet.", "On the cabinet"],
+    "say": ["He's", "on top of", "the cabinet."], "zh": "Teddy · on the cabinet",
+    "question": ["What should Teddy say when he comes onstage?", "Teddy · say · onstage"],
     "together": {
-      "line": ["I'll say, 'Who's there?' You answer in a bear voice.", "我问“谁呀？”，你用小熊的声音回答。"],
-      "reaction": ["It's me, the world's tiniest bear! Did I sound tiny?", "是我，世界上最小的熊！声音够小吗？"],
-      "later": ["You say 'Who's there?' and I'll do my tiny bear voice!", "你再问声“谁呀？”，我来学小小熊说话！"]
+      "line": ["I'll say, 'Who's there?' You answer in a bear voice.", "Say · who's · voice"],
+      "reaction": ["It's me, the world's tiniest bear! Did I sound tiny?", "World's · tiniest · tiny"],
+      "later": ["You say 'Who's there?' and I'll do my tiny bear voice!", "Say · who's · voice"]
     },
     "solo": {
-      "line": ["Give Teddy a name and let him introduce himself.", "你给熊熊取个名字，让他介绍一下自己吧。"],
-      "reaction": ["Hello, I'm Captain Honey. Where's my ship?", "大家好，我是蜂蜜船长。我的船呢？"],
-      "later": ["Captain Honey wants to put on another show today!", "蜂蜜船长今天还想再演一场！"]
+      "line": ["Give Teddy a name and let him introduce himself.", "Give · teddy · himself"],
+      "reaction": ["Hello, I'm Captain Honey. Where's my ship?", "Hello · captain · ship"],
+      "later": ["Captain Honey wants to put on another show today!", "Captain · honey · today"]
     }
   },
   "tidy_shoes": {
-    "room": "lounge", "day": 6, "title": "鞋子也要回家", "item": "shoes",
-    "ask": ["I took my shoes off. Where did I leave them?", "我把鞋脱了。放哪儿了呢？"],
-    "hint": ["Have a look on the rug.", "往地毯上瞧一瞧。"],
-    "say": ["You left them", "on", "the rug."], "zh": "你把它们放在地毯上了。",
-    "question": ["Where should I put them so nobody trips?", "放在哪儿才不会绊倒别人呢？"],
+    "room": "lounge", "day": 6, "title": "Shoes Go Home Too", "item": "shoes",
+    "ask": ["I took my shoes off. Where did I leave them?", "Find shoes"],
+    "hint": ["Have a look on the rug.", "On the rug"],
+    "say": ["You left them", "on", "the rug."], "zh": "Shoes · on the rug",
+    "question": ["Where should I put them so nobody trips?", "Put · them · trips"],
     "together": {
-      "line": ["Let's each take one shoe over to the shoe rack.", "咱俩一人拿一只，放到鞋架上去吧。"],
-      "reaction": ["Mine's the left one! Put yours right beside it.", "我拿的是左脚的！你那只就放它旁边。"],
-      "later": ["Our shoes are still side by side on the rack!", "昨天咱俩放的鞋还在鞋架上并排站着呢！"]
+      "line": ["Let's each take one shoe over to the shoe rack.", "Each · shoe · rack"],
+      "reaction": ["Mine's the left one! Put yours right beside it.", "Mine's · left · beside"],
+      "later": ["Our shoes are still side by side on the rack!", "Shoes · still · rack"]
     },
     "solo": {
-      "line": ["Can you park them neatly under the bench?", "你能把它们整齐地停在长凳下面吗？"],
-      "reaction": ["Beep, beep! Two little cars in the garage.", "嘀嘀！两辆小汽车开进车库啦。"],
-      "later": ["I parked my slippers under the bench, too!", "我把拖鞋也停在长凳底下了！"]
+      "line": ["Can you park them neatly under the bench?", "Park · them · bench"],
+      "reaction": ["Beep, beep! Two little cars in the garage.", "Beep · little · garage"],
+      "later": ["I parked my slippers under the bench, too!", "Parked · slippers · too"]
     }
   },
   "sun_hat": {
-    "room": "bedroom", "day": 7, "title": "咔嚓拍张照", "item": "hat",
-    "ask": ["I want my yellow hat for our photo. Where is it?", "我想戴黄帽子拍照。它在哪儿呀？"],
-    "hint": ["Look by the window for a splash of yellow.", "看看窗边那抹黄色。"],
-    "say": ["Your hat", "is right by", "the window."], "zh": "你的帽子就在窗边。",
-    "question": ["How should I pose for the picture?", "拍照要摆什么姿势呀？"],
+    "room": "bedroom", "day": 7, "title": "Say Cheese", "item": "hat",
+    "ask": ["I want my yellow hat for our photo. Where is it?", "Find hat"],
+    "hint": ["Look by the window for a splash of yellow.", "Near the window"],
+    "say": ["Your hat", "is right by", "the window."], "zh": "Hat · near the window",
+    "question": ["How should I pose for the picture?", "Pose · picture"],
     "together": {
-      "line": ["Let's put our cheeks together and make silly faces.", "咱俩脸贴着脸，一起做鬼脸吧。"],
-      "reaction": ["Your nose tickles! Take it before I laugh!", "你的鼻子蹭得我好痒！快拍，我要笑啦！"],
-      "later": ["I laugh every time I see our silly faces in that photo!", "每次看到照片里咱俩的鬼脸，我就想笑！"]
+      "line": ["Let's put our cheeks together and make silly faces.", "Put · cheeks · faces"],
+      "reaction": ["Your nose tickles! Take it before I laugh!", "Nose · tickles · laugh"],
+      "later": ["I laugh every time I see our silly faces in that photo!", "Laugh · every · photo"]
     },
     "solo": {
-      "line": ["You choose the pose. Tell me when you're ready.", "姿势你来定，准备好了告诉我。"],
-      "reaction": ["One hand on my hat, one foot up. Now!", "一只手扶着帽子，一只脚抬起来。拍吧！"],
-      "later": ["Did you see how long I stood on one foot for my photo?", "拍照时我单脚站了好久，你看到了吗？"]
+      "line": ["You choose the pose. Tell me when you're ready.", "Choose · pose · ready"],
+      "reaction": ["One hand on my hat, one foot up. Now!", "Hand · hat · foot"],
+      "later": ["Did you see how long I stood on one foot for my photo?", "See · long · photo"]
     }
   },
   "carton_boat": {
-    "room": "classroom", "day": 7, "title": "牛奶盒变身", "item": "milk",
-    "ask": ["I saved a milk carton for crafts. Can you find it?", "我留了个牛奶盒做手工。能找找吗？"],
-    "hint": ["Look next to the cabinet, near the floor.", "看看柜子旁边靠近地面的地方。"],
-    "say": ["It's", "next to", "the cabinet."], "zh": "在柜子旁边。",
-    "question": ["What can I make with this empty carton?", "用这个空盒子能做什么呢？"],
+    "room": "classroom", "day": 7, "title": "A New Life for a Carton", "item": "milk",
+    "ask": ["I saved a milk carton for crafts. Can you find it?", "Find milk"],
+    "hint": ["Look next to the cabinet, near the floor.", "Near the cabinet"],
+    "say": ["It's", "next to", "the cabinet."], "zh": "Milk · near the cabinet",
+    "question": ["What can I make with this empty carton?", "Empty · carton"],
     "together": {
-      "line": ["Let's make a boat. I'll fold the sail. You decorate it.", "做艘小船吧。我折船帆，你来装饰。"],
-      "reaction": ["I'll draw waves and a little red crab!", "我要画上浪花和一只小红螃蟹！"],
-      "later": ["Our milk carton boat floated all the way across the tub!", "咱俩的牛奶盒小船漂到了浴缸另一头！"]
+      "line": ["Let's make a boat. I'll fold the sail. You decorate it.", "Boat · fold · decorate"],
+      "reaction": ["I'll draw waves and a little red crab!", "Draw · waves · crab"],
+      "later": ["Our milk carton boat floated all the way across the tub!", "Milk · carton · tub"]
     },
     "solo": {
-      "line": ["Imagine it's a tiny house. Who would live there?", "想象它是座小房子。谁会住进去呢？"],
-      "reaction": ["A mouse! I'll draw a round door for her.", "一只小老鼠！我要给她画扇圆门。"],
-      "later": ["I drew a cheese shop next to my little mouse house!", "我在小老鼠的房子旁又画了家奶酪店！"]
+      "line": ["Imagine it's a tiny house. Who would live there?", "Imagine · tiny · live"],
+      "reaction": ["A mouse! I'll draw a round door for her.", "Mouse · draw · door"],
+      "later": ["I drew a cheese shop next to my little mouse house!", "Drew · cheese · house"]
     }
   },
   "hat_tricks": {
-    "room": "lounge", "day": 7, "title": "帽子里的回忆", "item": "hat",
-    "ask": ["Daddy, have you seen my yellow hat anywhere?", "爸爸，你看见我的黄帽子了吗？"],
-    "hint": ["Look on the chair for something yellow.", "找找椅子上的黄色东西。"],
-    "say": ["I spotted it", "on", "the chair."], "zh": "我看见了，在椅子上。",
-    "question": ["How can I remember all the fun we had this week?", "怎么才能记住这周的开心事呢？"],
+    "room": "lounge", "day": 7, "title": "Memories in a Hat", "item": "hat",
+    "ask": ["Daddy, have you seen my yellow hat anywhere?", "Find hat"],
+    "hint": ["Look on the chair for something yellow.", "On the chair"],
+    "say": ["I spotted it", "on", "the chair."], "zh": "Hat · on the chair",
+    "question": ["How can I remember all the fun we had this week?", "Remember · fun · week"],
     "together": {
-      "line": ["Let's fill your hat with notes about our favorite moments.", "把咱俩最喜欢的时刻写在纸条上，装进帽子吧。"],
-      "reaction": ["You write the words. I'll draw a picture on each one!", "你来写字，我给每张纸条配幅画！"],
-      "later": ["I pulled one of our notes out of my hat. Read it to me!", "我从帽子里抽了张咱俩的纸条。念给我听吧！"]
+      "line": ["Let's fill your hat with notes about our favorite moments.", "Fill · hat · moments"],
+      "reaction": ["You write the words. I'll draw a picture on each one!", "Write · words · each"],
+      "later": ["I pulled one of our notes out of my hat. Read it to me!", "Pulled · notes · read"]
     },
     "solo": {
-      "line": ["Pick one memory and draw it on a little card.", "你挑一件最想记住的事，画在小卡片上吧。"],
-      "reaction": ["I'll draw you and me, and tuck it inside my hat.", "我要画上你和我，然后藏在帽子里。"],
-      "later": ["Look what I found in my hat! My picture of us!", "看我在帽子里找到了什么！是我画的咱俩！"]
+      "line": ["Pick one memory and draw it on a little card.", "Pick · memory · card"],
+      "reaction": ["I'll draw you and me, and tuck it inside my hat.", "Draw · tuck · hat"],
+      "later": ["Look what I found in my hat! My picture of us!", "Look · found · picture"]
     }
   }
 }

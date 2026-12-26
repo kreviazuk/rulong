@@ -72,8 +72,8 @@ func previous_progress(sim):
  s.extensions.outings={"completed":["books"],"memories":{"books":{"day":1}}}
  var legacy=round_trip(s)
  check(sim.valid(legacy) and not s.extensions.has("growth"),"valid older save")
- check(Book.sources(legacy)=={"亲子日常":1,"四季手记":1,"亲子小剧场":1,"家庭出游":1,"亲子料理":7,
-  "亲子对话 · 每 5 句":10,"成长故事":0},"all star sources")
+ check(Book.sources(legacy)=={"Family life":1,"Seasons":1,"Family Theater":1,"Family outings":1,"Cook together":7,
+  "Family chat · Every 5 lines":10,"Growth stories":0},"all star sources")
  check(Book.stars(legacy)==21 and Book.next_age(legacy)==4 and Book.ready(legacy),"stars without skipped birthdays")
  check(legacy==round_trip(s) and not sim.dirty,"legacy browsing is read only")
 

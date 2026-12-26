@@ -4,37 +4,37 @@ const Num=preload("res://scripts/features/learning_book.gd")
 const SIZE=54
 const ENTRY=49
 const SITES=[
- ["海滩木屋",180,"e1b678","fbdbad"],["花园别墅",270,"83bd82","b8d891"],
- ["水上人家",350,"63c1ce","85d3d7"],["山顶庄园",440,"7c9e86","bad596"],
- ["枫叶农场",250,"c4965d","e5b46c"],["海景大平层",380,"6299b3","a5cfdf"],
- ["单身小屋",125,"69ad95","94d2a9"],["私人岛屿",800,"45bcb0","95e3ce"]]
-const FLOORS=["一层","二层","地下室"]
-const GROUPS=["地面","门窗","起居","爱好","花园"]
-const TILES=["草地","客厅","卧室","厨房","浴室","露台","车库","石径"]
-const EDGES=["拆除","木墙","房门","海景窗","花篱笆","栏杆","暖灯窗","彩砖墙"]
-const STUFF=["移除","床铺","沙发","灶台","浴缸","马桶","冰箱","餐桌","落地灯",
- "影院","跑步机","游戏机","钢琴","画板","电脑","鱼缸","书架",
- "花圃","果树","鱼塘","泳池","躺椅","狗屋","小汽车","喷泉",
- "玩具箱","洗衣机","衣柜","书桌","双人床","猫爬架","烤箱","茶几"]
+ ["Beach Cabin",180,"e1b678","fbdbad"],["Garden Villa",270,"83bd82","b8d891"],
+ ["Houseboat",350,"63c1ce","85d3d7"],["Hilltop Manor",440,"7c9e86","bad596"],
+ ["Maple Farm",250,"c4965d","e5b46c"],["Ocean Loft",380,"6299b3","a5cfdf"],
+ ["Studio",125,"69ad95","94d2a9"],["Private Island",800,"45bcb0","95e3ce"]]
+const FLOORS=["1st floor","2nd floor","Basement"]
+const GROUPS=["Floors","Walls","Living","Hobbies","Garden"]
+const TILES=["Lawn","Lounge","Bedroom","Kitchen","Bath","Patio","Garage","Path"]
+const EDGES=["Erase","Wood wall","Door","Bay window","Hedge","Railing","Lit window","Brick wall"]
+const STUFF=["Remove","Bed","Sofa","Stove","Tub","Toilet","Fridge","Dining table","Floor lamp",
+ "Cinema","Treadmill","Console","Piano","Easel","PC","Fish tank","Bookcase",
+ "Flower bed","Fruit tree","Pond","Pool","Lounger","Kennel","Car","Fountain",
+ "Toy box","Washer","Wardrobe","Desk","Double bed","Cat tree","Oven","Coffee table"]
 # Caption, minutes, drain, need changes, skill and shared wear group.
 const USE=[
- ["散步",10,1,{"fun":3},"",0],["小睡",45,-28,{"fun":6},"",0],
- ["追剧",25,-8,{"fun":22},"",0],["做一顿饭",30,-15,{"hunger":56},"cooking",1],
- ["泡澡",25,-4,{"hygiene":85,"fun":12},"",0],["如厕",5,0,{"bladder":100},"",0],
- ["吃点心",10,-8,{"hunger":34},"",2],["喝下午茶",20,-4,{"fun":14,"hunger":6},"",0],
- ["夜读",15,1,{"fun":10},"",0],["看电影",70,-5,{"fun":53},"",3],
- ["健身",25,8,{"fun":15,"hygiene":-15},"sport",4],["打游戏",30,3,{"fun":33},"",5],
- ["弹一曲",30,3,{"fun":19},"music",0],["画风景",35,3,{"fun":17},"painting",0],
- ["写程序",45,5,{"fun":12},"coding",6],["喂小鱼",10,1,{"fun":12},"",0],
- ["读小说",20,1,{"fun":16},"",0],["修剪花枝",15,2,{"fun":17},"",0],
- ["浇水",15,3,{"fun":15},"",0],["赏锦鲤",15,-2,{"fun":12},"",0],
- ["游泳",30,7,{"fun":27,"hygiene":13},"sport",0],["晒太阳",20,-11,{"fun":6},"",0],
- ["逗狗",15,2,{"fun":18},"",0],["保养爱车",30,4,{"fun":14},"",0],
- ["听水声",10,-2,{"fun":12},"",7],
- ["搭积木",15,1,{"fun":23},"",0],["洗衣服",20,2,{"hygiene":21},"",2],
- ["试穿搭",10,0,{"fun":10},"",0],["写日记",25,2,{"fun":14},"",0],
- ["午睡",40,-40,{"fun":5},"",0],["逗猫",15,1,{"fun":17},"",0],
- ["烤饼干",30,2,{"hunger":18},"cooking",1],["泡一壶茶",15,-5,{"fun":11},"",0]]
+ ["Stroll",10,1,{"fun":3},"",0],["Nap",45,-28,{"fun":6},"",0],
+ ["Watch TV",25,-8,{"fun":22},"",0],["Cook a meal",30,-15,{"hunger":56},"cooking",1],
+ ["Take a bath",25,-4,{"hygiene":85,"fun":12},"",0],["Use toilet",5,0,{"bladder":100},"",0],
+ ["Grab a snack",10,-8,{"hunger":34},"",2],["Have tea",20,-4,{"fun":14,"hunger":6},"",0],
+ ["Read at night",15,1,{"fun":10},"",0],["Watch a movie",70,-5,{"fun":53},"",3],
+ ["Work out",25,8,{"fun":15,"hygiene":-15},"sport",4],["Play games",30,3,{"fun":33},"",5],
+ ["Play a tune",30,3,{"fun":19},"music",0],["Paint scenery",35,3,{"fun":17},"painting",0],
+ ["Write code",45,5,{"fun":12},"coding",6],["Feed fish",10,1,{"fun":12},"",0],
+ ["Read a novel",20,1,{"fun":16},"",0],["Prune flowers",15,2,{"fun":17},"",0],
+ ["Water",15,3,{"fun":15},"",0],["Watch koi",15,-2,{"fun":12},"",0],
+ ["Swim",30,7,{"fun":27,"hygiene":13},"sport",0],["Sunbathe",20,-11,{"fun":6},"",0],
+ ["Play with dog",15,2,{"fun":18},"",0],["Service car",30,4,{"fun":14},"",0],
+ ["Listen to water",10,-2,{"fun":12},"",7],
+ ["Stack blocks",15,1,{"fun":23},"",0],["Do laundry",20,2,{"hygiene":21},"",2],
+ ["Try outfits",10,0,{"fun":10},"",0],["Keep a diary",25,2,{"fun":14},"",0],
+ ["Take a nap",40,-40,{"fun":5},"",0],["Play with cat",15,1,{"fun":17},"",0],
+ ["Bake cookies",30,2,{"hunger":18},"cooking",1],["Brew tea",15,-5,{"fun":11},"",0]]
 const FRIENDS=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,18,19,20]
 const FIELDS=["owned","style","cells","wear","clean","invite","host","until","water","harvest","bond"]
 const LIMITS=[7,32,7,7]

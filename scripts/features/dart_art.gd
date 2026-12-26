@@ -111,16 +111,16 @@ static func sight(g,p,inside):
 
 static func scores(g,rival,player_hits,other_hits,score,other_score):
  g.card(g.rect(530,64,376,158),g.PAPER,17,2)
- g.txt("三镖赛",549,87,16,g.TEAL)
- for i in 3:g.txt("第%d镖"%(i+1),665+i*58,87,15,g.SLATE,1,56)
- g.txt("总分",860,87,16,g.TEAL,1)
+ g.txt("Three darts",549,87,16,g.TEAL)
+ for i in 3:g.txt("Dart %d"%(i+1),665+i*58,87,15,g.SLATE,1,56)
+ g.txt("Total",860,87,16,g.TEAL,1)
  for row in 2:
   var y=130+51*row
   var hits=player_hits if row==0 else other_hits
   var accent=PLAYER if row==0 else BLUE
   g.card(g.rect(540,y-23,356,46),Color("fff1ca") if row==0 else Color("def2f3"),12,0)
   g.ui.draw_circle(g.origin+Vector2(556,y),5.,accent,true,-1,true)
-  g.txt("你" if row==0 else rival,569,y,18,g.NAVY,0,70)
+  g.txt("You" if row==0 else rival,569,y,18,g.NAVY,0,70)
   for i in 3:
    var x=665+i*58
    if i<hits.size():g.txt(hits[i],x,y,21,g.INK,1,53)
@@ -149,5 +149,5 @@ static func pad(g,area,heading,tip,clock,dragging,ready):
  g.ui.draw_circle(p,20.,Color("36716f"),true,-1,true)
  g.ui.draw_circle(p,14.,PLAYER,true,-1,true)
  g.ui.draw_circle(p,7.,IVORY,true,-1,true)
- g.txt("按住上滑",623,391,17,g.MINT,2,80)
- g.txt("松手投镖",813,391,17,g.MINT,0,80)
+ g.txt("Swipe up",623,391,17,g.MINT,2,80)
+ g.txt("Release",813,391,17,g.MINT,0,80)

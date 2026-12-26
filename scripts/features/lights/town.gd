@@ -5,25 +5,25 @@ const Num=preload("res://scripts/features/learning_book.gd")
 const Climate=preload("res://scripts/features/climate.gd")
 const Fair=preload("res://scripts/features/lights/town_fair.gd")
 const UI=preload("res://scripts/features/lights/town_ui.gd")
-const TABS=["建设海湾","新邻居","四季节庆"]
+const TABS=["Build the Bay","New neighbors","Festivals"]
 const PROJECTS=[
- ["海风花园","给坡上的空地种满四季花草。","每级让义工和节庆多获得 1 枚贝壳。"],
- ["帆船码头","修好浮桥，迎接往来的游客。","每级让所有自营店铺多来 1 位客人。"],
- ["新月公寓","加盖带露台的海景小楼。","每级多出 2 户住所，可同时住满 5 户。"],
- ["海鸥钟楼","请老钟表匠装好齿轮和铜钟。","每级为四季节庆挑战增加 3 秒。"],
- ["松树书屋","筹办面向新邻居的免费工坊。","每级让当天义工的技能进度多加 1 点。"],
- ["夜市灯廊","在步道挂上暖色的玻璃灯。","每级让所有自营店铺多来 1 位客人。"]]
+ ["Breezy Garden","Plant flowers for all seasons on the hill.","+1 shell for volunteer work and festivals per level."],
+ ["Marina","Repair the pier to welcome visitors.","+1 customer per shop per level."],
+ ["Crescent Court","Add seaside homes with terraces.","+2 homes per level, up to five families."],
+ ["Gull Clock Tower","Have the clockmaker fit gears and a bell.","+3 seconds in festivals per level."],
+ ["Pine Library","Host free workshops for newcomers.","+1 skill point for volunteers per level."],
+ ["Lantern Walk","Hang warm glass lights along the path.","+1 customer per shop per level."]]
 # Guest households use their own keys so they neither displace original NPCs
 # nor depend on a particular generation of the player.
 const FAMILIES=[
- ["小禾","园丁","来海边培育一种会开蓝花的玫瑰。",1,0,2],
- ["鹿川","船匠","带着女儿环岛，想租一间工作室。",2,1,3],
- ["小枣","面包师","想给新搬来的客人烤一只牛角包。",1,2,0],
- ["林奶奶","钟表匠","一家三代都在修钟，最爱听整点报时。",3,3,4],
- ["阿松","绘本作家","来为下一本绘本采风，还带着两只猫。",1,4,2],
- ["蓝蓝","小提琴手","想和家人在夜市办一场露天音乐会。",2,5,1],
- ["小麦","厨师","每周末都想去码头挑海鲜。",2,1,0],
- ["子舟","工程师","想在书屋里教小朋友做机器人。",1,4,4]]
+ ["Piper","Gardener","Growing blue roses by the sea.",1,0,2],
+ ["Felix","Shipwright","Touring with a daughter and seeking a studio.",2,1,3],
+ ["Juno","Baker","Baking croissants for new arrivals.",1,2,0],
+ ["Nana Lin","Clockmaker","Three generations of clockmakers who love chimes.",3,3,4],
+ ["Ash","Author","Here with two cats, seeking picture book ideas.",1,4,2],
+ ["Belle","Violinist","Planning a family concert at the night market.",2,5,1],
+ ["Rye","Chef","Shops for seafood at the pier every weekend.",2,1,0],
+ ["Jules","Engineer","Wants to teach robotics at the library.",1,4,4]]
 const PROJECT_COST=[3,6]
 const CASH_COST=[28,58]
 const CAP=999999
@@ -97,37 +97,37 @@ func tick(h,dt):
 
 func volunteer(h):
  var d=h.data
- if d.worked==h.s.day:return h.toast("今天的义工已经结束了")
- if h.s.time+40>1439 or h.s.energy<5:return h.toast("先休息，明天再来吧")
+ if d.worked==h.s.day:return h.toast("Done volunteering today")
+ if h.s.time+40>1439 or h.s.energy<5:return h.toast("Rest and try tomorrow")
  var shells=3+int(d.projects[0])
  d.worked=h.s.day
  d.shells=mini(CAP,int(d.shells)+shells)
  var skill=posmod(int(h.s.day)-1,Daily.SKILLS.size())
  Daily.benefit(h.sim,{"social":9,"fun":5},Daily.SKILLS[skill],1+int(d.projects[4]))
  h.sim.advance(40,5)
- note="义工完成   ·   贝壳 +%d   ·   练习%s"%[shells,Daily.TITLES[skill]]
- h.sim.event("建设海湾   ·   "+note)
+ note="Volunteered   ·   Shells +%d   ·   Practiced %s"%[shells,Daily.TITLES[skill]]
+ h.sim.event("Build the Bay   ·   "+note)
  h.save()
 
 func build(h):
  var d=h.data
  var level=int(d.projects[project])
- if level==2:return h.toast("该设施已全部建成")
- if d.shells<PROJECT_COST[level]:return h.toast("贝壳不足，可以做义工或参加节庆")
- if h.s.time+15>1439:return h.toast("今天太晚了，明天再开工")
- if not h.sim.pay(CASH_COST[level]):return h.toast("建设捐款不足，先去上班吧")
+ if level==2:return h.toast("Already fully built")
+ if d.shells<PROJECT_COST[level]:return h.toast("Earn shells by volunteering or at festivals")
+ if h.s.time+15>1439:return h.toast("Too late. Build tomorrow.")
+ if not h.sim.pay(CASH_COST[level]):return h.toast("Not enough cash to donate. Try a shift.")
  d.shells-=PROJECT_COST[level]
  d.projects[project]+=1
  h.sim.advance(15)
- note="%s  ·  %d 级落成"%[PROJECTS[project][0],level+1]
+ note="%s  ·  Level %d built"%[PROJECTS[project][0],level+1]
  h.sim.event(note)
  h.save()
 
 func move_in(h,id):
  var d=h.data
  if id not in applicants(d,h.s.day):return
- if occupied(d,h.s.day).size()>=capacity(d):return h.toast("房间满了，扩建新月公寓可以多住两户")
- if h.s.time+10>1439:return h.toast("今天搬家太晚了")
+ if occupied(d,h.s.day).size()>=capacity(d):return h.toast("Full. Expand Crescent Court for two more homes.")
+ if h.s.time+10>1439:return h.toast("Too late to move today")
  # Remove only expired leases, at the next successful move-in.
  for k in d.residents.keys():
   if d.residents[k].until<h.s.day:d.residents.erase(k)
@@ -135,15 +135,15 @@ func move_in(h,id):
  d.residents[str(id)]={"since":int(h.s.day),"until":int(h.s.day)+2+extra_days,"bond":0}
  focus=id
  h.sim.advance(10)
- note=FAMILIES[id][0]+"一家搬来了"
+ note=FAMILIES[id][0]+" and family moved in"
  h.sim.event(note)
  h.save()
 
 func visit(h,id):
  var d=h.data
  if id not in occupied(d,h.s.day):return
- if d.greeted==h.s.day:return h.toast("一天可以拜访一户新邻居")
- if h.s.time+20>1439:return h.toast("邻居已经睡了，明天再来吧")
+ if d.greeted==h.s.day:return h.toast("Visit one new family each day")
+ if h.s.time+20>1439:return h.toast("They're asleep. Come back tomorrow.")
  var a=d.residents[str(id)]
  a.bond=mini(3,int(a.bond)+1)
  a.until=mini(int(a.since)+8,int(a.until)+1)
@@ -152,18 +152,18 @@ func visit(h,id):
  var k=FAMILIES[id][5]
  Daily.benefit(h.sim,{"social":14,"fun":6},Daily.SKILLS[k])
  h.sim.advance(20)
- note="和%s练习%s   ·   贝壳 +1"%[FAMILIES[id][0],Daily.TITLES[k]]
+ note="%s helped with %s   ·   Shells +1"%[FAMILIES[id][0],Daily.TITLES[k]]
  if a.bond==3 and not (int(d.friends)&(1<<id)):
   d.friends=int(d.friends)|(1<<id)
   d.shells=mini(CAP,int(d.shells)+3)
-  note="新交到一位老朋友！额外获得 3 枚贝壳"
+  note="Made a close friend! 3 bonus shells"
  h.sim.event(note)
  h.save()
 
 func begin(h):
  if h.data.fairday!=h.s.day:
-  if h.s.energy<2:return h.toast("精力不足，先休息一下")
-  if h.s.time+30>1439:return h.toast("太晚了，明天再来参加节庆")
+  if h.s.energy<2:return h.toast("Rest to regain energy")
+  if h.s.time+30>1439:return h.toast("Too late. Try the festival tomorrow.")
  season=Climate.season(h.s.day)
  fair=Fair.new()
  fair.begin(season,h.s.day,20+int(h.data.projects[3])*3)
@@ -182,7 +182,7 @@ func finish(h):
   d.fairday=h.s.day
   h.sim.advance(30,2)
   Daily.benefit(h.sim,{"fun":12,"social":8})
-  h.sim.event("%s   ·   获得 %d 枚贝壳"%[Climate.FESTIVALS[season],gift])
+  h.sim.event("%s   ·   Won %d shells"%[Climate.FESTIVALS[season],gift])
  h.save()
 
 func input(h,kind,p):

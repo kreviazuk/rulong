@@ -5,65 +5,65 @@ const Guard=preload("res://scripts/features/trade_guards.gd")
 # The order of branches and details is part of the saved story.
 const START={
  "en":"A cab to the flower shop, please! I want to ask the florist out. My legs won't move!",
- "zh":"我想打车去花店！我想约花店的她出去，可紧张得走不动了！",
+ "zh":"Take me to the florist! I'm too nervous to walk there and ask her out.",
  "options":[
-  {"en":"Let's practice what to say.","zh":"我们先练练怎么开口。","hint":"practice"},
-  {"en":"I'll walk with you.","zh":"我陪你走过去。","hint":"walk together"},
-  {"en":"Hop in. I'll drive you there.","zh":"上车吧，我送你去。","hint":"drive you"}
+  {"en":"Let's practice what to say.","zh":"Let's rehearse the invitation.","hint":"practice"},
+  {"en":"I'll walk with you.","zh":"Let's go there together on foot.","hint":"walk together"},
+  {"en":"Hop in. I'll drive you there.","zh":"Get in. I'll give you a ride.","hint":"drive you"}
  ]
 }
 const TURNS=[
  {
   "en":"I got as far as 'Would you like...' and then my mind went blank. What comes next?",
-  "zh":"我说到「你愿意……」就什么都想不起来了。接下来怎么说？",
+  "zh":"My mind went blank. How do I finish the question?",
   "options":[
-   {"en":"Would you like to get coffee with me?","zh":"你愿意和我喝杯咖啡吗？","hint":"get coffee"},
-   {"en":"Would you like to go for a walk?","zh":"你愿意一起散个步吗？","hint":"for a walk"}
+   {"en":"Would you like to get coffee with me?","zh":"How about coffee together?","hint":"get coffee"},
+   {"en":"Would you like to go for a walk?","zh":"Want to go for a walk together?","hint":"for a walk"}
   ]
  },
  {
   "en":"Okay, one foot in front of the other. How do I stop thinking about my feet?",
-  "zh":"好，左脚，右脚。怎么才能不一直想着我的脚呢？",
+  "zh":"One foot at a time. How do I stop thinking about walking?",
   "options":[
-   {"en":"Let's count our steps.","zh":"我们来数脚步吧。","hint":"count steps"},
-   {"en":"Sing a song with me.","zh":"和我一起唱首歌吧。","hint":"sing together"}
+   {"en":"Let's count our steps.","zh":"Count with me.","hint":"count steps"},
+   {"en":"Sing a song with me.","zh":"Let's sing together.","hint":"sing together"}
   ]
  },
  {
   "en":"I wrote 'Dinner tonight?' on this card. What should I draw next to it?",
-  "zh":"我在卡片上写了「今晚一起吃饭吗？」旁边画点什么好？",
+  "zh":"I wrote a dinner invitation. What should I draw?",
   "options":[
-   {"en":"Draw a little heart.","zh":"画一颗小爱心。","hint":"a heart"},
-   {"en":"How about a smiley face?","zh":"画个笑脸怎么样？","hint":"smiley face"}
+   {"en":"Draw a little heart.","zh":"Add a little heart.","hint":"a heart"},
+   {"en":"How about a smiley face?","zh":"Draw a happy face.","hint":"smiley face"}
   ]
  }
 ]
 const ARRIVALS=[
  [
-  {"en":"Would you like to get coffee with me? Hey, I made it to the end! Here goes.","zh":"你愿意和我喝杯咖啡吗？我说完了！好，我去问她。"},
-  {"en":"Would you like to go for a walk? I can say it now. Wish me luck!","zh":"你愿意一起散个步吗？我会说了。祝我好运！"}
+  {"en":"Would you like to get coffee with me? Hey, I made it to the end! Here goes.","zh":"I managed to ask about coffee! Time to ask her."},
+  {"en":"Would you like to go for a walk? I can say it now. Wish me luck!","zh":"I can ask her for a walk now. Wish me luck!"}
  ],
  [
-  {"en":"I lost count when she waved at me. I'm going to ask her out!","zh":"她朝我一招手，我就忘了数到几了。我要去约她了！"},
-  {"en":"Wait, she's singing along! I'll ask her out after this verse.","zh":"等等，她也跟着唱起来了！唱完这段我就去约她。"}
+  {"en":"I lost count when she waved at me. I'm going to ask her out!","zh":"She waved and I lost count. Here goes!"},
+  {"en":"Wait, she's singing along! I'll ask her out after this verse.","zh":"She's singing too! I'll ask after this verse."}
  ],
  [
-  {"en":"The cab turned and my heart came out crooked. I'll give her the card anyway!","zh":"车一转弯，我的爱心就画歪了。还是把卡片送给她吧！"},
-  {"en":"I drew a smiley face. Now we both have the same grin. Here I go!","zh":"我画了个笑脸。现在我和它笑得一模一样。我要去送卡片啦！"}
+  {"en":"The cab turned and my heart came out crooked. I'll give her the card anyway!","zh":"The cab turned and my heart came out crooked. I'll give it to her anyway!"},
+  {"en":"I drew a smiley face. Now we both have the same grin. Here I go!","zh":"I drew a smile. Now I'm smiling too. Time to give her the card!"}
  ]
 ]
 const REUNIONS=[
  [
-  {"en":"She said yes to coffee! This time she asked me if I'd like a second cup.","zh":"她答应喝咖啡了！这次换她问我愿不愿意再来一杯。"},
-  {"en":"She took my hand on our walk. Funny how easy it was to put one foot forward.","zh":"散步时她牵起了我的手。原来往前走一步这么容易。"}
+  {"en":"She said yes to coffee! This time she asked me if I'd like a second cup.","zh":"She said yes to coffee! She even asked me about a refill."},
+  {"en":"She took my hand on our walk. Funny how easy it was to put one foot forward.","zh":"She held my hand. Taking a step felt so easy."}
  ],
  [
-  {"en":"She said yes! We counted on the way back. She took two steps for every one of mine.","zh":"她答应了！回来时我们一起数脚步。我走一步，她走两步。"},
-  {"en":"She asked me out first! We're going to sing together on Friday.","zh":"她先开口约了我！周五我们要一起去唱歌。"}
+  {"en":"She said yes! We counted on the way back. She took two steps for every one of mine.","zh":"She said yes! She took two steps for each of mine."},
+  {"en":"She asked me out first! We're going to sing together on Friday.","zh":"She asked me first! We'll sing together on Friday."}
  ],
  [
-  {"en":"She drew a crooked heart next to mine. We spent half of dinner drawing more.","zh":"她在我的爱心旁也画了一颗歪歪的心。晚饭吃到一半，我们还在画。"},
-  {"en":"She drew a second smiley and wrote 'Yes!' We kept the card on our dinner table.","zh":"她又画了个笑脸，写上「好呀！」吃晚饭时卡片一直摆在桌上。"}
+  {"en":"She drew a crooked heart next to mine. We spent half of dinner drawing more.","zh":"She drew a crooked heart too. We kept drawing at dinner."},
+  {"en":"She drew a second smiley and wrote 'Yes!' We kept the card on our dinner table.","zh":"She added a smile and said yes! We kept the card on the table."}
  ]
 ]
 

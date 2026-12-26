@@ -100,7 +100,7 @@ static func roster(sim,include_away=false):
  return members
 
 static func note(h,text):
- h.data.log.push_front("第 %d 天  "%h.s.day+h.sim.time_label()+"   "+text.left(88))
+ h.data.log.push_front("Day %d  "%h.s.day+h.sim.time_label()+"   "+text.left(88))
  if h.data.log.size()>24:h.data.log.pop_back()
  h.toast(text)
 
@@ -167,5 +167,5 @@ static func overnight(sim):
 
 static func note_day(d,day):
  if d.plant and d.water and day==int(d.water)+int(d.crop)+1:
-  d.log.push_front("第 %d 天  08:00   菜园成熟了，今天可以收获！"%day)
+  d.log.push_front("Day %d  08:00   Your garden is ready to harvest!"%day)
   if d.log.size()>24:d.log.pop_back()

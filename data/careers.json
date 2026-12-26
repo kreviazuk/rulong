@@ -1,52 +1,52 @@
 {
  "barista": {
-  "place":"cafe","icon":"cup","title":"咖啡师","en":"Barista","base":45,"ranks":["学徒","咖啡师","值班经理","咖啡店主"],
-  "task":"听取三位客人的订单，选对杯型、冷热、奶和糖。",
+  "place":"cafe","icon":"cup","title":"Barista","en":"Barista","base":45,"ranks":["Barista","Barista","Shift manager","Café owner"],
+  "task":"Take three orders. Match the size, temperature, milk and sugar.",
   "hire":"I got a job at the coffee shop.","diary":"I served coffee and earned my pay.",
   "interview":[
-   ["What brings you in today?","今天来有什么事？","我想应聘咖啡师。","I'd like to apply for the barista position.","I'd like a table by the window.","Could I see the dessert menu?"],
-   ["Have you worked in a café before?","你以前在咖啡馆工作过吗？","还没有，但我学得很快。","Not yet, but I'm a fast learner.","I've owned this café for years.","No, I don't drink coffee."],
-   ["Can you work a three-hour shift today?","今天能上一个三小时的班吗？","可以，我随时可以开始。","Yes, I'm ready whenever you are.","I can only stay for an hour.","Sorry, I'm leaving town today."]
+   ["What brings you in today?","Brings · today","Apply · barista · position","I'd like to apply for the barista position.","I'd like a table by the window.","Could I see the dessert menu?"],
+   ["Have you worked in a café before?","Worked · café · before","Not · yet · learner","Not yet, but I'm a fast learner.","I've owned this café for years.","No, I don't drink coffee."],
+   ["Can you work a three-hour shift today?","Work · three-hour · today","Yes · ready · whenever","Yes, I'm ready whenever you are.","I can only stay for an hour.","Sorry, I'm leaving town today."]
   ]
  },
  "cashier": {
-  "place":"market","icon":"cash","title":"超市收银员","en":"Cashier","base":46,"ranks":["实习收银员","收银员","收银主管","超市店主"],
-  "task":"扫描顾客挑选的商品，收款后把零钱找给顾客。",
+  "place":"market","icon":"cash","title":"Cashier","en":"Cashier","base":46,"ranks":["Cashier","Cashier","Head cashier","Store owner"],
+  "task":"Scan each item, take payment and give the right change.",
   "hire":"I got a job at Fresh Market.","diary":"I scanned groceries and gave customers their change.",
   "interview":[
-   ["Which position are you interested in?","你想应聘哪个岗位？","我想应聘收银员。","I'd like to work as a cashier.","I'd like to stock the shelves.","I'm here to pick up an order."],
-   ["How would you handle a price mismatch?","如果价格对不上，你会怎么处理？","我会先核对货架上的价格。","I'd check the price on the shelf first.","I'd charge the higher price.","I'd ask the customer to leave."],
-   ["What would you say as you hand over the change?","找零时你会对顾客说什么？","这是找您的零钱和小票。","Here's your change and your receipt.","Do you have any smaller bills?","Would you like to pay by card?"]
+   ["Which position are you interested in?","Position · interested","Work · cashier","I'd like to work as a cashier.","I'd like to stock the shelves.","I'm here to pick up an order."],
+   ["How would you handle a price mismatch?","Handle · price · mismatch","Check · price · first","I'd check the price on the shelf first.","I'd charge the higher price.","I'd ask the customer to leave."],
+   ["What would you say as you hand over the change?","Say · hand · change","Change · receipt","Here's your change and your receipt.","Do you have any smaller bills?","Would you like to pay by card?"]
   ]
  },
  "taxi": {
-  "place":"station","icon":"cab","title":"出租车司机","en":"Taxi driver","base":52,"ranks":["见习司机","专职司机","车队队长","车队老板"],
-  "task":"开车去接乘客，听懂目的地，沿街道把乘客送到。",
+  "place":"station","icon":"cab","title":"Taxi driver","en":"Taxi driver","base":52,"ranks":["Driver","Driver","Fleet manager","Fleet owner"],
+  "task":"Pick up passengers, listen for the destination and drive them there.",
   "hire":"I joined the taxi company at Bay Station.","diary":"I picked up passengers and drove them across town.",
   "interview":[
-   ["Are you familiar with the streets around the station?","你熟悉车站附近的街道吗？","熟悉，我在这附近住过。","Yes, I used to live around here.","The next train leaves at noon.","No, this is my first day here."],
-   ["How do you confirm the destination?","怎么和乘客确认目的地？","您要去港湾旅舍，对吗？","You're going to Harbor Inn, right?","Is this your first trip to Maple Bay?","Where should I pick you up?"],
-   ["What if the main road is closed?","如果主路封闭了呢？","我会先问乘客能否绕行。","I'd ask if a detour would be okay.","I'd wait until the road opens.","I'd end the trip right there."]
+   ["Are you familiar with the streets around the station?","Familiar · streets · station","Yes · used · here","Yes, I used to live around here.","The next train leaves at noon.","No, this is my first day here."],
+   ["How do you confirm the destination?","Confirm · destination","Going · harbor · right","You're going to Harbor Inn, right?","Is this your first trip to Maple Bay?","Where should I pick you up?"],
+   ["What if the main road is closed?","Main · road · closed","Ask · detour · okay","I'd ask if a detour would be okay.","I'd wait until the road opens.","I'd end the trip right there."]
   ]
  },
  "hotel": {
-  "place":"inn","icon":"house","title":"酒店前台","en":"Front desk agent","base":49,"ranks":["前台实习生","接待员","大堂经理","旅舍老板"],
-  "task":"听清住客的要求，查看可用房间，帮客人办理入住。",
+  "place":"inn","icon":"house","title":"Front desk agent","en":"Front desk agent","base":49,"ranks":["Receptionist","Receptionist","Front desk manager","Innkeeper"],
+  "task":"Listen to the guest, find a suitable room and check them in.",
   "hire":"I started working at the front desk at Harbor Inn.","diary":"I helped guests check in at Harbor Inn.",
   "interview":[
-   ["A guest walks in. How would you greet them?","有客人走进来，你会怎么打招呼？","欢迎来港湾旅舍。您有预订吗？","Welcome to Harbor Inn. Do you have a reservation?","What time will you check out?","Can you leave your key here?"],
-   ["How would you look up a booking?","你会怎么查找客人的预订？","请问是用谁的名字预订的？","What name is the reservation under?","Could you sign at the bottom?","Would you like a wake-up call?"],
-   ["The room isn't ready yet. What can we offer?","房间还没准备好，能为客人提供什么帮助？","可以帮他们寄存行李。","We can store their bags for them.","We can charge them for another night.","We can ask them to clean the room."]
+   ["A guest walks in. How would you greet them?","Guest · walks · them","Welcome · harbor · reservation","Welcome to Harbor Inn. Do you have a reservation?","What time will you check out?","Can you leave your key here?"],
+   ["How would you look up a booking?","Look · booking","Name · reservation · under","What name is the reservation under?","Could you sign at the bottom?","Would you like a wake-up call?"],
+   ["The room isn't ready yet. What can we offer?","Room · isn't · offer","Store · their · them","We can store their bags for them.","We can charge them for another night.","We can ask them to clean the room."]
   ]
  },
  "developer": {
-  "place":"library","icon":"terminal","title":"程序员","en":"Software developer","base":54,"ranks":["实习程序员","工程师","技术主管","工作室创始人"],
-  "task":"在图书馆远程开会，复现故障，测试修复并回复同事。",
+  "place":"library","icon":"terminal","title":"Software developer","en":"Software developer","base":54,"ranks":["Engineer","Engineer","Tech lead","Studio founder"],
+  "task":"Join a remote meeting at the library, reproduce a bug, test the fix and report back.",
   "hire":"I joined a remote software team.","diary":"I fixed a bug, tested the change and updated my team.",
   "interview":[
-   ["How do you start investigating a bug?","你会怎样着手排查故障？","我先试着重现这个问题。","I try to reproduce the issue first.","I start by closing the ticket.","I usually skip the test."],
-   ["You might miss a deadline. What would you do?","可能赶不上截止日期时你会怎么做？","我会尽早告诉团队。","I'd let the team know as soon as possible.","I'd wait until next month.","I'd say the work was already done."],
-   ["What would you ask a teammate before a release?","发布前你会请同事做什么？","能帮我审查一下改动吗？","Could you review my changes?","Could you book a bigger room?","Could you cancel our next meeting?"]
+   ["How do you start investigating a bug?","Start · investigating · bug","Try · reproduce · first","I try to reproduce the issue first.","I start by closing the ticket.","I usually skip the test."],
+   ["You might miss a deadline. What would you do?","Might · miss · deadline","Let · team · possible","I'd let the team know as soon as possible.","I'd wait until next month.","I'd say the work was already done."],
+   ["What would you ask a teammate before a release?","Ask · teammate · release","Review · changes","Could you review my changes?","Could you book a bigger room?","Could you cancel our next meeting?"]
   ]
  }
 }

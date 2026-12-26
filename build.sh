@@ -53,6 +53,7 @@ touch dist/.gdignore output/.gdignore
 function build_maple_game() {
   python3 art/font.py
   python3 tools/verify.py
+  python3 -B tools/check_english.py
   python3 tools/check_errands.py
   python3 tools/check_stories.py
   python3 tools/check_stall.py
@@ -73,7 +74,7 @@ function build_maple_game() {
   grep -E 'Household tests: .*failures=0' output/household.log
   "$engine" --headless --audio-driver Dummy -s tools/task_play.gd --quit-after 350 -- --smoke >output/task_play.log 2>&1
   grep -E 'Full task play: .*failures=0' output/task_play.log
-  for suite in job_extensions_test extensions_test careers_test service_test social_test taxi_test showroom_test drive_test decor_test ownership_test story_stage_test story_table_test stories_test stall_stage_test stall_packing_test stall_ledger_test stall_test drop_table_test parcel_art_test delivery_book_test deliveries_test ruby_book_test ruby_room_test neighbors_test town_life_test playhouse_stage_test playhouse_book_test playhouse_test quiet_ui_test horizon_test explore_ui_test season_book_test season_test growth_book_test growing_test estate_test journey_test learning_book_test learning_test wardrobe_test "${extra_suites[@]}"; do
+  for suite in english_test job_extensions_test extensions_test careers_test service_test social_test taxi_test showroom_test drive_test decor_test ownership_test story_stage_test story_table_test stories_test stall_stage_test stall_packing_test stall_ledger_test stall_test drop_table_test parcel_art_test delivery_book_test deliveries_test ruby_book_test ruby_room_test neighbors_test town_life_test playhouse_stage_test playhouse_book_test playhouse_test quiet_ui_test horizon_test explore_ui_test season_book_test season_test growth_book_test growing_test estate_test journey_test learning_book_test learning_test wardrobe_test "${extra_suites[@]}"; do
     test_options=(--smoke)
     if [[ "$suite" == coast_*test || "$suite" == lights_escort_test || "$suite" == trade_test || "$suite" == cafe_flow_test || "$suite" == world_context_test || "$suite" == first_day_test || "$suite" == terrace_test || "$suite" == *_solo_test ]]; then test_options+=(--coast); fi
     "$engine" --headless --audio-driver Dummy -s "tools/$suite.gd" --quit-after 500 -- "${test_options[@]}" >"output/$suite.log" 2>&1

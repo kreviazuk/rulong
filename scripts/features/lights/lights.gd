@@ -6,12 +6,12 @@ const WalkPage=preload("res://scripts/features/lights/walk_page.gd")
 const House=preload("res://scripts/features/lights/hearth.gd")
 const Visits=preload("res://scripts/features/lights/visits.gd")
 const SUB={"walk":WalkPage,"hearth":House,"visits":Visits}
-const TITLES={"walk":"散步与明信片","hearth":"一家人的一天","visits":"串门与回忆"}
+const TITLES={"walk":"Walks & Postcards","hearth":"Family Time","visits":"Visits & Memories"}
 var trail=[]
 const PAGE="screen/lights"
 const C=PAGE+"/"
-const NAMES=["街坊人生","我的一天","社团与趣事","海边造家","相伴与家务","成长与家谱","工作与开店","节庆与建设"]
-const HINTS=["牵线调解，打听街坊新鲜事","性格、心愿、行动和时间","办聚会，挑战十项小游戏","挑地皮，设计自己的小楼","邀请出游，分担家务与开销","参加兴趣课，陪孩子长大","换职业，开店做生意","建小镇，迎接新邻居"]
+const NAMES=["Neighbors","My Day","Clubs & Parties","Build a Home","Life Together","Family Tree","Jobs & Shops","Town & Festivals"]
+const HINTS=["Matchmake and catch up","Traits, wishes, tasks and time","Throw parties, try ten games","Pick a lot, design a home","Go out, share chores and bills","Teach classes and raise children","Try new jobs and open shops","Build and meet newcomers"]
 const SKIES=["c1e5e2","ffd9aa","81d3cd","b6e2e8","ffc5ae","cce6bc","f7d3a3","5a5485"]
 const PAINT=["e37854","458c86","cf6650","2e8190","d7696c","50946e","397385","dd8153"]
 const SIGNS=[preload("res://assets/chat.png"),preload("res://assets/planner.svg"),preload("res://assets/play_stars.svg"),preload("res://assets/keyring.svg"),preload("res://assets/cupcake.svg"),preload("res://assets/stories.svg"),preload("res://assets/briefcase.svg"),preload("res://assets/moon.png")]
@@ -134,7 +134,7 @@ func can_live():
 
 func return_game(completed):
  if desk.key=="hearth":desk.game.resume(desk)
- if desk.key=="visits":desk.game.response="这次的探险会留在共同回忆里" if completed else "有空一起再来吧"
+ if desk.key=="visits":desk.game.response="You made a new memory together" if completed else "Come back together soon"
 
 func tick(g,dt):
  if not opened:return
@@ -180,13 +180,13 @@ func walk_label(g):
   "kids":
    if desk.game.ask!="" or desk.game.lesson>=0:return ""
   _:return ""
- if not Book.Walk.route(g.s).is_empty():return "继续同行"
+ if not Book.Walk.route(g.s).is_empty():return "Keep walking"
  match desk.key:
-  "residents","family":return "约对方散步"
-  "kids":return "全家出门" if Book.Walk.N.partner(g.s)>0 else "一起散步"
-  "town":return "去现场看看"
+  "residents","family":return "Ask for a walk"
+  "kids":return "Family outing" if Book.Walk.N.partner(g.s)>0 else "Walk together"
+  "town":return "Go there"
  var mail=Book.Walk.read(g.s)
- return "散步与明信片" if g.s.day in [int(mail.get("passed",0)),int(mail.get("today",0))] else "散步来信"
+ return "Walks & Postcards" if g.s.day in [int(mail.get("passed",0)),int(mail.get("today",0))] else "Walk invites"
 
 func draw(g):
  var o=origin(g)
@@ -194,7 +194,7 @@ func draw(g):
  g.ui.draw_rect(Rect2(Vector2.ZERO,g.view),Color("153849"))
  desk.ui=g.ui
  g.ui.draw_set_transform(o+Vector2(0,50))
- var title="万家灯火"
+ var title="Town Life"
  if desk.key=="":
   directory(g,desk)
  else:
@@ -209,26 +209,26 @@ func draw(g):
   desk.box(0,-o.y,1000,o.y,"153849")
   desk.box(0,500,1000,o.y+1,"153849")
  desk.box(0,0,1000,50,"153849")
- desk.btn(12,2,112,44,"我的生活" if desk.key=="" else "返回","fff3d5","234553",17)
+ desk.btn(12,2,112,44,"My Life" if desk.key=="" else "Back","fff3d5","234553",17)
  g.hit(g.rect(12,2,112,44),C+"back")
  desk.text(title,237,24,22,"fff2c8",202)
  var label=g.sim.day_label()+"    "+g.sim.time_label()+"      $%d"%g.s.cash
- if desk.key=="hearth" and desk.game.world.plan.owned and not desk.data.speed:label="时间暂停    "+label
+ if desk.key=="hearth" and desk.game.world.plan.owned and not desk.data.speed:label="Paused    "+label
  if desk.key!="" and desk.time<desk.until:
   label=(g.sim.time_label()+"    " if desk.key=="hearth" else "")+desk.message
  var shortcut=walk_label(g)
  if can_live():
-  desk.btn(341,2,202,44,"回家  ·  三维生活","a4e1cf","173f48",19)
+  desk.btn(341,2,202,44,"Home Life","a4e1cf","173f48",19)
   g.hit(g.rect(341,2,202,44),C+"hearth")
   if desk.key=="":
    var msg=Visits.notice(g.s)
-   desk.btn(550,2,236,44,("串门与回忆" if msg=="" else msg+"  ·  串门与回忆"),"fff1d2","264852",17)
+   desk.btn(550,2,236,44,("Visits & Memories" if msg=="" else msg+"  ·  Visits & Memories"),"fff1d2","264852",17)
    g.hit(g.rect(550,2,236,44),C+"visits")
   else:desk.text(label,776,24,18,"ffdb8d",426)
  if shortcut!="":
   desk.btn(803,2,185,44,shortcut,"ffcc6a","244752",18)
   g.hit(g.rect(803,2,185,44),C+"walk")
-  if shortcut=="散步来信":desk.dot(963,15,5,"ce5532")
+  if shortcut=="Walk invites":desk.dot(963,15,5,"ce5532")
   if not can_live():desk.text(label,562,24,18,"ffdb8d",450)
  elif not can_live():desk.text(label,666,24,18,"ffdb8d",634)
  g.ui.draw_set_transform(Vector2.ZERO)
@@ -243,7 +243,7 @@ func directory(g,h):
   h.box(x,y,232,207,"fff8e9",19)
   h.box(x+6,y+6,220,122,SKIES[i],16)
   scene(h,x+116,y+66,i,g.time)
-  h.text(NAMES[i],x+116,y+152,22,"174e54")
+  h.text(NAMES[i],x+116,y+152,22,"174e54",217)
   h.text(HINTS[i],x+116,y+183,15,"576b69",212)
   g.hit(g.rect(x,50+y,232,207),C+Book.MODULES.keys()[i])
 

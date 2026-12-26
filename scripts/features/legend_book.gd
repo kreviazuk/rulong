@@ -3,7 +3,7 @@ extends RefCounted
 const KEY="pool_legend"
 const Learning=preload("res://scripts/features/learning_book.gd")
 const Path=preload("res://scripts/features/life_path.gd")
-const INVITE=["Want to play pool at the arcade?","要去娱乐中心打台球吗？"]
+const INVITE=["Want to play pool at the arcade?","Play · pool · arcade"]
 const LESSONS=preload("res://scripts/features/legend_shots.gd").CALLS
 const CHALK="I took home Walter's blue chalk."
 

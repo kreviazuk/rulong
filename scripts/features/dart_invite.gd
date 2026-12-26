@@ -11,13 +11,13 @@ var reward=""
 func menu(g):
  var r=Record.read(g.s)
  var partner=g.Life.PEOPLE[Record.partner(g.s)]
- var label=partner+" 邀你玩飞镖"
- if r.get("choice",-1)==2 and r.asked==g.s.day-1:label="和 "+partner+" 的约定"
- elif r.get("played",0)==g.s.day:label="再来一局    ·    最高 %d 分"%int(r.best)
+ var label=partner+" invites you to darts"
+ if r.get("choice",-1)==2 and r.asked==g.s.day-1:label="With "+partner+" today"
+ elif r.get("played",0)==g.s.day:label="Play again    ·    Best %d"%int(r.best)
  var box=g.rect(351,248,248,113)
  g.card(box,Color("195650"),19,4)
- g.txt("下班来一局    /    每人三投",370,270,15,g.MINT)
- g.txt("飞镖",370,299,22,g.WHITE)
+ g.txt("After work  ·  3 throws",370,270,15,g.MINT,0,155)
+ g.txt("Darts",370,299,22,g.WHITE)
  g.txt(label,370,334,16,g.GOLD,0,204)
  var center=g.origin+Vector2(557,295)
  for i in 5:g.ui.draw_circle(center,23.-i*5.,[g.PAPER,g.CORAL,g.PAPER,g.TEAL,g.GOLD][i],true,-1.,true)
@@ -26,7 +26,7 @@ func menu(g):
 func open(g,c):
  if not c.active or not g.sim.is_solo() or g.page!=c.PAGE:return
  if g.s.time+Record.MINUTES>1439:
-  g.notice("离午夜不足五分钟了，明天再来吧。")
+  g.notice("Under five minutes to midnight. Try tomorrow.")
   return
  c.show(g,"walk")
  var f=g.venues.learning
@@ -38,7 +38,7 @@ func open(g,c):
  who=Record.partner(g.s)
  var pair=Record.invite(g,who)
  line={"en":pair[0],"zh":pair[1],"options":Record.OPTIONS}
- present(g,f,who,11,false,"下班来一局    ·    飞镖","一局 5 分钟    ·    每天首胜送一杯饮料")
+ present(g,f,who,11,false,"After work    ·    Darts","5 minutes    ·    First daily win earns a drink")
 
 func _match_reply(text):
  var s=Guard.clean(text)
@@ -57,18 +57,18 @@ func _choose(g,f,index):
   portrait.release()
   _start(g,f)
   return
- line={"en":"No worries. See you around!","zh":"没关系，回头见！"} if choice==1 else {"en":"Tomorrow it is! I'll bring the darts.","zh":"那就明天！我带飞镖。"}
- present(g,f,who,11,false,"下班来一局    ·    飞镖","")
+ line={"en":"No worries. See you around!","zh":"No worries. See you later!"} if choice==1 else {"en":"Tomorrow it is! I'll bring the darts.","zh":"Tomorrow it is! I'll bring darts."}
+ present(g,f,who,11,false,"After work    ·    Darts","")
 
 func _ending(g,_f):
- g.txt("明天从时间菜单再来找 "+name+" 吧。" if choice==2 else "婉拒不会影响好感。",244,226,18,g.TEAL,0,615)
+ g.txt("Tomorrow, open Time and find "+name+" again." if choice==2 else "Declining won't affect your bond.",244,226,18,g.TEAL,0,615)
  var phrase=Record.OPTIONS[choice]
  g.card(g.rect(22,279,882,86),g.PAPER,14,2)
  g.pic("sound",64,322,32)
  g.txt(phrase.en,104,306,21,g.INK)
  g.txt(phrase.zh,104,341,17,g.SLATE)
  g.hit(g.rect(22,279,882,86),C+"phrase")
- g.button(22,387,882,56,"继续散步",C+"done",g.TEAL)
+ g.button(22,387,882,56,"Keep walking",C+"done",g.TEAL)
 
 func _result_command(g,f,op):
  if op=="phrase":g.speak(Record.OPTIONS[choice].en)
@@ -100,6 +100,6 @@ func paint_board(g):
  if not settled:return
  g.txt(reward,718,380,17,g.TEAL,1,366)
  if g.s.time+Record.MINUTES<=1439:
-  g.button(530,399,150,49,"继续散步",C+"done",g.PAPER,"",17)
-  g.button(690,399,216,49,"再来一局 · 5 分钟",C+"again",g.GOLD,"",17)
- else:g.button(530,399,376,49,"明天再玩",C+"done",g.GOLD)
+  g.button(530,399,150,49,"Keep walking",C+"done",g.PAPER,"",17)
+  g.button(690,399,216,49,"Rematch · 5 min",C+"again",g.GOLD,"",17)
+ else:g.button(530,399,376,49,"Tomorrow",C+"done",g.GOLD)

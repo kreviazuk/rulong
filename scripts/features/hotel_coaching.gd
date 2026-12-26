@@ -3,14 +3,14 @@ extends RefCounted
 const KEY="hotel_coaching"
 const Lines=preload("res://scripts/features/hotel_lines.gd")
 const Learning=preload("res://scripts/features/learning_book.gd")
-const TOPICS=["办理入住","预订变更","投诉换房"]
+const TOPICS=["Check-in","Rebooking","Room move"]
 const GROUPS=[["arrival","early","checkin"],["twin","double","extend"],["noise","ac","leak"]]
-const LABELS={"arrival":"当晚订房","early":"寄存行李","checkin":"入住证件","twin":"改为双床","double":"改为大床","extend":"延住一晚","noise":"噪声投诉","ac":"空调故障","leak":"浴室漏水"}
-const FIXES={"":"一次通过","room":"更正房单","reply":"重选回应","both":"回应和房单均更正"}
+const LABELS={"arrival":"Walk-in","early":"Bags","checkin":"ID check","twin":"Twin beds","double":"Double bed","extend":"Extra night","noise":"Noise","ac":"AC","leak":"Leak"}
+const FIXES={"":"First try","room":"Booking fixed","reply":"New reply","both":"Both fixed"}
 const TIPS=[
- ["Check the bed type and view before issuing the key.","发房卡前，先核对床型和景观。"],
- ["Repeat the change and check what stays the same.","复述变更要求，核对原单上要保留的信息。"],
- ["Apologize first. Offer the same room type at the same rate.","先致歉，再安排房型和房价相同的空房。"]
+ ["Check the bed type and view before issuing the key.","Check beds and view before issuing keys."],
+ ["Repeat the change and check what stays the same.","Repeat the change and confirm what stays."],
+ ["Apologize first. Offer the same room type at the same rate.","Apologize and match the room type and rate."]
 ]
 
 static func read(s):
@@ -52,12 +52,12 @@ static func valid(s,levels):
 static func followup(r):
  var i=recommend(r)
  var ask=["How would you answer? \""+Lines.CASES[r.cases[i]].ask+"\"",
-          "客人问起「"+LABELS[r.cases[i]]+"」，你会怎么回应？"]
- var other=[["I'll read the room details back.","我会复述房间信息。"],
-  ["I'll check the original booking first.","我会先核对原预订。"],
-  ["I'll apologize and check the available rooms.","我会先致歉，再看空房。"]][i]
+          "Guest asks about "+LABELS[r.cases[i]]+". How would you reply?"]
+ var other=[["I'll read the room details back.","Repeat the details."],
+  ["I'll check the original booking first.","Check the original booking."],
+  ["I'll apologize and check the available rooms.","Apologize and check availability."]][i]
  return {"ask":ask,"options":[Lines.CASES[r.cases[i]].answers[0],other],
-  "feedback":[["That's a good way to put it. Try it on your next shift.","这个说法不错，下次上班试试。"],TIPS[i]]}
+  "feedback":[["That's a good way to put it. Try it on your next shift.","Good idea. Try it next shift."],TIPS[i]]}
 
 # Called once after the board accepts the shift. Registration details and
 # room numbers are local to this shift, never the player's own accommodation.

@@ -5,15 +5,15 @@ const LifePath=preload("res://scripts/features/life_path.gd")
 const KEY="midnight"
 const EMPTY={"boarded":false,"post":false,"cafe":false,"called":false,"home":false,"stamp":0,"rings":2}
 const ANNOUNCEMENT_LINES=["The train to Bellwick leaves from","platform three at a quarter to midnight."]
-const ANNOUNCEMENT=[ANNOUNCEMENT_LINES[0]+" "+ANNOUNCEMENT_LINES[1],"开往月铃镇的列车，晚上十一点四十五分从三号站台出发。"]
+const ANNOUNCEMENT=[ANNOUNCEMENT_LINES[0]+" "+ANNOUNCEMENT_LINES[1],"The Bellwick train leaves from platform 3 at 11:45 PM."]
 const STAMPS=[
- ["Use the moon stamp for the return trip.","返程要用月亮邮戳。"],
- ["Use the star stamp for the return trip.","返程要用星星邮戳。"]]
+ ["Use the moon stamp for the return trip.","Use · moon · trip"],
+ ["Use the star stamp for the return trip.","Use · star · trip"]]
 const BELLS=[
- ["Ring the bell twice to call the train.","敲两下钟，列车就会来。"],
- ["Ring the bell three times to call the train.","敲三下钟，列车就会来。"]]
-const RETURN=["There's my train! It's time to head home.","我的车来了！该回家了。"]
-const TICKET=["Can I keep this ticket as a souvenir?","我能留着这张车票做纪念吗？"]
+ ["Ring the bell twice to call the train.","Ring · bell · train"],
+ ["Ring the bell three times to call the train.","Ring · bell · train"]]
+const RETURN=["There's my train! It's time to head home.","There's · train · home"]
+const TICKET=["Can I keep this ticket as a souvenir?","Keep · ticket · souvenir"]
 const JOURNAL={
  "board":"I took the last train to Bellwick from platform three at 11:45 p.m.",
  "summon":"I picked the right stamp and rang the bell. My train pulled in!",

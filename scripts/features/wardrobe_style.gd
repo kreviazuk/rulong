@@ -1,7 +1,7 @@
 extends RefCounted
 const Builder=preload("res://scripts/features/decor_room.gd")
-const LABELS=["旅行套装","发型","发色","配件"]
-const CHOICES=[["日光","海岸","松林","樱桃","紫藤","夜航"],["随风","短发","卷发","高马尾"],["深蓝黑","栗子棕","浅亚麻","雾灰"],["无","圆镜","耳机","围巾","墨镜"]]
+const LABELS=["Travel Outfit","Hair","Hair color","Accessories"]
+const CHOICES=[["Sunlight","Coast","Pine","Cherry","Wisteria","Night Sail"],["Windswept","Short","Curls","High ponytail"],["Blue-black","Chestnut","Flaxen","Mist gray"],["None","Round glasses","Headphones","Scarf","Shades"]]
 # Shirt, sleeves, shorts, pack, shoes. Keep every palette on the original rig.
 const PALETTES=[
  ["ffb421","ffb421","365775","188c86","fdf7e1"],

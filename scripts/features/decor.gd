@@ -31,7 +31,7 @@ func register(v):
 
 func start(g,on_close:Callable):
  if not g.sim.housed():
-  g.notice("先入住公寓，就能装修自己的房间")
+  g.notice("Move in to decorate your room")
   return
  release()
  callback=on_close
@@ -122,13 +122,13 @@ func set_pos(x,z):
 
 func place(g):
  if not Plan.clear(state.placed,pick,cursor):
-  feedback(g,"家具重叠了，换个位置再放")
+  feedback(g,"Furniture overlaps. Try a different spot.")
   return
  var f=Plan.FURNITURE[pick]
  var purchase=pick not in state.owned
  if purchase:
   if not g.sim.pay(f[2]):
-   feedback(g,"现金不足，试摆不会扣款")
+   feedback(g,"Low cash. Previewing is free.")
    return
   state.owned.append(pick)
   g.sim.event("I bought a new piece of furniture.")
@@ -167,10 +167,10 @@ func complete(g):
   g.venues.emit_event(g,"decor_challenge",{"id":id,"first":true},1)
  if state.completed.size()==Plan.LESSONS.size():
   lesson=""
-  feedback(g,"全部方位挑战已完成！")
+  feedback(g,"All placement challenges complete!")
  else:
   challenge(g)
-  feedback(g,"Well done!   方位正确"+("   +5 XP" if first else ""))
+  feedback(g,"Well done! Right spot."+("   +5 XP" if first else ""))
 
 func help(g):
  var target=Plan.LESSONS[lesson][2]
@@ -178,11 +178,11 @@ func help(g):
  if hint.is_empty():
   var other=Plan.LESSONS[lesson][3]
   if other!="" and not state.placed.has(other):feedback(g,"Put the "+Plan.FURNITURE[other][0].to_lower()+" back first.")
-  else:feedback(g,"空间不够，请先移开挡住位置的家具")
+  else:feedback(g,"No room. Move the furniture in the way.")
   return
  select(g,target)
  cursor=hint
- feedback(g,"已预览一个正确位置，确认后才会摆放")
+ feedback(g,"Previewing a valid spot. Confirm to place.")
  show(g)
 
 func command(g,op):
@@ -230,9 +230,9 @@ func command(g,op):
    return
   "check":
    if lesson!="":
-    if pick!="":feedback(g,"点「摆放」确认预览中的位置")
+    if pick!="":feedback(g,"Tap Place to confirm the preview.")
     elif Plan.matches(state.placed,lesson):complete(g)
-    else:feedback(g,"再试试，点提示可以预览合适的位置")
+    else:feedback(g,"Try again. Tap Hint to preview a spot.")
    return
  if op.begins_with("select:"):
   select(g,term)
@@ -262,24 +262,24 @@ func command(g,op):
  if not plans:return
  if op.begins_with("theme:") and term in Plan.THEMES:
   state.theme=term
-  commit(g,"已更换为"+Plan.THEMES[term])
+  commit(g,"Changed to "+Plan.THEMES[term])
  elif term in Plan.SLOTS:
   if op.begins_with("save:"):
    if term in state.plans and pending!=op:
     pending=op
-    feedback(g,"再点一次，覆盖方案 "+term)
+    feedback(g,"Tap again to overwrite layout "+term)
     return
    state.plans[term]={"theme":state.theme,"placed":state.placed.duplicate(true)}
-   commit(g,"已保存方案 "+term)
+   commit(g,"Saved layout "+term)
   elif op.begins_with("load:") and term in state.plans:
    if pending!=op:
     pending=op
-    feedback(g,"再点一次，替换当前摆放和配色")
+    feedback(g,"Tap again to replace layout and colors")
     return
    var plan=state.plans[term]
    state.theme=plan.theme
    state.placed=plan.placed.duplicate(true)
-   commit(g,"已使用方案 "+term+"，未摆放的家具已收起")
+   commit(g,"Applied layout "+term+". Unused furniture stored.")
 
 func _pixel(p):return (p-board.position)*Vector2(studio.surface.size)/board.size
 func screen_point(world):return board.position+studio.camera.unproject_position(world)*board.size/Vector2(studio.surface.size)
@@ -343,12 +343,12 @@ func paint(g):
  g.ui.draw_texture_rect(studio.surface.get_texture(),board,false)
  g.origin=Vector2(board.position.x,0)
  var width=board.size.x
- g.button(0,13,89,46,"返回",CMD+"exit",g.PAPER)
+ g.button(0,13,89,46,"Back",CMD+"exit",g.PAPER)
  g.card(g.rect(101,13,111,46),g.PAPER,14,2)
  g.pic("cash",122,36,27)
  g.txt("$"+str(g.s.cash),170,35,17,g.INK,1,75)
- g.button(width-279,13,99,46,"换视角",CMD+"camera",g.PAPER,"",16)
- g.button(width-169,13,169,46,("方位挑战" if lesson=="" else "退出挑战")+"  %d / %d"%[state.completed.size(),Plan.LESSONS.size()],CMD+"lesson",g.GOLD if lesson=="" else g.MINT,"",16)
+ g.button(width-279,13,99,46,"View",CMD+"camera",g.PAPER,"",16)
+ g.button(width-169,13,169,46,("Placement challenge" if lesson=="" else "Exit challenge")+"  %d / %d"%[state.completed.size(),Plan.LESSONS.size()],CMD+"lesson",g.GOLD if lesson=="" else g.MINT,"",16)
  var y=g.view.y-76
  if message!="" and g.time<expires:
   g.card(g.rect(0,69,width,36),g.NAVY,12,1)
@@ -358,14 +358,14 @@ func paint(g):
   g.card(g.rect(0,y,width,65),g.NAVY,16,2)
   g.button(8,y+10,46,45,"",CMD+"listen",g.GOLD,"sound")
   g.txt(row[0],64,y+19,18,g.WHITE,0,width-312)
-  g.txt(row[1] if translated else ("家长读英文，孩子摆家具" if g.sim.has_child() else "听英文提示，摆放家具"),64,y+46,15,g.MINT,0,width-312)
+  g.txt(row[1] if translated else ("Parent reads, child places furniture" if g.sim.has_child() else "Listen and place the furniture"),64,y+46,15,g.MINT,0,width-312)
   for i in 4:
    var action=["zh","hint","check","next"][i]
-   g.button(width-241+i*59,y+10,55,45,["中文","提示","核对","换题"][i],CMD+action,g.GOLD if i==2 else g.PAPER,"",15)
+   g.button(width-241+i*59,y+10,55,45,["Hints","Hint","Check","New clue"][i],CMD+action,g.GOLD if i==2 else g.PAPER,"",15)
  else:
-  var note="点房间里的家具移动，也可以从右边挑选新品。"
-  if pick!="":note="拖动或点地面换位置  ·  绿色可放，红色重叠"
-  if plans:note="每次摆放都会自动保存，喜欢的布局还能另存为方案。"
+  var note="Tap furniture to move it or choose new pieces on the right."
+  if pick!="":note="Drag or tap the floor  ·  Green fits, red overlaps"
+  if plans:note="Each placement saves automatically. Save favorite layouts for later."
   g.card(g.rect(1,y+12,width-2,48),g.NAVY,15,2)
   g.txt(note,width*.5,y+35,16,g.WHITE,1,width-16)
  g.origin=Vector2(board.end.x+14,roundf((g.view.y-476)*.5))
@@ -373,8 +373,8 @@ func paint(g):
  if pick!="":
   draw_edit(g)
   return
- g.button(12,12,135,44,"家具店",CMD+"shop",g.TEAL if not plans else g.PAPER)
- g.button(155,12,136,44,"配色与方案",CMD+"plans",g.TEAL if plans else g.PAPER,"",16)
+ g.button(12,12,135,44,"Furniture",CMD+"shop",g.TEAL if not plans else g.PAPER)
+ g.button(155,12,136,44,"Colors & layouts",CMD+"plans",g.TEAL if plans else g.PAPER,"",16)
  if plans:draw_plans(g)
  else:draw_catalog(g)
 
@@ -387,14 +387,14 @@ func draw_catalog(g):
   var y=67+j/2*115
   g.button(x,y,135,108,"",CMD+"select:"+id,g.PAPER)
   icon(g,id,x+53,y+36,70)
-  var tag="摆放中" if id in state.placed else ("已收起" if id in state.owned else "$"+str(item[2]))
+  var tag="Placing" if id in state.placed else ("Stored" if id in state.owned else "$"+str(item[2]))
   g.card(g.rect(x+81,y+5,49,21),g.MINT if id in state.owned else g.GOLD,7,0)
   g.txt(tag,x+105,y+15,13,g.INK,1,47)
   g.txt(item[0],x+68,y+76,17,g.INK,1,125)
   g.txt(item[1],x+68,y+96,14,g.SLATE,1,122)
- g.button(12,419,89,44,"上一页",CMD+"prev",g.PAPER,"",16)
+ g.button(12,419,89,44,"Previous",CMD+"prev",g.PAPER,"",16)
  g.txt(str(catalog+1)+" / "+str(Plan.page_count()),151,440,18,g.TEAL,1)
- g.button(201,419,90,44,"下一页",CMD+"more",g.PAPER,"",16)
+ g.button(201,419,90,44,"Next",CMD+"more",g.PAPER,"",16)
 
 func draw_edit(g):
  var f=Plan.FURNITURE[pick]
@@ -403,34 +403,34 @@ func draw_edit(g):
  g.card(g.rect(12,13,279,109),g.PAPER,15,1)
  icon(g,pick,60,66,94)
  g.txt(f[0],115,45,20,g.INK,0,117)
- g.txt(f[1]+"  ·  "+("已拥有" if owned else "$"+str(f[2])),115,84,16,g.TEAL,0,162)
+ g.txt(f[1]+"  ·  "+("Owned" if owned else "$"+str(f[2])),115,84,16,g.TEAL,0,162)
  g.button(235,25,47,45,"",CMD+"word",g.MINT,"sound")
- g.txt("位置可用" if ok else "与其他家具重叠",151,143,17,g.TEAL if ok else g.CORAL,1)
+ g.txt("Fits here" if ok else "Overlaps",151,143,17,g.TEAL if ok else g.CORAL,1)
  for key in MOVES:
   var d=MOVES[key]
-  g.button(108+d.x*90,217+d.y*56,86,49,{"up":"向后","left":"向左","right":"向右","down":"向前"}[key],CMD+key,g.PAPER,"",16)
- g.button(108,217,86,49,"旋转",CMD+"rotate",g.GOLD,"",17)
- g.txt("方向键移动   Q 旋转   回车放置",151,342,14,g.SLATE,1,278)
+  g.button(108+d.x*90,217+d.y*56,86,49,{"up":"Back","left":"Left","right":"Right","down":"Forward"}[key],CMD+key,g.PAPER,"",16)
+ g.button(108,217,86,49,"Rotate",CMD+"rotate",g.GOLD,"",17)
+ g.txt("Arrows move   Q rotates   Enter places",151,342,14,g.SLATE,1,278)
  var stored=pick in state.placed
- g.button(12,364,135 if stored else 279,44,"取消试摆",CMD+"cancel",g.PAPER,"",17)
- if stored:g.button(155,364,136,44,"收起家具",CMD+"store",g.PALE,"",17)
- g.button(12,416,279,48,"摆放" if owned else "购买并摆放  $"+str(f[2]),CMD+"place",g.TEAL if ok else g.CORAL)
+ g.button(12,364,135 if stored else 279,44,"Cancel",CMD+"cancel",g.PAPER,"",17)
+ if stored:g.button(155,364,136,44,"Store",CMD+"store",g.PALE,"",17)
+ g.button(12,416,279,48,"Place" if owned else "Buy & place  $"+str(f[2]),CMD+"place",g.TEAL if ok else g.CORAL)
 
 func draw_plans(g):
- g.txt("整屋配色",16,82,18,g.INK)
+ g.txt("Room colors",16,82,18,g.INK)
  for j in 3:
   var key=Plan.THEMES.keys()[j]
   var x=12+95*j
   g.button(x,102,89,83,"",CMD+"theme:"+key,g.MINT if key==state.theme else g.PAPER)
   for i in 3:g.ui.draw_circle(g.origin+Vector2(x+24+21*i,129),13,Color(Room.PALETTES[key][i+1]),true,-1,true)
   g.txt(Plan.THEMES[key],x+44,159,15,g.INK,1)
- g.txt("我的方案",16,212,18,g.INK)
+ g.txt("My layouts",16,212,18,g.INK)
  for j in 3:
   var s=Plan.SLOTS[j]
   var y=235+j*76
   g.card(g.rect(12,y,279,69),g.PAPER,11,1)
-  g.txt("方案 "+s,21,y+19,16,g.INK)
+  g.txt("Layout "+s,21,y+19,16,g.INK)
   var exists=s in state.plans
-  g.txt(Plan.THEMES[state.plans[s].theme] if exists else "空位",21,y+45,14,g.SLATE)
-  g.button(104,y+11,85,46,"确认覆盖" if pending=="save:"+s else "保存",CMD+"save:"+s,g.GOLD,"",15)
-  if exists:g.button(196,y+11,86,46,"确认使用" if pending=="load:"+s else "使用",CMD+"load:"+s,g.TEAL,"",15)
+  g.txt(Plan.THEMES[state.plans[s].theme] if exists else "Empty",21,y+45,14,g.SLATE)
+  g.button(104,y+11,85,46,"Overwrite" if pending=="save:"+s else "Save",CMD+"save:"+s,g.GOLD,"",15)
+  if exists:g.button(196,y+11,86,46,"Apply now" if pending=="load:"+s else "Apply",CMD+"load:"+s,g.TEAL,"",15)

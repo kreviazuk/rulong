@@ -2,6 +2,7 @@ extends RefCounted
 
 # A round owns a copy of just its own JSON progress. All positions are in
 # the 1000 x 450 playfield below the common toolbar, independent of DPI.
+const LegacyEnglish=preload("res://scripts/features/legacy_english.gd")
 const FONT=preload("res://assets/maple.ttf")
 const FIELD=Rect2(0,0,1000,450)
 var game
@@ -84,7 +85,7 @@ func poly(points,color):
  if points.size()>=3:ui.draw_colored_polygon(PackedVector2Array(points),ink(color))
 
 func text(value,x,y,size=18,color="183a43",width=900):
- var t=str(value)
+ var t=LegacyEnglish.display(value)
  var px=int(size)
  var w=FONT.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
  if w>width:

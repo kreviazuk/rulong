@@ -107,7 +107,7 @@ func begin_scene():
   s.shop_started=true
   sim.save()
   for i in 4:pointers.append([HH.AISLES[i][0],HH.AISLES[i][1],MARKET_POINTS[i]])
-  pointers.append(["Checkout","收银台",MARKET_POINTS[4]])
+  pointers.append(["Checkout","Checkout",MARKET_POINTS[4]])
   hero.aim=-1.91
   hero.node.rotation.y=hero.aim
   cart_node=model("shopping_cart",activity_root)
@@ -214,7 +214,7 @@ func approach(i):
  if page!="explore" or i<0 or i>=pointers.size():return
  if lifting and i!=sim.tasks.target():refresh_goods()
  if room==2 and holding!="":
-  var reminder="先把手上的商品放进购物车，或放回去"
+  var reminder="Put the item in your cart or put it back first."
   if s.get("compact",true):respond_line(reminder)
   else:notice(reminder)
   return
@@ -273,10 +273,10 @@ func interact_at(i):
   if s.get("compact",true):cue=-1
   if step==6:
    venues.emit_event(self,"meal_completed",{"name":title,"count":s.dishes})
-   win=title+"  ·  餐后收拾完毕"
+   win=title+"  ·  Dishes cleared"
    win_en="Thanks for cooking with me!" if sim.has_child() else "I made "+HH.MENUS[(s.dishes-1)%HH.MENUS.size()][0].to_lower()+" from scratch!"
-   var bonus="Ruby 好感 +5" if sim.has_child() else "经验 +30"
-   win_detail="体力 +40（上限 100）    "+bonus+"    已做 "+str(s.dishes)+" 道"
+   var bonus="Ruby  +5 friendship" if sim.has_child() else "+30 XP"
+   win_detail="+40 energy (max 100)    "+bonus+"    Made "+str(s.dishes)+" dishes"
    refresh_goods()
    open("meal_end")
    return
@@ -302,26 +302,26 @@ func interact_at(i):
   respond_line(previous_step)
  else:
   venues.emit_event(self,"task_completed",{"id":mission.id,"first":paid})
-  win=mission.title+"  ·  完成"
+  win=mission.title+"  ·  Done"
   win_en=instruction[3]
-  win_detail=("$8   ·   好感 +3" if paid else "练习完成") + "    小镇任务 "+str(sim.tasks.completed())+" / "+str(sim.tasks.total_jobs())
+  win_detail=("$8   ·   +3 friendship" if paid else "Practice complete") + "    Errand "+str(sim.tasks.completed())+" / "+str(sim.tasks.total_jobs())
   open("task_end")
 
 func instructions():
  if venues.kind(room)=="kitchen":
   var need=sim.tasks.missing()
-  if need.size():return [("We still need " if sim.has_child() else "I still need ")+sim.tasks.need_text(need)+".","还缺"+"、".join(need.map(func(k):return HH.GOODS[k][1]))+"，去超市补齐吧。"]
+  if need.size():return [("We still need " if sim.has_child() else "I still need ")+sim.tasks.need_text(need)+".","Missing "+", ".join(need.map(func(k):return HH.GOODS[k][1]))+". Buy more at the market."]
   return sim.tasks.kitchen_line()
  if venues.kind(room)=="market":
   if holding!="":
    var data=HH.GOODS[holding]
-   return [("Should we get " if sim.has_child() else "Should I get ")+data[3]+"?",data[1]+"，这次需要买吗？"]
-  if sim.tasks.missing().is_empty():return ["We have everything. Let's head home!" if sim.has_child() else "I have everything I need. Time to cook!","东西都齐了，回家做饭吧。"]
-  if sim.tasks.missing(true).is_empty():return ["That's everything. Let's pay at the checkout." if sim.has_child() else "Time to pay at the checkout.","买齐了，去收银台结账。"]
+   return [("Should we get " if sim.has_child() else "Should I get ")+data[3]+"?",data[1]+". Get some now?"]
+  if sim.tasks.missing().is_empty():return ["We have everything. Let's head home!" if sim.has_child() else "I have everything I need. Time to cook!","Everything · time · cook"]
+  if sim.tasks.missing(true).is_empty():return ["That's everything. Let's pay at the checkout." if sim.has_child() else "Time to pay at the checkout.","Time · pay · checkout"]
   var listed=sim.tasks.menu()[2]
-  var items="、".join(listed.map(func(k):return HH.GOODS[k][1]))
-  if not sim.has_child():return ["I need "+sim.tasks.need_text(listed)+".","我要买"+items+"。"]
-  return ["Could you pick up "+sim.tasks.need_text(listed)+"?","帮我买"+items+"，好吗？"]
+  var items=", ".join(listed.map(func(k):return HH.GOODS[k][1]))
+  if not sim.has_child():return ["I need "+sim.tasks.need_text(listed)+".","I need "+items+"."]
+  return ["Could you pick up "+sim.tasks.need_text(listed)+"?","Please buy "+items+" for me?"]
  var current=sim.tasks.job(room).steps[sim.tasks.stage(room)]
  return [current[1],current[2]]
 func highlight():
@@ -396,10 +396,10 @@ func draw_spots(compact=false):
    ui.draw_circle(hotspot(2)+Vector2(sin(j*7+t*4)*18,-t*73),4+4*t,Color(1,1,.95,.72*(1.-t)),true,-1,true)
 
 func task_action(shop,home):
- if shop and sim.tasks.missing().is_empty():return ["去厨房","head:1"]
- if shop and sim.tasks.missing(true).is_empty():return ["结账","checkout"]
- if home and not sim.tasks.missing().is_empty():return ["去超市","head:2"]
- return ["提示","clue"]
+ if shop and sim.tasks.missing().is_empty():return ["Kitchen","head:1"]
+ if shop and sim.tasks.missing(true).is_empty():return ["Pay","checkout"]
+ if home and not sim.tasks.missing().is_empty():return ["Market","head:2"]
+ return ["Hint","clue"]
 
 func draw_exploration():
  var home=venues.kind(room)=="kitchen"
@@ -411,29 +411,29 @@ func draw_exploration():
  var title=""
  var meter=""
  if shop:
-  title="超市采购  ·  "+sim.tasks.menu()[1]
-  meter="清单  "+str(3-sim.tasks.missing(true).size())+" / 3"
+  title="Market  ·  "+sim.tasks.menu()[1]
+  meter="List  "+str(3-sim.tasks.missing(true).size())+" / 3"
  elif home:
-  title="共享厨房  ·  "+sim.tasks.menu()[1]
-  meter="步骤  "+str(s.prep+1)+" / 7"
-  if sim.tasks.cold_dish():meter="步骤  "+str(s.prep+(0 if s.prep>4 else 1))+" / 6"
+  title="Shared kitchen  ·  "+sim.tasks.menu()[1]
+  meter="Step  "+str(s.prep+1)+" / 7"
+  if sim.tasks.cold_dish():meter="Step  "+str(s.prep+(0 if s.prep>4 else 1))+" / 6"
  else:
   var mission=sim.tasks.job(room)
   title=Life.ZH[room]+"   ·   "+mission.title
-  meter="步骤  "+str(sim.tasks.stage(room)+1)+" / "+str(mission.steps.size())
+  meter="Step  "+str(sim.tasks.stage(room)+1)+" / "+str(mission.steps.size())
  if s.get("compact",true):
   draw_compact_task(shop,home,line,title,meter)
   return
  card(rect(left,14,354,51),NAVY,16)
  txt(title,left+16,39,18,CREAM,0,228)
  txt(meter,left+339,39,16,GOLD,2,98)
- button(right-100,14,100,51,"返回","back",PAPER)
+ button(right-100,14,100,51,"Back","back",PAPER)
  if shop:
-  button(right-286,14,174,51,"购物车  "+str(s.cart.size())+"  ·  $"+str(sim.tasks.total()),"basket",GOLD)
-  button(right-415,14,118,51,"问 Kai","ask",MINT,"chat",16)
-  button(right-535,14,109,51,"食材袋","stock",PAPER,"",16)
- elif home:button(right-228,14,116,51,"食材袋","stock",MINT)
- else:button(right-266,14,154,51,"完成 "+str(sim.tasks.completed())+" / "+str(sim.tasks.total_jobs()),"logbook",MINT,"book",16)
+  button(right-286,14,174,51,"Cart"+str(s.cart.size())+"  ·  $"+str(sim.tasks.total()),"basket",GOLD)
+  button(right-415,14,118,51,"Ask Kai","ask",MINT,"chat",16)
+  button(right-535,14,109,51,"Groceries","stock",PAPER,"",16)
+ elif home:button(right-228,14,116,51,"Groceries","stock",MINT)
+ else:button(right-266,14,154,51,"Finish "+str(sim.tasks.completed())+" / "+str(sim.tasks.total_jobs()),"logbook",MINT,"book",16)
  draw_spots()
  var y=view.y-100
  var w=right-left
@@ -443,20 +443,20 @@ func draw_exploration():
  var controls=260 if shop and holding!="" else 209
  var available=w-163-controls
  txt(line[0],left+157,y+24,20,INK,0,available)
- var lower="点场景里的英文标签或物品，角色会走过去操作"
- if scene_target>=0:lower="正在前往   "+pointers[scene_target][0]+"…"
+ var lower="Tap a label or object to walk over and use it"
+ if scene_target>=0:lower="Heading to   "+pointers[scene_target][0]+"…"
  elif time<response_until:lower=response_line
  elif prompt_cn:lower=line[1]
- elif home and s.prep==5:lower="点 Ruby 和孩子说话" if sim.has_child() else "点餐桌享用美食"
- elif shop and holding!="":lower=HH.GOODS[holding][1]+"    $"+str(HH.GOODS[holding][2])+"    ·    放进购物车，还是放回货架？"
- elif shop and not sim.tasks.missing(true).is_empty():lower="待找   "+"    ·    ".join(sim.tasks.missing(true).map(func(k):return HH.GOODS[k][0]))
+ elif home and s.prep==5:lower="Tap Ruby to talk" if sim.has_child() else "Tap the table to eat"
+ elif shop and holding!="":lower=HH.GOODS[holding][1]+"    $"+str(HH.GOODS[holding][2])+"    ·   Add to cart or put back?"
+ elif shop and not sim.tasks.missing(true).is_empty():lower="Find   "+"    ·    ".join(sim.tasks.missing(true).map(func(k):return HH.GOODS[k][0]))
  elif previous_step!="":lower=previous_step
  txt(lower,left+80,y+60,16,TEAL,0,w-controls-88)
  if shop and holding!="":
-  button(right-253,y+16,96,54,"放回","putback",PAPER)
-  button(right-147,y+16,134,54,"放进购物车","additem",TEAL,"",17)
+  button(right-253,y+16,96,54,"Put back","putback",PAPER)
+  button(right-147,y+16,134,54,"Add to cart","additem",TEAL,"",17)
  else:
-  button(right-204,y+16,80,54,"英文" if prompt_cn else "中文","translate",PAPER,"",16)
+  button(right-204,y+16,80,54,"Text" if prompt_cn else "Hints","translate",PAPER,"",16)
   var action=task_action(shop,home)
   button(right-114,y+16,101,54,action[0],action[1],TEAL,"",17)
 
@@ -478,16 +478,16 @@ func draw_compact_task(shop,home,line,title,meter):
  close_btn(right-43,11)
  var x=right-52
  if shop:
-  task_button(x-132,10,132,"购物车 "+str(s.cart.size())+"  ·  $"+str(sim.tasks.total()),"basket",GOLD)
-  task_button(x-216,10,76,"问 Kai","ask",CREAM)
+  task_button(x-132,10,132,"Cart "+str(s.cart.size())+"  ·  $"+str(sim.tasks.total()),"basket",GOLD)
+  task_button(x-216,10,76,"Ask Kai","ask",CREAM)
   x-=224
  if home or shop:
-  task_button(x-80,10,80,"食材袋","stock",CREAM)
+  task_button(x-80,10,80,"Groceries","stock",CREAM)
   x-=88
  else:
   task_button(x-102,10,102,str(sim.tasks.completed())+" / "+str(sim.tasks.total_jobs()),"logbook",CREAM,"book")
   x-=110
- task_button(x-66,10,66,"收起" if spot_labels else "标注","labels",GOLD if spot_labels else TASK_BG)
+ task_button(x-66,10,66,"Hide" if spot_labels else "Labels","labels",GOLD if spot_labels else TASK_BG)
  draw_spots(true)
 
  # Keep the spoken line in view. Show additional information only when requested or after an action.
@@ -496,7 +496,7 @@ func draw_compact_task(shop,home,line,title,meter):
  if time<response_until:extra=response_line
  elif prompt_cn or has_item:extra=line[1]
  elif spot_labels and shop and not sim.tasks.missing(true).is_empty():
-  extra="待找   "+"    ·    ".join(sim.tasks.missing(true).map(func(k):return HH.GOODS[k][0]))
+  extra="Find   "+"    ·    ".join(sim.tasks.missing(true).map(func(k):return HH.GOODS[k][0]))
  elif spot_labels:extra=previous_step
  var controls=216 if has_item else 152
  var size_x=clampf(FONT.get_string_size(line[0],HORIZONTAL_ALIGNMENT_LEFT,-1,19).x+68+controls,522,w)
@@ -512,9 +512,9 @@ func draw_compact_task(shop,home,line,title,meter):
  txt(line[0],left+57,y-(13 if extra!="" else 1),19,PAPER,0,available)
  if extra!="":txt(extra,left+57,y+12,16,MINT,0,available)
  if has_item:
-  task_button(right-209,y-22,66,"放回","putback",CREAM)
-  task_button(right-135,y-22,126,"放进购物车 $"+str(HH.GOODS[holding][2]),"additem",GOLD)
+  task_button(right-209,y-22,66,"Put back","putback",CREAM)
+  task_button(right-135,y-22,126,"Add to cart $"+str(HH.GOODS[holding][2]),"additem",GOLD)
  else:
-  task_button(right-145,y-22,56,"英文" if prompt_cn else "中文","translate",CREAM)
+  task_button(right-145,y-22,56,"Text" if prompt_cn else "Hints","translate",CREAM)
   var action=task_action(shop,home)
   task_button(right-81,y-22,72,action[0],action[1],GOLD)

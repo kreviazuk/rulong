@@ -316,18 +316,18 @@ def build():
     shop.gifts(-5.36,5.67)
     shop.bouquets(5.36,5.67)
     return shop.m, [
-        stop('Flower counter','花店柜台','Could I order a bouquet for tomorrow?','我能预订一束明天取的花吗？',
+        stop('Flower counter','Flower counter','Could I order a bouquet for tomorrow?','Order · bouquet · tomorrow',
              [0,-1.04,4.12,1.22,2.13],[0,.73]),
-        stop('Fresh-cut flowers','鲜切花台','Which flowers came in this morning?','哪些花是今天早上送来的？',
+        stop('Fresh-cut flowers','Fresh-cut flowers','Which flowers came in this morning?','Flowers · came · morning',
              [-5.452,-1.974,5.48,3.2,2.79],[-5.45,.61]),
-        stop('Wrapping station','包装台','Could you wrap these in pink paper?','能用粉色包装纸包这些花吗？',
+        stop('Wrapping station','Wrapping station','Could you wrap these in pink paper?','Wrap · these · paper',
              [5.371,-2.08,4.97,3.36,2.42],[5.37,.61]),
-        stop('Sunflower cart','向日葵花车','Do you sell sunflowers by the stem?','向日葵可以按枝买吗？',
+        stop('Sunflower cart','Sunflower cart','Do you sell sunflowers by the stem?','Sell · sunflowers · stem',
              [-5.49,2.304,3.35,1.58,2.43],[-5.49,3.81]),
-        stop('Houseplants','观叶盆栽','How often should I water this plant?','这盆植物多久浇一次水？',
+        stop('Houseplants','Houseplants','How often should I water this plant?','Often · water · plant',
              [5.49,2.24,3.77,1.63,2.86],[5.49,3.81]),
-        stop('Flower boxes','鲜花礼盒','Can I add a handwritten card?','可以加一张手写贺卡吗？',
+        stop('Flower boxes','Flower boxes','Can I add a handwritten card?','Add · handwritten · card',
              [-5.36,5.67,3.87,1.50,2.04],[-5.36,7.1]),
-        stop('Hand-tied bouquets','手绑花束','Could you tie it with a green ribbon?','能用绿色丝带把花束扎好吗？',
+        stop('Hand-tied bouquets','Hand-tied bouquets','Could you tie it with a green ribbon?','Tie · green · ribbon',
              [5.36,5.67,3.87,1.52,2.24],[5.36,7.1]),
     ]

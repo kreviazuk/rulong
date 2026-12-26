@@ -87,19 +87,19 @@ func stroll(g):
  clock_button(g,"phone")
  stick(g)
  if g.auto_id>=0:
-  action_button(g,"停止前往"+g.Life.ZH[g.auto_id],"stop","compass")
+  action_button(g,"Stop · "+g.Life.ZH[g.auto_id],"stop","compass")
  elif g.room>=0:
-  action_button(g,"互动","use","chat")
+  action_button(g,"Interact","use","chat")
  elif g.nearest()>=0:
-  action_button(g,"进入"+g.Life.ZH[g.nearest()],"use","house")
+  action_button(g,"Enter "+g.Life.ZH[g.nearest()],"use","house")
 
 # Use the registry as the source of availability. Other apps fit into a new
 # tab automatically, without adding controls to the street or shifting slots.
 const SECTIONS=[
- ["常用",["map","learning","app/jobs","bag","settings"]],
- ["生活",["app/rent","app/shop","app/bank","guide","friends","app/messages"]],
- ["记录",["diary","book","seasons","app/calendar","app/stories","logbook"]],
- ["出行",["app/motors","camera","scenic","bicycle","leave"]]]
+ ["Quick",["map","learning","app/jobs","bag","settings"]],
+ ["Life",["app/rent","app/shop","app/bank","guide","friends","app/messages"]],
+ ["Journal",["diary","book","seasons","app/calendar","app/stories","logbook"]],
+ ["Travel",["app/motors","camera","scenic","bicycle","leave"]]]
 var sheet_rect=Rect2()
 func dismiss_sheet(g,start,finish):
  if g.sim.has_child() or not (g.page=="phone" or (g.page=="site" and g.site_expanded)):return false
@@ -112,15 +112,15 @@ func phone_sections(g):
  var apps={}
  for row in g.venues.phone_apps(g):
   if row[2]!="app/first_day":apps[row[2]]=row
- apps.learning=["book","英语足迹","learning"]
- apps.guide=["grocery","食材清单","guide"]
- apps.logbook=["parcel","小镇任务","logbook"]
- apps.seasons=["sun","四季手记","seasons"]
- apps.scenic=["play_forest","看风景","scenic"]
- apps.camera=["compass","镜头复位","camera"]
+ apps.learning=["book","Language Log","learning"]
+ apps.guide=["grocery","Ingredients","guide"]
+ apps.logbook=["parcel","Errands","logbook"]
+ apps.seasons=["sun","Seasons","seasons"]
+ apps.scenic=["play_forest","Scenic view","scenic"]
+ apps.camera=["compass","Reset view","camera"]
  if g.room<0:
-  if g.s.bike:apps.bicycle=["map","下车" if g.cycling() else "骑车","bicycle"]
- else:apps.leave=["house","出门","leave"]
+  if g.s.bike:apps.bicycle=["map","Get out" if g.cycling() else "Ride","bicycle"]
+ else:apps.leave=["house","Leave","leave"]
  var pages=[]
  for section in SECTIONS:
   var rows=[]
@@ -130,7 +130,7 @@ func phone_sections(g):
     apps.erase(id)
   if not rows.is_empty():pages.append([section[0],rows])
  var extra=apps.values()
- for i in range(0,extra.size(),6):pages.append(["更多",extra.slice(i,i+6)])
+ for i in range(0,extra.size(),6):pages.append(["More",extra.slice(i,i+6)])
  return pages
 
 func town_menu(g):
@@ -145,12 +145,12 @@ func town_menu(g):
  g.txt(g.sim.day_label(),20,29,19,g.INK,0,132)
  g.txt(g.sim.time_label()+"    "+g.sim.weather(),20,55,15,g.SLATE)
  g.txt("$"+str(g.s.cash),257,29,19,g.INK,2,98)
- g.txt("体力 "+str(g.s.energy),257,55,15,g.TEAL,2,95)
+ g.txt("Energy "+str(g.s.energy),257,55,15,g.TEAL,2,95)
  g.close_btn(282,15)
  var task=g.sim.quest()
  var intro=g.venues.first_day!=null and g.venues.first_day.available(g)
  g.card(g.rect(14,80,310,52),g.NAVY,15,0)
- g.txt("初到小镇" if intro else "今日建议",30,105,16,g.GOLD)
+ g.txt("New in Town" if intro else "Today's pick",30,105,16,g.GOLD)
  g.txt(task[1],112,105,16,g.PAPER,0,163)
  g.txt("→",299,105,21,g.PAPER,1)
  g.hit(g.rect(14,80,310,52),"first_day" if intro else "go:"+str(task[0]))
@@ -197,9 +197,9 @@ func counter(g):
   counter_menu(g,entries)
   return
  var right=g.view.x-g.margin
- menu_button(g,"site_more",g.Life.ZH[g.site]+"   ·   更多",184,16)
+ menu_button(g,"site_more",g.Life.ZH[g.site]+"   ·   More",184,16)
  g.card(g.rect(right-88,16,88,46),Color("102b35bd"),23,0,Color("ffffff38"))
- g.txt("出门",right-44,38,17,g.PAPER,1)
+ g.txt("Leave",right-44,38,17,g.PAPER,1)
  g.hit(g.rect(right-88,16,88,46),"leave")
  var primary=entries[0]
  var icon_key="moon" if primary[1]=="sleep" else ("briefcase" if primary[1] in ["apply","work"] else "chat")
@@ -213,14 +213,14 @@ func counter_menu(g,entries):
  sheet_rect=g.rect(0,0,360,h)
  g.card(sheet_rect,SHEET,22,5)
  g.txt(g.Life.EN[g.site],19,30,20,g.INK,0,229)
- g.txt(g.Life.PEOPLE[g.site+1]+"    ·    好感 "+str(g.sim.greet(g.site+1)),19,57,15,g.SLATE)
+ g.txt(g.Life.PEOPLE[g.site+1]+"    ·    Friendship "+str(g.sim.greet(g.site+1)),19,57,15,g.SLATE)
  g.card(g.rect(254,15,44,44),SOFT,22,0)
  g.pic("sound",276,37,26)
  g.hit(g.rect(254,15,44,44),"intro")
  g.close_btn(305,16,"site_more")
- var balances="现金 $"+str(g.s.cash)+"       体力 "+str(g.s.energy)+"       "+g.sim.time_label()
- if g.site==8:balances="现金 $"+str(g.s.cash)+"       存款 $"+str(g.s.bank)
- if g.site==1 and g.sim.housed():balances=g.sim.lease_label()+"       快捷食材 "+str(g.s.meals)+" 份"
+ var balances="Cash $"+str(g.s.cash)+"       Energy "+str(g.s.energy)+"       "+g.sim.time_label()
+ if g.site==8:balances="Cash $"+str(g.s.cash)+"       Savings $"+str(g.s.bank)
+ if g.site==1 and g.sim.housed():balances=g.sim.lease_label()+"       Meal kits "+str(g.s.meals)+" kits"
  g.txt(balances,19,89,16,g.TEAL,0,322)
  if count>1:entries=entries.slice(g.site_page*4,g.site_page*4+4)
  for i in entries.size():
@@ -230,11 +230,11 @@ func counter_menu(g,entries):
   g.hit(box,entries[i][1])
  if count>1:g.draw_page_buttons(14,308,332,"page_site",g.site_page,count)
  var kind=g.venues.kind(g.site)
- var title="推车购物" if kind=="market" else ("共享厨房" if kind=="kitchen" else "实景任务")
+ var title="Shop with a cart" if kind=="market" else ("Shared kitchen" if kind=="kitchen" else "Errands")
  var detail=g.sim.tasks.menu()[1] if kind in ["kitchen","market"] else g.sim.tasks.job(g.site).title
  g.txt(title+"   ·   "+detail,19,h-77,16,g.TEAL,0,322)
- var actions=[["开始任务","mission"],["逛逛","close"],["出门","leave"]]
- if not g.venues.people.locals(g).is_empty():actions[2]=["朋友","friends_here"]
+ var actions=[["Start task","mission"],["Explore","close"],["Leave","leave"]]
+ if not g.venues.people.locals(g).is_empty():actions[2]=["Friends","friends_here"]
  for i in actions.size():
   var x=14+136*mini(i,1)+100*maxi(0,i-1)
   var width=130 if i==0 else 96
@@ -273,19 +273,19 @@ func world(g):
    g.txt("×",r-24,h-51,23,g.PAPER,1)
    g.hit(route,"stop")
    return
-  if g.s.bike:dock(g,83,"下车" if g.cycling() else "骑车","bicycle")
+  if g.s.bike:dock(g,83,"Get out" if g.cycling() else "Ride","bicycle")
   if not is_equal_approx(g.desired_zoom,zoom(g.s)) or absf(angle_difference(g.orbit,.29))>.04 or not is_equal_approx(g.desired_pitch,g.DEFAULT_PITCH):
    dock(g,46,"","camera","compass")
  else:
-  g.button(r-96,74,96,46,"出门","leave",MILK,"house",16)
-  g.button(r-216,h-79,117,47,"实景任务","mission",MILK,"",16)
+  g.button(r-96,74,96,46,"Leave","leave",MILK,"house",16)
+  g.button(r-216,h-79,117,47,"Errands","mission",MILK,"",16)
  if near<0:return
  var at=Vector2(r-46,h-67)
  g.ui.draw_circle(at+Vector2(0,3),40,Color("12292d55"),true,-1,true)
  g.ui.draw_circle(at,40,g.PAPER,true,-1,true)
  g.ui.draw_circle(at,37,g.GOLD,true,-1,true)
  g.pic("chat" if g.room>=0 else "house",at.x,at.y-11,31)
- g.txt("互动" if g.room>=0 else "进门",at.x,at.y+15,16,g.INK,1)
+ g.txt("Interact" if g.room>=0 else "Enter",at.x,at.y+15,16,g.INK,1)
  g.hit(Rect2(at-Vector2.ONE*41,Vector2.ONE*82),"use")
 
 func site(g):
@@ -300,10 +300,10 @@ func site(g):
  g.hit(title,"intro")
  greeting_bubble(g)
  eye(g,r-161)
- g.button(r-105,15,105,46,"出门","leave",MILK,"house",17)
+ g.button(r-105,15,105,46,"Leave","leave",MILK,"house",17)
  if g.site==13 and g.sim.has_child():icon(g,r-217,"playhouse","play_meadow",g.GOLD)
  var kind=g.venues.kind(g.site)
- var tag="推车购物" if kind=="market" else ("共享厨房" if kind=="kitchen" else "实景任务")
+ var tag="Shop with a cart" if kind=="market" else ("Shared kitchen" if kind=="kitchen" else "Errands")
  var entries=g.choices_for(g.site)
  var primary=entries[0]
  var y=g.view.y-73
@@ -313,9 +313,9 @@ func site(g):
  g.button(x+147,y,182,51,primary[0],primary[1],MILK,"",17)
  if pair:
   var duo=g.site==6 and g.sim.has_child()
-  g.button(x+339,y,118,51,"轮流说" if duo else "英语交流","duo" if duo else "talk",MILK,"chat",16)
+  g.button(x+339,y,118,51,"Take turns" if duo else "Conversation","duo" if duo else "talk",MILK,"chat",16)
   x+=128
- g.button(x+339,y,97,51,"更多","site_more",g.NAVY,"",17)
+ g.button(x+339,y,97,51,"More","site_more",g.NAVY,"",17)
 
 func phone(g):
  var apps=g.venues.phone_apps(g)
@@ -327,19 +327,19 @@ func phone(g):
  var q=g.sim.quest()
  var family=g.sim.has_child()
  if family:
-  items.push_front(["ruby","Ruby 的一天","ruby"])
-  items.push_front(["play_meadow","亲子小剧场","playhouse"])
- items.push_front(["book","小镇任务","logbook"])
- var label="购物清单" if not g.sim.tasks.missing().is_empty() else "亲子厨房"
- if not family:label="食材清单" if not g.sim.tasks.missing().is_empty() else "共享厨房"
+  items.push_front(["ruby","Ruby's Day","ruby"])
+  items.push_front(["play_meadow","Family Theater","playhouse"])
+ items.push_front(["book","Errands","logbook"])
+ var label="Shopping list" if not g.sim.tasks.missing().is_empty() else "Cook together"
+ if not family:label="Ingredients" if not g.sim.tasks.missing().is_empty() else "Shared kitchen"
  items.push_front(["chat" if family else "grocery",label,"guide"])
  items.append(["compass",q[1],"go:"+str(q[0])])
  g.ui.draw_rect(Rect2(Vector2.ZERO,g.view),Color("091e2b50"))
  g.origin=Vector2(g.view.x-g.margin-456,(g.view.y-470)*.5).round()
  g.card(g.rect(0,0,456,470),g.CREAM,26,6,g.PAPER,2)
- g.button(16,12,138,44,"四季手记","seasons",g.TEAL,"planner",16)
- g.button(162,12,136,44,"英语足迹","learning",g.GOLD,"book",16)
- g.txt(g.Life.Climate.SEASONS[g.Life.Climate.season(g.s.day)]+" 第"+str(g.s.day)+"天",349,23,14,g.INK,1,88)
+ g.button(16,12,138,44,"Seasons","seasons",g.TEAL,"planner",16)
+ g.button(162,12,136,44,"Language Log","learning",g.GOLD,"book",16)
+ g.txt(g.Life.Climate.SEASONS[g.Life.Climate.season(g.s.day)]+" · Day "+str(g.s.day),349,23,14,g.INK,1,88)
  g.txt(g.sim.time_label()+" "+g.sim.weather(),349,44,14,g.TEAL,1,88)
  g.close_btn(400,13)
  var dy=70 if count>1 else 79
@@ -381,12 +381,12 @@ func talk(g,title,total):
  if cn:g.txt(g.exchange[1],l+19,95,16,g.MINT,0,w-89)
  g.close_btn(r-44,17)
  g.button(l+w-61,15+(height-46)*.5,46,46,"","listen",g.GOLD,"sound")
- g.button(r-138,15,82,46,"中文","cn",g.MINT if cn else MILK,"",16)
- if g.sequence=="practice":g.button(r-171,71,170,46,"自由对话","chat_here",g.GOLD,"chat",17)
- if not g.answer_ok and not g.hidden:g.button(r-242,15,93,46,"先自答","hide",MILK,"",16)
+ g.button(r-138,15,82,46,"Hints","cn",g.MINT if cn else MILK,"",16)
+ if g.sequence=="practice":g.button(r-171,71,170,46,"Free chat","chat_here",g.GOLD,"chat",17)
+ if not g.answer_ok and not g.hidden:g.button(r-242,15,93,46,"Try first","hide",MILK,"",16)
  var center=g.view.x*.5
  if g.answer_ok:
-  var next_text="换孩子接话" if g.parent_mode else ("返回复习" if g.sequence=="review" else "继续")
+  var next_text="Child's turn" if g.parent_mode else ("Review" if g.sequence=="review" else "Continue")
   var text_w=clampf(g.FONT.get_string_size(g.exchange[3],HORIZONTAL_ALIGNMENT_LEFT,-1,21).x+96,365,r-l-156)
   var x=center-(text_w+146)*.5
   g.card(g.rect(x,h-85,text_w,64),g.MINT,18,3)
@@ -394,15 +394,15 @@ func talk(g,title,total):
   g.button(x+text_w-57,h-76,46,46,"","repeat",g.PAPER,"sound")
   g.button(x+text_w+10,h-85,136,64,next_text,"next",g.TEAL)
   return
- var meaning=("我想问   " if g.parent_mode else "我想说   ")+g.exchange[2]
- if g.wrong>=0:meaning="再试试   ·   "+g.exchange[2]
+ var meaning=("Ask" if g.parent_mode else "Say   ")+g.exchange[2]
+ if g.wrong>=0:meaning="Try again   ·   "+g.exchange[2]
  var width=clampf(g.FONT.get_string_size(meaning,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+42,176,r-l)
  var cy=h-50 if g.hidden else h-114
  var cx=center-75 if g.hidden else center
  g.card(g.rect(cx-width*.5,cy-22,width,44),GLASS,21,2,EDGE)
  g.txt(meaning,cx,cy-1,17,g.GOLD if g.wrong>=0 else g.PAPER,1,width-28)
  if g.hidden:
-  g.button(cx+width*.5+10,cy-24,140,48,"看英文选项","hide",g.GOLD,"",17)
+  g.button(cx+width*.5+10,cy-24,140,48,"Show choices","hide",g.GOLD,"",17)
   return
  var bw=minf(366,floorf((r-l-20)/3.))
  for i in 3:

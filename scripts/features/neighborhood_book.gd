@@ -39,21 +39,21 @@ static func guest(s):
 
 const CHILDREN=["Robin","Sky","Sam","Sunny"]
 const ACTIVITIES={
- "apart":["分开住",20,"Could we live apart for a while?","我们能先分开住吗？","Of course. We can take our time.","当然可以。我们可以慢慢来。","prop_keys"],
- "bye":["送客出门",5,"Thanks for coming over!","谢谢你今天来做客！","I had a great time. See you soon!","我今天很开心，下次再见！","prop_bag"],
- "visit":["登门拜访",30,"Can I come over for tea?","我能去你家喝杯茶吗？","Of course. I just put the kettle on.","好呀，水正烧着呢。","prop_cake"],
- "invite":["邀请来家",15,"Would you like to come over today?","今天来我家坐坐吗？","I'd love to. I'll bring some fruit!","好啊，我带点水果！","food_apple"],
- "talk":["一起喝茶",25,"Shall we sit by the window?","要不要坐窗边？","Let's watch the boats from here.","在这里正好可以看船。","prop_cake"],
- "live":["商量同居",30,"Would you like to move in with me?","你愿意搬来和我一起住吗？","Yes! Let's make this our home.","愿意！我们一起布置这个家吧。","prop_keys"],
- "ask":["向对方求婚",25,"Will you marry me?","你愿意和我结婚吗？","Yes! I can't wait to tell our friends.","我愿意！真想马上告诉朋友们。","prop_flowers"],
- "wed":["举行婚礼",60,"I promise to listen and grow with you.","我承诺倾听你的心声，和你一起成长。","I do. Let's start our next chapter.","我愿意。一起开始新的生活吧。","prop_cake"],
- "share":["分享晚餐",35,"How about a quiet meal together?","一起安安静静吃顿饭吧？","Let's take turns cooking this week.","这周我们轮流做饭吧。","food_pasta"],
- "baby":["商量要孩子",15,"How do you feel about having a child?","你想一起养育一个孩子吗？","I'd love to. Let's pick a name together.","我很愿意。一起选个名字吧。","prop_teddy"],
- "birth":["迎接宝宝",30,"Welcome to our family, little one!","欢迎你来到我们家，小宝贝！","Look at those tiny fingers!","看这小小的手指！","prop_teddy"],
- "play":["玩躲猫猫",15,"Where did the little bear go?","小熊躲到哪儿去了？","Peekaboo! Here it is!","躲猫猫！在这里呀！","prop_teddy"],
- "read":["一起读绘本",20,"Shall we read one more page?","再一起读一页吗？","Yes! Does the whale find its way home?","好呀！小鲸鱼找到回家的路了吗？","prop_book"],
- "study":["辅导功课",30,"Which part do you want help with?","哪里需要我帮忙？","Can you show me how to draw a map?","能教我怎么画地图吗？","prop_pencil"],
- "dream":["聊未来打算",30,"What would you like to do next?","接下来想做什么？","I'd like to explore the bay on my own.","我想自己去探索这片海湾。","prop_camera"]
+ "apart":["Live apart",20,"Could we live apart for a while?","Could we live separately for now?","Of course. We can take our time.","Of course. Let's take it slowly.","prop_keys"],
+ "bye":["Say goodbye",5,"Thanks for coming over!","Thanks for coming over!","I had a great time. See you soon!","I had fun. See you soon!","prop_bag"],
+ "visit":["Visit",30,"Can I come over for tea?","Could I stop by for tea?","Of course. I just put the kettle on.","Yes! I've put the kettle on.","prop_cake"],
+ "invite":["Invite over",15,"Would you like to come over today?","Want to visit me today?","I'd love to. I'll bring some fruit!","Sure! I'll bring fruit.","food_apple"],
+ "talk":["Share tea",25,"Shall we sit by the window?","Shall we sit near the window?","Let's watch the boats from here.","We can watch the boats from here.","prop_cake"],
+ "live":["Move in",30,"Would you like to move in with me?","Would you like to live with me?","Yes! Let's make this our home.","Yes! Let's decorate together.","prop_keys"],
+ "ask":["Propose",25,"Will you marry me?","Will you be my spouse?","Yes! I can't wait to tell our friends.","Yes! I can't wait to share the news.","prop_flowers"],
+ "wed":["Get married",60,"I promise to listen and grow with you.","I promise to listen and grow with you.","I do. Let's start our next chapter.","I do. Let's begin our life together.","prop_cake"],
+ "share":["Share dinner",35,"How about a quiet meal together?","How about a quiet meal together?","Let's take turns cooking this week.","Let's take turns cooking this week.","food_pasta"],
+ "baby":["Plan a baby",15,"How do you feel about having a child?","Would you like to raise a child together?","I'd love to. Let's pick a name together.","Yes. Let's choose a name.","prop_teddy"],
+ "birth":["Welcome baby",30,"Welcome to our family, little one!","Welcome to our family, little one!","Look at those tiny fingers!","Look at those tiny fingers!","prop_teddy"],
+ "play":["Play peekaboo",15,"Where did the little bear go?","Where's Teddy hiding?","Peekaboo! Here it is!","Here I am! Peekaboo!","prop_teddy"],
+ "read":["Read together",20,"Shall we read one more page?","One more page together?","Yes! Does the whale find its way home?","Yes! Did the whale find its way home?","prop_book"],
+ "study":["Help with homework",30,"Which part do you want help with?","Which part is tricky?","Can you show me how to draw a map?","Could you show me how to draw a map?","prop_pencil"],
+ "dream":["Talk about plans",30,"What would you like to do next?","What do you want to do next?","I'd like to explore the bay on my own.","I'd like to see the bay on my own.","prop_camera"]
 }
 const KIDS=["play","read","study","dream"]
 
@@ -90,36 +90,36 @@ static func blocked(sim,id,op):
  var s=sim.s
  var n=data(s)
  var f=family(s)
- if not sim.is_solo() or not Date._adult(id) or op not in ACTIVITIES:return "无法安排"
- if s.time+ACTIVITIES[op][1]>1439:return "今天太晚了，明天再来吧"
+ if not sim.is_solo() or not Date._adult(id) or op not in ACTIVITIES:return "Can't do that now."
+ if s.time+ACTIVITIES[op][1]>1439:return "It's late. Come back tomorrow."
  if op in ["invite","visit"]:
-  if id==f.get("who"):return "你们已经住在一起了"
-  if villa_visitor(s)>0:return "海边新家还有客人呢"
-  if visitor(s)>0:return "你家里还有客人呢"
-  if s.time<480 or s.time>=1260:return "适合串门的时间是 08:00 – 21:00"
-  if n.get("invited" if op=="invite" else "visited",0)==s.day:return "今天已经安排过了，明天再约"
+  if id==f.get("who"):return "You already live together."
+  if villa_visitor(s)>0:return "You have a guest at your seaside house."
+  if visitor(s)>0:return "You still have a guest at home."
+  if s.time<480 or s.time>=1260:return "Visit between 08:00 and 21:00."
+  if n.get("invited" if op=="invite" else "visited",0)==s.day:return "You've made plans today. Try tomorrow."
   if op=="visit":return ""
-  if sim.greet(id)<2:return "先去拜访一次，好感达到 2 再邀请"
- if not sim.housed():return "先租下或买下海景公寓"
+  if sim.greet(id)<2:return "Visit once and reach bond 2 first."
+ if not sim.housed():return "First rent or buy the bayview apartment."
  if op=="invite":return ""
- if op=="bye":return "" if visitor(s)==id else "朋友已经回去了"
+ if op=="bye":return "" if visitor(s)==id else "Your friend has gone home."
  if op=="talk":
-  if id!=guest(s):return "对方还在外面，晚上七点再来看看吧"
-  return "今天已经一起喝过茶啦" if n.get("talk",0)==s.day else ""
- if id!=partner(s):return "需要先完成第一次约会并交往"
- if op=="apart":return "" if f.get("step") in ["living","engaged"] else "现在不能分开住"
- if visitor(s)>0 and visitor(s)!=id:return "先陪陪家里的客人吧"
+  if id!=guest(s):return "They're out. Try again at 19:00."
+  return "You've had tea together today." if n.get("talk",0)==s.day else ""
+ if id!=partner(s):return "Go on a first date and start a relationship first."
+ if op=="apart":return "" if f.get("step") in ["living","engaged"] else "Can't live apart now."
+ if visitor(s)>0 and visitor(s)!=id:return "Spend time with your guest first."
  if op=="share" and not f.is_empty():
-  if n.get("share",0)==s.day:return "今天已经一起用过餐了"
-  if s.meals<1:return "一起做饭需要一份快捷食材"
+  if n.get("share",0)==s.day:return "You already ate together today."
+  if s.meals<1:return "You need a meal kit to cook together."
   return ""
- if op!=milestone(s):return "目前还不能这样安排"
- if op=="ask" and s.day<=f.since:return "一起住一晚，明天再求婚吧"
- if op=="wed" and s.day<=f.engaged:return "婚礼最早可以安排在明天"
- if op=="baby" and s.day<=f.wedding:return "先享受今天的婚礼吧"
- if op=="birth" and s.day<f.due:return "第 %d 天可以迎接宝宝"%f.due
- if op in KIDS and not child_at_home(s):return "孩子住在外面，周末回家再聊吧"
- if op in KIDS and f.get("care",0)==s.day:return "今天已经一起玩过了，明天再来"
+ if op!=milestone(s):return "You can't make those plans yet."
+ if op=="ask" and s.day<=f.since:return "Spend a night together. Propose tomorrow."
+ if op=="wed" and s.day<=f.engaged:return "The earliest wedding date is tomorrow."
+ if op=="baby" and s.day<=f.wedding:return "Enjoy your wedding day first."
+ if op=="birth" and s.day<f.due:return "You can welcome the baby on Day %d."%f.due
+ if op in KIDS and not child_at_home(s):return "Your child lives away. Try this weekend."
+ if op in KIDS and f.get("care",0)==s.day:return "You played together today. Try tomorrow."
  return ""
 
 static func finish(sim,id,op,child=""):

@@ -3,7 +3,7 @@ extends RefCounted
 const KEY="developer_coaching"
 const Lines=preload("res://scripts/features/developer_lines.gd")
 const Learning=preload("res://scripts/features/learning_book.gd")
-const TOPICS={"brief":"接单","change":"需求变更","edit":"运行测试","review":"代码评审","report":"上线说明"}
+const TOPICS={"brief":"Accept","change":"Rule change","edit":"Run tests","review":"Review","report":"Release notes"}
 const ASSISTED=["change","edit","review"]
 const PHRASES=["change","review","report"]
 
@@ -26,8 +26,8 @@ static func recommend(r):
 
 static func practice(r):
  match recommend(r):
-  "brief":return ["I'll reproduce the issue first.","我会先重现这个问题。"]
-  "edit":return ["I'll test the cutoff and the values on either side.","我会测试临界值和它两边的数值。"]
+  "brief":return ["I'll reproduce the issue first.","Reproduce it first."]
+  "edit":return ["I'll test the cutoff and the values on either side.","Test at and around the cutoff."]
  return Lines.question(int(r.ticket),recommend(r)).answers[0]
 
 static func valid(s,levels):
@@ -53,14 +53,14 @@ static func valid(s,levels):
 
 static func followup(r):
  var step=recommend(r)
- var q={"brief":["How should we start on a bug report?","收到问题报告后先做什么？"],
-        "edit":["How can we check the new rule?","怎么检查新规则？"]}.get(step)
+ var q={"brief":["How should we start on a bug report?","First step after a bug report?"],
+        "edit":["How can we check the new rule?","Check the new rule?"]}.get(step)
  if q==null:
   var prompt=Lines.question(int(r.ticket),step)
   q=[prompt.ask,prompt.cn]
  var tip=Lines.revised(int(r.ticket))
- return {"ask":q,"options":[practice(r),["Let's go over the new rule together.","我们一起核对一下新规则吧。"]],
-  "feedback":[["Exactly. Let's do that on our next ticket.","说得好，我们下一张工单也这样做。"],[tip.en,tip.cn]]}
+ return {"ask":q,"options":[practice(r),["Let's go over the new rule together.","Review the rule together."]],
+  "feedback":[["Exactly. Let's do that on our next ticket.","Good! Use that next time."],[tip.en,tip.cn]]}
 
 static func finish(sim,pay,ticket,issues,help,exam):
  var old=read(sim.s)

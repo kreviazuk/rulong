@@ -2,30 +2,30 @@ extends RefCounted
 
 # All IDs stored in a save are stable product keys, independent of shelf order.
 const GOODS={
- "eggs":["Eggs","鸡蛋",4,"some eggs"],"milk":["Milk","牛奶",3,"some milk"],
- "cheese":["Cheese","奶酪",5,"some cheese"],"butter":["Butter","黄油",4,"some butter"],
- "yogurt":["Yogurt","酸奶",3,"some yogurt"],"apple":["Apple","苹果",2,"an apple"],
- "banana":["Banana","香蕉",2,"a banana"],"orange":["Orange","橙子",2,"an orange"],
- "tomato":["Tomato","番茄",2,"a tomato"],"potato":["Potato","土豆",2,"a potato"],
- "carrot":["Carrot","胡萝卜",2,"a carrot"],"chicken":["Chicken","鸡肉",6,"some chicken"],
- "fish":["Fish","鱼",7,"some fish"],"rice":["Rice","大米",4,"some rice"],
- "pasta":["Pasta","意面",4,"some pasta"],"bread":["Bread","面包",3,"a loaf of bread"],
- "juice":["Orange juice","橙汁",3,"some orange juice"],"water":["Water","水",1,"a bottle of water"]}
+ "eggs":["Eggs","Eggs",4,"some eggs"],"milk":["Milk","Milk",3,"some milk"],
+ "cheese":["Cheese","Cheese",5,"some cheese"],"butter":["Butter","Butter",4,"some butter"],
+ "yogurt":["Yogurt","Yogurt",3,"some yogurt"],"apple":["Apple","Apple",2,"an apple"],
+ "banana":["Banana","Banana",2,"a banana"],"orange":["Orange","Orange",2,"an orange"],
+ "tomato":["Tomato","Tomato",2,"a tomato"],"potato":["Potato","Potato",2,"a potato"],
+ "carrot":["Carrot","Carrot",2,"a carrot"],"chicken":["Chicken","Chicken",6,"some chicken"],
+ "fish":["Fish","Fish",7,"some fish"],"rice":["Rice","Rice",4,"some rice"],
+ "pasta":["Pasta","Pasta",4,"some pasta"],"bread":["Bread","Bread",3,"a loaf of bread"],
+ "juice":["Orange juice","Orange juice",3,"some orange juice"],"water":["Water","Water",1,"a bottle of water"]}
 const AISLES=[
- ["Dairy & Eggs","乳品蛋类",["milk","cheese","eggs","butter","yogurt"]],
- ["Produce","新鲜果蔬",["carrot","apple","orange","tomato","potato","banana"]],
- ["Bread & Drinks","面包饮品",["water","juice","bread"]],
- ["Meat & Staples","肉类及主食",["rice","chicken","pasta","fish"]]]
+ ["Dairy & Eggs","Dairy & eggs",["milk","cheese","eggs","butter","yogurt"]],
+ ["Produce","Produce",["carrot","apple","orange","tomato","potato","banana"]],
+ ["Bread & Drinks","Bread & drinks",["water","juice","bread"]],
+ ["Meat & Staples","Meat & Staples",["rice","chicken","pasta","fish"]]]
 # Dish, Chinese title, shopping list, prep instructions, cook/finish, child, reply.
 const MENUS=[
- ["French toast","法式吐司",["eggs","milk","bread"],"Dip the bread in the egg and milk mixture.","把面包浸入牛奶蛋液。","Fry the toast until golden on both sides.","把吐司两面煎至金黄。","Can I have a slice, please?","可以给我一片吗？","Of course. Here's a slice for you."],
- ["Chicken pasta","番茄鸡肉意面",["chicken","tomato","pasta"],"Dice the tomato on the board.","在砧板上把番茄切丁。","Cook the chicken through and add the pasta.","把鸡肉煮熟，再放入意面。","Can I help set the table?","我能帮忙摆餐具吗？","Sure! Please bring two forks."],
- ["Fruit bowl","水果酸奶碗",["apple","banana","yogurt"],"Cut the apple and banana into small pieces.","把苹果和香蕉切成小块。","Spoon the yogurt over the fruit at the table.","在餐桌上把酸奶浇到水果上。","May I have some more fruit?","能再给我一些水果吗？","Sure. There's some apple left."],
- ["Fish and potatoes","黄油土豆煎鱼",["fish","butter","potato"],"Cut the potato into thin slices.","把土豆切成薄片。","Cook the fish and potatoes in butter.","用黄油煎熟鱼和土豆。","Can you check for bones?","能帮我看看有没有鱼刺吗？","Of course. I'll check your piece."],
- ["Carrot congee","胡萝卜粥",["carrot","rice","water"],"Peel the carrot and chop it finely.","胡萝卜去皮后切碎。","Simmer the rice and carrot in water.","加水，小火熬煮米和胡萝卜。","Is it too hot to eat?","现在吃会不会太烫了？","Let's let it cool for a minute."],
- ["Cheese toast","番茄奶酪吐司",["bread","cheese","tomato"],"Slice the tomato and grate the cheese.","把番茄切片，刨一些奶酪。","Toast the bread until the cheese melts.","烤到面包上的奶酪融化。","Could you cut mine in half?","可以帮我把吐司对半切吗？","Sure. Here are your two halves."],
- ["Fruit punch","鲜果特饮",["orange","apple","juice"],"Slice the orange and dice the apple.","橙子切片，苹果切丁。","Mix the fruit and juice at the table.","在餐桌上把水果和橙汁混合。","Can we share this with a friend?","可以和朋友一起分享吗？","Yes! Let's get another glass."]]
-const KITCHEN=[["Fridge","冰箱"],["Cutting board","砧板"],["Stove","灶台"],["Table","餐桌"],["Sink","水池"],["Ruby","露比"]]
+ ["French toast","French toast",["eggs","milk","bread"],"Dip the bread in the egg and milk mixture.","Dip · bread · mixture","Fry the toast until golden on both sides.","Fry · toast · sides","Can I have a slice, please?","Slice","Of course. Here's a slice for you."],
+ ["Chicken pasta","Chicken pasta",["chicken","tomato","pasta"],"Dice the tomato on the board.","Dice · tomato · board","Cook the chicken through and add the pasta.","Cook · chicken · pasta","Can I help set the table?","Help · set · table","Sure! Please bring two forks."],
+ ["Fruit bowl","Fruit bowl",["apple","banana","yogurt"],"Cut the apple and banana into small pieces.","Cut · apple · pieces","Spoon the yogurt over the fruit at the table.","Spoon · yogurt · table","May I have some more fruit?","More · fruit","Sure. There's some apple left."],
+ ["Fish and potatoes","Fish and potatoes",["fish","butter","potato"],"Cut the potato into thin slices.","Cut · potato · slices","Cook the fish and potatoes in butter.","Cook · fish · butter","Can you check for bones?","Check · bones","Of course. I'll check your piece."],
+ ["Carrot congee","Carrot porridge",["carrot","rice","water"],"Peel the carrot and chop it finely.","Peel · carrot · finely","Simmer the rice and carrot in water.","Simmer · rice · water","Is it too hot to eat?","Too · hot · eat","Let's let it cool for a minute."],
+ ["Cheese toast","Cheese toast",["bread","cheese","tomato"],"Slice the tomato and grate the cheese.","Slice · tomato · cheese","Toast the bread until the cheese melts.","Toast · bread · melts","Could you cut mine in half?","Cut · mine · half","Sure. Here are your two halves."],
+ ["Fruit punch","Fruit cooler",["orange","apple","juice"],"Slice the orange and dice the apple.","Slice · orange · apple","Mix the fruit and juice at the table.","Mix · fruit · table","Can we share this with a friend?","Share · friend","Yes! Let's get another glass."]]
+const KITCHEN=[["Fridge","Fridge"],["Cutting board","Cutting board"],["Stove","Stove"],["Table","Table"],["Sink","Sink"],["Ruby","Ruby"]]
 # Frozen v0.2 save mapping. This is historical data, never extend it with new jobs.
 # Each row lists the jobs in their original order and the original spot sequence.
 const LEGACY_JOBS={
@@ -63,9 +63,9 @@ func configure(has_child):
  for task in jobs["5"].jobs:
   if task.id=="clinic.teddy":
    task.steps[0][1]="Look for a lost teddy bear in the waiting area."
-   task.steps[0][2]="在候诊区找找丢失的小熊。"
+   task.steps[0][2]="Look for the lost bear in the waiting room."
    task.steps[1][1]="Bring it to Chloe by the exam bed."
-   task.steps[1][2]="把小熊交给检查床旁的克洛伊。"
+   task.steps[1][2]="Give the bear to Chloe by the exam table."
    task.end="I found a lost teddy bear at the clinic."
 func valid(r):
  for k in ["cart","food"]:
@@ -172,14 +172,14 @@ func kitchen_line():
  var dish=menu()
  if not family:
   match s.prep:
-   0:return ["Open the fridge to start making "+dish[0].to_lower()+".","打开冰箱，准备做"+dish[1]+"。"]
-   5:return ["Sit down at the table and enjoy your meal.","在餐桌旁坐下，尝尝自己的手艺吧。"]
-   6:return ["Wash the dishes in the sink.","去水池里洗碗。"]
+   0:return ["Open the fridge to start making "+dish[0].to_lower()+".","Open the fridge to make "+dish[1]+"."]
+   5:return ["Sit down at the table and enjoy your meal.","Sit · down · meal"]
+   6:return ["Wash the dishes in the sink.","Wash · dishes · sink"]
  return [
-  ["Open the fridge. Let's make "+dish[0].to_lower()+"!","打开冰箱，一起做"+dish[1]+"！"],
-  ["Take out "+need_text(dish[2])+".","拿出"+"、".join(dish[2].map(func(item):return GOODS[item][1]))+"。"],
-  [dish[3],dish[4]],[dish[5],dish[6]],["Bring the dish to the table, please.","请把做好的餐点端到桌上。"],
-  [dish[7],dish[8]],["Let's wash the dishes in the sink.","一起到水池洗碗吧。"]][s.prep]
+  ["Open the fridge. Let's make "+dish[0].to_lower()+"!","Open the fridge to cook together · "+dish[1]+"!"],
+  ["Take out "+need_text(dish[2])+".","Take "+", ".join(dish[2].map(func(item):return GOODS[item][1]))+"."],
+  [dish[3],dish[4]],[dish[5],dish[6]],["Bring the dish to the table, please.","Bring · dish · table"],
+  [dish[7],dish[8]],["Let's wash the dishes in the sink.","Wash · dishes · sink"]][s.prep]
 func cook_step(sim,spot):
  if spot!=target() or not missing().is_empty():return false
  if s.prep==2:

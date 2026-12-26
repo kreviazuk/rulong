@@ -52,24 +52,21 @@ def identifier(key, where):
             where, f"invalid stable ID {key!r}, use lowercase letters, digits, _ or -")
 
 
-def line(value, where, limit=None, chinese=False):
+def line(value, where, limit=None):
     require(isinstance(value, str) and value and value.isprintable() and " ".join(value.split()) == value,
             where, "expected one nonempty line with normal spacing")
     if limit is not None:
         require(len(value) <= limit, where, f"{len(value)} characters, maximum {limit}")
-    if chinese:
-        require(re.search(r"[一-鿿]", value), where, "expected Chinese text")
-    else:
-        require(re.search("[A-Za-z]", value) and re.fullmatch(r"[ -~À-ÖØ-öø-ÿ‘’“”…–—]+", value),
-                where, "expected English text")
+    require(re.search("[A-Za-z]", value) and re.fullmatch(r"[ -~À-ÖØ-öø-ÿ‘’“”…–—·]+", value),
+            where, "expected English text")
 
 
 def pair(record, name, where):
     item = record[name]
     path = f"{where}.{name}"
-    require(isinstance(item, list) and len(item) == 2, path, "expected [English, Chinese]")
+    require(isinstance(item, list) and len(item) == 2, path, "expected [English, hint]")
     line(item[0], path + "[0]", LIMITS[name])
-    line(item[1], path + "[1]", chinese=True)
+    line(item[1], path + "[1]", 32)
 
 
 def check_reply(parts, where):
@@ -121,7 +118,7 @@ def verify(data):
     for story_id, story in data.items():
         identifier(story_id, "stories")
         fields(story, STORY_FIELDS, story_id)
-        line(story["title"], story_id + ".title", 8, chinese=True)
+        line(story["title"], story_id + ".title", 32)
         line(story["en"], story_id + ".en", 32)
         place(story["start"], story_id + ".start")
         npc(story["who"], story_id + ".who")
@@ -141,7 +138,7 @@ def verify(data):
             npc(route["to"], path + ".to")
             check_items(route, labels, path + ".items")
             check_reply(route["say"], path + ".say")
-            line(route["zh"], path + ".zh", chinese=True)
+            line(route["zh"], path + ".zh", 32)
             line(route["diary"], path + ".diary", 68)
             require(re.match(r"^(I|We|My|Our)\b", route["diary"]) and route["diary"].endswith((".", "!")),
                     path + ".diary", "expected a short first-person sentence")
@@ -150,7 +147,7 @@ def verify(data):
         require(a["find"] != b["find"], story_id, "routes need different collection venues")
         require(a["items"][0] != b["items"][0], story_id, "routes need different target items")
         require(all(a["choice"][i] != b["choice"][i] for i in (0, 1)),
-                story_id, "routes need distinct choices in both languages")
+                story_id, "routes need distinct choices and hints")
     require(visited == places, "stories", f"unvisited venues {sorted(places - visited)}")
     return len(visited)
 

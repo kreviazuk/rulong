@@ -47,7 +47,7 @@ func register(v):
  if v.apps.has("messages"):
   v.apps.messages.run.get_object().link_orders(open,label,unread)
  for place in v.keys:
-  v.add_action(place,"delivery","海风外送  ·  继续订单",open,available.bind(place))
+  v.add_action(place,"delivery","Bay Delivery  ·  Resume",open,available.bind(place))
  v.occurred.connect(observe)
 
 func available(g,place):return g.sim.has_child() and book.active(g.sim) and place==book.target(g.sim)
@@ -55,10 +55,10 @@ func unread(g):return int(book.unread(g.sim)) if g.sim.has_child() else 0
 func label(g):
  if not g.sim.has_child() or not book.unlocked(g.sim):return ""
  var key=book.next(g.sim)
- if key=="":return "外送集邮册"
+ if key=="":return "Stamp book"
  if book.active(g.sim):
-  return "去装袋" if book.target(g.sim)=="station" else "送至"+g.Life.ZH[g.Life.KEY.find(book.target(g.sim))]
- return "外送  ·  "+g.Life.PEOPLE[int(book.rows[key].who)]
+  return "Pack" if book.target(g.sim)=="station" else "Deliver to "+g.Life.ZH[g.Life.KEY.find(book.target(g.sim))]
+ return "Delivery  ·  "+g.Life.PEOPLE[int(book.rows[key].who)]
 func row():return book.rows[id]
 func tick(g,dt):
  if walking>=0 and g.auto_id!=walking:walking=-1

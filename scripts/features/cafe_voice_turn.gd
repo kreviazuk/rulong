@@ -10,17 +10,17 @@ const YES=["yes","yes please","yes that's right","yes that is right","yes that's
 const AGAIN=["again","sorry","pardon","say that again","can you repeat that","could you repeat that","please repeat","one more time","repeat that","sorry what","what was that"]
 const STOP=["stop listening","stop recording","stop","end conversation","switch to text","goodbye","bye"]
 const CANCEL=["never mind","nevermind","cancel","cancel it","please cancel","cancel my order","cancel the order","no thanks","no thank you","forget it"]
-const SIZE=["What size would you like? Small, medium or large?","想要小杯、中杯还是大杯？"]
-const TEMP=["Would you like that hot or iced?","想要热的还是冰的？"]
-const WHERE=["Is that for here or to go?","在店里喝还是带走？"]
-const RETRY=["Sorry, could you say that again?","抱歉，可以再说一遍吗？"]
-const OPEN=["Hi! What can I get started for you?","你好！想点点什么？"]
+const SIZE=["What size would you like? Small, medium or large?","Choose a size."]
+const TEMP=["Would you like that hot or iced?","Hot or iced?"]
+const WHERE=["Is that for here or to go?","Stay or take out?"]
+const RETRY=["Sorry, could you say that again?","Please repeat."]
+const OPEN=["Hi! What can I get started for you?","Place your order."]
 
 static func greeting(g):
  return World.cafe_opening(g,OPEN)
 
 static func service_words(service):
- return "打包带走" if service=="to go" else "店内饮用"
+ return "To go" if service=="to go" else "For here"
 
 static func review(c):
  var q=c.order
@@ -75,7 +75,7 @@ static func turn(g,c,text):
  if s in CANCEL:
   c.checkout.cancel()
   c._clear_order()
-  c.line=["No problem. Have a good day!","好的，已取消。祝你今天愉快！"]
+  c.line=["No problem. Have a good day!","Canceled. Have a lovely day!"]
   return "end"
  if ordered:
   if s in YES:
@@ -83,7 +83,7 @@ static func turn(g,c,text):
    return "review"
   if s in ["no","nope","not quite","that's wrong","that's not right","that's not correct"]:
    _unpack(c)
-   return _respond(c,["Sure. What would you like to change?","好的，想改哪一项？"])
+   return _respond(c,["Sure. What would you like to change?","What needs changing?"])
   if service!="" and Guard._has(s,"^(?:yes |no |actually |i'll have it |i'd like it |make it |it's )?(?:for here|here|to go|take away|takeaway|take out|takeout|dine in|eat in)(?: please| thanks| thank you)?$"):
    c.service=service
    review(c)
@@ -94,7 +94,7 @@ static func turn(g,c,text):
  c.world=World.answer(g,0,text,false,previous)
  if not c.world.is_empty():return _respond(c,c.world.pair)
  if s in ["how are you","how are you doing","how is your day","how's your day"]:
-  return _respond(c,["Pretty good, thanks! What can I get you?","挺好的，谢谢！想喝点什么？"])
+  return _respond(c,["Pretty good, thanks! What can I get you?","I'm fine! What would you like?"])
  if s in ["what sizes do you have","what sizes are there","what sizes","how much is a large","how much is a small","how much is a medium"]:
   return _respond(c,[Catalog.MENU[0][3],Catalog.MENU[0][2]])
  if s in ["hi","hello","hey","good morning","good afternoon","good evening"] and not ordered and c.field=="":
@@ -123,16 +123,16 @@ static func turn(g,c,text):
  if p.kind=="cancel":
   c.checkout.cancel()
   c._clear_order()
-  c.line=["Of course. Nothing's been charged.","当然，没有扣款。"]
+  c.line=["Of course. Nothing's been charged.","No charge."]
   return "end"
  if p.kind=="menu":
   if Guard._has(s,"\\b(sizes|prices|price|how much)\\b"):return _respond(c,[Catalog.MENU[0][3],Catalog.MENU[0][2]])
-  return _respond(c,["We have coffee, tea, lattes, mochas, cappuccinos, Americanos and cold brew.","有咖啡、茶、拿铁、摩卡、卡布奇诺、美式和冷萃。"])
+  return _respond(c,["We have coffee, tea, lattes, mochas, cappuccinos, Americanos and cold brew.","Coffee, tea, latte, mocha, cappuccino, Americano or cold brew."])
  if p.kind=="price":
   var q=Catalog.quote(0,p)
   if not q.is_empty():
    if not ordered and draft.is_empty():c._remember(p)
-   return _respond(c,[q.label+" would be $%d."%q.cost,q.summary+"，仅询价"])
+   return _respond(c,[q.label+" would be $%d."%q.cost,q.summary+", price check only"])
  if ordered or p.kind=="clarify" or (not draft.is_empty() and s.split(" ",false).size()<=3):
   ask_again(c)
   return "speak"

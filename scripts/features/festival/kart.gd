@@ -32,8 +32,8 @@ var best=0
 var fastest=0
 var medals=0
 var dusk=false
-const TYPES=["珊瑚号","薄荷号","蓝焰号"]
-const FEATURES=["均衡操控","更快蓄力，过弯灵活","直道更快，喷射更久"]
+const TYPES=["Coral","Mint","Blue Flame"]
+const FEATURES=["Balanced handling","Quick charge, tight turns","Faster straights, longer boost"]
 const COST=[0,2,4]
 var model=0
 var garage=false
@@ -177,7 +177,7 @@ func _record(h):
  var bonus=maxi(1,4-rank)
  tokens=mini(9999,tokens+bonus)
  h.data.tokens=tokens
- h.finish(roundi(250000./elapsed)+(4-rank)*700+drifts*15,"第 %d 名 · %.2f 秒 · 最快圈 %.2f 秒 · 车票 +%d"%[rank,elapsed,best_lap,bonus])
+ h.finish(roundi(250000./elapsed)+(4-rank)*700+drifts*15,"Rank %d · %.2f s · Best lap %.2f s · Passes +%d"%[rank,elapsed,best_lap,bonus])
 
 func draw(h):
  scene.draw(h,self)
@@ -187,10 +187,10 @@ func draw(h):
   return
  var ink="163547e8"
  h.box(17,14,190,79,ink,18)
- h.text("第 %d 名    %d / 2 圈"%[rank,1+int(distance>=LAP)],112,38,20,"ffdc80")
- h.text("%.2f 秒    %d 码"%[elapsed,roundi(speed*3.6)],112,69,17,"fffef4")
+ h.text("Rank %d    Lap %d / 2"%[rank,1+int(distance>=LAP)],112,38,20,"ffdc80")
+ h.text("%.2f s    %d mph"%[elapsed,roundi(speed*3.6)],112,69,17,"fffef4")
  h.box(771,14,210,79,ink,18)
- h.text("漂移 %d    加速带 %d"%[drifts,pads],876,38,17,"ffefde")
+ h.text("Drifts %d    Boosts %d"%[drifts,pads],876,38,17,"ffefde")
  h.box(789,60,174,12,"34526a",6)
  h.box(789,60,174*charge,12,"65e4e9" if charge<.85 else "ffde71",6)
  h.box(350,16,300,28,ink,14)
@@ -199,13 +199,13 @@ func draw(h):
  h.dot(370+260*distance/FINISH,30,8,"fff5ce")
  h.dot(370+260*distance/FINISH,30,5,scene.player_color)
  var hint=""
- if absf(lane)>.91:hint="驶回赛道！"
- elif bump>0:hint="擦碰！"
- elif charge>=.85:hint="松手喷射！"
- elif nitro>0:hint="极速！"
- elif drifting:hint="漂移蓄力中"
- elif first_lap>0 and elapsed-first_lap<1.4:hint="最后一圈"
- elif absf(turn(distance+22.))>.38:hint="左弯" if turn(distance+22.)<0 else "右弯"
+ if absf(lane)>.91:hint="Back on track!"
+ elif bump>0:hint="Bump!"
+ elif charge>=.85:hint="Release to boost!"
+ elif nitro>0:hint="Top speed!"
+ elif drifting:hint="Charging drift"
+ elif first_lap>0 and elapsed-first_lap<1.4:hint="Final lap"
+ elif absf(turn(distance+22.))>.38:hint="Left turn" if turn(distance+22.)<0 else "Right turn"
  if hint!="":
   h.box(393,53,214,43,ink,21)
   h.text(hint,500,74,21,"ffeda1")
@@ -213,38 +213,38 @@ func draw(h):
   var x=22+i*788
   var active=steering*(-1 if i==0 else 1)>0.
   h.box(x,338,168,91,"ffcd65ec" if active else "14344cba",24)
-  h.text("向左" if i==0 else "向右",x+84,383,24,"18374e" if active else "fff8db")
+  h.text("Left" if i==0 else "Right",x+84,383,24,"18374e" if active else "fff8db")
  if countdown>0:
   h.dot(500,180,48,ink)
   h.text(str(ceili(countdown)),500,180,44,"ffdd75")
 
 func _garage(h):
  h.box(0,0,1000,450,"123341df")
- h.text("卡丁车库",168,73,30,"fff6df")
- h.text("车票 %d    ·    每场比赛可获得 1～3 张"%tokens,496,74,20,"ffe28b")
- h.btn(771,45,158,57,"回到赛道","fff6df")
+ h.text("Kart garage",168,73,30,"fff6df")
+ h.text("Passes %d    ·    Win 1–3 per race"%tokens,496,74,20,"ffe28b")
+ h.btn(771,45,158,57,"To the track","fff6df")
  for i in 3:
   var x=90+i*282
   h.box(x,135,256,252,"ffda84" if model==i else "fff8e8",21)
   h.text(TYPES[i],x+128,167,22)
   scene._kart(h,x+128,274,.69,0,0.,false,0.,scene.MODELS[i])
   h.text(FEATURES[i],x+128,301,16)
-  var label="正在使用" if i==model else ("选择" if owned&(1<<i) else "%d 车票解锁"%COST[i])
+  var label="Selected" if i==model else ("Select" if owned&(1<<i) else "%d passes"%COST[i])
   h.btn(x+25,327,206,48,label,"347467" if owned&(1<<i) or COST[i]<=tokens else "716b71","fffced")
 
 func _intro(h):
- h.btn(766,98,198,55,"车库  ·  "+TYPES[model],"c2f2ea")
- h.btn(766,28,198,55,"切换晴天" if dusk else "切换落日","ffedb8")
+ h.btn(766,98,198,55,"Garage  ·  "+TYPES[model],"c2f2ea")
+ h.btn(766,28,198,55,"Daylight" if dusk else "Sunset","ffedb8")
  h.box(29,26,309,107,"102f45de",18)
- h.text("冠军 %d 次"%medals,183,52,22,"ffce77")
- h.text("个人纪录  %.2f 秒"%(best/100.) if best else "两圈竞速  ·  四人赛",183,83,18,"fff8da")
- h.text("单圈最快  %.2f 秒"%(fastest/100.) if fastest else "抢先冲线，赢得冠军",183,111,17,"9cecd7")
+ h.text("Wins %d"%medals,183,52,22,"ffce77")
+ h.text("Best  %.2f s"%(best/100.) if best else "Two laps  ·  Four racers",183,83,18,"fff8da")
+ h.text("Best lap  %.2f s"%(fastest/100.) if fastest else "Cross the finish line first",183,111,17,"9cecd7")
  h.box(23,302,305,126,"102f45e8",22)
  h.box(672,302,305,126,"102f45e8",22)
- h.text("方向控制",175,330,21,"ffda77")
- h.text("自动加速，点按左右转向",175,365,18,"fff5e5")
- h.text("手指靠近中线可微调",175,397,17,"9cecd7")
- h.text("漂移喷射",824,330,21,"ffda77")
- h.text("弯中按住内侧，蓄满松手",824,365,18,"fff5e5")
- h.text("驶过蓝色箭头也能加速",824,397,17,"9cecd7")
- h.btn(377,354,246,69,"发车","ffd065","1d3f49",25)
+ h.text("Steering",175,330,21,"ffda77")
+ h.text("Auto throttle. Tap left or right to steer.",175,365,18,"fff5e5")
+ h.text("Tap near the center for fine control.",175,397,17,"9cecd7")
+ h.text("Drift boost",824,330,21,"ffda77")
+ h.text("Hold inside a turn. Release at full charge.",824,365,18,"fff5e5")
+ h.text("Blue arrows also give a speed boost.",824,397,17,"9cecd7")
+ h.btn(377,354,246,69,"Race","ffd065","1d3f49",25)

@@ -27,8 +27,8 @@ func register(v):
  v.install(drive)
  outing.album.models=showroom.catalog.keys()
  v.install(outing)
- v.add_app("motors","我的车库","cab",show)
- v.add_action("garage","motors","看车、议价与提车",dealer)
+ v.add_app("motors","My Garage","cab",show)
+ v.add_action("garage","motors","Browse, negotiate and collect",dealer)
  v.add_screen("motors",draw,close,command)
  v.add_screen("roads",draw_map,panel,map_command)
  v.occurred.connect(observe)
@@ -93,13 +93,13 @@ func tick(g,_dt):
 func world_draw(g):
  if not is_instance_valid(parked_node) or not nearby(g) or g.auto_id>=0:return
  if g.s.get("compact",true):
-  g.quiet.dock(g,98,"上车","quick:motors","cab",g.GOLD)
+  g.quiet.dock(g,98,"Get in","quick:motors","cab",g.GOLD)
   return
  var anchor=parked_node.position+Vector3.UP*1.58
  if g.cam.is_position_behind(anchor):return
  var p=g.cam.unproject_position(anchor)
  if p.y<155 or p.y>g.view.y-140 or p.x<g.margin+236 or p.x>g.view.x-g.margin-230:return
- g.button(p.x+36,p.y-23,98,46,"上车","quick:motors",g.GOLD,"cab",16)
+ g.button(p.x+36,p.y-23,98,46,"Get in","quick:motors",g.GOLD,"cab",16)
 func command(g,op):
  if op in ["album","trip"] and not g.sim.has_child():return
  match op:
@@ -124,39 +124,39 @@ func draw(g):
  var model=showroom.catalog.get(key,{})
  var here=owned and nearby(g)
  var m=state(g)
- g.panel(818,456,"我的车库   ·   Maple Motors","cab")
- g.txt("现金 $"+str(g.s.cash)+"    ·    "+g.sim.time_label(),734,34,17,g.TEAL,2,304)
+ g.panel(818,456,"My Garage   ·   Maple Motors","cab")
+ g.txt("Cash $"+str(g.s.cash)+"    ·    "+g.sim.time_label(),734,34,17,g.TEAL,2,304)
  g.card(g.rect(20,73,342,287),Color("b6e5de"),18,1)
  g.ui.draw_circle(g.origin+Vector2(77,119),27,g.GOLD,true,-1,true)
  g.card(g.rect(20,283,342,77),g.NAVY,17,0)
  preview.draw(g,191,183 if owned else 169,317 if owned else 250)
- g.txt(model.zh if owned else "海湾车行",191,304,21,g.WHITE,1,304)
+ g.txt(model.zh if owned else "Auto Garage",191,304,21,g.WHITE,1,304)
  g.txt(model.en if owned else "Auto Garage",191,335,17,g.GOLD,1,302)
  g.card(g.rect(378,73,420,111),g.PAPER,16,2)
  g.txt(line(g),396,104,19,g.INK,0,327)
- var note="我把车停在"+g.Life.ZH[parked(g)]+"了。" if owned else "我能看看在卖的车吗？"
+ var note="I parked at "+g.Life.ZH[parked(g)]+"." if owned else "Could I see your cars for sale?"
  g.txt(note if g.s.cn else "Maple Bay",396,147,16,g.TEAL,0,328)
  g.button(731,102,52,49,"",CMD+"listen",g.GOLD,"sound")
  if owned:
-  g.txt("已购 %d / %d 辆    ·    累计出行 %d 次"%[m.owned.size(),showroom.catalog.size(),int(m.get("journeys",0))],385,217,18,g.INK)
-  g.txt("到达后在门前停车，车辆会留在当地。" if here else "爱车还在"+g.Life.ZH[parked(g)]+"，先去取车吧。",385,252,16,g.SLATE,0,407)
+  g.txt("Cars %d / %d    ·    Trips %d"%[m.owned.size(),showroom.catalog.size(),int(m.get("journeys",0))],385,217,18,g.INK)
+  g.txt("Park by the entrance. Your car stays there." if here else "Your car is at "+g.Life.ZH[parked(g)]+". Pick it up first.",385,252,16,g.SLATE,0,407)
   if g.sim.has_child():
    var label=outing.progress_label(g)
-   g.button(379,286,196,74,"亲子兜风" if here else "听停车位置",CMD+("trip" if here else "listen"),g.MINT,"chat" if here else "sound",18)
-   g.button(586,286,212,74,"相册   "+label,CMD+"album",g.PAPER,"book",17)
-  elif here:g.button(379,286,419,74,"自由兜风",CMD+"drive",g.MINT,"cab",18)
-  else:g.button(379,286,419,74,"听停车位置",CMD+"listen",g.MINT,"sound",18)
+   g.button(379,286,196,74,"Family Ride" if here else "Hear location",CMD+("trip" if here else "listen"),g.MINT,"chat" if here else "sound",18)
+   g.button(586,286,212,74,"Album   "+label,CMD+"album",g.PAPER,"book",17)
+  elif here:g.button(379,286,419,74,"Free Drive",CMD+"drive",g.MINT,"cab",18)
+  else:g.button(379,286,419,74,"Hear location",CMD+"listen",g.MINT,"sound",18)
  else:
-  g.txt("挑一辆自己的车",382,220,22,g.TEAL)
+  g.txt("Choose a car",382,220,22,g.TEAL)
   var models=showroom.catalog.values()
   var lowest=models.front()
   for info in models:
    if info.price<lowest.price:lowest=info
-  g.txt("%d 款现车，最低标价 $%d。"%[models.size(),lowest.price],382,260,18,g.INK)
-  g.txt("到店用英语谈价，%s可省 $%d。"%[lowest.zh,lowest.saving],382,295,17,g.INK,0,409)
-  g.txt("买车后可自由驾驶，还能带 Ruby 出门。" if g.sim.has_child() else "买车后可自由驾驶，也能导航去上班。",382,332,17,g.SLATE,0,410)
- g.button(20,377,342,57,("看车与换车" if g.room==GARAGE else "前往海湾车行") if owned else "返回",CMD+"dealer" if owned else "back",g.PAPER,"map")
- var action="选择目的地" if here else ("去取车" if owned else ("进入展厅" if g.room==GARAGE else "前往车行看车"))
+  g.txt("%d models from $%d."%[models.size(),lowest.price],382,260,18,g.INK)
+  g.txt("Negotiate at the dealership. Save on %s · $%d off."%[lowest.zh,lowest.saving],382,295,17,g.INK,0,409)
+  g.txt("Buy a car to drive freely or take Ruby for a ride." if g.sim.has_child() else "Buy a car to explore or get to work.",382,332,17,g.SLATE,0,410)
+ g.button(20,377,342,57,("View or switch cars" if g.room==GARAGE else "Go to Maple Motors") if owned else "Back",CMD+"dealer" if owned else "back",g.PAPER,"map")
+ var action="Pick a destination" if here else ("Get car" if owned else ("Enter showroom" if g.room==GARAGE else "Browse cars"))
  g.button(378,377,420,57,action,CMD+("route" if here else ("fetch" if owned else "dealer")),g.GOLD,"compass",20)
 
 func map_command(g,op):
@@ -170,8 +170,8 @@ func map_command(g,op):
 
 func draw_map(g):
  var here=parked(g)
- g.panel(884,464,"驾车出行","cab")
- g.txt("起点   ·   "+g.Life.ZH[here],800,34,18,g.TEAL,2,325)
+ g.panel(884,464,"Drive","cab")
+ g.txt("Start ·   "+g.Life.ZH[here],800,34,18,g.TEAL,2,325)
  g.card(g.rect(18,71,848,294),Color("a4d5c5"),18,0)
  for r in g.GRID.size():
   for col in g.GRID[r].size():
@@ -183,11 +183,11 @@ func draw_map(g):
    g.txt(g.Life.EN[i],x+78,y+56,14,g.TEAL,1,145)
    if i==here:g.ui.draw_circle(g.origin+Vector2(x+13,y+12),6,g.TEAL,true,-1,true)
  if target<0:
-  g.txt("点一个地点规划路线，选择起点可在周围自由兜风。",442,411,19,g.TEAL,1)
+  g.txt("Pick a destination to plan a route. Pick your starting point to drive freely.",442,411,19,g.TEAL,1)
  else:
   g.button(23,382,55,56,"",MAP+"/listen",g.MINT,"sound")
   g.txt("Let's drive to "+g.sim.spoken_place(target)+".",94,409,19,g.INK,0,465)
-  g.button(589,381,273,58,"自由兜风" if target==here else "出发",MAP+"/go",g.GOLD,"cab",20)
+  g.button(589,381,273,58,"Free Drive" if target==here else "Go",MAP+"/go",g.GOLD,"cab",20)
 
 func begin(g,destination,family):
  if live or active(g)=="" or not nearby(g):return
@@ -216,4 +216,4 @@ func finish(g,place,segments,number):
  origin_page=""
  tick(g,0.)
  if active_trip:outing.resume(g)
- else:g.notice("已停在"+g.Life.ZH[place]+"门前，点进门即可办事")
+ else:g.notice("Parked at "+g.Life.ZH[place]+". Tap the door to enter.")

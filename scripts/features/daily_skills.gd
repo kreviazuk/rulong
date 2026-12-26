@@ -4,26 +4,26 @@ const Book=preload("res://scripts/features/daily_book.gd")
 # Each project is a practical ordering task. Only the last step spends time.
 # Advanced work is limited to a single paid request across all disciplines per day.
 const PROJECTS=[
- [["番茄汤","Wash the tomatoes.","Chop them.","Simmer the soup."],["花园沙拉","Rinse the lettuce.","Tear the leaves.","Toss with dressing."],["野餐三明治","Slice the bread.","Add the filling.","Wrap it up."]],
- [["钢琴练习","Open the lid.","Find middle C.","Play a scale."],["小镇合唱","Warm up your voice.","Sing the verse.","Take a bow."],["街头演出","Set up the stage.","Perform the song.","Pack up the gear."]],
- [["海湾水彩","Sketch the coast.","Paint the sea.","Let it dry."],["静物写生","Arrange the fruit.","Draw the outline.","Add shadows."],["画展海报","Plan the layout.","Paint the letters.","Hang the poster."]],
- [["晨间慢跑","Warm up.","Run a lap.","Cool down."],["海边骑行","Put on your helmet.","Ride along the coast.","Park the bike."],["带队远足","Check the route.","Lead the hike.","Count everyone on return."]],
- [["第一个程序","Open the editor.","Write the code.","Run the program."],["修复错误","Reproduce the bug.","Fix the code.","Test the fix."],["发布小游戏","Build the game.","Test the controls.","Release the game."]]]
-const SOURCES=["家里做饭、共享厨房、超市菜谱","钢琴和唱歌","在画架前作画","跑步、骑行或跑步机","电脑练习和程序员班次"]
+ [["Tomato Soup","Wash the tomatoes.","Chop them.","Simmer the soup."],["Garden Salad","Rinse the lettuce.","Tear the leaves.","Toss with dressing."],["Picnic Sandwich","Slice the bread.","Add the filling.","Wrap it up."]],
+ [["Piano Practice","Open the lid.","Find middle C.","Play a scale."],["Town Choir","Warm up your voice.","Sing the verse.","Take a bow."],["Street Show","Set up the stage.","Perform the song.","Pack up the gear."]],
+ [["Bay Watercolor","Sketch the coast.","Paint the sea.","Let it dry."],["Still Life","Arrange the fruit.","Draw the outline.","Add shadows."],["Gallery Poster","Plan the layout.","Paint the letters.","Hang the poster."]],
+ [["Morning Jog","Warm up.","Run a lap.","Cool down."],["Seaside Ride","Put on your helmet.","Ride along the coast.","Park the bike."],["Lead a Hike","Check the route.","Lead the hike.","Count everyone on return."]],
+ [["First Program","Open the editor.","Write the code.","Run the program."],["Fix a Bug","Reproduce the bug.","Fix the code.","Test the fix."],["Release a Game","Build the game.","Test the controls.","Release the game."]]]
+const SOURCES=["Home, shared kitchen, market recipes","Piano and singing","Paint at an easel","Run, cycle or use the treadmill","Computer practice and coding shifts"]
 const WORDS=[
- ["洗净番茄 / 切碎 / 炖汤","冲洗生菜 / 撕成小片 / 拌入酱汁","切面包 / 加馅 / 包好"],
- ["打开琴盖 / 找到中央 C / 弹音阶","开嗓 / 唱主歌 / 鞠躬","搭舞台 / 表演 / 收好设备"],
- ["勾海岸线 / 画海面 / 晾干","摆好水果 / 勾轮廓 / 加阴影","排版 / 写标题 / 挂海报"],
- ["热身 / 跑一圈 / 放松","戴头盔 / 沿海岸骑行 / 停车","看路线 / 带队 / 返回后清点人数"],
- ["打开编辑器 / 写代码 / 运行","复现问题 / 改代码 / 验证修复","构建 / 测试操作 / 发布"]]
+ ["Wash tomatoes / Chop / Simmer","Rinse lettuce / Tear / Toss with dressing","Slice bread / Fill / Wrap"],
+ ["Open lid / Find middle C / Play scales","Warm up / Sing verse / Bow","Set up / Perform / Pack up"],
+ ["Sketch coast / Paint sea / Dry","Arrange fruit / Outline / Shade","Plan layout / Add title / Hang"],
+ ["Warm up / Run a lap / Cool down","Helmet on / Ride the coast / Park","Check route / Lead / Count on return"],
+ ["Open editor / Code / Run","Reproduce / Fix / Verify","Build / Test / Release"]]
 const FEES=[0,0,12,18,25,36]
 static func available(sim,id,job):
- if not sim.is_solo() or id not in range(5):return "暂时不能练习"
+ if not sim.is_solo() or id not in range(5):return "Can't practice right now."
  if job:
-  if Book.level(sim.s,Book.SKILLS[id])<2:return "达到 2 级可接委托"
-  if Book.read(sim.s).get("gig",0)==sim.s.day:return "今天已经完成一份委托"
- if sim.s.time+(45 if job else 20)>=1440:return "今天时间不够了，明天再试"
- if sim.s.energy<(8 if job else 4):return "先吃点东西或休息一下吧"
+  if Book.level(sim.s,Book.SKILLS[id])<2:return "Reach level 2 to take jobs."
+  if Book.read(sim.s).get("gig",0)==sim.s.day:return "Job complete for today."
+ if sim.s.time+(45 if job else 20)>=1440:return "No time left today. Try tomorrow."
+ if sim.s.energy<(8 if job else 4):return "Have a snack or rest first."
  return ""
 
 static func finish(sim,id,task):
@@ -42,10 +42,10 @@ static func finish(sim,id,task):
  if id==3:changes.hygiene=-9
  Book.benefit(sim,changes,skill,2)
  var title=PROJECTS[id][task][0]
- sim.event(("完成委托" if job else "练习")+ " · "+title)
+ sim.event(("Job done" if job else "Practice")+ " · "+title)
  sim.save()
  var amount=Book.points(sim.s,skill)-before
- var text=Book.TITLES[id]+(" +%d"%amount if amount>0 else "已满级")
- if rank!=Book.level(sim.s,skill):text+="   升到 %d 级"%Book.level(sim.s,skill)
- if job:text+="   收入 $%d"%FEES[rank]
+ var text=Book.TITLES[id]+(" +%d"%amount if amount>0 else "Max level")
+ if rank!=Book.level(sim.s,skill):text+="   Level %d"%Book.level(sim.s,skill)
+ if job:text+="   Earned $%d"%FEES[rank]
  return text

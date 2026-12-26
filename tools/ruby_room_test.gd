@@ -9,9 +9,9 @@ var failures=0
 var reports=[]
 var clues=0
 const SAMPLES={
- "bedroom":{"room":"bedroom","item":"socks","ask":["Daddy, I can't find my socks!","爸爸，我找不到袜子了！"],"hint":["Look under the bed for two little red toes.","看看床底下，有两个红红的袜尖。"]},
- "classroom":{"room":"classroom","item":"pencil","ask":["I want to draw you, Daddy. Where's my pencil?","爸爸，我想画你。我的铅笔呢？"],"hint":["Check the top of the table.","看看桌面上。"]},
- "lounge":{"room":"lounge","item":"book","ask":["Can you help me find my book?","能帮我找找我的书吗？"],"hint":["Try the sofa.","看看沙发上。"]}}
+ "bedroom":{"room":"bedroom","item":"socks","ask":["Daddy, I can't find my socks!","Find socks"],"hint":["Look under the bed for two little red toes.","Under the bed"]},
+ "classroom":{"room":"classroom","item":"pencil","ask":["I want to draw you, Daddy. Where's my pencil?","Find pencil"],"hint":["Check the top of the table.","On the table"]},
+ "lounge":{"room":"lounge","item":"book","ask":["Can you help me find my book?","Find book"],"hint":["Try the sofa.","On the sofa"]}}
 func _init():run.call_deferred()
 func check(ok,note):
  checks+=1

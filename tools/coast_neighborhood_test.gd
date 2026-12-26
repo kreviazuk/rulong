@@ -38,7 +38,7 @@ func life_in_town():
    if friend>0:check(Clock.partner(g.s.day,friend)==id and n.place(g,id)==n.place(g,friend),"paired stop")
  g.s.day=1
  g.s.time=780
- check(n.place(g,4)=="inn" and n.activity(g,4)=="上班","back at work")
+ check(n.place(g,4)=="inn" and n.activity(g,4)=="Working","back at work")
  g.s.time=915
  c.neighbors._schedule(g,c.stage.district)
  check(n.place(g,20)=="library","social stop")

@@ -6,17 +6,17 @@ const Path=preload("res://scripts/features/life_path.gd")
 const Learning=preload("res://scripts/features/learning_book.gd")
 const KEY="daily"
 const NEEDS=["hunger","energy","hygiene","bladder","social","fun"]
-const LABELS=["饱腹","精力","卫生","如厕","社交","娱乐"]
+const LABELS=["Hunger","Energy","Hygiene","Bladder","Social","Fun"]
 const DEFAULT={"hunger":78,"hygiene":86,"bladder":90,"social":68,"fun":72}
 const INTERVAL={"hunger":9,"hygiene":19,"bladder":12,"social":26,"fun":22}
 const SKILLS=["cooking","music","painting","sport","coding"]
-const TITLES=["烹饪","音乐","绘画","运动","编程"]
+const TITLES=["Cooking","Music","Painting","Fitness","Coding"]
 const RANK=[0,3,7,12,18,25]
-const TRAITS=["随和","好奇","外向","活力","细腻"]
-const EFFECT=["每天醒来会多一些快乐","烹饪和编程练习进步更快","与人来往时，社交恢复更多","音乐和运动练习进步更快","画画进步更快，娱乐恢复更多"]
-const DREAMS=["多才多艺","广交朋友","安居海湾","生活达人"]
+const TRAITS=["Easygoing","Curious","Outgoing","Active","Sensitive"]
+const EFFECT=["Wake up happier each morning.","Learn cooking and coding faster.","Socialize to fill your social meter faster.","Learn music and fitness faster.","Improve art faster and have more fun."]
+const DREAMS=["All-Rounder","Social Butterfly","Settle Down","Master a Skill"]
 const TARGETS=[3,5,1,5]
-const MISSIONS=["三门技能达到 2 级","和五位街坊好感达到 8","买下海景公寓","任一门技能达到 5 级"]
+const MISSIONS=["Reach level 2 in three skills","Reach bond 8 with five neighbors","Buy the bayview apartment","Reach level 5 in any skill"]
 const NAMES=["Alex","Sam","Robin","Taylor","Jamie","River","Morgan","Casey"]
 
 static func read(s):
@@ -101,10 +101,10 @@ static func mood(s):
    lowest=n
    index=i
   total+=n
- if lowest<24:return ["肚子饿了","疲惫","需要洗澡","想上厕所","有点孤单","有点无聊"][index]
- if lowest>=60 and total>=450:return "心情很好"
- if total>=360:return "轻松"
- return "平静"
+ if lowest<24:return ["Hungry","Tired","Needs a shower","Needs a toilet","Lonely","Bored"][index]
+ if lowest>=60 and total>=450:return "Happy"
+ if total>=360:return "Relaxed"
+ return "Calm"
 
 # Cross whole-minute boundaries instead of rounding down every small walking frame.
 static func elapse(sim,before,after):
@@ -128,7 +128,7 @@ static func benefit(sim,changes={},skill="",points_added=1):
  if skill in SKILLS and points_added>0:
   var gain=int(points_added)
   if (a.nature==1 and skill in ["cooking","coding"]) or (a.nature==3 and skill in ["music","sport"]) or (a.nature==4 and skill=="painting"):gain+=1
-  if mood(sim.s)=="心情很好":gain+=1
+  if mood(sim.s)=="Happy":gain+=1
   a.skills[skill]=mini(RANK[-1],points(sim.s,skill)+gain)
  sim.dirty=true
 
@@ -171,6 +171,6 @@ static func claim(sim):
  if earned(sim.s,id) or progress(sim,id)<TARGETS[id]:return false
  state(sim).earned.append(id)
  sim.s.xp+=30
- sim.event("心愿达成 · "+DREAMS[id])
+ sim.event("Wish granted · "+DREAMS[id])
  sim.save()
  return true

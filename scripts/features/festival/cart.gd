@@ -63,16 +63,16 @@ func _cross(ob):
  match ob.type:
   "can":
    cans+=1
-   _message("果汁   +35")
+   _message("Juice   +35")
   "ramp":
    airtime=clampf(13.5/speed,.71,1.36)
    jump=airtime
    leaps+=1
-   _message("腾空！   +80")
+   _message("Airborne!   +80")
   "friend":
    if jump<=0.:
     friends+=1
-    _message("搭上顺风车！   +100")
+    _message("Hop in!   +100")
   _:
    if jump>.1 or immune>0:return
    hearts-=1
@@ -80,7 +80,7 @@ func _cross(ob):
    speed=4.
    tumble=.88
    immune=2.
-   _message("当心箱子！" if ob.type=="crate" else "撞到路障啦！")
+   _message("Watch the crates!" if ob.type=="crate" else "Hit a barrier!")
 
 func _score():
  return int(road)+35*cans+80*leaps+100*friends
@@ -91,11 +91,11 @@ func tick(h,dt):
  immune=maxf(0.,immune-dt)
  tumble=maxf(0.,tumble-dt)
  if hearts==0:
-  if tumble<=0.:h.finish(_score(),"翻车啦！滑了 %d 米，飞跃 %d 次"%[int(road),leaps])
+  if tumble<=0.:h.finish(_score(),"Wipeout! %d m, %d jumps"%[int(road),leaps])
   return
  if road>=END:
   splash+=dt
-  if splash>1.48:h.finish(_score()+hearts*90,"冲入海湾！%d 人搭车，%d 次飞跃，%d 罐果汁"%[friends,leaps,cans])
+  if splash>1.48:h.finish(_score()+hearts*90,"Splash! %d riders, %d jumps, %d juices"%[friends,leaps,cans])
   return
  jump=maxf(0.,jump-dt)
  speed=move_toward(speed,12.+road*.016,3.*dt)
@@ -264,7 +264,7 @@ func _cart(h):
  for i in 4:h.line(x-57-i*3,y-20-i*15,x+57+i*3,y-20-i*15,"d3f4fc",4)
  h.box(x-77,y-74,154,12,"fc6748",5)
  h.box(x-32,y-60,64,32,"ffcc51",10)
- h.text("枫叶",x,y-45,16,"873428")
+ h.text("Maple",x,y-45,16,"873428")
 
 func draw(h):
  _sky(h)
@@ -276,20 +276,20 @@ func draw(h):
    var p=Vector2(500+lane*122,380)+Vector2.from_angle(i*2.4)*splash*128
    h.dot(p.x,p.y-sin(splash*2+i*.08)*50,6.+i%9,"efffffa5")
  h.box(20,12,241,48,"173453e8",22)
- h.text("果汁  %d    搭车  %d    飞跃  %d"%[cans,friends,leaps],140,35,16,"fff1be")
+ h.text("Juice  %d    Riders  %d    Jumps  %d"%[cans,friends,leaps],140,35,16,"fff1be")
  h.box(285,12,418,48,"173453e8",22)
  h.box(310,32,250,8,"ffffff38",4)
  h.box(310,32,maxf(2.,250.*road/END),8,"ffcb4f",4)
- h.text("%d / 420 米"%int(road),623,35,17,"ffffff")
+ h.text("%d / 420 m"%int(road),623,35,17,"ffffff")
  h.box(724,12,254,48,"173453e8",22)
- h.text("车况",770,35,17,"ffefc2")
+ h.text("Cart",770,35,17,"ffefc2")
  for i in 3:h.box(803+i*51,29,42,14,"ff7657" if i<hearts else "ffffff38",6)
  if not started:
   h.box(233,101,534,134,"12344eee",26)
-  h.text("从超市一路滑到海里",500,132,26,"ffdb82")
-  h.text("左右拖动避开木箱，冲上绿色跳台，接街坊搭车",500,171,18,"ffffff")
-  h.text("撞三次就会翻车",500,205,16,"a8ece9")
-  h.btn(383,381,234,51,"出发！")
+  h.text("Roll from the store to the sea",500,132,26,"ffdb82")
+  h.text("Drag sideways to dodge crates, hit green ramps and pick up riders",500,171,18,"ffffff")
+  h.text("Three hits flip the cart",500,205,16,"a8ece9")
+  h.btn(383,381,234,51,"Go!")
  elif splash<=0.:
   h.box(106,392,788,39,"183652d9",19)
   for i in range(-2,3):h.dot(500+i*145,411,5,"90b5c5")

@@ -1,7 +1,6 @@
 config_version=5
 [application]
 config/name="Maple Bay"
-config/name_localized={"zh":"枫叶湾 · 英语人生"}
 run/main_scene="res://main.tscn"
 config/icon="res://assets/icon.png"
 config/version="0.16.1"
@@ -29,4 +28,4 @@ environment/defaults/default_clear_color=Color(0.38,0.76,0.84,1)
 general/text_to_speech=true
 driver/enable_input=false
 [internationalization]
-locale/fallback="zh"
+locale/fallback="en"

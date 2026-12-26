@@ -76,7 +76,7 @@ func ui():
  house(sim)
  h.open(sim,"visits",Visits)
  h.action=func(kind,id):jump.append([kind,id])
- check(h.game.tab==0 and Visits.notice(sim.s)=="有人敲门","arrival")
+ check(h.game.tab==0 and Visits.notice(sim.s)=="At the door","arrival")
  await image("door")
  click(692,256)
  check(h.game.tab==1 and h.data.mail.size()==1,"answer")
@@ -146,7 +146,7 @@ func stories():
   for day in 4:
    if day:
     sim.sleep_at(4)
-    while Visits.notice(sim.s)=="街坊回信":
+    while Visits.notice(sim.s)=="Neighbor mail":
      var before=Visits.read(sim.s).mail.size()
      var reply=Visits.scene(sim.s)
      Visits.respond(sim,reply,0)
@@ -176,7 +176,7 @@ func stories():
  check(s.s.cash==0 and Visits.scene(s.s)==event,"no money")
  s.s.time=721
  Visits.respond(s,event,0)
- check(s.s.time==721 and Visits.notice(s.s)=="午后小事","stale event")
+ check(s.s.time==721 and Visits.notice(s.s)=="Afternoon call","stale event")
  s.s.time=1401
  check(Visits.notice(s.s)=="" and Visits.scene(s.s).is_empty(),"late night")
 
@@ -218,10 +218,17 @@ func contacts():
  sim2.advance(180)
  check(Visits.visitor(sim2.s)==-1 and Visits.home_reason(sim2,2)!="","limited guest")
  valid(sim2,"apartment")
- Visits.remember(sim2,who,"海湾杯")
+ Visits.remember(sim2,who,"Bay Cup")
  var trust=Visits.profile(sim2.s,who).trust
- Visits.remember(sim2,who,"海湾杯")
- check(Visits.profile(sim2.s,who).trust==trust and Visits.latest(sim2.s,who).label=="海湾杯","memory hook")
+ Visits.remember(sim2,who,"Bay Cup")
+ check(Visits.profile(sim2.s,who).trust==trust and Visits.latest(sim2.s,who).label=="Bay Cup","memory hook")
+ # A language update must not let the player earn trust twice on the same day.
+ for pair in [["一起去老旅舍探险","Explore the old inn together"],["一起玩翻翻乐","Play matching pairs"],["和 Mia 聊聊今天","Talk about today with Mia"],
+    ["和 Alex Smith 温暖拥抱","Warm hug with Alex Smith"],["和 AlexandertheGreat1234 藏起拖鞋","Hide slippers with AlexandertheGreat1234"]]:
+  Visits.remember(sim2,who,pair[0])
+  var prior=Visits.read(sim2.s).duplicate(true)
+  Visits.remember(sim2,who,pair[1])
+  check(Visits.read(sim2.s)==prior,"legacy memory stays unique "+pair[1])
  for i in 100:Visits.remember(sim2,who,str(i))
  check(Visits.read(sim2.s).log.size()==Visits.MAX_LOG,"bounded history")
  valid(sim2,"memory")

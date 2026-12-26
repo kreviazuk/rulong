@@ -2,7 +2,7 @@ extends RefCounted
 const Book=preload("res://scripts/features/learning_book.gd")
 const Progress=preload("res://scripts/features/cafe_progress.gd")
 const PAGE="screen/learning"
-const MODES=["选回答","拼句子","自己说"]
+const MODES=["Choose","Build","Speak"]
 var ui=preload("res://scripts/features/learning_ui.gd").new()
 var cafe_voice=preload("res://scripts/features/cafe_voice.gd").new()
 var voice=preload("res://scripts/features/maple_voice.gd").new()
@@ -58,9 +58,9 @@ func register(v):
  v.occurred.connect(observe)
  for shop in Progress.SHOPS:
   var key=v.key_at(shop)
-  v.add_action(key,"counter","和 Mia 点单" if shop==0 else "用英语购物",counter,at_counter.bind(shop))
+  v.add_action(key,"counter","Order with Mia" if shop==0 else "Shop in English",counter,at_counter.bind(shop))
  for key in v.keys:
-  v.add_action(key,"english","场景英语 · 练习与自由说",open)
+  v.add_action(key,"english","Everyday English · Practice & chat",open)
 
 func at_counter(g,shop):
  return g.sim.is_solo() and (shop!=4 or not Book.LifePath.first_day(g.s))
@@ -103,7 +103,7 @@ func make_input(g):
  close_input()
  input=LineEdit.new()
  input.max_length=120
- input.placeholder_text="说英语或在这里输入… " if voice.has_mic() else "Type your answer here…"
+ input.placeholder_text="Speak or type here… " if voice.has_mic() else "Type your answer here…"
  if mode=="chat" and chat.casual:input.placeholder_text="Where can I eat for $10?"
  if mode=="chat" and chat.npc==2 and g.room==2 and g.venues.market.active():input.placeholder_text="Where can I find almond milk?"
  input.clear_button_enabled=true
@@ -148,7 +148,7 @@ func tick(g,dt):
   return
  if voice.pending=="listening" and not g.get_window().has_focus():
   voice.cancel()
-  message="录音已停止。"
+  message="Recording stopped."
  if away:
   if mode=="hub":refresh(g)
   away=false
@@ -161,9 +161,9 @@ func tick(g,dt):
  if result=="":return
  if result.begins_with("heard:") and is_instance_valid(input):
   input.text=result.substr(6)
-  message="检查一下，再点发送。"
+  message="Check it, then send."
  elif result.begins_with("answer:") or result=="model_error":chat.receive(g,result)
- else:message={"granted":"已允许，再点一次开始说英语。","denied":"未授权麦克风，可以键盘输入。","empty":"没听清，请再说一次。","error":"语音识别暂时不可用，可改用键盘。","cancelled":"已停止。"}.get(result,"")
+ else:message={"granted":"Allowed. Tap again to speak.","denied":"No mic access. Try typing.","empty":"Didn't catch that. Try again.","error":"Speech unavailable. Use the keyboard.","cancelled":"Stopped."}.get(result,"")
 func show(g,next):
  cafe_voice.close(g,self,false)
  voice.cancel()
@@ -301,19 +301,19 @@ func lesson(g,k):
  if next.is_empty():
   for j in 10:next.append(str(start+j))
  home="deck"
- title=Book.ZH[place]+"   ·   第 %d 组"%(batch+1)
+ title=Book.ZH[place]+"   ·   Set %d"%(batch+1)
  run(g,next)
 func listing(g,source):
  collection=source
  refresh(g)
  match source:
-  "saved":queue=Book.saved(g.s).duplicate(); title="我的收藏"
-  "due":queue=ready.duplicate(); title="轮到复习"
-  "custom":queue=Book.read(g.s).get("custom",{}).keys(); title="我的素材"
+  "saved":queue=Book.saved(g.s).duplicate(); title="Saved"
+  "due":queue=ready.duplicate(); title="Due"
+  "custom":queue=Book.read(g.s).get("custom",{}).keys(); title="My phrases"
   "known":
    queue=Book.known(g.s).keys()+Book.bonus(g.s).keys()
    for k in g.s.book:queue.append("b:"+k)
-   title="已掌握的表达"
+   title="Mastered"
  queue.reverse()
  if source=="due":queue.reverse()
  list_page=clampi(list_page,0,maxi(0,(queue.size()-1)/5))
@@ -381,7 +381,7 @@ func submit(g):
  input.release_focus()
  var text=input.text.strip_edges()
  if text.is_empty():
-  message="先试着说或输入一句英语。"
+  message="Say or type a sentence first."
   return
  if mode=="chat":
   message=""
@@ -397,7 +397,7 @@ func submit(g):
   if trade.English.equivalent(line[0],text) or (cafe_line and chat.cafe.same_request(line[0],text)):complete(g)
   else:
    assisted=true
-   message="与练习原句有差别，可以修改或看提示。"
+   message="That differs from the example. Edit or check hints."
 func reveal_words(g):
  last_form=input.text if is_instance_valid(input) else ""
  return_to=mode
@@ -416,7 +416,7 @@ func meaning():
  var keys=[word,word.trim_suffix("'s"),word.trim_suffix("s"),word.trim_suffix("es"),word.trim_suffix("ed"),word.trim_suffix("d"),word.trim_suffix("ing"),word.trim_suffix("ing")+"e"]
  for k in keys:
   if Book.lexicon.has(k):return Book.lexicon[k]
- return "本地词典暂无释义，可回听整句。"
+ return "No local entry. Play the sentence again."
 func say(g):
  if mode=="practice":g.speak(line[2])
  elif mode=="finish":g.speak(line[0])
@@ -429,18 +429,18 @@ func world_action(g,reply,guest=false):
  if not guest and (voice.pending!="" or not chat.order.is_empty()):return ""
  var id=reply.get("target",-1)
  if reply.has("special"):
-  return "看今日特饮" if not guest and g.room==0 and reply.special_day==g.s.day and reply.special==g.Life.CafeSpecial.current(g.s) else ""
+  return "Today's special" if not guest and g.room==0 and reply.special_day==g.s.day and reply.special==g.Life.CafeSpecial.current(g.s) else ""
  if g.room==2 and id==2 and g.venues.market.active() and reply.has("aisle") and not trade.shopping and suspended.is_empty() and chat.context.is_empty():
-  if reply.aisle==12:return "去收银台"
-  if reply.aisle==13:return "去服务台"
-  return "带我去 %02d 区"%(reply.aisle+1)
+  if reply.aisle==12:return "Checkout"
+  if reply.aisle==13:return "Help desk"
+  return "Take me to aisle %02d"%(reply.aisle+1)
  if g.room==0 and id==0 and g.venues.cafe!=null:
-  return "图文菜单" if not reply.has("item") else "看推荐单品"
+  return "Picture menu" if not reply.has("item") else "Top picks"
  var coast=g.venues.coast
  if coast==null or not g.sim.is_solo() or id==g.room or id not in range(coast.guide.NAMES.size()):return ""
  if coast.active and (coast.mode in ["home","cross","wait"] or coast.guide.destination>=0):return ""
  if not guest and (trade.shopping or not suspended.is_empty() or chat.field!="" or not chat.context.is_empty()):return ""
- return "带我去"+coast.guide.NAMES[id]
+ return "Take me to "+coast.guide.NAMES[id]
 
 func follow_world(g,reply,guest=null):
  if world_action(g,reply,guest!=null)=="":return
@@ -584,7 +584,7 @@ func command(g,op):
    elif op=="import" and collection=="custom":
     var n=Book.import_text(g.sim,DisplayServer.clipboard_get())
     listing(g,collection)
-    g.notice("新导入 %d 句，跳过重复或格式不符的内容。"%n)
+    g.notice("Imported %d. Skipped duplicates and invalid lines."%n)
   "practice":
    if cmd=="pick" and level==0 and i in range(3):
     if i==right:complete(g)
@@ -609,7 +609,7 @@ func command(g,op):
     Book.review(g.sim,current,false)
     g.sim.save()
     show(g,"finish")
-    message="留到复习"
+    message="Review later"
   "finish":
    match op:
     "star":Book.pin(g.sim,current)

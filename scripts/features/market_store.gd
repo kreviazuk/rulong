@@ -119,7 +119,7 @@ func guide(g,index:int,id=""):
  focus=id
  if g.path.is_empty():
   dest=-1
-  g.notice("请走到通道再试一次")
+  g.notice("Step into the aisle first")
 
 func interact(g,index,id=""):
  if index==Floor.SERVICE:
@@ -194,12 +194,12 @@ func back(g):
    g.display("site")
 
 func adjust(g,id,delta)->String:
- if not active() or g.room!=2 or Catalog.item(id).is_empty():return "商品不可用"
+ if not active() or g.room!=2 or Catalog.item(id).is_empty():return "Unavailable"
  var qty=int(cart.get(id,0))+delta
  if delta>0:
-  if not Hours.is_open(2,g.s.time):return "超市已打烊，明早 07:00 再来吧"
-  if qty>Catalog.available(g.s,id):return "超过今天的剩余库存"
-  if Catalog.count(cart)+delta>Catalog.MAX_CART:return "购物车最多放 40 件商品"
+  if not Hours.is_open(2,g.s.time):return "Closed. Opens at 07:00."
+  if qty>Catalog.available(g.s,id):return "Not enough stock"
+  if Catalog.count(cart)+delta>Catalog.MAX_CART:return "Cart limit · 40 items"
  if qty<=0:cart.erase(id)
  else:cart[id]=qty
  offer={}
@@ -207,12 +207,12 @@ func adjust(g,id,delta)->String:
  return ""
 
 func _check(g)->String:
- if not active() or g.room!=2 or floor.nearest(g.pos)!=Floor.TILL:return "请先到收银台"
- if not Hours.is_open(2,g.s.time):return "超市已打烊，明早 07:00 再来吧"
- if cart.is_empty() or Catalog.count(cart)>Catalog.MAX_CART:return "请核对购物车"
+ if not active() or g.room!=2 or floor.nearest(g.pos)!=Floor.TILL:return "Go to checkout first"
+ if not Hours.is_open(2,g.s.time):return "Closed. Opens at 07:00."
+ if cart.is_empty() or Catalog.count(cart)>Catalog.MAX_CART:return "Review your cart"
  for id in cart:
-  if not cart[id] is int or cart[id]<1 or cart[id]>Catalog.available(g.s,id):return "库存有变化，请重新选购"
-  if Catalog.owned(g.s,id)+cart[id]>999:return Catalog.item(id).zh+"已没有存放空间"
+  if not cart[id] is int or cart[id]<1 or cart[id]>Catalog.available(g.s,id):return "Stock changed. Choose again."
+  if Catalog.owned(g.s,id)+cart[id]>999:return Catalog.item(id).zh+" · Storage full"
  return ""
 
 func review(g):
@@ -233,10 +233,10 @@ func _pay(g,card):
  var cost=Catalog.total(g.s,cart)
  if offer.items!=cart or offer.day!=g.s.day or cost!=offer.sum or cost<=0:
   show(g,"cart")
-  note="报价已更新，请重新核对"
+  note="Price changed. Review again."
   return
  if (g.s.bank if card else g.s.cash)<cost:
-  note="存款不足" if card else "现金不足"
+  note="Low balance" if card else "Low cash"
   return
  var paid=cart
  cart={}
@@ -301,7 +301,7 @@ func command(g,op):
    if key=="item" and not Catalog.item(id).is_empty():detail(g,id,mode)
    if key=="add":
     note=adjust(g,id,1)
-    if note=="":note=Catalog.item(id).zh+"已加入购物车"
+    if note=="":note=Catalog.item(id).zh+" added to cart"
   "item":
    match key:
     "rotate":stock.turn(.8 if n==1 else -.8)
@@ -313,7 +313,7 @@ func command(g,op):
      note=adjust(g,selected,amount)
      if note=="":
       show(g,previous)
-      note="已加入  "+Catalog.item(selected).zh+" × %d"%amount
+      note="Added  "+Catalog.item(selected).zh+" × %d"%amount
   "cart":
    if key in ["more","less"] and cart.has(id):
     note=adjust(g,id,1 if key=="more" else -1)

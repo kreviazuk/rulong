@@ -17,28 +17,28 @@ PATH = ROOT / "data/season_events.json"
 MODELS = ROOT / "assets/models"
 # Match the names Ruby actually says rather than deriving words from model IDs.
 CLUES = {
-    "prop_flowers": ("flowers", "花"),
-    "prop_wrench": ("wrench", "扳手"),
-    "prop_umbrella": ("umbrella", "伞"),
-    "prop_camera": ("camera", "相机"),
-    "prop_bag": ("suitcase", "行李箱"),
-    "prop_teddy": ("teddy bear", "小熊"),
-    "prop_book": ("book", "书"),
-    "prop_pencil": ("pencil", "铅笔"),
-    "prop_parcel": ("parcel", "包裹"),
-    "prop_cake": ("cupcake", "纸杯蛋糕"),
-    "food_water": ("water", "水"),
-    "food_juice": ("orange juice", "橙汁"),
-    "food_bread": ("bread", "面包"),
-    "food_apple": ("apple", "苹果"),
-    "food_carrot": ("carrot", "胡萝卜"),
+    "prop_flowers": "flowers",
+    "prop_wrench": "wrench",
+    "prop_umbrella": "umbrella",
+    "prop_camera": "camera",
+    "prop_bag": "suitcase",
+    "prop_teddy": "teddy bear",
+    "prop_book": "book",
+    "prop_pencil": "pencil",
+    "prop_parcel": "parcel",
+    "prop_cake": "cupcake",
+    "food_water": "water",
+    "food_juice": "orange juice",
+    "food_bread": "bread",
+    "food_apple": "apple",
+    "food_carrot": "carrot",
 }
 
 
 def pair(value, where):
-    require(isinstance(value, list) and len(value) == 2, where, "expected [English, Chinese]")
+    require(isinstance(value, list) and len(value) == 2, where, "expected [English, hint]")
     line(value[0], where + "[0]", 68)
-    line(value[1], where + "[1]", 29, chinese=True)
+    line(value[1], where + "[1]", 32)
 
 
 def check_items(event, where):
@@ -48,9 +48,10 @@ def check_items(event, where):
     for i, model in enumerate(items):
         require(isinstance(model, str) and model in CLUES, where, f"unknown object {model!r}")
         require((MODELS / f"{model}.glb").is_file(), where, f"missing model {model}")
-        name, label = CLUES[model]
-        require(bool(re.search(rf"\b{re.escape(name)}\b", en, re.I)) == (i == 0)
-                and (label in zh) == (i == 0), where, f"both languages must name only {items[0]}")
+        name = CLUES[model]
+        for text in (en, zh):
+            require(bool(re.search(rf"\b{re.escape(name)}\b", text, re.I)) == (i == 0),
+                    where, f"request and hint must name only {items[0]}")
     require(len(set(items)) == 3, where, "duplicate object")
 
 
@@ -60,7 +61,7 @@ def check_choices(choices, where):
         key = f"{where}.choices[{i}]"
         fields(choice, {"en", "zh", "reply", "diary"}, key)
         line(choice["en"], key + ".en", 52)
-        line(choice["zh"], key + ".zh", 23, chinese=True)
+        line(choice["zh"], key + ".zh", 32)
         pair(choice["reply"], key + ".reply")
         line(choice["diary"], key + ".diary", 74)
         require(choice["diary"].startswith("I ") and choice["diary"].endswith("."),
@@ -91,15 +92,17 @@ def verify(events):
             require(key == "window_blooms" and event["place"] == "cafe", key,
                     "day one requires window_blooms at the café")
         kinds[season][event["kind"]] += 1
-        line(event["title"], key + ".title", 12, chinese=True)
+        line(event["title"], key + ".title", 32)
         line(event["en"], key + ".en", 32)
         for name in ("ask", "question"):
             pair(event[name], f"{key}.{name}")
-        require(event["question"][0].endswith("?") and event["question"][1].endswith("？"),
-                key, "expected a bilingual follow-up question")
+        require(event["question"][0].endswith("?"),
+                key, "expected a follow-up question")
         check_items(event, key)
         check_choices(event["choices"], key)
-        text = [event["title"], event["en"], *event["ask"], *event["question"]]
+        text = [event["title"], *event["ask"], *event["question"]]
+        if event["en"].casefold() != event["title"].casefold():
+            text.append(event["en"])
         for choice in event["choices"]:
             text.extend([choice["en"], choice["zh"], *choice["reply"], choice["diary"]])
         for value in text:

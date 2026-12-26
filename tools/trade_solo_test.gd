@@ -25,12 +25,12 @@ func check_book():
  for i in Book.AREAS.size()*Book.CAP:
   var id=str(i)
   var entry=Book.row(g.s,id)
-  check("Dad" not in entry[2] and "爸爸" not in entry[3] and Book.lookup(g.sim,entry[0])==id,"personal practice "+id)
+  check("Dad" not in entry[2] and "dad" not in entry[3].to_lower() and Book.lookup(g.sim,entry[0])==id,"personal practice "+id)
  check("Dad" in Book.row(family.s,"8")[2] and "child" in Book.row(family.s,"b:11-0")[0],"unchanged family catalog")
  check(Book.lookup(family,family.talks[11][0][3])=="b:11-0","independent family index")
 
 func check_cards():
- check(t.practice_title(g)=="今日购物清单" and t.roster.size()==24,"personal list")
+ check(t.practice_title(g)=="Shopping List" and t.roster.size()==24,"personal list")
  for shop in t.Catalog.SHOPS:
   for entry in t.Phrases.ROWS[shop]:
    var card=t.Phrases.for_trip(entry,false)

@@ -118,10 +118,10 @@ func customer(n,scenario):
  if scenario=="money":
   if not (await tap(C+"note:1")) or not (await tap(C+"charge")) or not (await question("over")):return false
   if not (await tap(C+"help")):return false
-  check(till.problem.is_empty() and "放回 $1" in till.coach.hint(till),"Kai replaces the error with a live hint")
+  check(till.problem.is_empty() and "Return $1" in till.coach.hint(till),"Kai replaces the error with a live hint")
   await capture("help")
   if not (await tap(C+"undo")):return false
-  check(till.coach.help[n] and "正好" in till.coach.hint(till),"current cash hint")
+  check(till.coach.help[n] and "Exact change" in till.coach.hint(till),"current cash hint")
  if not (await tap(C+"charge")) or not (await tap(C+"next")):return false
  if assessment:return await question("exam",scenario=="assisted")
  return true

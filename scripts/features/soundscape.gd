@@ -31,7 +31,7 @@ func tick(g,dt):
  if setting==0 or g.page!="" or not g.get_window().has_focus():
   for id in channels:hush(id)
   return
- var raining=g.sky.weather(g.s)=="小雨"
+ var raining=g.sky.weather(g.s)=="Light rain"
  if g.room<0:
   play(g,"breeze",-25.,true)
   if raining:play(g,"rain",-22.,true)

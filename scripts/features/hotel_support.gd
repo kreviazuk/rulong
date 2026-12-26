@@ -68,10 +68,10 @@ func prepare(g,f):
   f.translation=data.cn
   if i==1 and f.level==3 and code!="extend":
    f.line+=" The cheapest one, please."
-   f.translation=("改成双床" if code=="twin" else "改成大床")+"，景观不变，选最便宜的。"
+   f.translation=("Twin beds" if code=="twin" else "Double bed")+", same view, cheapest rate."
   elif i==2:
    f.line+=" Same type and rate, please."
-   f.translation={"noise":"换间安静的房","ac":"空调坏了，想换房","leak":"浴室漏水，想换房"}[code]+"，房型和房价不变。"
+   f.translation={"noise":"Quieter room","ac":"Broken AC. Move","leak":"Bathroom leak. Move"}[code]+", same type and rate."
  ask(g,f,Lines.CASES[code])
 
 func command(g,f,op):
@@ -95,11 +95,11 @@ func record_error(i):
 func hint(f):
  if f.selected!=f.best_room():
   var room=f.rooms[f.best_room()]
-  return "选 %d 号房，%s。"%[room.number,f.room_name(room)]
- if f.nights!=f.wanted.nights:return "把入住晚数调到 %d 晚。"%f.wanted.nights
- if f.keys!=f.wanted.keys:return "需要 %d 张房卡。"%f.wanted.keys
- if f.breakfast!=f.wanted.breakfast:return "请加上早餐。" if f.wanted.breakfast else "请去掉早餐。"
- return "这张房单没问题，可以确认了。"
+  return "Room %d, %s."%[room.number,f.room_name(room)]
+ if f.nights!=f.wanted.nights:return "Set nights to %d."%f.wanted.nights
+ if f.keys!=f.wanted.keys:return "Keys needed · %d."%f.wanted.keys
+ if f.breakfast!=f.wanted.breakfast:return "Add breakfast." if f.wanted.breakfast else "Remove breakfast."
+ return "Booking looks right. Confirm it."
 
 func settle(sim,pay):
  Book.finish(sim,pay,cases,issues,help,exam)

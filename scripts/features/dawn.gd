@@ -14,18 +14,18 @@ const SPEAKER=[0,1,1,2,2,2]
 const BLOCK=.6*.6
 const LINES={
  "nell":Book.LINES[0],
- "pin":["This fell off his bag. Gus saw him at the beach.","这枚徽章从他包上掉了。海滩的 Gus 见过他。"],
- "beach_route":["Look for Gus in a sun hat at White Sand Beach.","去白沙滩找戴着遮阳帽的 Gus。"],
+ "pin":["This fell off his bag. Gus saw him at the beach.","Fell · off · beach"],
+ "beach_route":["Look for Gus in a sun hat at White Sand Beach.","Look · gus · beach"],
  "gus":Book.LINES[1],
- "puzzle":["Turn the sketch upright. Where was he headed?","把素描转正。他要去哪里？"],
+ "puzzle":["Turn the sketch upright. Where was he headed?","Turn · sketch · headed"],
  "island_route":Book.LINES[2],
- "rowan":["My gull pin! My sister made it for my field bag.","我的海鸥徽章！妹妹专门为我的观鸟包做的。"],
+ "rowan":["My gull pin! My sister made it for my field bag.","Gull · pin · bag"],
  "dawn":Book.LINES[3],
- "count":["How many gulls can you see?","你看到了几只海鸥？"],
- "choice":["I keep a record every morning. Can you help?","我每天早上都做记录。能帮帮我吗？"]}
+ "count":["How many gulls can you see?","Many · gulls · see"],
+ "choice":["I keep a record every morning. Can you help?","Keep · record · help"]}
 const THANKS=[
- ["You got the shape of their wings just right!","你把它们翅膀的样子画得真像！"],
- ["Thanks! Now I can compare today's count with yesterday's.","谢谢！我可以对比今天和昨天的数量了。"]]
+ ["You got the shape of their wings just right!","Got · shape · right"],
+ ["Thanks! Now I can compare today's count with yesterday's.","Compare · today's · yesterday's"]]
 var actor
 var point:Vector2
 var person=-1
@@ -78,7 +78,7 @@ func near(g,c):
  return present(g,c) and c.point.distance_squared_to(point)<REACH*REACH
 
 func label():
- return ["听 Nell 说新邻居","问 Gus 那个绿包","和 Rowan 聊聊"][person]
+ return ["Ask Nell about the new neighbor","Ask Gus about the green bag","Talk to Rowan"][person]
 
 func bubble_box(g,c):
  if not present(g,c) or near(g,c) or c.point.distance_to(point)>5.65:return Rect2()
@@ -199,9 +199,9 @@ func command(g,op):
     error=[]
    elif op in ["guess:17","guess:18","guess:19"]:
     var place=int(op.get_slice(":",1))
-    if turns!=2:error=["Put the sky at the top first.","先把天空转到上面。"]
-    elif place==17:error=["Look at the light on top of the tower.","看看塔顶的灯。"]
-    elif place==19:error=["Look for a beam of light over the sea.","找一找照向大海的那束光。"]
+    if turns!=2:error=["Put the sky at the top first.","Put · sky · first"]
+    elif place==17:error=["Look at the light on top of the tower.","Look · light · tower"]
+    elif place==19:error=["Look for a beam of light over the sea.","Look · beam · sea"]
     elif Book.guess(g.sim,place):advance(g,"island_route")
   "rowan":
    if op=="return_pin" and Book.meet(g.sim):
@@ -214,7 +214,7 @@ func command(g,op):
    elif op in ["count:3","count:4","count:5"]:
     count=int(op.right(1))
     if count!=progress.birds:
-     error=["Look again, from left to right.","再从左往右数一次。"]
+     error=["Look again, from left to right.","Look · again · right"]
     else:show(g,"card" if progress.stage==5 else "choice")
   "choice":
    if op in ["choice:0","choice:1"] and Book.finish(g.sim,count,int(op.right(1))):advance(g,"card")

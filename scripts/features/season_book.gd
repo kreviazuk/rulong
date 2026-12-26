@@ -26,7 +26,7 @@ static func events(index):
 static func today(s,day):
  var kind="daily"
  if Climate.weekend(day):kind="festival"
- elif Climate.forecast(day) in ["小雨","小雪"]:kind="wet"
+ elif Climate.forecast(day) in ["Light rain","Light snow"]:kind="wet"
  var pool=[]
  for id in events(Climate.season(day)):
   if entries[id].kind==kind:pool.append(id)

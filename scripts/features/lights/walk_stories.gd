@@ -3,129 +3,129 @@ extends RefCounted
 # Permanent CoastGuide destination ID -> title, invitation, scene, two
 # choices and their two matching endings. The album saves the choice index.
 const ROWS={
- 0:["奶泡出海了","陪我去咖啡馆认领一座小岛吧。",
-  "窗边那杯热可可上，奶泡小岛慢慢裂成了两半。",
-  "用巧克力架桥","把半座岛当船",
-  "桥才搭好，一颗棉花糖就滚过去串门了。","小岛漂到杯沿，沾了船长一嘴白胡子。"],
- 1:["三楼的晾衣绳","公寓阳台挂出了一串怪旗，去瞧瞧？",
-  "一排花袜子迎风招展，楼上有人喊「猜猜哪双是我的？」",
-  "猜那双大西瓜","猜最小的那双",
-  "一双西瓜拖鞋探出栏杆，楼下响起一片掌声。","窗台上冒出四只猫爪，原来得猜两双！"],
- 2:["今天谁当班","超市新来了位圆滚滚的店长，走呀！",
-  "西瓜店长戴着纸领带，胸牌上还缺个名字。",
-  "写上瓜老板","叫它夏天",
-  "店员给旁边的小黄瓜也别上胸牌，瓜助理上岗了。","一开冰柜，店员就喊「夏天，别着凉！」"],
- 3:["行李箱的主人","旅舍门口有只会打呼噜的箱子！",
-  "藤箱露出一截条纹尾巴，箱盖上写着「请叫我起床」。",
-  "轻声报站","挠挠箱子边",
-  "听到「小鱼干站」，猫旅客立刻探出了脑袋。","一只爪子按住了你的手，呼噜声倒是更响了。"],
- 4:["面包房的月食","去看看刚出炉的月亮，还热着呢。",
-  "面包师举着圆面包发愁，海报上画的却是一弯新月。",
-  "拿小圆面包挡住","一人咬一口",
-  "两个面包在橱窗里慢慢重叠，街坊排队来看月食。","弯月有了一圈小牙印，面包师给它起名叫笑月亮。"],
- 5:["候诊室开花了","诊所窗边那棵纸树，等你添一笔呢。",
-  "一名小朋友攥着最后一张贴纸，够不着最高的树枝。",
-  "帮忙贴上树梢","把树枝画低点",
-  "树顶长出一条小鲸鱼，小朋友说它终于喷到云啦。","新枝垂到了椅子旁，坐着的爷爷也添了一只鸟。"],
- 6:["操场上的海峡","学校门口的跳房子，多了片海！",
-  "粉笔画的两座岛隔得老远，小船还停在第一格。",
-  "添几块踏脚石","画一条大鲸鱼",
-  "放学铃一响，第一位小岛民单脚跳到了对岸。","大家站在鲸鱼背上，轮流蹲下给它换气。"],
- 7:["车铃试音会","车行挂了一排铃铛，去挑个声音吧。",
-  "师傅说有一只铃不肯响，偏偏每只都贴着笑脸。",
-  "挨个轻拨","扮成自行车",
-  "最后一只只响了半声，柜台下的小狗替它汪了半声。","你扶着空气拐了个弯，师傅笑着在后面喊叮铃铃。"],
- 8:["小猪的肚子","银行门口的小猪，打起嗝来了。",
-  "陶瓷存钱罐每隔一会儿就响一下，里面可没钱。",
-  "凑近听一听","找找背后的机关",
-  "原来是空肚子在放大声音，连悄悄话都带着回音。","风把背后的标签吹得直拍猪尾巴，难怪它老打嗝。"],
- 9:["书里藏着谁","图书馆门口在换书，陪我挑一本？",
-  "一本旧图册里夹着手绘寻人启事，画的是只戴帽子的鸭。",
-  "翻到池塘那页","瞧瞧封底",
-  "池里只有一顶帽子。翻过一页，鸭子在水底找眼镜。","封底贴着一面小镜子，你的头顶正好套上了鸭帽。"],
- 10:["给风包一束花","花店接了张怪订单，收件人是海风。",
-  "花纸和丝带摆了一桌，谁都不知道海风住哪儿。",
-  "系上长长的丝带","挑最香的花",
-  "丝带朝海边飘去，花店老板说收件人亲自来签收了。","街角有人停下脚步四处闻，海风已经开始分花了。"],
- 11:["最后一把椅子","餐厅多摆了副小碗筷，猜猜等谁？",
-  "露台最小的椅子上放着王冠，旁边还摆了半根胡萝卜。",
-  "给王冠摆正","问问今天的菜单",
-  "一只布兔子被郑重地抱上了座，今天它满三岁了。","小寿星只吃棉花，大伙儿分到了胡萝卜蛋糕。"],
- 12:["一封慢吞吞的信","陪我去邮局，写封寄给以后的信吧。",
-  "门边的纪念邮筒只收一行字，信纸还没有手心大。",
-  "画下今天的脚印","写个小小的约定",
-  "邮戳落在脚印前面，像一轮等我们追上的太阳。","纸上只写了「老地方见」，我们却都知道是哪儿。"],
- 13:["画框外的主角","美术馆外有幅画，会跟着人走！",
-  "展架上只挂了一个空画框，远处刚好露出一角海。",
-  "蹲下来取景","举高双手入画",
-  "一只蜗牛占满了画面，海湾成了它背上的小风景。","手指在框里变成了大螃蟹，围观的人纷纷躲开。"],
- 14:["没有站名的票","车站在发纪念票，终点得自己填。",
-  "小小的票面上印着一条虚线，一直通到纸边。",
-  "写上世界尽头","写上咱们家",
-  "两张票首尾一接，世界尽头居然就是出发的地方。","检票员打了个心形小孔，叮嘱我们到家报平安。"],
- 15:["松果保龄球","公园里有人摆了十颗松果，来一局？",
-  "球还没滚出去，一只松鼠已经抱走了最前排的球瓶。",
-  "请它当裁判","换成落叶比赛",
-  "裁判又搬走了九颗松果。头一回没出手就全倒！","风一来，十片叶子一起往回跑，我们成了球瓶。"],
- 16:["螃蟹的房产证","来白沙滩吧，有位小房东在等咱们。",
-  "沙堡门前排着一串横脚印，城门太窄，螃蟹进不去。",
-  "修一扇横着的门","另开一条水道",
-  "它横着进门又倒着出来，像在试自己的新车库。","浪花把它送进院子，池里立刻升起一对小眼睛。"],
- 17:["凉亭里的风筝","花屿公园的凉亭下，有封天上来的信。",
-  "纸风筝的尾巴上写着「请帮我看看桥那头是什么」。",
-  "画出远处的山","写下咱们的来路",
-  "风筝主人接过画，给山顶的红旗又添了一截旗绳。","孩子沿着字迹念到枫红大桥，扑哧一声说那是他家。"],
- 18:["灯塔值日生","去灯塔岛吧，今天轮到咱们守望。",
-  "小小的望远镜正对着海面，两片白帆挨得特别近。",
-  "朝它们挥手","再把焦距调近些",
-  "白帆忽然拍了拍翅膀，两只海鸥也跟着挥起手来。","两只海鸥正站在浮标上，一只打盹，一只值班。"],
- 19:["纸飞机塔台","陪我去机场外面过把指挥瘾吧。",
-  "围栏外的长椅画着迷你跑道，一架纸飞机正等着起飞。",
-  "小声倒数起飞","给机尾画上枫叶",
-  "数到一，飞机滑到长椅那头，稳稳停进一顶帽子里。","折回两边机翼，两片半叶刚好拼成了整片枫叶。"],
- 20:["红旗捎来的话","去云顶峰听听，山谷会不会学舌？",
-  "红旗下有人朝山谷喊「谁吃了最后一块饼干？」",
-  "小声回答是我","跟着问好吃吗",
-  "山谷连答三声「是我」，这下多了三个嫌疑人。","背后传来一句「有点咸」，大家齐刷刷回了头。"],
- 21:["两位石头门卫","太阳金字塔前的两位门卫，谁高些？",
-  "两座方尖碑一左一右，走近哪座，哪座就像长高了。",
-  "站到正中间","退后伸手比一比",
-  "站在中间刚好看见金色塔尖，原来还藏着第三位。","指尖刚好碰到两座碑顶，好像给它们挠了挠头。"],
- 22:["购物篮大逃亡","唐吉诃德门口有场轮子比赛，走呀。",
-  "店员在试两只带轮的购物篮，一只跑直线，一只老转圈。",
-  "给它们当解说","帮忙检查轮子",
-  "直线选手率先冲线，转圈选手拿下了花样滑冰冠军。","轮子上缠着一根彩带，解开后正好拿它当终点线。"],
- 23:["摩天轮的暗号","到游乐场门口来，咱们认一认吊舱。",
-  "摩天轮慢慢转着，一个小朋友每见红色吊舱就挥一次手。",
-  "跟着一起挥手","问他在等谁",
-  "上面的游客也挥起手来，转了一圈，整座轮子都醒了。","他说刚才坐过那一格，现在轮到他给空座位送行。"],
- 24:["小狐的替补","娱乐中心门口，有只小狐缺个搭档。",
-  "招贴画上的小狐伸着爪子，旁边空出半张脸的位置。",
-  "凑过去击个掌","拿围巾捏对耳朵",
-  "玻璃上映出另一只爪子，身后的小朋友也击了掌。","照片里多了一只歪耳朵狐狸，连小狐都显得特别端正。"]
+ 0:["Foam at Sea","Claim an island with me at Maple Café!",
+  "The foam island in our cocoa slowly splits in two.",
+  "Chocolate bridge","Sail on one half",
+  "A marshmallow rolls over the new bridge to visit.","The island drifts to the rim. Our captain gets a white mustache."],
+ 1:["Up on the Line","Strange flags on an apartment balcony. Shall we look?",
+  "Colorful socks flutter. Someone calls, “Guess which pair is mine!”",
+  "Watermelon pair","Smallest pair",
+  "Watermelon slippers peek over the rail to a round of applause.","Four paws pop up on the sill. We had to guess two pairs!"],
+ 2:["Who's on Duty?","Meet the market's round new manager!",
+  "The watermelon wears a paper tie. The name tag is blank.",
+  "Boss Melon","Summer",
+  "The cucumber gets a badge too. Meet our assistant manager.","The freezer opens. “Summer, don't catch cold!”"],
+ 3:["Whose Suitcase?","There's a snoring suitcase at the inn!",
+  "A striped tail sticks out of a wicker case marked “Wake me up.”",
+  "Announce a stop","Tickle the case",
+  "At “Dried Fish Station,” the cat pops its head out.","A paw pins your hand. The purring gets louder."],
+ 4:["Bakery Eclipse","Come see the moon fresh from the oven.",
+  "A worried baker holds a round loaf. The poster shows a crescent.",
+  "Cover it with a roll","Each take a bite",
+  "Two loaves overlap in the window. Neighbors line up for the eclipse.","Tiny teeth marks! The baker calls it a smiling moon."],
+ 5:["Clinic in Bloom","The paper tree by the clinic window needs your help.",
+  "A child with the last sticker can't reach the highest branch.",
+  "Help stick it up","Draw a lower branch",
+  "A whale blooms on top. “Now it can spout all the way to the clouds!”","The branch dips low enough for Grandpa to add a bird from his chair."],
+ 6:["Playground Strait","There's a sea in the hopscotch court at school!",
+  "Two chalk islands sit far apart. A boat waits in square one.",
+  "Add stepping stones","Draw a big whale",
+  "The bell rings. The first islander hops all the way across.","We stand on the whale and take turns ducking so it can breathe."],
+ 7:["Bell Auditions","The bike shop hung up bells. Pick a sound!",
+  "One bell won't ring. Trouble is, they all wear the same smile.",
+  "Try each bell","Be a bicycle",
+  "The last bell gives half a ring. A puppy barks the other half.","You steer around an imaginary bend. Behind you, “Ding-a-ling!”"],
+ 8:["A Piggy's Tummy","The pig outside the bank has hiccups.",
+  "The piggy bank keeps making noises. There's no money inside.",
+  "Listen closely","Check the back",
+  "Its empty belly gives even a whisper an echo.","The wind keeps tapping a tag against its tail. Hic!"],
+ 9:["Who's in the Book?","Book swap at the library! Help me choose?",
+  "An old picture book holds a missing poster for a duck in a hat.",
+  "Find the pond page","Check the back",
+  "Only a hat afloat. Next page, the duck dives for its glasses.","A tiny mirror puts the duck's hat right on your head."],
+ 10:["Bouquet for a Breeze","An odd order at the florist. It's for the sea breeze.",
+  "Paper and ribbons everywhere, but where does a breeze live?",
+  "Tie a long ribbon","Pick fragrant flowers",
+  "The ribbon streams seaward. “Signed for in person!” says the florist.","People stop to sniff. The breeze is sharing its flowers."],
+ 11:["The Last Chair","An extra place at the restaurant. Guess who's coming?",
+  "A crown and half a carrot sit on the smallest patio chair.",
+  "Straighten the crown","Ask about the menu",
+  "A plush bunny is seated with great ceremony. It's turning three.","The guest of honor eats cotton. We share carrot cake."],
+ 12:["Snail Mail","Let's post a letter to the future.",
+  "The souvenir mailbox takes just one line on palm-sized paper.",
+  "Draw our footprints","Make a tiny promise",
+  "The stamp lands ahead of our steps, a sun waiting to be caught.","“Meet at the usual place.” We both know exactly where."],
+ 13:["Out of Frame","A painting outside the gallery follows you!",
+  "An empty frame on a stand catches a sliver of the sea.",
+  "Crouch down","Raise both hands",
+  "A snail fills the frame, carrying the bay on its back.","Your fingers turn into a giant crab. The crowd steps back."],
+ 14:["A Blank Ticket","Souvenir tickets at the station. We fill in the destination.",
+  "A dotted line runs right off the edge of the ticket.",
+  "World's end","Our home",
+  "Join our tickets end to end. The world ends where we started.","The conductor punches a heart. “Let me know you get home safe.”"],
+ 15:["Pine Cone Bowling","Ten pine cones are lined up in the park. Want a turn?",
+  "Before we roll, a squirrel makes off with the front pin.",
+  "Make it the referee","Try a leaf race",
+  "The ref takes the other nine. Our first no-throw strike!","A gust sends ten leaves rushing back. Now we're the pins."],
+ 16:["A Crab's Deed","A tiny landlord awaits at White Beach.",
+  "Sideways tracks lead to the sandcastle. The gate is too narrow.",
+  "Widen the gate","Dig a channel",
+  "It shuffles in and backs out like it's testing a new garage.","A wave carries it into the yard. Two eyes pop up in the pool."],
+ 17:["A Kite's Letter","Sky mail under the pavilion at Flower Island Park!",
+  "The kite's tail reads, “What's on the other side of the bridge?”",
+  "Draw distant peaks","Write our route",
+  "The owner adds a little rope to the red flag on your peak.","At “Maple Bridge,” the child giggles. “That's home!”"],
+ 18:["Lighthouse Watch","Off to Lighthouse Island! It's our turn on watch.",
+  "Through the little telescope, two white sails sit very close.",
+  "Wave at them","Zoom in",
+  "The sails flap. Two gulls wave back.","Two gulls share a buoy. One naps, one keeps watch."],
+ 19:["Paper Plane Tower","Let's play air traffic control outside the airport.",
+  "A paper plane waits on a tiny runway painted on a bench.",
+  "Count down softly","Draw a maple leaf",
+  "At one, the plane skims along the bench and lands in a hat.","Fold the wings back. Two halves make one perfect maple leaf."],
+ 20:["The Red Flag Echo","Will the valley echo us at Cloud Peak?",
+  "Under the flag someone yells, “Who ate the last cookie?”",
+  "Whisper “Me”","Ask if it was good",
+  "The valley answers “Me” three times. Three more suspects!","“A bit salty,” says a voice behind us. Everyone turns."],
+ 21:["Two Stone Guards","Which guard at the Sun Pyramid is taller?",
+  "Two obelisks. Whichever you approach seems to grow.",
+  "Stand halfway","Step back and measure",
+  "From the middle a golden peak appears. A third guard!","Your fingertips touch both tips, giving each a little scratch."],
+ 22:["Runaway Baskets","A race on wheels outside Donki. Come on!",
+  "Two rolling baskets on trial. One goes straight, one spins.",
+  "Call the race","Check the wheels",
+  "Straight wins the sprint. Spinner takes gold in figure skating.","We untangle a ribbon from a wheel and use it as the finish line."],
+ 23:["Ferris Wheel Code","Meet me at the fairground. Let's spot the cabins.",
+  "A child waves each time the red cabin swings past.",
+  "Wave along","Ask who's coming",
+  "The riders wave back. One turn and the whole wheel wakes up.","“I just rode in that one. Now I'm waving goodbye to my seat.”"],
+ 24:["A Fox's Stand-in","A little fox needs a friend outside the arcade.",
+  "A poster fox holds out a paw. There's room for half a face.",
+  "High five","Make scarf ears",
+  "Another paw in the glass. A child behind you joins in.","Next to your floppy ears the little fox looks very dignified."]
 }
 
 # Same indices as Life.PEOPLE. The player and Ruby do not send invitations.
 const NOTES=[
  "", # Alex
- "今天的奶泡画歪了，倒像咱俩笑起来的样子。", # Mia
- "我兜里有两片薄荷叶，闻闻就知道我来了。", # Arthur
- "挑了只长着小翅膀的橘子，像不像海鸥？", # Kai
- "这回的明信片，背面留给咱俩一起写。", # Olivia
- "我把面团捏成咱俩，出炉后都胖了一圈。", # Louis
- "拼图已经拼到海边了，你猜最后一块在哪？", # Chloe
- "我的袜子手偶偷偷举手，说它也想去。", # Emma
- "要是听见一长两短的车铃，就是我到了。", # Hugo
- "我带了枚鲸鱼硬币，翻个面就能让它潜水。", # Leo
- "今天的谜底先不说，路上给你三条线索。", # Rosa
- "挑了朵最小的向日葵，别在你帽子上正好。", # Daisy
- "我把三明治切成三角，咱们一人一座山。", # Oscar
- "我在信封上画了条小路，终点是个笑脸。", # June
- "这次仔细看，风景里藏着个小彩蛋。", # Eli
- "这趟散步的票，我想留在剪贴簿第一页。", # Ben
+ "My crooked milk foam looks like us laughing.", # Mia
+ "Two mint leaves in my pocket. You'll smell me coming.", # Arthur
+ "This orange has tiny wings. Looks like a gull, right?", # Kai
+ "Let's write the back of this postcard together.", # Olivia
+ "I shaped dough like us. We both came out plumper.", # Louis
+ "My puzzle's reached the sea. Guess where the last piece is?", # Chloe
+ "My sock puppet raised a hand. It wants to come too.", # Emma
+ "One long ring and two short ones. That's me!", # Hugo
+ "I brought a whale coin. Flip it and the whale dives.", # Leo
+ "No answers yet. Three clues on the way.", # Rosa
+ "This tiny sunflower would look perfect on your hat.", # Daisy
+ "Triangle sandwiches. A mountain for each of us.", # Oscar
+ "I drew a path on the envelope. It ends in a smile.", # June
+ "Look closely. There's a surprise in the scenery.", # Eli
+ "I want this ticket on page one of my scrapbook.", # Ben
  "", # Ruby
- "捡到个会说悄悄话的贝壳，你先听。", # Frank
- "今天不计时，碰到好看的地方咱们就停。", # Ivy
- "你踩两下石板，我就能接着哼一段。", # Noah
- "今天想调一种颜色，叫「和你出门的心情」。" # Lily
+ "I found a whispering shell. You listen first.", # Frank
+ "No timer today. Let's stop wherever it's pretty.", # Ivy
+ "Tap the stones twice and I'll hum along.", # Noah
+ "I want to mix a color called “Going Out with You.”" # Lily
 ]

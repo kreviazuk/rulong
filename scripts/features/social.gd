@@ -8,19 +8,19 @@ const CAL="screen/calendar"
 const THREAD="screen/thread"
 const EVENT_ICONS={"cafe":"cup","market":"cash","home":"house","library":"book","school":"book","station":"map"}
 const COLLEAGUES={
- "barista":["咖啡馆","The guests loved your coffee.","客人喜欢你做的咖啡。"],
- "cashier":["超市","Your line moved so quickly today!","你今天结账的队伍走得真快！"],
- "hotel":["酒店","Thanks for helping our guests settle in.","谢谢你帮客人安顿下来。"],
- "taxi":["出租车","The passengers asked me to thank you.","乘客托我向你道谢。"],
- "developer":["开发组","Your work made the app easier to use.","你的工作让应用更好用了。"]}
+ "barista":["Café","The guests loved your coffee.","Guests · loved · coffee"],
+ "cashier":["Market","Your line moved so quickly today!","Line · moved · today"],
+ "hotel":["Hotel","Thanks for helping our guests settle in.","Helping · guests · settle"],
+ "taxi":["Taxi","The passengers asked me to thank you.","Passengers · asked"],
+ "developer":["Dev Team","Your work made the app easier to use.","Work · made · use"]}
 const REPLIES=[
- ["I'd love to. I'll come by today!","好呀，我今天就去！"],
- ["Could we meet tomorrow instead?","可以改成明天见吗？"],
- ["Thanks, but I can't make it this time.","谢谢，这次我去不了。"]]
+ ["I'd love to. I'll come by today!","Love · by · today"],
+ ["Could we meet tomorrow instead?","Meet · tomorrow · instead"],
+ ["Thanks, but I can't make it this time.","Can't · time"]]
 const NOTES=[
- ["Thanks! I'm glad to be part of the team.","谢谢！很高兴能跟大家一起工作。"],
- ["Thanks! Is there anything I can improve?","谢谢！我还有什么可以改进的地方吗？"]]
-# Catalog rows contain sender, venue, subject, English/Chinese invitation, English/Chinese
+ ["Thanks! I'm glad to be part of the team.","Glad · part · team"],
+ ["Thanks! Is there anything I can improve?","Anything · improve"]]
+# Catalog rows contain sender, venue, subject, English and hint invitation, English and hint
 # outcome, a diary sentence, and optionally the condition used by _eligible.
 var catalog=JSON.parse_string(FileAccess.get_file_as_string("res://data/social.json"))
 var followups=JSON.parse_string(FileAccess.get_file_as_string("res://data/followups.json"))
@@ -40,14 +40,14 @@ func link_orders(open:Callable,label:Callable,badge:Callable):
  orders={"open":open,"label":label,"badge":badge}
 
 func register(venues):
- venues.add_app("messages","居民消息","envelope",open_messages)
+ venues.add_app("messages","Messages","envelope",open_messages)
  venues.add_badge("messages",unread)
- venues.add_app("calendar","日历","planner",open_calendar)
+ venues.add_app("calendar","Calendar","planner",open_calendar)
  venues.add_screen("messages",draw_messages,close_list,command)
  venues.add_screen("calendar",draw_calendar,close_list,command)
  venues.add_screen("thread",draw_thread,close_thread,command)
  for key in venues.keys:
-  venues.add_action(key,"social","和朋友见面  ·  查看约定",meet_here,has_appointment)
+  venues.add_action(key,"social","Meet friends  ·  Check plans",meet_here,has_appointment)
   venues.add_greeting(key,"social",greeting)
  venues.occurred.connect(observe)
 
@@ -83,7 +83,7 @@ func _eligible(game,row):
   "cooked":return game.s.dishes>0
   "bike":return game.s.bike
   "rented":return game.sim.housed()
-  "rain":return game.sim.weather()=="小雨"
+  "rain":return game.sim.weather()=="Light rain"
   "evening":return game.s.time>=1020
  return false
 
@@ -128,15 +128,15 @@ func _career(game,event,details):
  var office=game.sim.careers.jobs[job].place
  var person=game.Life.PEOPLE[game.Life.KEY.find(office)+1]
  var contact=[person,office]+COLLEAGUES[job]
- var note=[contact[0],contact[1],contact[2]+"  ·  下班留言",contact[3],contact[4]]
- if event=="hired":note=[contact[0],contact[1],contact[2]+"  ·  入职","Welcome to the team! We're glad you're here.","欢迎加入团队！很高兴你来了。"]
+ var note=[contact[0],contact[1],contact[2]+"  ·  After work",contact[3],contact[4]]
+ if event=="hired":note=[contact[0],contact[1],contact[2]+"  ·  New job","Welcome to the team! We're glad you're here.","Welcome · team · here"]
  if event=="promoted":
   var ranks=game.sim.careers.jobs[job].ranks
   var title=ranks[clampi(level,0,ranks.size()-1)]
-  note=[contact[0],contact[1],"晋升  ·  "+title,"Congratulations on your promotion! You earned it.","恭喜你升职！这是你努力的成果。"]
+  note=[contact[0],contact[1],"Promotion  ·  "+title,"Congratulations on your promotion! You earned it.","Congratulations · promotion · earned"]
  if revisit:
   var exercise=service.get("review",followups[job])
-  note[2]=contact[2]+"  ·  班后复盘"
+  note[2]=contact[2]+"  ·  Shift review"
   note[3]=exercise.ask[0]
   note[4]=exercise.ask[1]
   _send(game,state,key,note,"note")
@@ -208,7 +208,7 @@ func _clashes(game,record,day):
  if game.venues.friend_plans==null:return false
  var p=game.Life.FriendBook.pending(game.s)
  if not p.has("previous") or p.day!=day or game.Life.PEOPLE[p.who]!=record.sender:return false
- game.notice("这天和 "+record.sender+" 已经有约了，换一天吧。")
+ game.notice("You have plans with "+record.sender+" that day. Pick another.")
  return true
 
 func _current(game):
@@ -229,10 +229,10 @@ func greeting(game):
  var record=_appointment(game)
  if record.is_empty():return []
  if game.Life.PEOPLE[game.room+1]!=record.sender:
-  return [record.sender+" is waiting for you!",record.sender+" 正在这里等你。"]
+  return [record.sender+" is waiting for you!",record.sender+" is waiting here."]
  if int(_state(game).visits.get(record.sender,0))>0:
-  return ["Great to see you again, Alex!","很高兴又能和你见面！"]
- return ["I'm so glad you could make it!","真高兴你如约来了！"]
+  return ["Great to see you again, Alex!","Great · see · alex"]
+ return ["I'm so glad you could make it!","Glad"]
 
 func meet_here(game):
  var record=_appointment(game)
@@ -262,7 +262,7 @@ func _reply(game,record,choice):
 func _meet(game,record):
  if record.stage!="booked" or game.s.day!=record.due or game.venues.key_at(game.room)!=record.venue:return
  if game.s.time>1424:
-  game.notice("今天时间不够了，可以改约明天。" if record.choice==0 else "今天已不足 15 分钟，下次再约。")
+  game.notice("Not enough time today. Try tomorrow." if record.choice==0 else "Less than 15 min left. Meet another day.")
   return
  record.stage="met"
  var state=_state(game)
@@ -393,33 +393,33 @@ func _outcome(r):
  match r.stage:
   "met":return [r.finish,r.finish_zh]
   "booked":
-   if int(r.choice)==1:return ["Tomorrow works for me. See you then!","明天也行，到时见！"]
-   return ["Great! I'll save you a spot.","好呀！我会给你留个位置。"]
-  "declined":return ["No worries. Maybe another time!","没关系，下次再约！"]
+   if int(r.choice)==1:return ["Tomorrow works for me. See you then!","Tomorrow · works · see"]
+   return ["Great! I'll save you a spot.","Great · save · spot"]
+  "declined":return ["No worries. Maybe another time!","No · worries · time"]
   "answered":
    if r.has("exercise"):return r.exercise.feedback[int(r.choice)]
-   if int(r.choice)==1:return ["Ask a teammate to show you their routine.","可以请同事示范他们的工作流程。"]
-   return ["See you at work!","上班见！"]
- return ["Let's try again another day.","没赶上，改天再约吧。"]
+   if int(r.choice)==1:return ["Ask a teammate to show you their routine.","Ask · teammate · routine"]
+   return ["See you at work!","See you at work!"]
+ return ["Let's try again another day.","Try · again · day"]
 
 func _status(game,r):
  match r.stage:
-  "update":return "去见面" if r.seen else "新后续"
-  "met":return "已赴约"
-  "booked":return "今天有约" if game.s.day==r.due else "明天有约"
-  "declined":return "已婉拒"
-  "answered":return "已回复"
-  "expired":return "已过期"
- return "未读" if not r.seen else "待回复"
+  "update":return "Meet" if r.seen else "Update"
+  "met":return "Met up"
+  "booked":return "Today" if game.s.day==r.due else "Tomorrow"
+  "declined":return "Declined"
+  "answered":return "Replied"
+  "expired":return "Expired"
+ return "Unread" if not r.seen else "Reply due"
 
 func _pager(game,prefix,index,count):
  if count<2:return
- game.button(495,390,116,46,"上一页",prefix+"/prev")
+ game.button(495,390,116,46,"Previous",prefix+"/prev")
  game.txt("%d / %d"%[index+1,count],652,412,16,game.SLATE,1,72)
- game.button(694,390,116,46,"下一页",prefix+"/next")
+ game.button(694,390,116,46,"Next",prefix+"/next")
 
 func _venue(game,item):
- if item.kind=="first_date":return "白沙滩"
+ if item.kind=="first_date":return "White Beach"
  return game.Life.ZH[game.Life.KEY.find(item.venue)]
 
 func _row(game,prefix,item,y,h):
@@ -433,7 +433,7 @@ func _row(game,prefix,item,y,h):
  game.pic("envelope" if item.kind=="friend_story" else EVENT_ICONS.get(item.venue,"chat"),54,y+h*.5,34)
  game.txt(item.sender,82,y+18,19,game.TEAL,0,109)
  game.txt(item.subject,195,y+18,17,game.INK,0,310)
- var stamp="第 %d 天  %s"%[int(item.day),item.when] if item.day else item.when
+ var stamp="Day %d  %s"%[int(item.day),item.when] if item.day else item.when
  game.txt(stamp,656,y+18,14,game.SLATE,2,150)
  var sub=item.en if prefix==MSG else _venue(game,item)+"  ·  "+item.en
  game.txt(sub,82,y+h-17,16,game.SLATE,0,574)
@@ -445,14 +445,14 @@ func draw_messages(game):
  var rows=_messages(game)
  var count=maxi(1,ceili(rows.size()/4.0))
  cursor=posmod(cursor,count)
- game.panel(834,454,"居民消息  ·  %d 条未读"%unread(game),"envelope")
+ game.panel(834,454,"Messages  ·  %d unread"%unread(game),"envelope")
  if not orders.is_empty():
   var text=orders.label.call(game)
   if text!="":game.button(378,13,226,44,text,MSG+"/orders",game.GOLD if orders.badge.call(game)>0 else game.PAPER,"parcel",16)
- game.button(615,13,144,44,"查看日历",MSG+"/calendar",game.MINT,"book",17)
+ game.button(615,13,144,44,"Calendar",MSG+"/calendar",game.MINT,"book",17)
  for idx in mini(4,rows.size()-cursor*4):
   _row(game,MSG,rows[cursor*4+idx],73+idx*77,68)
- game.txt("用英语回复邀请，约好时间再去见面。",28,412,17,game.SLATE,0,455)
+ game.txt("Reply to an invitation and arrange a time to meet.",28,412,17,game.SLATE,0,455)
  _pager(game,MSG,cursor,count)
 
 func draw_calendar(game):
@@ -460,10 +460,10 @@ func draw_calendar(game):
  var rows=_agenda(game)
  var count=maxi(1,ceili(rows.size()/3.0))
  agenda_page=posmod(agenda_page,count)
- game.panel(834,454,"日历","planner")
+ game.panel(834,454,"Calendar","planner")
  game.txt(game.sim.day_label()+"    "+game.sim.time_label(),139,34,18,game.TEAL,0,289)
- game.button(459,13,144,44,"四季手记",CAL+"/season",game.GOLD,"book",17)
- game.button(615,13,144,44,"居民消息",CAL+"/list",game.MINT,"chat",17)
+ game.button(459,13,144,44,"Seasons",CAL+"/season",game.GOLD,"book",17)
+ game.button(615,13,144,44,"Messages",CAL+"/list",game.MINT,"chat",17)
  var climate=game.Life.Climate
  var booked={}
  if game.venues.friend_plans!=null:
@@ -483,26 +483,26 @@ func draw_calendar(game):
   var festival=climate.weekend(d)
   var fill=game.MINT if booked.has(d) else (Color("ffe1cd") if festival else game.PAPER)
   game.button(x,70,106,85,"",CAL+"/day:"+str(dx),game.GOLD if d==agenda_day else fill)
-  game.txt("今天" if dx==0 else game.Life.DAYS[(d-1)%7],x+53,89,18,game.INK,1,70)
+  game.txt("Today" if dx==0 else game.Life.DAYS[(d-1)%7],x+53,89,18,game.INK,1,70)
   game.txt(climate.SEASONS[season]+"  ·  "+climate.forecast(d),x+53,114,15,game.SLATE,1,98)
-  game.txt(climate.FESTIVALS[season] if festival else "第 %d 天"%d,x+53,137,15,game.TEAL,1,98)
+  game.txt(climate.FESTIVALS[season] if festival else "Day %d"%d,x+53,137,15,game.TEAL,1,98)
   if booked.has(d):
    game.ui.draw_circle(game.origin+Vector2(x+90,88),11,game.TEAL,true,-1,true)
    game.txt(booked[d],x+90,87,14,game.WHITE,1,18)
  var book=game.Life.SeasonBook
  var event=book.entries[book.today(game.s,agenda_day)]
  var place=game.Life.ZH[game.Life.KEY.find(event.place)]
- game.txt("第 %d 天   ·   邀请与约定"%agenda_day,27,177,17,game.INK,0,278)
- var detail=event.title+"    ·    "+place if game.sim.has_child() else "天气预报    ·    "+climate.forecast(agenda_day)
+ game.txt("Day %d   ·   Invites & Plans"%agenda_day,27,177,17,game.INK,0,278)
+ var detail=event.title+"    ·    "+place if game.sim.has_child() else "Forecast    ·    "+climate.forecast(agenda_day)
  game.txt(detail,806,177,16,game.TEAL,2,484)
  if rows.is_empty():
   game.card(game.rect(23,199,788,182),game.PAPER,15,0)
   game.pic("chat",417,241,46)
-  game.txt("这天还没有约定",417,285,21,game.TEAL,1)
-  game.txt("收到邀请后，试着用英语把见面时间改到明天。",417,322,17,game.SLATE,1)
+  game.txt("No plans for this day.",417,285,21,game.TEAL,1)
+  game.txt("Try asking to meet tomorrow when an invitation arrives.",417,322,17,game.SLATE,1)
  for idx in mini(3,rows.size()-agenda_page*3):
   _row(game,CAL,rows[agenda_page*3+idx],198+idx*64,57)
- game.txt("每天早晨和 17:00，记得查收新邀请。",28,412,17,game.SLATE,0,450)
+ game.txt("Check for invitations each morning and at 17:00.",28,412,17,game.SLATE,0,450)
  _pager(game,CAL,agenda_page,count)
 
 func _bubble(game,lines,y,op,mine=false):
@@ -515,13 +515,13 @@ func _bubble(game,lines,y,op,mine=false):
 func draw_thread(game):
  var r=_current(game)
  if r.is_empty():
-  game.panel(500,150,"这条消息已归档","chat")
+  game.panel(500,150,"Message archived","chat")
   return
  game.panel(834,454,r.sender+"  ·  "+r.subject,"chat")
- game.txt("第 %d 天  %s     好感 %d"%[int(r.day),r.when,game.sim.greet(game.Life.PEOPLE.find(r.sender))],750,34,16,game.SLATE,2,257)
+ game.txt("Day %d  %s     Bond %d"%[int(r.day),r.when,game.sim.greet(game.Life.PEOPLE.find(r.sender))],750,34,16,game.SLATE,2,257)
  _bubble(game,[r.en,r.zh],71,"listen")
  var detail=_venue(game,r)
- if r.kind=="invite":detail+="   ·   第 %d 天  %s   ·   见面需 15 分钟"%[int(r.due),game.Life.DAYS[(int(r.due)-1)%7]]
+ if r.kind=="invite":detail+="   ·   Day %d  %s   ·   15 min to meet"%[int(r.due),game.Life.DAYS[(int(r.due)-1)%7]]
  game.txt(detail,30,171,17,game.SLATE,0,570)
  game.txt(_status(game,r),799,171,17,game.TEAL,2,144)
  if r.stage=="new":
@@ -533,19 +533,19 @@ func draw_thread(game):
    game.button(748,y,63,69,"",THREAD+"/preview:"+str(i),game.PAPER,"sound")
    game.txt(options[i][0],45,y+(22 if game.s.cn else 34),19,game.INK,0,590)
    if game.s.cn:game.txt(options[i][1],45,y+49,16,game.SLATE,0,590)
-   game.txt("发送",692,y+34,17,game.TEAL,1,78)
-  if r.has("exercise"):game.txt("先听两种说法，选一句回复同事。完成复盘可获得 5 点经验。",32,396,17,game.TEAL,0,742)
-  elif r.kind=="note":game.txt("回复同事可以增进好感，主动请教还能获得 5 点经验。",32,396,17,game.SLATE,0,742)
+   game.txt("Send",692,y+34,17,game.TEAL,1,78)
+  if r.has("exercise"):game.txt("Listen to both replies and pick one. Earn 5 XP for a review.",32,396,17,game.TEAL,0,742)
+  elif r.kind=="note":game.txt("Reply to grow closer. Ask for advice to gain 5 XP.",32,396,17,game.SLATE,0,742)
   return
  if r.choice>=0:_bubble(game,_mine(r),196,"mine",true)
  _bubble(game,_outcome(r),284 if r.choice>=0 else 196,"answer")
  if r.stage=="booked" and r.due==game.s.day:
-  if r.choice==0:game.button(23,380,204,53,"改约明天",THREAD+"/defer",game.PAPER)
+  if r.choice==0:game.button(23,380,204,53,"Move to tomorrow",THREAD+"/defer",game.PAPER)
   if game.venues.key_at(game.room)==r.venue:
-   game.button(489,380,322,53,"赴约  ·  15 分钟",THREAD+"/meet",game.GOLD,"chat")
-  else:game.button(489,380,322,53,"前往"+_venue(game,r),THREAD+"/go",game.GOLD,"map")
+   game.button(489,380,322,53,"Meet up  ·  15 min",THREAD+"/meet",game.GOLD,"chat")
+  else:game.button(489,380,322,53,"Go to "+_venue(game,r),THREAD+"/go",game.GOLD,"map")
  else:
-  if r.stage=="met":game.txt("见面成功   ·   好感 +5   ·   经验 +15",28,407,18,game.TEAL)
-  elif r.stage=="answered":game.txt("回复成功   ·   好感 +1"+("   ·   经验 +5" if r.choice==1 or r.has("exercise") else ""),28,407,18,game.TEAL)
-  elif r.stage=="booked":game.txt("约好啦！明天可以从日历直接导航。",28,407,18,game.TEAL)
-  game.button(592,380,219,53,"查看日历",THREAD+"/calendar",game.MINT,"book")
+  if r.stage=="met":game.txt("Met up   ·   Bond +5   ·   XP +15",28,407,18,game.TEAL)
+  elif r.stage=="answered":game.txt("Reply sent   ·   Bond +1"+("   ·   XP +5" if r.choice==1 or r.has("exercise") else ""),28,407,18,game.TEAL)
+  elif r.stage=="booked":game.txt("It's a date! Get directions from the calendar tomorrow.",28,407,18,game.TEAL)
+  game.button(592,380,219,53,"Calendar",THREAD+"/calendar",game.MINT,"book")

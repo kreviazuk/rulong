@@ -35,7 +35,7 @@ func snap(key):
  check(im!=null and im.save_png("res://output/town_0211_"+key+".png")==OK,"capture "+key)
 func neutral(value):
  var words=str(value)
- return "Ruby" not in words and "露比" not in words and "亲子" not in words and "家长" not in words
+ return "ruby" not in words.to_lower() and "parent" not in words.to_lower() and "with your child" not in words.to_lower()
 
 func indoor_controls(i,ids):
  var expected=["phone","leave"]

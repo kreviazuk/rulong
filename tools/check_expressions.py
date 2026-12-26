@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate bilingual 5,000-expression corpus, deterministic source and optional APK."""
+"""Validate 5,000 English expressions, hints, deterministic source and optional APK."""
 import argparse
 from collections import Counter
 import json
@@ -36,22 +36,21 @@ def legacy_index():
     for i, location in enumerate(old):
         for j, row in enumerate(location):
             count += 1
-            for lang, keys in enumerate(((0, 3), (1, 2))):
+            for field, keys in enumerate(((0, 3), (1, 2))):
                 for key in keys:
-                    known[lang][canonical(row[key])] = f"dialogues[{i}][{j}][{key}]"
+                    known[field][canonical(row[key])] = f"dialogues[{i}][{j}][{key}]"
     require(count >= 500, "dialogues.json", "missing original question/answer pairs")
     return known
 
 
 def check_line(s, where, index):
-    cn = index % 2
-    line(s, where, LIMITS[index], chinese=cn)
-    require(not re.search(r"[{}#|<>\d_]", s), where, f"unexpanded fields or digits in {s!r}")
-    if cn:
-        require(s.endswith(("。", "？", "！")), where, "missing Chinese punctuation")
-        require(re.fullmatch(r"[一-鿿，。？！、]+", s), where, "unexpected non-Chinese text")
-        require(not re.search(r"[，。？！、]{2}|你你|我我|的的|在在|了了|把把|着着|能能|要要|给给", s),
-                where, f"check repeated characters in {s!r}")
+    line(s, where, LIMITS[index])
+    require(not re.search(r"[{}#|<>\d_~]", s), where, f"unexpanded fields or digits in {s!r}")
+    if index % 2:
+        parts = s.split(" · ")
+        require(s[0].isupper() and len(parts) in ((2,) if index == 1 else (1, 2))
+                and all(re.fullmatch(r"[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ ,'-]*", p) for p in parts),
+                where, f"invalid English hint in {s!r}")
     else:
         require(s[0].isupper() and s.endswith((".", "?", "!")), where, "incomplete English sentence")
         require(len(s.split()) >= (3 if index == 0 else 2), where, "sentence too short")
@@ -72,14 +71,16 @@ def verify(data):
         for i, row in enumerate(entries):
             where = f"{key}[{i}]"
             require(isinstance(row, list) and len(row) == 4, where,
-                    "expected [reply, meaning, cue, cue meaning]")
+                    "expected [reply, reply hint, cue, cue hint]")
             for j, value in enumerate(row):
                 check_line(value, f"{where}[{j}]", j)
-            for lang in (0, 1):
-                normalized = canonical(row[lang])
-                require(normalized not in seen[lang], where,
-                        f"target overlaps {seen[lang].get(normalized)}: {row[lang]!r}")
-                seen[lang][normalized] = where
+            for index in (0, 2):
+                require(canonical(row[index]) != canonical(row[index + 1]), where, "hint repeats the full line")
+            for field in (0, 1):
+                normalized = canonical(row[field])
+                require(normalized not in seen[field], where,
+                        f"target overlaps {seen[field].get(normalized)}: {row[field]!r}")
+                seen[field][normalized] = where
             require(row == expected[key][i], where, "does not match source, regenerate expressions.json")
             require(canonical(row[0]) != canonical(row[2]), where, "question gives away reply")
             cues[row[2]] += 1
@@ -103,7 +104,7 @@ def main():
     data = json.loads(raw, object_pairs_hook=unique_object)
     count = verify(data)
     require(raw == encode(data).encode("utf-8"), PATH.name, "regenerate file with tools/make_expressions.py")
-    print(f"Expressions OK: {len(data)} places x 200, {count} distinct bilingual targets")
+    print(f"Expressions OK: {len(data)} places x 200, {count} distinct English replies and hints")
     if args.apk:
         check_apk(args.apk, raw)
         print("APK expressions OK")

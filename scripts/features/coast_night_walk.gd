@@ -69,7 +69,7 @@ func meet(g,c,i):
  if not g.sim.is_solo() or not c.active or g.page!=c.PAGE:return
  if not _here(g,c,i):
   open(g,c)
-  g.notice("街坊已经换班了，看看现在谁在街上吧。")
+  g.notice("The shift has changed. See who's outside now.")
   return
  c.guide.clear()
  c.show(g,"walk")
@@ -89,7 +89,7 @@ func _begin(g,c,i,recall):
   _response(g,f,int(Book.read(g.s)[row.id].pick))
  else:
   line=row
-  present(g,f,row.who,row.place,false,"不眠之夜    ·    "+row.title,"你会怎么回应 "+g.Life.PEOPLE[row.who]+"？")
+  present(g,f,row.who,row.place,false,"Up All Night    ·    "+row.title,"What would you say to "+g.Life.PEOPLE[row.who]+"?")
 
 func _match_reply(text):return Lines.match_reply(scene_index,text)
 
@@ -104,7 +104,7 @@ func _response(g,f,index):
  answer=index
  var option=row.options[index]
  line={"en":option.reply,"zh":option.translation}
- present(g,f,row.who,row.place,true,"不眠之夜    ·    "+row.title,"")
+ present(g,f,row.who,row.place,true,"Up All Night    ·    "+row.title,"")
 
 func _result_command(g,f,op):
  var row=Lines.ROWS[scene_index]
@@ -121,19 +121,19 @@ func _ending(g,_f):
  var option=row.options[answer]
  var kept=Book.read(g.s)
  var count=kept.size()
- var note="第 %d 天的回忆"%int(kept[row.id].day) if memory else "再次练习  ·  保留第一次的选择"
- if fresh:note=("独立回答" if kept[row.id].solo else "借助提示")+"    ·    友好度 +2"
+ var note="Memory from Day %d"%int(kept[row.id].day) if memory else "Practice again  ·  Your first choice stays"
+ if fresh:note=("On your own" if kept[row.id].solo else "With a hint")+"    ·    Bond +2"
  g.txt(note,245,213,19,g.TEAL,0,630)
- var tip="四件事都办好了，去餐厅门前看看你们的夜班餐桌吧！" if count==4 else "夜班餐桌  %d / 4    ·    下次还可以在别的时段帮忙。"%count
+ var tip="All four tasks complete! Check the table by the diner." if count==4 else "Night table  %d / 4    ·    Come back at another hour to help."%count
  g.txt(tip,245,246,17,g.SLATE,0,645)
- g.button(22,277,177,89,"重听问题",C+"question",g.MINT,"sound",17)
+ g.button(22,277,177,89,"Hear question",C+"question",g.MINT,"sound",17)
  g.card(g.rect(211,277,693,89),g.PAPER,13,2)
  g.pic("sound",244,322,29)
  g.txt(option.en,273,304,21,g.INK,0,606)
  g.txt(option.zh,273,342,17,g.TEAL,0,606)
  g.hit(g.rect(211,277,693,89),C+"phrase")
  if memory:
-  g.button(22,388,882,55,"返回手记",C+"done",g.TEAL)
+  g.button(22,388,882,55,"Journal",C+"done",g.TEAL)
  else:
-  g.button(22,388,424,55,"夜间手记",C+"planner",g.GOLD,"book")
-  g.button(457,388,447,55,"继续散步",C+"done",g.TEAL)
+  g.button(22,388,424,55,"Night Journal",C+"planner",g.GOLD,"book")
+  g.button(457,388,447,55,"Keep walking",C+"done",g.TEAL)

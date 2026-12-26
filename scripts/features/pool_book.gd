@@ -5,12 +5,12 @@ const Learning=preload("res://scripts/features/learning_book.gd")
 const Path=preload("res://scripts/features/life_path.gd")
 const RIVALS=[20,3,15]
 const MINUTES=15
-const ASK=["Want to play a game of pool?","想来一局台球吗？"]
-const REPLIES=[["Sure, I'll break.","好，我来开球。"],["Sure, you break.","好，你来开球。"]]
+const ASK=["Want to play a game of pool?","Game of pool?"]
+const REPLIES=[["Sure, I'll break.","I'll break."],["Sure, you break.","You break."]]
 const REMARKS=[
- [["You got me! One more game?","你赢啦！再来一局？"],["That was fun. Let's play again!","真好玩。再来一局吧！"]],
- [["Nice win! Can I get a rematch?","打得好！再比一局行吗？"],["Good game! Want another round?","打得不错！还想再来一局吗？"]],
- [["Well played. You earned that win.","打得漂亮，你赢得很精彩。"],["Let's practice a few shots together.","我们一起练几杆吧。"]]]
+ [["You got me! One more game?","You won! Rematch?"],["That was fun. Let's play again!","Fun! Let's go again."]],
+ [["Nice win! Can I get a rematch?","Great shot! Again?"],["Good game! Want another round?","Good game! Rematch?"]],
+ [["Well played. You earned that win.","Great win!"],["Let's practice a few shots together.","Let's practice."]]]
 
 static func read(s,level):
  return s.get("extensions",{}).get(KEY,{}).get(str(RIVALS[level]),{})

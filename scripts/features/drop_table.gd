@@ -8,11 +8,11 @@ const PAGE="screen/drop_table"
 const CMD=PAGE+"/"
 const MODES=["cn","en","audio"]
 const SPOTS={
- "left":["to the left of the flowers","花的左边"],
- "front":["in front of the flowers","花的前面"],
- "between":["between the flowers and the books","花和书之间"],
- "behind":["behind the books","书的后面"],
- "right":["to the right of the books","书的右边"]}
+ "left":["to the left of the flowers","Left of flowers"],
+ "front":["in front of the flowers","In front of flowers"],
+ "between":["between the flowers and the books","Between flower and book"],
+ "behind":["behind the books","Behind book"],
+ "right":["to the right of the books","Right of book"]}
 const HEADER=88.
 const FOOTER=73.
 const PITCH=.625
@@ -564,12 +564,12 @@ func _header(g):
   for n in 17:
    var h=6.+(19. if elapsed-spoken_at<3. else 7.)*absf(sin(elapsed*7.+n*.67))
    g.card(g.rect(mid-116+n*6,43-h*.5,3,h),g.GOLD,2,0)
-  g.txt("听顾客说放在哪里",mid,43,18,g.PAPER)
+  g.txt("Listen for the drop-off spot",mid,43,18,g.PAPER)
  else:
   g.txt(order.drop[0],inset+76,29 if mode=="cn" else 43,21,g.PAPER,0,w-93)
   if mode=="cn":g.txt(order.drop[1],inset+76,57,16,g.MINT,0,w-93)
  for i in 3:
-  g.button(right-284+i*78,18,71,50,["中英","英文","只听"][i],CMD+MODES[i],g.TEAL if mode==MODES[i] else g.PAPER,"",17)
+  g.button(right-284+i*78,18,71,50,["Hints","Text","Audio"][i],CMD+MODES[i],g.TEAL if mode==MODES[i] else g.PAPER,"",17)
  g.close_btn(right-43,22)
 
 func _oval(g,pos,r,color,occupied):
@@ -614,16 +614,16 @@ func _footer(g):
  if error in SPOTS:
   g.button(inset,y+12,49,48,"",CMD+"repeat",g.PAPER,"sound")
   g.txt(_correction(),inset+63,y+22,18,g.INK,0,x-inset-76)
-  g.txt("这是"+SPOTS[error][1]+"，再听一次吧。",inset+63,y+49,16,g.CORAL,0,x-inset-76)
+  g.txt("That's "+SPOTS[error][1]+". Listen again.",inset+63,y+49,16,g.CORAL,0,x-inset-76)
  else:
-  var line="点选圆垫，或把纸袋拖到指定位置。"
-  if error=="empty":line="先选个位置放下纸袋吧。"
-  elif tip:line="把纸袋放到闪着金光的圆垫上。"
-  elif selected!="":line="可以换个位置，确认后再送达。"
+  var line="Tap a mat or drag the bag into place."
+  if error=="empty":line="Choose a spot for the bag first."
+  elif tip:line="Place the bag on the glowing mat."
+  elif selected!="":line="Move the bag or confirm delivery."
   g.txt(line,inset+3,y+35,17,g.SLATE,0,x-inset-14)
- g.button(x,y+11,98,51,"提示",CMD+"hint",g.PAPER,"",17)
- g.button(x+107,y+11,100,51,"放回",CMD+"undo",g.MINT if selected!="" else g.PALE,"",17)
- g.button(x+216,y+10,181,53,"确认送达",CMD+"submit",g.GOLD,"grocery",18)
+ g.button(x,y+11,98,51,"Hint",CMD+"hint",g.PAPER,"",17)
+ g.button(x+107,y+11,100,51,"Put back",CMD+"undo",g.MINT if selected!="" else g.PALE,"",17)
+ g.button(x+216,y+10,181,53,"Confirm delivery",CMD+"submit",g.GOLD,"grocery",18)
 
 func paint(g):
  if not is_instance_valid(viewport):return

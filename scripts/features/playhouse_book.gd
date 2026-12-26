@@ -89,8 +89,8 @@ func condition(sim,id):
  if n<1:return ""
  var role=CAST[(n-1)%2]
  var times=(n+1)/2
- var route="一起做" if role=="together" else "自己试"
- return "日常选「%s」%d / %d 次，或集齐 %d 张戏票。"%[route,mini(times,family_counts(sim)[role]),times,n]
+ var route="Together" if role=="together" else "Solo"
+ return "Choose %s %d / %d times or earn %d tickets."%[route,mini(times,family_counts(sim)[role]),times,n]
 func next_show(sim):
  for id in PLAYS:
   if pending(sim).has(id):return id

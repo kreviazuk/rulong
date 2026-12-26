@@ -17,16 +17,16 @@ const GAMES={
  "ghost":preload("res://scripts/features/festival/ghost.gd")
 }
 const TICKETS={
- "mini":["迷你四驱车","改装赛车，挑战海湾杯","cf543e"],
- "hide":["全镇躲猫猫","和街坊轮流藏与找","387952"],
- "gull":["海鸥大盗","抢走零食，逃回鸟窝","297e9c"],
- "kart":["环岛卡丁车","漂移过弯，争夺冠军","ab5131"],
- "tide":["赶海与水族馆","翻礁石，把海洋带回家","157779"],
- "auction":["仓库寻宝","看货竞价，经营旧货铺","98503c"],
- "cart":["疯狂购物车","冲下长坡，飞向海边","8a516a"],
- "golf":["迷你高尔夫","绕过机关，挑战一杆进洞","287854"],
- "night":["夜市游乐场","逛灯火，赢摊位奖品","8b4067"],
- "ghost":["鬼屋探险","闯老旅舍，救出小幽灵","554780"]
+ "mini":["Mini 4WD","Tune up for the Bay Cup","cf543e"],
+ "hide":["Hide & Seek","Hide or seek around town","387952"],
+ "gull":["Snack Snatcher","Fly snacks back to your nest","297e9c"],
+ "kart":["Island Karts","Drift your way to victory","ab5131"],
+ "tide":["Tide Pools","Fill your home aquarium","157779"],
+ "auction":["Storage Auction","Bid on lots and resell finds","98503c"],
+ "cart":["Cart Chaos","Race downhill to the sea","8a516a"],
+ "golf":["Mini Golf","Bank a hole in one","287854"],
+ "night":["Night Market","Play for prizes after dark","8b4067"],
+ "ghost":["Haunted Inn","Bring the little ghosts home","554780"]
 }
 
 static func valid(s):

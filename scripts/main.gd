@@ -44,7 +44,7 @@ func _ready():
  else:
   venues.people.sync(self)
   if venues.coast!=null:venues.coast.open(self)
-  if sim.fallback:notice("已从备用存档恢复进度")
+  if sim.fallback:notice("Progress restored from backup")
  if "--tour" in flags:showcase.call_deferred()
  if "--smoke" in flags:print("Maple Bay ready ",Life.KEY.size()," sites, ",sim.talks.size()," decks")
 func _notification(what):
@@ -125,7 +125,7 @@ func speak(value):
  if venues.try_speech(self,value):return
  var voices=DisplayServer.tts_get_voices_for_language("en")
  if voices.is_empty():
-  notice("请先启用系统的英语语音包")
+  notice("Enable an English voice on this device first.")
   return
  DisplayServer.tts_speak(value,voices[0],80,1,.9,0,true)
 func navigate(id):
@@ -145,7 +145,7 @@ func navigate(id):
   walk_to(doorstep(id),id)
   if path.is_empty():
    auto_scene=-1
-   notice("这里暂时无法通行")
+   notice("The way is blocked.")
 func transact(i):
  var closed=StoreHours.closed(self,room)
  if closed!="":
@@ -154,9 +154,9 @@ func transact(i):
  var cost=[12,5,12,180,8,16][i]
  if i==3 and s.bike:return
  if not sim.pay(cost):
-  notice("现金不足，试试去咖啡馆上班")
+  notice("Need cash? Try a shift at the café.")
   return
- var info=["已购两份快捷食材，租房后可直接做饭。","买到了一个面包，打开背包即可食用。","买到了三个面包。","已购入自行车，出门即可骑行。","拿到一束鲜花，在其他店铺可以送人。","美味的晚餐恢复了体力。"][i]
+ var info=["Two meal kits bought. Cook after renting a home.","Bread bought. Eat it from your bag.","You bought three loaves.","Bike bought. Ride it outside.","You can give these flowers to someone in another shop.","Dinner restored your energy."][i]
  match i:
   0:
    s.meals+=2
@@ -210,52 +210,52 @@ func activity(op,i):
     diary_id=s.diary.size()-1
     returned_from="site"
     display("diary")
-    notice("早安，第 "+str(s.day)+" 天开始了")
+    notice("Good morning! Day "+str(s.day)+" begins.")
     lighting()
   "cook":
    if s.meals<=0:
-    notice("这里需要快捷食材。自己选购的食材请拿去共享厨房。")
+    notice("You need a meal kit here. Use groceries in the shared kitchen.")
     return
    s.meals-=1
    sim.advance(45,-40)
    Life.Daily.benefit(sim,{"hunger":54},"cooking")
    sim.event("I made a meal in my new kitchen.")
-   reward_toast("晚餐做好了，体力恢复 40 点。")
+   reward_toast("Dinner is ready. +40 energy")
   "eat":
-   if s.bread<=0:notice("背包里还没有面包")
-   elif Life.Daily.full(sim):notice("现在体力充沛，留着稍后再吃吧")
+   if s.bread<=0:notice("No bread in your bag")
+   elif Life.Daily.full(sim):notice("You're full of energy. Save it for later.")
    else:
     s.bread-=1
     sim.advance(4,-15)
     Life.Daily.benefit(sim,{"hunger":32})
     sim.save()
-    notice("吃了一块面包，体力恢复 15 点")
+    notice("Bread  +15 energy")
   "rest":
-   if s.energy>=100:notice("你已经休息好了");return
+   if s.energy>=100:notice("You're well rested.");return
    sim.advance(45,-20 if site==3 else -25)
-   reward_toast("休息了 45 分钟，精神好多了。")
+   reward_toast("A 45-minute break did the trick.")
   "buy":transact(i)
   "deposit":
-   if not sim.pay(50):notice("钱包里没有足够的现金");return
+   if not sim.pay(50):notice("Not enough cash");return
    s.bank+=50
    sim.event("I put some money into my savings account.")
    sim.save()
-   notice("已存入 $50")
+   notice("Deposited $50")
   "withdraw":
-   if s.bank<50:notice("存款不足 $50");return
+   if s.bank<50:notice("You have less than $50 in savings.");return
    s.cash+=50
    s.bank-=50
    sim.save()
-   notice("已取出 $50")
+   notice("Withdrew $50")
   "gift":
    if s.flowers<=0:return
    s.flowers-=1
    sim.reward(site+1,8)
    sim.event("I gave a friend some flowers.")
-   reward_toast("送出一束花，"+Life.PEOPLE[site+1]+" 好感增加 8。")
+   reward_toast("Flowers for "+Life.PEOPLE[site+1]+"  +8 friendship")
   "accept":
    if s.route>=0:return
-   if s.posts>=3:notice("今天的包裹都送完了");return
+   if s.posts>=3:notice("All parcels delivered today");return
    s.route=[9,6,7,4,11,8,10,5,0,13,14,3][(s.day*3+s.posts-3)%12]
    reward_toast("Please take this parcel to "+Life.EN[s.route]+".")
   "deliver":
@@ -267,21 +267,21 @@ func activity(op,i):
    sim.advance(30,7)
    sim.reward(site+1,3)
    sim.event("I delivered a parcel and earned a little extra.")
-   reward_toast("送件成功！获得 $20 和 3 点好感。")
+   reward_toast("Delivered! +$20 and +3 friendship")
   "ride":
    ride=true
    map_return="site"
    display("map")
   "bus":
    if room!=14 or i<0 or i>=Life.KEY.size():return
-   if i==14:notice("你已经在车站了");return
-   if not sim.pay(3):notice("车费不足");return
+   if i==14:notice("You're already at the station.");return
+   if not sim.pay(3):notice("Not enough for the fare");return
    sim.advance(10)
    sim.event("I took the bus across town.")
    leave_room()
    arrive_outside(i)
    sim.save()
-   notice("公交已到站   ·   "+Life.ZH[i])
+   notice("Arrived   ·   "+Life.ZH[i])
   "exhibit":
    if s.last_rest!=s.day:
     sim.advance(22,-18)
@@ -289,7 +289,7 @@ func activity(op,i):
     s.last_rest=s.day
     sim.save()
    display("exhibit")
-  "status":notice("在户外点击自行车按钮切换骑行。" if sim.has_child() else "在海岸大道点时间切换骑行或步行。")
+  "status":notice("Tap the bike outdoors to ride or walk." if sim.has_child() else "Tap the clock on Coast Avenue to ride or walk.")
   "resultback":display(feedback_target)
 func arrive_outside(id):
  if venues.coast!=null:
@@ -374,7 +374,7 @@ func activate(id):
   "save":
    sim.save()
    display("")
-   notice("进度已保存在本机" if sim.saved else "保存失败")
+   notice("Saved on this device" if sim.saved else "Save failed")
   "leave":
    var from_room=room
    leave_room()
@@ -435,8 +435,8 @@ func activate(id):
    if page=="bag":venues.cafe.menu.bag(self)
   "sip":
    if page=="bag":
-    if s.coffee<=0:notice("去咖啡馆和 Mia 自由对话，点杯饮料吧。")
-    elif s.energy>=100:notice("体力已满。")
+    if s.coffee<=0:notice("Chat with Mia at the café to order a drink.")
+    elif s.energy>=100:notice("Energy full.")
     else:
      s.coffee-=1
      s.energy=mini(100,s.energy+12)
@@ -500,9 +500,9 @@ func paint():
   "exhibit":
    origin=Vector2.ZERO
    card(rect(view.x/2-302,view.y-110,604,90),PAPER,22,5)
-   txt("The harbor at sunset    ·    海港黄昏",view.x/2-280,view.y-80,20,TEAL)
+   txt("The Harbor at Sunset",view.x/2-280,view.y-80,20,TEAL)
    txt("Look at the light on the water.",view.x/2-280,view.y-46,18)
-   button(view.x/2+128,view.y-91,152,54,"继续参观","site",GOLD)
+   button(view.x/2+128,view.y-91,152,54,"Continue","site",GOLD)
   _:
    var custom=venues.screen_for(page)
    if custom.is_empty():draw_task_page()
@@ -513,7 +513,7 @@ func paint():
   origin=Vector2.ZERO
   var y=68 if page=="site" else view.y-127
   card(rect(view.x/2-207,y,414,45),NAVY,20,4)
-  txt(message if sim.saved else "保存失败，请检查本机可用空间",view.x/2,y+22,17,WHITE,1,380)
+  txt(message if sim.saved else "Save failed. Check free space on your device.",view.x/2,y+22,17,WHITE,1,380)
 func handle_press(id,p,down):
  if down:
   if roam_controls() and not scenic and joystick_id<0 and p.distance_to(joy_origin())<(60 if s.compact or not sim.has_child() else 78):

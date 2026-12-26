@@ -3,7 +3,7 @@ extends "res://scripts/features/street_dialogue.gd"
 const Book=preload("res://scripts/features/short_ride_book.gd")
 const Lines=Book.Lines
 const Ticket=preload("res://scripts/features/short_ride_ticket.gd")
-const TITLE="全镇最短的一单"
+const TITLE="The Shortest Ride"
 var branch=-1
 var fresh=false
 
@@ -20,8 +20,8 @@ func menu(g):
  var r=Book.read(g.s)
  var box=g.rect(351,0,248,113)
  g.card(box,g.NAVY,19,4)
- g.txt("城市的秘密    /    01",370,22,15,g.MINT)
- g.txt(TITLE,370,51,22,g.WHITE)
+ g.txt("Town Secrets    /    01",370,22,15,g.MINT)
+ g.txt(TITLE,370,51,22,g.WHITE,0,208)
  g.txt(Book.label(g.s),370,86,16,g.GOLD,0,188)
  g.pic("book" if r.has("reunited") else "compass",571,85,25)
  g.hit(box,"screen/coast/short_ride")
@@ -62,8 +62,8 @@ func _open(g,f):
  elif r.has("arrived"):line=Lines.arrival(branch,int(r.detail))
  else:line=Lines.turn(branch)
  var question=line.has("options")
- var title="车站重逢" if ticket else ("花店门前" if not question else ("海滨车站" if branch==-1 else ["排练邀约","一起走吧","车上的卡片"][branch]))
- present(g,f,Book.BEN,Book.FLOWERS if r.has("arrived") and not ticket else Book.STATION,ticket,TITLE+"    ·    "+title,"第 %d / 2 轮    ·    你想怎么帮他？"%(1 if branch<0 else 2))
+ var title="Back at the Station" if ticket else ("Outside the Florist" if not question else ("Seaside Station" if branch==-1 else ["Practice the Invitation","Walk Together","A Card in the Cab"][branch]))
+ present(g,f,Book.BEN,Book.FLOWERS if r.has("arrived") and not ticket else Book.STATION,ticket,TITLE+"    ·    "+title,"Turn %d / 2    ·    How will you help?"%(1 if branch<0 else 2))
 
 func _match_reply(text):return Lines.match_reply(branch,text)
 
@@ -99,10 +99,10 @@ func _result_command(g,f,op):
 func _ending(g,_f):
  var r=Book.read(g.s)
  var ticket=r.has("reunited")
- var status="次日再去车站问问 Ben。"
- if ticket:status="Ben 送来一张车票  ·  友好度 +3" if fresh else "第 %d 天  ·  Ben 的纪念车票"%int(r.reunited)
+ var status="Ask Ben at the station tomorrow."
+ if ticket:status="A ticket from Ben  ·  Bond +3" if fresh else "Day %d  ·  Ben's Souvenir Ticket"%int(r.reunited)
  g.txt(status,245,214,20,g.TEAL,0,648)
- g.txt("独立回答 %d / 2    ·    点下面的英文再听一遍。"%int(r.solo),245,246,16,g.SLATE,0,650)
+ g.txt("Unaided replies %d / 2    ·    Tap a line to hear it again."%int(r.solo),245,246,16,g.SLATE,0,650)
  var w=467 if ticket else 882
  if ticket:Ticket.draw(g,504,283,branch,int(r.detail),int(r.arrived))
  var answers=[Lines.turn(-1).options[branch],Lines.turn(branch).options[int(r.detail)]]
@@ -110,4 +110,4 @@ func _ending(g,_f):
   var option=answers[i]
   var y=276+i*58
   g.button(22,y,w,50,option.en,C+"phrase:"+str(i),g.PAPER,"sound",17)
- g.button(22,393,w,51,"收好车票" if ticket else "祝他好运",C+"done",g.TEAL,"",18)
+ g.button(22,393,w,51,"Keep ticket" if ticket else "Wish him luck",C+"done",g.TEAL,"",18)

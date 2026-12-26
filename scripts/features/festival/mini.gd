@@ -3,12 +3,12 @@ extends RefCounted
 # All three lanes share a centre-line odometer. Lane offset is for drawing only,
 # so the inside lane doesn't get a head start at every corner.
 const Art=preload("res://scripts/features/festival/mini_art.gd")
-const NAMES=["椰林公园","柠檬码头","海湾大奖赛"]
-const RIDERS=["我","小凯","米娅"]
+const NAMES=["Palm Park","Lemon Pier","Bay Grand Prix"]
+const RIDERS=["Me","Kai","Mia"]
 const PAINT=["fb644a","48cfbd","ffc24b"]
-const PARTS=["马达","轮胎","导轮","电池","配重"]
-const TYPES=[["原装","疾风","闪电"],["街道","抓地","轻量"],["标准","宽翼","滚珠"],["碱性","长续航","高输出"],["居中","压尾","轻装"]]
-const EFFECTS=[["均衡","直道提速","冲刺更快"],["均衡","稳过急弯","直道提速"],["均衡","更难飞出","加速更快"],["均衡","电力更足","冲刺更快"],["均衡","稳过急弯","直道提速"]]
+const PARTS=["Motor","Tires","Rollers","Battery","Weights"]
+const TYPES=[["Stock","Gale","Bolt"],["Street","Grip","Light"],["Standard","Wide","Ball"],["Alkaline","Long life","High power"],["Center","Rear","Light"]]
+const EFFECTS=[["Balanced","Top speed","Sprint speed"],["Balanced","Cornering","Top speed"],["Balanced","Stability","Acceleration"],["Balanced","Endurance","Sprint speed"],["Balanced","Cornering","Top speed"]]
 const INK="193d4d"
 const SEA="176570"
 const TURNS=[
@@ -214,7 +214,7 @@ func _settle(h):
  if times[track]==0 or personal<times[track]:times[track]=personal
  _store(h,false)
  var score=roundi(100000./elapsed)+track*400+(2-rank)*500
- h.finish(score,"%s 第 %d 名 · %.2f 秒 · 齿轮 +%d"%[NAMES[track],rank+1,elapsed,reward])
+ h.finish(score,"%s · Rank %d · %.2f s · Gears +%d"%[NAMES[track],rank+1,elapsed,reward])
 
 func draw(h):
  art.draw(h,self)
@@ -223,49 +223,49 @@ func draw(h):
  if buying>=0:_purchase(h)
 
 func _garage(h):
- h.btn(10,4,95,48,"上一站","fffcdf",INK,17)
- h.btn(545,4,98,48,"下一站","fffcdf",INK,17)
+ h.btn(10,4,95,48,"Prev track","fffcdf",INK,17)
+ h.btn(545,4,98,48,"Next track","fffcdf",INK,17)
  h.box(147,5,358,45,INK,21)
- h.text("%s  ·  %s"%[NAMES[track],"已夺冠" if cups&(1<<track) else ["入门","进阶","高手"][track]],326,27,21,"fff5d1")
- h.text("改装工坊",886,27,22,INK)
+ h.text("%s  ·  %s"%[NAMES[track],"Won" if cups&(1<<track) else ["Rookie","Advanced","Expert"][track]],326,27,21,"fff5d1")
+ h.text("Tuning shop",886,27,22,INK)
  h.box(823,47,130,34,"ffdc84",15)
- h.text("齿轮  %d"%gears,888,64,17,INK)
+ h.text("Gears  %d"%gears,888,64,17,INK)
  art.car(h,Vector2(744,54),-.34,2.75,PAINT[paints])
- h.text("极速 %d   ·   防甩 %d   ·   冲刺 %.1f 秒"%[max_speed,roundi(safety*100),capacity],826,111,16,SEA)
+ h.text("Speed %d   ·   Grip %d   ·   Boost %.1f s"%[max_speed,roundi(safety*100),capacity],826,111,16,SEA)
  for i in 6:
   var box=_slot(i)
   var x=box.position.x
   var y=box.position.y
   h.box(x,y+3,151,62,"b9d9cb",13)
   h.box(x,y,151,62,"fffdf1",13)
-  var title="车壳" if i==5 else PARTS[i]
-  var value=["珊瑚","薄荷","柠檬"][paints] if i==5 else TYPES[i][parts[i]]
+  var title="Body" if i==5 else PARTS[i]
+  var value=["Coral","Mint","Lemon"][paints] if i==5 else TYPES[i][parts[i]]
   h.text(title+"  ·  "+value,x+75,y+19,17,INK)
-  var tip="点按换色"
+  var tip="Tap for color"
   if i<5:
    var n=(parts[i]+1)%3
-   tip="切换 "+TYPES[i][n] if n==0 or owned&_bit(i,n) else "解锁 "+TYPES[i][n]
+   tip="Switch "+TYPES[i][n] if n==0 or owned&_bit(i,n) else "Unlock "+TYPES[i][n]
   h.text(tip,x+75,y+43,15,SEA)
- h.btn(672,369,310,64,"出发   ·   三圈赛","ffbc50",INK,22)
+ h.btn(672,369,310,64,"Race   ·   3 laps","ffbc50",INK,22)
  h.box(30,394,590,44,INK,20)
- var best="暂无纪录" if times[track]==0 else "最快 %.2f 秒"%(times[track]/100.)
- h.text("%s     夺冠 %d / 3     每局赢 1～3 个齿轮改装"%[best,(cups&1)+((cups>>1)&1)+((cups>>2)&1)],325,416,17,"fff7cf")
+ var best="No time yet" if times[track]==0 else "Best %.2f s"%(times[track]/100.)
+ h.text("%s     Wins %d / 3     Earn 1–3 gears per race"%[best,(cups&1)+((cups>>1)&1)+((cups>>2)&1)],325,416,17,"fff7cf")
 
 func _purchase(h):
  h.box(0,0,1000,450,"142139ad")
  h.box(282,116,436,220,"fffbea",24)
  var n=parts[buying]+1
- h.text("改装%s  ·  %s"%( [PARTS[buying],TYPES[buying][n]] ),500,156,24,INK)
- h.text("%s，解锁后能免费换装"%EFFECTS[buying][n],500,196,17,SEA)
- h.text("需要 %d 个齿轮    已有 %d 个"%[_price(),gears],500,224,17,INK)
- h.btn(340,250,150,54,"换回原装" if parts[buying]>0 else "返回","c9e9de",INK)
+ h.text("Tune %s  ·  %s"%( [PARTS[buying],TYPES[buying][n]] ),500,156,24,INK)
+ h.text("%s. Swap freely after unlocking."%EFFECTS[buying][n],500,196,17,SEA)
+ h.text("Cost %d gears    Owned %d"%[_price(),gears],500,224,17,INK)
+ h.btn(340,250,150,54,"Use stock" if parts[buying]>0 else "Back","c9e9de",INK)
  var enough=gears>=_price()
- h.btn(510,250,150,54,"装上" if enough else "齿轮不足","ffcc64" if enough else "e5e2d1",INK)
+ h.btn(510,250,150,54,"Equip" if enough else "Need gears","ffcc64" if enough else "e5e2d1",INK)
 
 func _race_panel(h):
  h.box(117,6,420,45,INK,19)
- h.text("%s    %.2f 秒    飞出 %d 次"%[NAMES[track],elapsed,crashes],327,28,20,"fff9d4")
- h.text("第 %d / %d 圈     %.0f 厘米/秒"%[mini(3,1+floori(progress[0]/length)),LAPS,speed[0]],827,32,20,INK)
+ h.text("%s    %.2f s    Off track %d"%[NAMES[track],elapsed,crashes],327,28,20,"fff9d4")
+ h.text("Lap %d / %d     %.0f cm/s"%[mini(3,1+floori(progress[0]/length)),LAPS,speed[0]],827,32,20,INK)
  for j in 3:
   var i=order[j]
   var y=61+51*j
@@ -274,15 +274,15 @@ func _race_panel(h):
   h.box(769,y+16,196,11,"d6e8dc",5)
   h.box(769,y+16,clampf(196*progress[i]/(length*LAPS),2.,196.),11,PAINT[(i+paints)%3],5)
  var caution=warning or spin>0.
- var msg="直道冲刺" if not caution else "急弯！松手"
- if spin>0:msg="飞出赛道！正在归位"
- elif boost_wait>0.:msg="充电中…"
+ var msg="Boost now" if not caution else "Turn! Release"
+ if spin>0:msg="Off track! Resetting…"
+ elif boost_wait>0.:msg="Charging…"
  h.text(msg,827,242,23,"bc4136" if caution else SEA)
  h.box(684,268,285,15,"b8dace",7)
  h.box(684,268,maxf(1.,285*energy),15,"ea6a42" if caution else "1bab92",7)
- h.btn(672,309,310,107,"按住冲刺" if not boost else "松开回电","ff9c80" if caution else "ffcb5b",INK,25)
+ h.btn(672,309,310,107,"Hold to boost" if not boost else "Release to charge","ff9c80" if caution else "ffcb5b",INK,25)
  h.box(30,394,590,44,INK,20)
- h.text("自动跑圈   ·   直道按住冲刺，急弯前松开，避免飞出",325,416,18,"fff6c6")
+ h.text("Auto race   ·   Hold on straights. Release before turns to stay on track.",325,416,18,"fff6c6")
  if countdown>0:
   h.dot(325,207,58,INK)
   h.text(str(ceili(countdown)),325,205,54,"ffdd74")

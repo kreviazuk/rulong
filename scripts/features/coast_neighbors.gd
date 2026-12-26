@@ -334,7 +334,7 @@ func greet(g,c):
  hello=Life.PEOPLE[id]+"    ·    "+Social.opener(g,id-1)[0]
 
 func label(id):
- return "和 "+Life.PEOPLE[id]+" 聊聊" if paths.has(id) else ""
+ return "Talk to "+Life.PEOPLE[id] if paths.has(id) else ""
 
 func _present(g,id):
  var c=g.venues.coast

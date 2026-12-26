@@ -18,7 +18,7 @@ func lounge():
  if not check(g.visit_free() and v.selected_room==inn,"inn lobby"):return false
  var plan=v.floor_plan
  var i=plan.stops.find_custom(func(row):return row.get("activity")=="bay_games")
- if not check(i==5 and plan.stops[i].zh=="棋牌室","lounge after the five original stops"):return false
+ if not check(i==5 and plan.stops[i].zh=="Game lounge","lounge after the five original stops"):return false
  check(plan.blocked(plan.anchors[i]) and not plan.blocked(plan.targets[i]),"solid table and accessible seat")
  await frame()
  check(not g.hitboxes.any(func(b):return b[1]==v.C+"games"),"no lobby shortcut")

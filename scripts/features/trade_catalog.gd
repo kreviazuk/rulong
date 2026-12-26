@@ -2,27 +2,27 @@ extends RefCounted
 
 const SHOPS = [0, 2, 4, 7, 10, 11]
 const MENU = {
- 0: ["枫叶咖啡馆", "Maple Café", "小 $4 · 中 $5 · 大 $6", "Small drinks are $4, medium $5 and large $6. Hot or iced?"],
- 2: ["生鲜超市", "Fresh Market", "双人食材包  $12", "Our meal kits serve two and cost $12 each."],
- 4: ["蜂蜜面包房", "Honey Bakery", "餐包 $5 · 三个 $12", "Fresh bread rolls are $5 each, or three for $12."],
- 7: ["海湾车行", "Auto Garage", "自行车  $180", "We have a sturdy bicycle for $180."],
- 10: ["花艺小铺", "Flower Shop", "鲜花  $8 一束", "Fresh bouquets are $8 each."],
- 11: ["日落餐厅", "Sunset Diner", "晚餐 $16 · 体力 +45", "Our dinner special is $16. Would you like to try it?"]
+ 0: ["Maple Café", "Maple Café", "S $4 · M $5 · L $6", "Small drinks are $4, medium $5 and large $6. Hot or iced?"],
+ 2: ["Fresh Market", "Fresh Market", "Meal kit for two  $12", "Our meal kits serve two and cost $12 each."],
+ 4: ["Honey Bakery", "Honey Bakery", "Roll $5 · Three $12", "Fresh bread rolls are $5 each, or three for $12."],
+ 7: ["Auto Garage", "Auto Garage", "Bicycle  $180", "We have a sturdy bicycle for $180."],
+ 10: ["Flower Shop", "Flower Shop", "Bouquet  $8", "Fresh bouquets are $8 each."],
+ 11: ["Sunset Diner", "Sunset Diner", "Dinner $16 · +45", "Our dinner special is $16. Would you like to try it?"]
 }
 
 const _QTY_EN = {1: "One", 2: "Two", 3: "Three"}
-const _SIZES = {"small": [4, "小杯"], "medium": [5, "中杯"], "large": [6, "大杯"]}
-const _TEMPS = {"hot": "热", "iced": "冰"}
-const _SUGARS = {"regular sugar": "正常糖", "less sugar": "少糖", "no sugar": "无糖"}
-const _DRINKS = {"coffee": "咖啡", "tea": "茶", "mocha": "摩卡", "latte": "拿铁", "cappuccino": "卡布奇诺", "americano": "美式"}
-const _ICED_DRINKS = {"cold brew": "冷萃咖啡"}
+const _SIZES = {"small": [4, "Small"], "medium": [5, "Medium"], "large": [6, "Large"]}
+const _TEMPS = {"hot": "Hot", "iced": "Iced"}
+const _SUGARS = {"regular sugar": "Regular", "less sugar": "Less", "no sugar": "None"}
+const _DRINKS = {"coffee": "Coffee", "tea": "Tea", "mocha": "Mocha", "latte": "Latte", "cappuccino": "Cappuccino", "americano": "Americano"}
+const _ICED_DRINKS = {"cold brew": "Cold brew"}
 const _THANKS = {
- 0: ["Thanks! Enjoy your order and have a lovely day.", "谢谢惠顾！祝您慢用，今天愉快。"],
- 2: ["Thanks! Hope you enjoy cooking at home.", "谢谢惠顾！祝您在家做饭愉快。"],
- 4: ["Thanks! Enjoy your warm bread from the oven.", "谢谢惠顾！趁热享用新鲜面包卷吧。"],
- 7: ["Thanks! Enjoy your new bicycle and ride safely.", "谢谢惠顾！祝您骑行平安愉快。"],
- 10: ["Thanks! Hope these fresh flowers brighten your day.", "谢谢惠顾！愿鲜花为您带来好心情。"],
- 11: ["Thanks! Enjoy your dinner!", "谢谢惠顾！祝您用餐愉快，体力满满。"]
+ 0: ["Thanks! Enjoy your order and have a lovely day.", "Enjoy your drink!"],
+ 2: ["Thanks! Hope you enjoy cooking at home.", "Happy cooking!"],
+ 4: ["Thanks! Enjoy your warm bread from the oven.", "Enjoy the fresh rolls!"],
+ 7: ["Thanks! Enjoy your new bicycle and ride safely.", "Ride safely!"],
+ 10: ["Thanks! Hope these fresh flowers brighten your day.", "Enjoy your flowers!"],
+ 11: ["Thanks! Enjoy your dinner!", "Bon appétit!"]
 }
 
 static func _label(qty: int, item: String) -> String:
@@ -55,7 +55,7 @@ static func _cafe(qty: int, p: Dictionary) -> Dictionary:
  var cost: int = int(sz[0]) * qty
  var item: String = "%s %s %s" % [size, temp, drink]
  var label: String = _label(qty, item)
- var summary: String = "%d × %s%s%s（%s），共 $%d" % [qty, sz[1], _TEMPS[temp], name_zh, _SUGARS[sugar], cost]
+ var summary: String = "%d × %s %s %s (%s sugar), $%d" % [qty, sz[1], _TEMPS[temp], name_zh, _SUGARS[sugar], cost]
  var question: String = "%s with %s for $%d. Is that right?" % [label, sugar, cost]
  return _pack(0, qty, cost, item, sugar, summary, question, label)
 
@@ -79,23 +79,23 @@ static func quote(npc: int, p: Dictionary) -> Dictionary:
  if npc == 2:
   item = "meal kit"
   cost = 12 * qty
-  summary = "%d 套食材包（共 %d 份），$%d" % [qty, qty * 2, cost]
+  summary = "Meal kits × %d (%d servings), $%d" % [qty, qty * 2, cost]
  elif npc == 4:
   item = "bread roll"
   cost = 12 if qty == 3 else 5 * qty
-  summary = "%d 个餐包%s，$%d" % [qty, "（特价）" if qty == 3 else "", cost]
+  summary = "Rolls × %d%s, $%d" % [qty, " (deal)" if qty == 3 else "", cost]
  elif npc == 7:
   item = "bicycle"
   cost = 180
-  summary = "1辆自行车，$180"
+  summary = "Bicycle × 1, $180"
  elif npc == 10:
   item = "bouquet"
   cost = 8 * qty
-  summary = "鲜花 %d 束，$%d" % [qty, cost]
+  summary = "Bouquets × %d, $%d" % [qty, cost]
  else:
   item = "dinner"
   cost = 16
-  summary = "1份晚餐（恢复45体力），$16"
+  summary = "Dinner × 1 (+45 energy), $16"
  var label: String = _label(qty, item)
  var question: String = "%s for $%d. Is that right?" % [label, cost]
  return _pack(npc, qty, cost, item, "", summary, question, label)

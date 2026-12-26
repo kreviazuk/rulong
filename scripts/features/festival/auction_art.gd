@@ -19,7 +19,7 @@ static func warehouse(h,f):
  h.box(0,19,741,25,"483646")
  h.box(0,235,741,16,"493743")
  h.box(9,4,227,45,INK,10)
- h.text(f.SITES[f.site]+"  ·  整仓拍卖",122,26,18,PARCHMENT)
+ h.text(f.SITES[f.site]+"  ·  Entire lot",122,26,18,PARCHMENT)
  for j in 3:
   var lx=272+j*183
   h.poly([Vector2(lx-15,54),Vector2(lx+15,54),Vector2(lx+120,330),Vector2(lx-120,330)],"ffc65422")
@@ -61,8 +61,8 @@ static func store(h,f):
  var d=h.data
  h.box(0,0,740,450,"785043")
  h.box(0,0,740,52,INK)
- h.text("旧货铺   ·   已发现 %d / 12"%int(String.num_int64(int(d.catalog),2).count("1")),169,27,20,GOLD)
- h.text("今日高价收购  "+f.NAMES[(int(d.won)+3)%12]+"   × 1.5",525,27,18,PARCHMENT)
+ h.text("Thrift shop   ·   Found %d / 12"%int(String.num_int64(int(d.catalog),2).count("1")),169,27,20,GOLD)
+ h.text("Today's top offer  "+f.NAMES[(int(d.won)+3)%12]+"   × 1.5",525,27,18,PARCHMENT)
  for j in 12:
   var r=shelf(j)
   var m=r.get_center()
@@ -71,13 +71,13 @@ static func store(h,f):
   if int(d.catalog)&(1<<j):
    item(h,j,m.x,m.y-15)
    h.text(f.NAMES[j]+" × %d"%d.stock[j],m.x,m.y+33,16,PARCHMENT)
-  else:h.text("？",m.x,m.y,30,"e4b188")
+  else:h.text("?",m.x,m.y,30,"e4b188")
  var idx=f.selected
- h.text(f.NAMES[idx] if int(d.catalog)&(1<<idx) else "还未发现",870,124,22,PARCHMENT)
- h.text("库存  %d"%d.stock[idx],870,170,19,PARCHMENT)
- h.text("每件  %d 票"%f.resale(h,idx),870,207,17,GOLD)
- h.btn(767,261,203,65,"售出一件",GOLD if d.stock[idx]>0 else "c3ac98")
- h.btn(767,350,203,62,"回到拍卖场",PARCHMENT)
+ h.text(f.NAMES[idx] if int(d.catalog)&(1<<idx) else "Undiscovered",870,124,22,PARCHMENT)
+ h.text("Stock  %d"%d.stock[idx],870,170,19,PARCHMENT)
+ h.text("%d tickets each"%f.resale(h,idx),870,207,17,GOLD)
+ h.btn(767,261,203,65,"Sell one",GOLD if d.stock[idx]>0 else "c3ac98")
+ h.btn(767,350,203,62,"Back to auction",PARCHMENT)
 
 static func item(h,i,x,y):
  match int(i):

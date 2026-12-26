@@ -18,14 +18,14 @@ PATH = Path(__file__).resolve().parents[1] / "data/plays.json"
 BOOK = "features/playhouse_book.gd"
 STAGE = "features/playhouse_stage.gd"
 ROOM = "features/ruby_room.gd"
-SIDES = (("left", "左"), ("middle", "中间"), ("right", "右"))
+SIDES = ("left", "middle", "right")
 END_FIELDS = ("line", "reaction", "later")
 
 
 def pair(value, key):
-    require(isinstance(value, list) and len(value) == 2, key, "expected [English, Chinese]")
+    require(isinstance(value, list) and len(value) == 2, key, "expected [English, hint]")
     line(value[0], key + "[0]", 62)
-    line(value[1], key + "[1]", 26, chinese=True)
+    line(value[1], key + "[1]", 32)
 
 
 def check_cue(cue, key, props):
@@ -34,20 +34,18 @@ def check_cue(cue, key, props):
     require(isinstance(item, str) and item in props and item in OBJECTS, key, "unknown stage prop")
     require(type(spot) is int and 0 <= spot < len(SIDES), key, "expected spot 0, 1 or 2")
     pair(cue["ask"], key + ".ask")
-    en, zh = cue["ask"]
-    obj, label = OBJECTS[item]
-    require(re.search(rf"\b(?:{obj})\b", en, re.I) and re.search(label, zh),
-            key + ".ask", f"both languages must name {item}")
-    for index, (side, word) in enumerate(SIDES):
-        require(bool(re.search(rf"\b{side}\b", en, re.I)) == (index == spot)
-                and (word in zh) == (index == spot),
-                key + ".ask", f"both languages must specify only {SIDES[spot][0]}")
+    for text in cue["ask"]:
+        require(re.search(rf"\b(?:{OBJECTS[item]})\b", text, re.I),
+                key + ".ask", f"cue and hint must name {item}")
+        for index, side in enumerate(SIDES):
+            require(bool(re.search(rf"\b{side}\b", text, re.I)) == (index == spot),
+                    key + ".ask", f"cue and hint must specify only {SIDES[spot]}")
     check_reply(cue["reply"], key + ".reply")
     require(len(cue["reply"]) == 3, key + ".reply", "each cue needs exactly three tiles")
     for i, tile in enumerate(cue["reply"]):
         line(tile, f"{key}.reply[{i}]", 20)
     line(" ".join(cue["reply"]), key + ".reply", 46)
-    line(cue["zh"], key + ".zh", 26, chinese=True)
+    line(cue["zh"], key + ".zh", 32)
 
 
 def verify(shows):
@@ -61,12 +59,12 @@ def verify(shows):
     seen = set()
     for key, show in shows.items():
         fields(show, {"title", "name", "intro", "cues", "question", "endings", *casts}, key)
-        line(show["title"], key + ".title", 7, chinese=True)
+        line(show["title"], key + ".title", 32)
         line(show["name"], key + ".name", 24)
         for name in ("intro", *casts, "question"):
             pair(show[name], f"{key}.{name}")
         q = show["question"]
-        require(q[0].endswith("?") and q[1].endswith("？"), key, "expected a closing question")
+        require(q[0].endswith("?"), key, "expected a closing question")
         cues = show["cues"]
         require(isinstance(cues, list) and len(cues) == len(SIDES), key, "expected three cues")
         for i, cue in enumerate(cues):
@@ -86,7 +84,7 @@ def verify(shows):
             for name in END_FIELDS:
                 require(endings[0][name][lang] != endings[1][name][lang],
                         key, f"the two endings must differ in {name}")
-        for value in (show["title"], show["name"], q[0], *(c["ask"][0] for c in cues),
+        for value in (*dict.fromkeys((show["title"], show["name"])), q[0], *(c["ask"][0] for c in cues),
                       *(" ".join(c["reply"]) for c in cues), *(e["later"][0] for e in endings)):
             require(value not in seen, key, f"repeated line {value!r}")
             seen.add(value)

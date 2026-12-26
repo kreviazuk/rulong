@@ -14,7 +14,7 @@ func configure(family):
    if stories[key].who==16:stories.erase(key)
   if stories.has("capsule") and stories.capsule.routes.has("letters"):
    stories.capsule=stories.capsule.duplicate(true)
-   stories.capsule.routes.letters.reaction=["Me? I still remember my old desk! Pass me a pen.","我呀？我还记得以前那张课桌呢！给我支笔吧。"]
+   stories.capsule.routes.letters.reaction=["Me? I still remember my old desk! Pass me a pen.","Still · remember · pen"]
  routes.clear()
  for id in stories:
   for branch in stories[id].routes:

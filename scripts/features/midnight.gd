@@ -140,9 +140,9 @@ func command(g,op):
     departure=int(op.right(1))
     hint=""
    elif op=="board":
-    if platform==0 or departure<0:hint="先选站台和出发时间"
-    elif platform!=3:hint="再听一遍 platform 后面的数字"
-    elif TIMES[departure]!=1425:hint="a quarter to 表示还差十五分钟"
+    if platform==0 or departure<0:hint="Pick a platform and departure time first."
+    elif platform!=3:hint="Listen for the number after “platform.”"
+    elif TIMES[departure]!=1425:hint="“A quarter to” means 15 minutes before the hour."
     elif Book.board(g.sim,platform,TIMES[departure]):
      progress=Book.read(g.s)
      travel(g,"arrival")
@@ -172,9 +172,9 @@ func command(g,op):
     "ring":rings=mini(3,rings+1)
     "reset":rings=0
     "call":
-     if stamp<0:hint="先给车票盖个邮戳"
-     elif stamp!=progress.stamp:hint="邮戳不对，再看看邮局的信"
-     elif rings!=progress.rings:hint="敲钟的次数不对，再听听咖啡馆的留言"
+     if stamp<0:hint="Stamp your ticket first."
+     elif stamp!=progress.stamp:hint="Wrong stamp. Check the letter again."
+     elif rings!=progress.rings:hint="Wrong number of rings. Replay the café message."
      elif progress.home or Book.summon(g.sim,stamp,rings):
       progress=Book.read(g.s)
       show(g,"returning")

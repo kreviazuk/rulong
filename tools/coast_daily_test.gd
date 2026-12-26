@@ -28,7 +28,7 @@ func rules():
  sim.mastered(1,0)
  check(B.value(sim.s,"social")>before,"English practice is social")
  sim.advance(600)
- check(B.mood(sim.s)=="肚子饿了","urgent need has priority")
+ check(B.mood(sim.s)=="Hungry","urgent need has priority")
  var frozen=sim.s.duplicate(true)
  sim.s.time=1439
  var cash=sim.s.cash

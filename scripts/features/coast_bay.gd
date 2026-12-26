@@ -4,13 +4,13 @@ extends RefCounted
 # Land at the boardwalk, the garden, the lighthouse, then the airfield.
 const Highlands=preload("res://scripts/features/coast_highlands.gd")
 const SPANS=[
- [Vector2(-36,-54),Vector2(-51,-60),"枫红大桥"],
- [Vector2(-30,-38.6),Vector2(-45,-19),"潮汐栈桥"],
- [Vector2(-74,-60),Vector2(-94,-46),"晴空大桥"],
- [Vector2(-65,-11),Vector2(-92,-25),"海风大桥"],
- [Vector2(-63,-74),Highlands.LANDING,"松岚大桥"]
+ [Vector2(-36,-54),Vector2(-51,-60),"Maple Bridge"],
+ [Vector2(-30,-38.6),Vector2(-45,-19),"Tide Pier"],
+ [Vector2(-74,-60),Vector2(-94,-46),"Sky Bridge"],
+ [Vector2(-65,-11),Vector2(-92,-25),"Sea Breeze Bridge"],
+ [Vector2(-63,-74),Highlands.LANDING,"Pine Ridge Bridge"]
 ]
-const NAMES=["白沙滩","花屿公园","灯塔岛","海湾机场"]
+const NAMES=["White Beach","Flower Island Park","Lighthouse Island","Bay Airport"]
 const GOALS=[Vector2(-63,-60),Vector2(-48,-9),Vector2(-96,-34)]
 const HALF=2.27
 var highlands=Highlands.new()
@@ -69,7 +69,7 @@ func label(p):
  if p.y< -80. and highlands.contains(p):return highlands.label(p)
  for i in shores.size():
   if Geometry2D.is_point_in_polygon(p,shores[i]):return NAMES[i]
- return "海岸大道"
+ return "Coast Avenue"
 
 # Rasterise polygon spans once when the first route is requested. A small
 # inset keeps the steering tolerance clear of shorelines and parapets.

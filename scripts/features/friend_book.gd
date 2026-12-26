@@ -2,7 +2,7 @@ extends RefCounted
 
 const KEY="friend_plans"
 const PLACES=[11,10,13]
-const TITLES=["一起吃饭","一起插花","一起看展"]
+const TITLES=["Eat together","Arrange flowers","Visit an exhibit"]
 const COST=[12,6,0]
 const MINUTES=45
 const Schedule=preload("res://scripts/features/friend_schedule.gd")
@@ -133,17 +133,17 @@ static func cancel(sim):
 
 static func blocked(s):
  var p=pending(s)
- if p.is_empty():return "还没有和朋友约好活动。"
- if p.day!=s.day:return "约的是明天，明天再来吧。"
- if _done_today(s):return "今天已经和朋友出去过了。"
+ if p.is_empty():return "No plans with friends yet."
+ if p.day!=s.day:return "You're meeting tomorrow. Come back then."
+ if _done_today(s):return "You've been out with a friend today."
  var w=window(s)
  if not w.is_empty():
-  if s.time>w.last:return "已经错过这次见面，可以改约明天。"
-  if s.cash<COST[p.kind]:return "钱包里还差 $%d。"%ceili(COST[p.kind]-s.cash)
-  if s.time<w.start:return "现在 %02d:%02d，还没到约定时间。"%[int(s.time)/60,int(s.time)%60]
- if s.time<OPEN:return "早上 8 点开始可以赴约。"
- if s.time>LATEST[p.kind]:return "今天时间不够了，可以改约明天。"
- if s.cash<COST[p.kind]:return "钱包里还差 $%d。"%ceili(COST[p.kind]-s.cash)
+  if s.time>w.last:return "Missed your meeting. Try tomorrow."
+  if s.cash<COST[p.kind]:return "You need $%d more."%ceili(COST[p.kind]-s.cash)
+  if s.time<w.start:return "It's %02d:%02d. A little early yet."%[int(s.time)/60,int(s.time)%60]
+ if s.time<OPEN:return "Meet from 8 AM."
+ if s.time>LATEST[p.kind]:return "Not enough time today. Try tomorrow."
+ if s.cash<COST[p.kind]:return "You need $%d more."%ceili(COST[p.kind]-s.cash)
  return ""
 
 static func note_retry(sim,who,kind):

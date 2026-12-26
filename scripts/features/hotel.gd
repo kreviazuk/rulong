@@ -8,9 +8,9 @@ const CMD=PAGE+"/"
 const CUSTOMERS=3
 const NUM=["zero","one","two","three","four","five","six"]
 const BED=["double","twin"]
-const BED_CN=["大床","双床"]
+const BED_CN=["Double","Twin"]
 const VIEW=["a garden view","a sea view"]
-const VIEW_CN=["花园景","海景"]
+const VIEW_CN=["Garden","Sea"]
 var finish=Callable()
 var level=0
 var guest=0
@@ -66,7 +66,7 @@ func keys_en(number):
  return NUM[number]+(" key card" if number==1 else " key cards")
 
 func room_name(room):
- return BED_CN[room.bed]+"房  ·  "+VIEW_CN[room.view]
+ return BED_CN[room.bed]+"  ·  "+VIEW_CN[room.view]
 
 func new_arrival(game):
  reset_form()
@@ -101,19 +101,19 @@ func new_arrival(game):
  var reserved=coach!=null and guest==0 and coach.cases[0] in ["early","checkin"]
  line=["I'd like a %s.","Could I book a %s?","Do you have a %s?"][guest]%type
  if reserved:line="I booked a %s."%type
- translation=("我订了一间" if reserved else "想订一间")+VIEW_CN[wanted.view]+BED_CN[wanted.bed]+"房。"
+ translation=("Booked · " if reserved else "Request · ")+VIEW_CN[wanted.view]+" view, "+BED_CN[wanted.bed]+" room."
  if level>=1:
   line+=" "+first_cap(nights_en(wanted.nights))
   if level>=2:line+=", "+keys_en(wanted.keys)
   line+=", please."
-  translation+="住 %d 晚。"%wanted.nights
-  if level>=2:translation+="要 %d 张房卡。"%wanted.keys
+  translation+=" Nights %d."%wanted.nights
+  if level>=2:translation+=" Keys %d."%wanted.keys
  if level==3:
   line=("I booked your cheapest %s." if reserved else "Your cheapest %s, please.")%type
   line+=" "+first_cap(nights_en(wanted.nights))+", "+keys_en(wanted.keys)
   line+=", with breakfast." if wanted.breakfast else ", no breakfast."
-  translation=("我订了最便宜的" if reserved else "选最便宜的")+VIEW_CN[wanted.view]+BED_CN[wanted.bed]+"房，住 %d 晚，要 %d 张房卡，"%[wanted.nights,wanted.keys]
-  translation+="含早餐。" if wanted.breakfast else "不要早餐。"
+  translation=("Booked cheapest " if reserved else "Cheapest ")+VIEW_CN[wanted.view]+" view, "+BED_CN[wanted.bed]+" room, nights %d, keys %d, "%[wanted.nights,wanted.keys]
+  translation+="with breakfast." if wanted.breakfast else "no breakfast."
  stage="book"
  if coach!=null:coach.prepare(game,self)
  else:game.display(PAGE)
@@ -140,25 +140,25 @@ func best_room():
 
 func check_in(game):
  if selected<0:
-  problem="先在左侧房态图选择空房"
+  problem="Select an open room on the left"
   return
  var room=rooms[selected]
  if room.occupied or room.has("hold"):
-  problem="这间房已入住，请选空房"
+  problem="Occupied. Pick an open room."
  elif room.bed!=wanted.bed:
-  problem="注意床型，double 是一张大床，twin 是两张单人床"
+  problem="Double means one large bed. Twin means two singles."
  elif room.view!=wanted.view:
-  problem="再听一次，客人想看海还是花园？"
+  problem="Sea or garden? Listen again."
  elif coach!=null and guest==2 and room.rate!=coach.original.rate:
-  problem="换房要保留原房价，每晚 $%d。"%coach.original.rate
+  problem="Keep the original rate of $%d per night."%coach.original.rate
  elif selected!=best_room():
-  problem="cheapest 指符合要求的空房中每晚价格最低的那间"
+  problem="Cheapest means the lowest nightly rate that meets the request."
  elif nights!=wanted.nights:
-  problem="入住晚数不对，再听一遍 nights 前面的数字"
+  problem="Check the number before nights."
  elif keys!=wanted.keys:
-  problem="key card 是房卡，核对一下数量"
+  problem="Check how many key cards they need."
  elif breakfast!=wanted.breakfast:
-  problem="再确认客人是否要早餐"
+  problem="Confirm breakfast."
  else:
   if clean:correct+=1
   stage="review"
@@ -166,16 +166,16 @@ func check_in(game):
   var room_en=NUM[room.number/100]+" oh "+NUM[room.number%100]
   line=("Here's your key card" if keys==1 else "Here are your key cards")+" for room "+room_en+"."
   line+=" Breakfast starts at seven." if breakfast else " Enjoy your stay!"
-  translation="这是您 "+str(room.number)+" 号房的房卡。"+("早餐七点开始。" if breakfast else "祝您入住愉快！")
+  translation="Keys for room "+str(room.number)+". "+("Breakfast from 7." if breakfast else "Enjoy your stay!")
   if coach!=null and guest==1:
    line="I've updated your reservation. "+line
-   translation="预订已修改。"+translation
+   translation="Booking updated. "+translation
   if coach!=null and guest==2:
    line="Your new room is "+room_en+". Your old key won't work anymore."
-   translation="已从 %d 换到 %d 号房，旧房卡已失效。"%[coach.original.number,room.number]
+   translation="Moved from %d to %d. Old keys disabled."%[coach.original.number,room.number]
    var previous=rooms[coach.source]
    previous.occupied=false
-   previous.hold="待清扫" if coach.cases[2]=="noise" else "待维修"
+   previous.hold="Clean" if coach.cases[2]=="noise" else "Repair"
   if coach!=null:room.occupied=true
   problem=""
   game.display(PAGE)
@@ -245,40 +245,40 @@ func paint(g):
  if coach!=null and not coach.question.is_empty():
   DeskUI.question(g,self)
   return
- var title="酒店前台" if coach==null else Support.Book.TOPICS[guest]
- g.panel(876,468,title+"    ·    第 %d / %d 位"%[guest+1,CUSTOMERS],"keyring")
- g.txt("一次通过   %d"%correct,492,35,17,g.TEAL,2,138)
- g.button(517,14,131,43,"显示英文" if audio_only else "只听英语",CMD+"audio",g.MINT if audio_only else g.PAPER,"",16)
- g.button(658,14,137,43,"隐藏中文" if translated else "中文提示",CMD+"zh",g.MINT if translated else g.PAPER,"",16)
+ var title="Hotel desk" if coach==null else Support.Book.TOPICS[guest]
+ g.panel(876,468,title+"    ·    Guest %d / %d"%[guest+1,CUSTOMERS],"keyring")
+ g.txt("First try   %d"%correct,492,35,17,g.TEAL,2,138)
+ g.button(517,14,131,43,"Show text" if audio_only else "Audio only",CMD+"audio",g.MINT if audio_only else g.PAPER,"",16)
+ g.button(658,14,137,43,"Hide hints" if translated else "Hints",CMD+"zh",g.MINT if translated else g.PAPER,"",16)
  g.card(g.rect(20,69,836,82),g.PAPER,14,1)
  var wrap=not audio_only and line.length()>67
  if wrap:
   var br=line.find(" ",line.length()/2)
   g.txt(line.left(br),37,84,18,g.INK,0,733)
   g.txt(line.substr(br+1),37,107,18,g.INK,0,733)
- else:g.txt("点右边的喇叭听英语" if audio_only else line,37,94,21,g.INK,0,733)
- var cue="从左侧选符合要求的空房，右侧核对入住信息。"
+ else:g.txt("Tap the speaker to listen" if audio_only else line,37,94,21,g.INK,0,733)
+ var cue="Choose a room on the left. Check details on the right."
  if coach!=null and guest>0:
   var old=coach.original
-  cue="原单   %d 号房  ·  %s  ·  $%d / 晚  ·  %d 晚  ·  %d 张卡  ·  %s"%[old.number,room_name(old),old.rate,old.nights,old["keys"],"含早餐" if old.breakfast else "无早餐"]
- if stage=="review":cue="把房卡交给客人时，试着自己说一遍。"
+  cue="Original   %d  ·  %s  ·  $%d/night  ·  Nights %d  ·  Keys %d  ·  %s"%[old.number,room_name(old),old.rate,old.nights,old["keys"],"Breakfast" if old.breakfast else "No breakfast"]
+ if stage=="review":cue="Say it aloud as you hand over the key."
  var original=coach!=null and guest>0 and stage=="book"
  g.txt(cue if original or not translated else translation,37,132 if wrap else 128,16,g.SLATE,0,736)
  g.button(783,82,57,54,"",CMD+"listen",g.GOLD,"sound")
  draw_plan(g)
  draw_registration(g)
- var note=["默认住一晚，发放一张房卡","点加减号调整入住晚数","灰色房间已有人入住","比较房价，核对早餐和房卡数量"][level]
- if stage=="review":note="一次通过，服务得分 +1" if clean else "已改正，继续练习"
+ var note=["Default · One night, one key","Use + and − to change nights","Gray rooms are occupied","Compare rates. Check breakfast and keys."][level]
+ if stage=="review":note="First try! Service +1" if clean else "Corrected. Keep practicing."
  if coach!=null and stage=="book":
-  g.button(20,398,153,53,"问 Olivia",CMD+"help",g.MINT,"chat",17)
-  if original:note=translation if translated else ("按要求修改原单，保留其余信息。" if guest==1 else "选同房型、同价的空房。")
+  g.button(20,398,153,53,"Ask Olivia",CMD+"help",g.MINT,"chat",17)
+  if original:note=translation if translated else ("Change only the requested detail." if guest==1 else "Match the original room type and rate.")
   if coach.help[guest]:note=coach.hint(self)
   g.txt(problem if problem!="" else note,186,423,16,g.CORAL if problem!="" else g.TEAL,0,387)
-  g.button(581,398,275,53,["确认入住并发房卡","确认改订并发房卡","确认换房并换卡"][guest],CMD+"checkin",g.TEAL)
+  g.button(581,398,275,53,["Check in & issue keys","Rebook & issue keys","Move & replace keys"][guest],CMD+"checkin",g.TEAL)
  else:
   g.txt(problem if problem!="" else note,26,423,18,g.CORAL if problem!="" else g.TEAL,0,500)
-  if stage=="book":g.button(540,398,316,53,"确认入住并发房卡",CMD+"checkin",g.TEAL)
-  else:g.button(540,398,316,53,"下一位客人" if guest<2 else "完成本班",CMD+"next",g.TEAL)
+  if stage=="book":g.button(540,398,316,53,"Check in & issue keys",CMD+"checkin",g.TEAL)
+  else:g.button(540,398,316,53,"Next guest" if guest<2 else "End shift",CMD+"next",g.TEAL)
 
 func draw_plan(g):
  var cols=2 if rooms.size()==4 else 3
@@ -297,14 +297,14 @@ func draw_plan(g):
   g.button(x,y,w,97,"",CMD+"room:"+str(i) if active else "",bg)
   g.txt(str(room.number),x+10,y+17,18,g.INK)
   var prior=coach!=null and coach.source==i
-  if prior and stage=="book":g.txt("原房",x+w-9,y+17,16,g.INK,2)
+  if prior and stage=="book":g.txt("Old",x+w-9,y+17,16,g.INK,2)
   elif room.has("hold"):g.txt(room.hold,x+w-9,y+17,15,g.SLATE,2)
-  elif assigned:g.txt("新房" if guest==2 else "已办理",x+w-9,y+17,16,g.TEAL,2)
-  elif room.occupied:g.txt("已住",x+w-9,y+17,16,g.SLATE,2)
-  else:g.txt("$%d / 晚"%room.rate,x+w-9,y+17,16,g.TEAL,2)
+  elif assigned:g.txt("New" if guest==2 else "Done",x+w-9,y+17,16,g.TEAL,2)
+  elif room.occupied:g.txt("Taken",x+w-9,y+17,16,g.SLATE,2)
+  else:g.txt("$%d/night"%room.rate,x+w-9,y+17,16,g.TEAL,2)
   draw_room(g,x+w*.5,y+50,room)
   var label=room_name(room)
-  if room.get("quiet",false):label+=" · 安静"
+  if room.get("quiet",false):label+=" · Quiet"
   g.txt(label,x+w*.5,y+79,16,g.SLATE if blocked else g.INK,1,w-12)
 
 func draw_room(g,x,y,room):
@@ -334,11 +334,11 @@ func draw_room(g,x,y,room):
 
 func draw_registration(g):
  var edit=stage=="book"
- var number="待选房" if selected<0 else str(rooms[selected].number)+" 号房"
+ var number="No room" if selected<0 else str(rooms[selected].number)+" selected"
  g.card(g.rect(544,162,312,222),g.PAPER,14,2)
- var label="入住单" if edit else "入住成功"
- if coach!=null and guest==1:label="修改预订" if edit else "改订成功"
- if coach!=null and guest==2:label="换房单" if edit else "换房成功"
+ var label="Check-in" if edit else "Checked in"
+ if coach!=null and guest==1:label="Edit booking" if edit else "Updated"
+ if coach!=null and guest==2:label="Room move" if edit else "Moved"
  g.txt(label,561,183,18,g.TEAL)
  g.txt(number,837,183,18,g.INK,2)
  if not edit:
@@ -351,19 +351,19 @@ func draw_registration(g):
   g.txt("Room %d"%rooms[selected].number,573,288,22,g.WHITE)
   g.txt("× "+str(keys),824,287,19,g.GOLD,2)
   g.origin.y-=offset
-  if motion>.15:g.txt("%d 晚  ·  %s"%[nights,"含早餐" if breakfast else "无早餐"],700,343,20,g.TEAL,1)
+  if motion>.15:g.txt("Nights %d  ·  %s"%[nights,"Breakfast" if breakfast else "No breakfast"],700,343,20,g.TEAL,1)
   return
  for i in 2:
   var y=205+i*52
-  g.txt("入住晚数" if i==0 else "房卡张数",560,y+21,16,g.SLATE)
+  g.txt("Nights" if i==0 else "Keys",560,y+21,16,g.SLATE)
   var command_name="night" if i==0 else "key"
   if (can_edit_nights() if i==0 else level>=2):
    g.button(671,y,46,43,"-",CMD+command_name+"-",g.PALE,"",22)
    g.button(789,y,46,43,"+",CMD+command_name+"+",g.PALE,"",22)
   g.txt(str(nights if i==0 else keys),752,y+21,21,g.INK,1)
  if level==3:
-  g.button(558,312,284,54,"早餐   ·   "+("已添加" if breakfast else "未添加"),CMD+"meal",g.MINT if breakfast else g.PALE)
+  g.button(558,312,284,54,"Breakfast   ·   "+("Yes" if breakfast else "No"),CMD+"meal",g.MINT if breakfast else g.PALE)
  else:
   g.card(g.rect(558,312,284,54),g.PALE,12,0)
-  var charge="房费   $%d"%(rooms[selected].rate*nights) if selected>=0 else "选房后显示房费"
+  var charge="Room   $%d"%(rooms[selected].rate*nights) if selected>=0 else "Select room for total"
   g.txt(charge,700,338,18,g.TEAL,1)

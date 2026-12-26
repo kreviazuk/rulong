@@ -100,11 +100,11 @@ func handle(g,e)->bool:
 func _land(mine:bool):
  var hit=points(target)
  hits.append(target)
- var label="+"+str(hit) if hit>0 else "脱靶"
- if hit==50:label="正中靶心！  +50"
- elif hit==25:label="外靶心  +25"
- elif hit>0 and target.length()>=Art.DOUBLE:label="双倍  "+label
- elif hit>0 and target.length()>=Art.TRIPLE and target.length()<=Art.TRIPLE_OUT:label="三倍  "+label
+ var label="+"+str(hit) if hit>0 else "Miss"
+ if hit==50:label="Bullseye!  +50"
+ elif hit==25:label="Outer bull  +25"
+ elif hit>0 and target.length()>=Art.DOUBLE:label="Double  "+label
+ elif hit>0 and target.length()>=Art.TRIPLE and target.length()<=Art.TRIPLE_OUT:label="Triple  "+label
  if mine:
   score+=hit
   throws.append(hit)
@@ -127,8 +127,8 @@ func tick(dt):
  elif phase in [PLAYER,RIVAL] and clock>=AIR_TIME:_land(phase==PLAYER)
 
 func paint(g):
- g.panel(926,466,"下班来一局    ·    飞镖")
- g.txt("最外细环 ×2     内侧细环 ×3     靶心 25 / 50",842,35,16,g.SLATE,2,500)
+ g.panel(926,466,"After work    ·    Darts")
+ g.txt("Outer ring ×2     Inner ring ×3     Bull 25 / 50",842,35,16,g.SLATE,2,500)
  art.board(g)
  var center=g.origin+Art.CENTER
  for i in hits.size():
@@ -144,15 +144,15 @@ func paint(g):
   art.sight(g,center+pos*Art.SCALE,pos.length()<=Art.OUTER)
  art.scores(g,rival,throws,rival_throws,score,rival_score)
  if finished:
-  var title="你赢了！" if score>rival_score else "平局！" if score==rival_score else rival+" 赢了"
+  var title="You won!" if score>rival_score else "Draw!" if score==rival_score else rival+" won"
   g.card(g.rect(530,236,376,121),g.NAVY,17,2)
   g.txt(title,718,273,27,g.GOLD,1,344)
-  g.txt("你  "+labels[0]+"    ·    "+rival+"  "+labels[1],718,321,17,g.PAPER,1,344)
+  g.txt("You  "+labels[0]+"    ·    "+rival+"  "+labels[1],718,321,17,g.PAPER,1,344)
   return
- var heading="第 %d 镖   /   3"%(throws.size()+1) if phase==READY else "飞镖出手" if phase==PLAYER else rival+" 的回合"
- var tip="按住下方，向上滑动准星，松手投镖"
- if pointer!=-1:tip="左右微调，松手出镖" if delta.y<=-8. else "向上滑动，瞄准左侧靶盘"
- elif phase==PLAYER:tip="看准落点…"
- elif phase in [AIM_RIVAL,RIVAL]:tip="你  "+labels[0]
- elif not rival_throws.is_empty():tip="你  "+labels[0]+"    ·    "+rival+"  "+labels[1]
+ var heading="Dart %d   /   3"%(throws.size()+1) if phase==READY else "In flight" if phase==PLAYER else rival+" 's turn"
+ var tip="Hold below, swipe up to aim, release to throw"
+ if pointer!=-1:tip="Adjust sideways. Release to throw." if delta.y<=-8. else "Swipe up to aim at the board on the left"
+ elif phase==PLAYER:tip="Watch the landing…"
+ elif phase in [AIM_RIVAL,RIVAL]:tip="You  "+labels[0]
+ elif not rival_throws.is_empty():tip="You  "+labels[0]+"    ·    "+rival+"  "+labels[1]
  art.pad(g,PAD,heading,tip,clock,pointer!=-1,phase==READY)

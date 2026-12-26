@@ -186,7 +186,7 @@ func residents():
  f.town.offers[0]=0
  await check_hud("meet:0")
  await tap(C+"meet:0")
- check(f.town.line.answer.contains("I'll hold") and not f.town.line.zh.contains("你们"),"single speaker")
+ check(f.town.line.answer.contains("I'll hold") and not f.town.line.zh.to_lower().contains("you two"),"single speaker")
  await snap("solo_zoe")
  await tap(C+"pick:"+str(f.town.options.find(0)))
  var reply=f.town.line
@@ -198,7 +198,7 @@ func residents():
  g.back()
  for i in Data.EVENTS.size():
   var line=Data.dialogue(i,false)
-  check(Data.dialogue(i,true)==Data.EVENTS[i] and not line.zh.contains("你们"),"original and solo wording "+line.id)
+  check(Data.dialogue(i,true)==Data.EVENTS[i] and not line.zh.to_lower().contains("you two"),"original and solo wording "+line.id)
   check(Events.complete(g,i)==(i!=0),"only first completion "+line.id)
   var learned=Book.row(g.s,"coast-"+line.id)
   check(learned.size()>=2 and learned[0]==line.answer and learned[1]==line.meaning,"spoken and saved reply "+line.id)

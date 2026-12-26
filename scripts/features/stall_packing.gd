@@ -8,9 +8,9 @@ const CMD=PAGE+"/"
 const IDS=["apple","banana","bread","milk","juice","cake"]
 # Sign, spoken unit, translated unit.
 const UNITS={
- "apple":["Apple","an apple","一个苹果"],"banana":["Banana","a banana","一根香蕉"],
- "bread":["Bread","a loaf of bread","一条面包"],"milk":["Milk","a carton of milk","一盒牛奶"],
- "juice":["Juice","a bottle of juice","一瓶果汁"],"cake":["Cupcake","a cupcake","一个纸杯蛋糕"]}
+ "apple":["Apple","an apple","one apple"],"banana":["Banana","a banana","one banana"],
+ "bread":["Bread","a loaf of bread","one loaf"],"milk":["Milk","a carton of milk","one milk carton"],
+ "juice":["Juice","a bottle of juice","one juice bottle"],"cake":["Cupcake","a cupcake","one cupcake"]}
 const ROWS=2
 const MAX_ITEMS=4
 const HEADER=89.
@@ -102,10 +102,10 @@ func _message(pair,highlight="",error=false):
 
 func _full(g,key):
  if remaining(key)<=0:
-  _message(["There's no more left.","货架上没有了，点篮里的商品可以拿回。"],"",true)
+  _message(["There's no more left.","Shelf empty. Tap items in basket to return them."],"",true)
   return true
  if bag.size()>=MAX_ITEMS:
-  _message(["The basket is full.","篮子满了，点篮里的商品可以拿回。"],"",true)
+  _message(["The basket is full.","Basket full. Tap items to return them."],"",true)
   return true
  return false
 
@@ -142,12 +142,12 @@ func _difference():
 func _help(g,diff):
  if clean:assisted.emit(g)
  clean=false
- if diff.is_empty():_message(["Everything is ready!","都装好了，可以确认了。"])
+ if diff.is_empty():_message(["Everything is ready!","Packed! Confirm when ready."])
  else:
   var unit=UNITS[diff[1]]
   if diff[0].begins_with("remove:"):
-   _message(["Please take out "+unit[1]+".","请拿出"+unit[2]+"。"],diff[0],true)
-  else:_message(["Please add "+unit[1]+".","请再装入"+unit[2]+"。"],diff[0])
+   _message(["Please take out "+unit[1]+".","Remove "+unit[2]+"."],diff[0],true)
+  else:_message(["Please add "+unit[1]+".","Add "+unit[2]+"."],diff[0])
  g.say_english(feedback[0])
  speech_at=elapsed
 
@@ -494,12 +494,12 @@ func _header(g):
    var part=elapsed-speech_at
    var h=6.+(19. if part<3. else 7.)*absf(sin(elapsed*(8. if part<3. else 1.4)+i*.72))
    g.card(g.rect(x-104+i*6,43-h*.5,3,h),g.GOLD,2,0)
-  g.txt("听顾客点单",x+18,43,19,g.PAPER)
+  g.txt("Listen to order",x+18,43,19,g.PAPER)
  else:
   g.txt(order.line[0],inset+76,29 if mode=="cn" else 43,21,g.PAPER,0,width-93)
   if mode=="cn":g.txt(order.line[1],inset+76,57,16,g.MINT,0,width-93)
  for i in 3:
-  g.button(end-284+78*i,18,71,50,["中英","英文","只听"][i],CMD+MODES[i],g.TEAL if mode==MODES[i] else g.PAPER,"",17)
+  g.button(end-284+78*i,18,71,50,["Hints","Text","Audio"][i],CMD+MODES[i],g.TEAL if mode==MODES[i] else g.PAPER,"",17)
  g.close_btn(end-43,22)
 
 func _highlight(g,box):
@@ -510,7 +510,7 @@ func _tags(g):
  var cx=shelf.get_center().x
  var y=HEADER+17
  g.card(g.rect(cx-83,y-16,166,36),g.NAVY,14,3,g.GOLD,2)
- g.txt("外 送 备 货" if order.has("spot") else "海 风 小 铺",cx,y+1,18,g.CREAM,1,155)
+ g.txt("Deliveries" if order.has("spot") else "Bay Bites",cx,y+1,18,g.CREAM,1,155)
  for id in IDS:
   var box=_product_rect(id)
   var x=box.get_center().x
@@ -520,7 +520,7 @@ func _tags(g):
   var color=g.PAPER if count>0 else g.PALE
   g.card(g.rect(x-width*.5,box.end.y-31,width,30),g.GOLD if active else color,10,2)
   g.txt(UNITS[id][0],x-17,box.end.y-17,17,g.INK,1,width-53)
-  var amount="×%d"%count if count>0 else ("已选" if order.has("spot") else "售罄")
+  var amount="×%d"%count if count>0 else ("Selected " if order.has("spot") else "Sold out")
   g.txt(amount,x+width*.5-11,box.end.y-17,16,g.TEAL if count>0 else g.CORAL,2,44)
   if active:_highlight(g,box)
   g.hit(box,CMD+"add:"+id)
@@ -532,7 +532,7 @@ func _tags(g):
  g.txt(who,name_x,HEADER+55,17,g.TEAL,1,80)
  var dropping=is_instance_valid(drag_node) and pressed.begins_with("add:") and basket.grow(18).has_point(drag_pos)
  g.card(g.rect(center-88,top-31,176,35),g.TEAL if dropping else g.NAVY,15,2,g.GOLD,2)
- g.txt("购物篮   %d / %d"%[bag.size(),MAX_ITEMS],center,top-14,17,g.PAPER,1,153)
+ g.txt("Basket   %d / %d"%[bag.size(),MAX_ITEMS],center,top-14,17,g.PAPER,1,153)
  if dropping:_highlight(g,basket.grow(7))
  for i in MAX_ITEMS:
   var box=_slot_rect(i)
@@ -550,16 +550,16 @@ func _footer(g):
  var start=x-397
  g.ui.draw_rect(g.rect(0,y,view.x,FOOTER),g.CREAM)
  if feedback.is_empty():
-  var note="每种最多选两件，点篮里的商品可以拿回。" if order.has("spot") else "点选或拖到篮中，点篮里的商品可以拿回。"
+  var note="Two per item. Tap basket items to return." if order.has("spot") else "Tap or drag to pack. Tap packed items to undo."
   g.txt(note,inset+3,y+35,17,g.SLATE,0,start-inset-19)
  else:
   g.button(inset,y+12,49,48,"",CMD+"repeat",g.PAPER,"sound")
   g.txt(feedback[0],inset+63,y+22,18,g.INK,0,start-inset-76)
   g.txt(feedback[1],inset+63,y+49,16,g.CORAL if warning else g.TEAL,0,start-inset-76)
- g.button(start,y+11,98,51,"提示",CMD+"hint",g.PAPER,"",17)
- g.button(start+107,y+11,100,51,"撤销",CMD+"undo",g.MINT if not bag.is_empty() else g.PALE,"",17)
+ g.button(start,y+11,98,51,"Hint",CMD+"hint",g.PAPER,"",17)
+ g.button(start+107,y+11,100,51,"Undo",CMD+"undo",g.MINT if not bag.is_empty() else g.PALE,"",17)
  var delivery=order.has("spot")
- g.button(start+216,y+10,181,53,"确认打包" if delivery else "交给顾客",CMD+"submit",g.GOLD,"parcel" if delivery else "grocery",18)
+ g.button(start+216,y+10,181,53,"Confirm bag" if delivery else "Serve",CMD+"submit",g.GOLD,"parcel" if delivery else "grocery",18)
 
 func paint(g):
  if not is_instance_valid(viewport):return

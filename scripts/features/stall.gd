@@ -43,9 +43,9 @@ func register(v):
  v.install(deliveries)
  v.install(packing)
  packing.assisted.connect(mark_retry)
- v.add_app("stall","海风小铺","stand",open,family)
- v.add_action("station","stall","和 Ruby 经营海风小铺",open,family)
- v.add_action("market","stall","小铺批发进货",market,eligible)
+ v.add_app("stall","Bay Bites","stand",open,family)
+ v.add_action("station","stall","Run Bay Bites with Ruby",open,family)
+ v.add_action("market","stall","Order stock",market,eligible)
  v.add_screen("stall",draw,back,command)
  v.add_greeting("station","stall",greeting)
  v.occurred.connect(observe)
@@ -55,8 +55,8 @@ func greeting(g):
  if not family(g):return []
  var state=ledger.read(g.sim)
  if state.get("sold",0)>0:
-  if ledger.left(g.sim)==0:return ["You sold out today's orders!","今天的订单都做完了，好好歇一歇吧！"]
-  return ["Ruby's saving you a spot by the pier.","Ruby 在码头边给你留了个位置。"]
+  if ledger.left(g.sim)==0:return ["You sold out today's orders!","All orders done. Take a break!"]
+  return ["Ruby's saving you a spot by the pier.","Ruby saved you a spot by the pier."]
  return []
 func observe(g,place,event,_data):
  if event!="entered" or not walking:return
@@ -68,7 +68,7 @@ func world_draw(g):
  if not family(g) or g.s.get("compact",true):return
  if g.auto_id>=0:return
  var sending=deliveries.book.active(g.sim)
- g.button(g.view.x-g.margin-195,193,195,46,deliveries.label(g) if sending else "海风小铺","quick:stall",g.GOLD if sending else g.MINT,"parcel" if sending else "stand",17)
+ g.button(g.view.x-g.margin-195,193,195,46,deliveries.label(g) if sending else "Bay Bites","quick:stall",g.GOLD if sending else g.MINT,"parcel" if sending else "stand",17)
 func tick(g,dt):
  if walking and g.auto_id!=Ledger.PLACE:walking=false
  if g.page==PAGE and stage.viewport!=null:stage.tick(g,dt)
@@ -212,7 +212,7 @@ func ask(g,op):
   selected=choices[int(op.right(1))]
   if selected!=1:
    mark_retry(g)
-   error="再听一次，想想顾客需要什么。"
+   error="Listen again for the order."
   else:
    error=""
    g.speak(row.reply[1])
@@ -243,13 +243,13 @@ func checkout(g,op):
   if given()+n<=paid():
    change.append(n)
    error=""
-  else:error="找零不能超过实收金额。"
+  else:error="Change can't exceed payment."
  elif op=="help":
   mark_retry(g)
-  error="实收 $%d 减去应收 $%d，应找 $%d。"%[paid(),due(),paid()-due()]
+  error="Paid $%d minus $%d due leaves $%d change."%[paid(),due(),paid()-due()]
  elif op=="settle":
   if given()!=paid()-due():
-   error="还需要再找一些零钱。" if given()<paid()-due() else "找多了，点撤销拿回一张。"
+   error="More change needed." if given()<paid()-due() else "Too much. Undo a bill."
    mark_retry(g)
    return
   if practice:
@@ -275,14 +275,14 @@ func supplies(g):
 func supply(g,op):
  if op in ["fill","single"]:
   cart=(forecast if op=="fill" else missing).duplicate()
-  error="当前库存够用。" if cart.is_empty() else ""
+  error="Stock is sufficient." if cart.is_empty() else ""
  elif op=="clear":
   cart={}
   error=""
  elif op=="quote":
   bill=ledger.quote(g.sim,cart)
-  if bill.is_empty():error="先选进货数量。"
-  elif bill.cost>g.s.cash:error="现金不足，减少数量或去银行取款。"
+  if bill.is_empty():error="Set quantities first."
+  elif bill.cost>g.s.cash:error="Low cash. Reduce quantities or visit the bank."
   else:set_page(g,"quote")
  elif op.begins_with("plus:") or op.begins_with("minus:"):
   var id=op.get_slice(":",1)
@@ -291,7 +291,7 @@ func supply(g,op):
   error=""
   if n<=0:cart.erase(id)
   elif n+ledger.read(g.sim).stock[id]<=Ledger.LIMIT:cart[id]=n
-  else:error="每种货物最多存放 %d 件。"%Ledger.LIMIT
+  else:error="Stock limit · %d each."%Ledger.LIMIT
 
 func style(g):
  theme=ledger.read(g.sim).theme
@@ -346,7 +346,7 @@ func command(g,op):
      commit(g,"stall_stocked",bill.duplicate(true))
      bill={}
      hub(g)
-    else:error="库存或现金有变，请重新核对。"
+    else:error="Stock or cash changed. Review again."
   "style":design(g,op)
   "upgrade":
    if op=="cancel":back(g)
@@ -355,7 +355,7 @@ func command(g,op):
      ledger.read(g.sim).theme=theme
      commit(g,"stall_upgraded",{"level":ledger.level(g.sim)})
      hub(g)
-    else:error="还需要积攒星星或现金。"
+    else:error="Earn more stars or cash."
   "reply":ask(g,op)
   "cash":checkout(g,op)
   "done":

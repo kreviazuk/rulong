@@ -1,7 +1,7 @@
 extends RefCounted
 
 const GOALS=[0,1,3,6,10,15,21,28,36]
-const TAGS={"art":"艺术","nature":"自然","science":"科学","kindness":"关怀"}
+const TAGS={"art":"Art","nature":"Nature","science":"Science","kindness":"Kindness"}
 const BIRTHDAY_TIME=20
 const LESSON_TIME=10
 static var stories=JSON.parse_string(FileAccess.get_file_as_string("res://data/growing_up.json"))
@@ -32,13 +32,13 @@ static func sources(s):
  var lines=0
  for code in s.book:
   if code.begins_with("15-"):lines+=1
- return {"亲子日常":e.get("ruby",{}).get("record",{}).size(),
-  "四季手记":e.get("seasons",{}).get("album",{}).size(),
-  "亲子小剧场":e.get("playhouse",{}).get("record",{}).size(),
-  "家庭出游":e.get("outings",{}).get("memories",{}).size(),
-  "亲子料理":mini(7,int(s.get("dishes",0))),
-  "亲子对话 · 每 5 句":mini(10,lines/5),
-  "成长故事":lessons(s).size()}
+ return {"Family life":e.get("ruby",{}).get("record",{}).size(),
+  "Seasons":e.get("seasons",{}).get("album",{}).size(),
+  "Family Theater":e.get("playhouse",{}).get("record",{}).size(),
+  "Family outings":e.get("outings",{}).get("memories",{}).size(),
+  "Cook together":mini(7,int(s.get("dishes",0))),
+  "Family chat · Every 5 lines":mini(10,lines/5),
+  "Growth stories":lessons(s).size()}
 static func stars(s):
  var count=0
  for n in sources(s).values():count+=n

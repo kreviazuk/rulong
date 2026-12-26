@@ -16,7 +16,7 @@ const LILAC=Color("ece1fa")
 const BLUE=Color("d9eafe")
 const GOLD=Color("ffdf90")
 const RUST=Color("aa442d")
-const TITLES={"home":"我的生活","care":"照顾自己","profile":"我的角色","skills":"生活技能","practice":"小小工作台","event":"今日来信","legacy":"家庭相册","confirm":"交给下一代"}
+const TITLES={"home":"My Life","care":"Self Care","profile":"Profile","skills":"Life Skills","practice":"Workshop","event":"Today's Mail","legacy":"Family Album","confirm":"Pass It On"}
 const ICONS=["cupcake","bolt","rain","house","chat","play_stars"]
 const INKS=[Color("ae591f"),Color("b08813"),Color("2d7dac"),Color("7164ad"),Color("b94b72"),Color("168572")]
 
@@ -31,16 +31,16 @@ static func home(g,f):
  g.ui.draw_circle(g.origin+Vector2(80,131),46.,GOLD,true,-1,true)
  Face.portrait(g,0,34,82,92)
  g.txt(name,143,104,24,g.WHITE,0,160)
- g.txt("%d 岁   ·   %s"%[Book.age(g.s),Book.TRAITS[int(a.get("nature",0))]],143,136,17,MINT,0,154)
- g.txt(Book.mood(g.s),143,164,17,GOLD)
+ g.txt("Age %d   ·   %s"%[Book.age(g.s),Book.TRAITS[int(a.get("nature",0))]],143,136,17,MINT,0,154)
+ g.txt(Book.mood(g.s),143,164,17,GOLD,0,156)
  if ready:
-  g.button(34,201,270,57,Book.DREAMS[dream]+"  ·  领奖",C+"claim",g.GOLD,"",18)
+  g.button(34,201,270,57,Book.DREAMS[dream]+"  ·  Claim",C+"claim",g.GOLD,"",18)
  else:
-  g.txt("心愿    "+Book.DREAMS[dream],36,205,17,g.WHITE)
-  g.txt("已完成" if done else "%d / %d"%[score,Book.TARGETS[dream]],295,205,15,GOLD,2)
+  g.txt("Wish    "+Book.DREAMS[dream],36,205,17,g.WHITE,0,260)
+  g.txt("Done" if done else "%d / %d"%[score,Book.TARGETS[dream]],295,205,15,GOLD,2)
   g.bar(36,223,261,float(score)/Book.TARGETS[dream],GOLD)
   g.txt(Book.MISSIONS[dream],36,253,16,MINT,0,258)
- g.button(34,283,270,57,"角色、心愿与穿搭",C+"profile",MILK,"stand",18)
+ g.button(34,283,270,57,"Profile, wishes & outfits",C+"profile",MILK,"stand",18)
  for i in 6:
   var x=333+(i%3)*194
   var y=70+(i/3)*91
@@ -48,7 +48,7 @@ static func home(g,f):
   var n=Book.value(g.s,Book.NEEDS[i])
   g.card(box,PEACH if n<24 else MILK,15,2)
   g.pic(ICONS[i],x+28,y+30,31)
-  g.txt(Book.LABELS[i],x+52,y+29,18,g.INK)
+  g.txt(Book.LABELS[i],x+52,y+29,18,g.INK,0,76)
   g.txt(str(n),x+166,y+29,19,RUST if n<24 else INKS[i],2)
   g.bar(x+14,y+56,156,n/100.,RUST if n<24 else INKS[i])
   g.hit(box,C+"need:"+str(i))
@@ -56,18 +56,18 @@ static func home(g,f):
  var replied=a.get("response",0)==g.s.day
  var invite=g.Life.Picnic.current(g.s)
  if not invite.is_empty() and invite.sent<g.s.day:
-  g.button(220,12,242,44,g.Life.PEOPLE[invite.who]+" 的生日野餐",C+"picnic",g.GOLD,"cupcake",17)
+  g.button(220,12,242,44,g.Life.PEOPLE[invite.who]+"'s Birthday Picnic",C+"picnic",g.GOLD,"cupcake",17)
  var letter=g.rect(333,254,573,105)
  g.card(letter,MINT if replied else PEACH,16,3)
  Face.portrait(g,event[1],346,261,87)
  g.txt(g.Life.PEOPLE[event[1]]+"   /   "+Events.ROWS[event[0]][0],445,284,19,DEEP,0,325)
  var booked=event[0]==Events.BIRTHDAY_PICNIC and invite.get("state")=="booked"
  g.txt(g.venues.picnic.summary(g) if booked else Events.ROWS[event[0]][2],445,321,16,g.SLATE,0,327)
- g.button(777,277,112,57,"查看" if booked else ("回看" if replied else "回信"),C+"event",MILK if replied else g.GOLD,"",18)
+ g.button(777,277,112,57,"View" if booked else ("Review" if replied else "Reply"),C+"event",MILK if replied else g.GOLD,"",18)
  g.hit(g.rect(333,254,432,105),C+"event")
  for i in 5:
   var x=19+179*i
-  g.button(x,376,170,68,["生活技能","街坊与家庭","兴趣爱好","家庭相册","万家灯火"][i],C+["skills","people","hobbies","legacy","lights"][i],[BLUE,PINK,MINT,LILAC,g.GOLD][i],["terminal","chat","play_meadow","stories","house"][i],18)
+  g.button(x,376,170,68,["Life Skills","Family & Friends","Hobbies","Family Album","Town Life"][i],C+["skills","people","hobbies","legacy","lights"][i],[BLUE,PINK,MINT,LILAC,g.GOLD][i],["terminal","chat","play_meadow","stories","house"][i],18)
 
 static func draw(g,f):
  g.panel(926,466,TITLES[f.mode],"house")
@@ -91,9 +91,9 @@ static func care(g,i):
  g.bar(288,169,558,value/100.,INKS[i])
  g.txt(row[1],288,216,19,DEEP,0,590)
  var cost="   ·   $6" if i==0 and g.s.bread<=0 else ""
- g.txt("需要 %d 分钟"%row[2]+cost,288,270,18,JADE)
- g.button(20,376,280,66,"返回",C+"back",MILK)
- g.button(316,376,590,66,row[0] if value<100 else "已经很满足了",C+"act" if value<100 else "",g.GOLD if value<100 else g.PALE)
+ g.txt("%d min"%row[2]+cost,288,270,18,JADE)
+ g.button(20,376,280,66,"Back",C+"back",MILK)
+ g.button(316,376,590,66,row[0] if value<100 else "No need right now.",C+"act" if value<100 else "",g.GOLD if value<100 else g.PALE)
 
 static func profile(g,f):
  var draft=f.draft
@@ -102,20 +102,20 @@ static func profile(g,f):
  g.button(33,233,49,50,"←",C+"prev",MILK)
  g.txt(draft.name,146,258,22,DEEP,1,117)
  g.button(209,233,49,50,"→",C+"next",MILK)
- g.txt("生活昵称  ·  %d 岁"%Book.age(g.s),146,319,17,JADE,1,222)
- g.txt("性格",297,84,19,DEEP)
+ g.txt("Nickname  ·  Age %d"%Book.age(g.s),146,319,17,JADE,1,222)
+ g.txt("Personality",297,84,19,DEEP)
  for i in Book.TRAITS.size():
   g.button(297+i*123,106,115,49,Book.TRAITS[i],C+"nature:"+str(i),g.TEAL if i==draft.nature else MILK,"",17)
  g.txt(Book.EFFECT[draft.nature],297,179,17,JADE,0,578)
- g.txt("人生心愿",297,218,19,DEEP)
+ g.txt("Life Wish",297,218,19,DEEP)
  for i in Book.DREAMS.size():
   var x=297+(i%2)*309
   var y=241+(i/2)*60
   var completed=Book.earned(g.s,i)
   g.button(x,y,298,51,Book.DREAMS[i]+("   ✓" if completed else ""),C+"wish:"+str(i),g.TEAL if i==draft.wish else MILK,"",18)
- g.button(20,378,252,65,"衣帽间",C+"wardrobe",BLUE,"stand",18)
+ g.button(20,378,252,65,"Wardrobe",C+"wardrobe",BLUE,"stand",18)
  g.txt(Book.MISSIONS[draft.wish],298,411,17,DEEP,0,298)
- g.button(613,378,292,65,"保存角色",C+"save",g.GOLD)
+ g.button(613,378,292,65,"Save profile",C+"save",g.GOLD)
 
 static func skills(g,f):
  for i in Book.SKILLS.size():
@@ -133,23 +133,23 @@ static func skills(g,f):
  var index=f.selected
  var p=Book.points(g.s,Book.SKILLS[index])
  var level=Book.level(g.s,Book.SKILLS[index])
- var goal="已达最高等级" if level==5 else "再练 %d 点升到 %d 级"%[Book.RANK[level+1]-p,level+1]
+ var goal="Max level reached" if level==5 else "%d more points to level %d"%[Book.RANK[level+1]-p,level+1]
  g.card(g.rect(375,70,531,290),[PEACH,PINK,LILAC,MINT,BLUE][index],18,3)
  g.txt(Book.TITLES[index]+"   /   "+goal,399,110,22,DEEP)
- g.txt("日常练习   ·   "+Skills.SOURCES[index],399,157,17,DEEP,0,477)
- g.txt("心情很好时，每次练习多得 1 点",399,197,17,JADE)
+ g.txt("Practice   ·   "+Skills.SOURCES[index],399,157,17,DEEP,0,477)
+ g.txt("Practice while happy to earn 1 extra point.",399,197,17,JADE)
  var job=Skills.available(g.sim,index,true)
- g.txt("今日委托    "+Skills.PROJECTS[index][2][0],399,259,20,DEEP)
- g.txt("45 分钟    收入 $%d    每天可接一份"%Skills.FEES[level] if job=="" else job,399,310,17,JADE,0,460)
- g.button(375,376,261,66,"练习  ·  20 分钟",C+"practice",g.GOLD,"",18)
- g.button(648,376,258,66,"接受委托",C+"gig" if job=="" else "",g.MINT if job=="" else g.PALE,"",18)
+ g.txt("Job today    "+Skills.PROJECTS[index][2][0],399,259,20,DEEP)
+ g.txt("45 min    $%d    One job a day"%Skills.FEES[level] if job=="" else job,399,310,17,JADE,0,460)
+ g.button(375,376,261,66,"Practice  ·  20 min",C+"practice",g.GOLD,"",18)
+ g.button(648,376,258,66,"Take job",C+"gig" if job=="" else "",g.MINT if job=="" else g.PALE,"",18)
 
 static func practice(g,f):
  var row=Skills.PROJECTS[f.selected][f.task]
  g.card(g.rect(20,70,885,103),DEEP,17,2)
  g.txt(row[0]+"   /   "+Book.TITLES[f.selected],43,100,21,g.WHITE)
- g.txt("按顺序点选三个步骤，全部完成后才计时",43,141,17,MINT)
- g.button(723,94,158,54,"听提示",C+"tip",g.GOLD,"sound",17)
+ g.txt("Tap all three steps in order. Time passes only once you finish.",43,141,17,MINT)
+ g.button(723,94,158,54,"Hear hint",C+"tip",g.GOLD,"sound",17)
  for i in 3:
   var x=20+i*299
   var finished=i<f.step
@@ -174,7 +174,7 @@ static func letter(g):
   g.card(g.rect(20,254,886,111),MILK,16,2)
   g.txt(row[5] if answer==1 else Events.PASS[2],45,285,20,DEEP,0,830)
   g.txt(row[6] if answer==1 else Events.PASS[3],45,329,17,JADE,0,832)
-  g.button(20,383,886,59,"已回复   ·   回到我的生活",C+"back",g.GOLD)
+  g.button(20,383,886,59,"Replied   ·   My Life",C+"back",g.GOLD)
  else:
   for i in 2:
    var x=20+i*451
@@ -182,7 +182,7 @@ static func letter(g):
    g.card(box,PEACH if i==0 else MILK,18,2)
    g.txt(row[3] if i==0 else Events.PASS[0],x+19,293,19,DEEP,0,398)
    g.txt(row[4] if i==0 else Events.PASS[1],x+19,340,18,JADE,0,389)
-   g.txt("%d 分钟   ·   %s   ·   好感 +2"%[row[7],"$"+str(row[8]) if row[8] else "免费"] if i==0 else "婉拒   ·   不扣好感",x+19,400,16,DEEP)
+   g.txt("%d min   ·   %s   ·   Bond +2"%[row[7],"$"+str(row[8]) if row[8] else "Free"] if i==0 else "Decline   ·   No bond loss",x+19,400,16,DEEP)
    g.hit(box,C+("yes" if i==0 else "no"))
 
 static func history(g,f):
@@ -191,37 +191,37 @@ static func history(g,f):
  var family=Legacy.family(g.s)
  g.card(g.rect(20,72,885,122),DEEP,19,3)
  Face.portrait(g,0,34,81,101)
- g.txt("第 %d 代    %s   ·   %d 岁   %s"%[past.size()+1,Book.name_of(g.s),Book.age(g.s),Legacy.stage(g.s)],151,107,21,MILK)
- g.txt(Book.Years.NAMES[Book.Years.choice(g.s)]+"。60 岁后头发会渐渐变白。",151,154,16,MINT,0,461)
+ g.txt("Gen %d    %s   ·   Age %d   %s"%[past.size()+1,Book.name_of(g.s),Book.age(g.s),Legacy.stage(g.s)],151,107,21,MILK)
+ g.txt(Book.Years.NAMES[Book.Years.choice(g.s)]+". Hair gradually turns gray after 60.",151,154,16,MINT,0,461)
  if not family.is_empty():
   Face.portrait(g,int(family.who),620,88,86)
   g.txt(g.Life.PEOPLE[int(family.who)],719,108,19,GOLD)
   var years=g.Life.Neighborhood.child_age(g.s)
-  g.txt(family.name+"  ·  %d 岁"%years if years>=0 else g.Life.FirstDate.relationship(g.s),719,153,16,MILK,0,166)
+  g.txt(family.name+"  ·  Age %d"%years if years>=0 else g.Life.FirstDate.relationship(g.s),719,153,16,MILK,0,166)
  g.card(g.rect(20,209,885,141),MILK,18,2)
  if f.album>=0:
   var row=past[f.album]
   g.button(40,252,60,56,"←",C+"prev",g.MINT)
   g.button(825,252,60,56,"→",C+"next",g.MINT)
-  g.txt("第 %d 代    %s    ·    享年 %d 岁"%[f.album+1,row.name,row.age],131,248,22,DEEP)
-  var partner="与 "+g.Life.PEOPLE[int(row.partner)]+" 相伴    ·    " if row.partner else ""
-  g.txt(partner+"技能共 %d 级    ·    第 %d 天交给 %s"%[row.stars,row.day,row.heir],131,302,17,JADE,0,678)
+  g.txt("Gen %d    %s    ·    Lived to %d"%[f.album+1,row.name,row.age],131,248,22,DEEP)
+  var partner="With "+g.Life.PEOPLE[int(row.partner)]+"    ·    " if row.partner else ""
+  g.txt(partner+"Skill levels %d    ·    Day %d passed on to %s"%[row.stars,row.day,row.heir],131,302,17,JADE,0,678)
  else:
   g.pic("stories",97,278,79)
-  g.txt("从这一代开始记录",171,253,22,DEEP)
-  g.txt("生活由你安排。你可以一直单身，也可以与伴侣一起养育孩子。",171,303,17,JADE,0,701)
+  g.txt("Your family history starts here.",171,253,22,DEEP)
+  g.txt("Stay single or raise a family with a partner. It's up to you.",171,303,17,JADE,0,701)
  var block=Legacy.blocked(g.s)
- g.txt(block if block!="" else "交接完全自愿，也可以一直玩下去。",25,405,17,JADE,0,534)
- g.button(562,374,343,64,"考虑交给 "+Legacy.heir(g.s),C+"pass" if block=="" else "",g.GOLD if block=="" else g.PALE,"",18)
+ g.txt(block if block!="" else "You can keep playing as this character for as long as you like.",25,405,17,JADE,0,534)
+ g.button(562,374,343,64,"Pass on to "+Legacy.heir(g.s),C+"pass" if block=="" else "",g.GOLD if block=="" else g.PALE,"",18)
 
 static func handoff(g):
  g.card(g.rect(20,73,885,278),PEACH,20,2)
- g.txt("确定要结束这一生吗？",48,111,24,DEEP)
+ g.txt("End this life?",48,111,24,DEEP)
  var next=Legacy.heir(g.s)
- var who="长大成人的孩子" if Legacy.family(g.s).get("born",0) else "年轻的继承人"
- g.txt("%s 将安详离世，由%s %s 接手，新的角色从 18 岁开始。"%[Book.name_of(g.s),who,next],48,162,18,g.INK,0,814)
- g.txt("保留房屋、存款、宠物、职业、日记和学习记录。",48,209,18,g.INK)
- g.txt("本代的交往、好感与技能会归档，下一代从单身、零技能重新开始。",48,251,18,g.INK,0,804)
- g.txt("确认后不能在游戏内撤销。取消不会改变任何进度。",48,305,18,RUST)
- g.button(20,376,465,66,"取消，继续现在的生活",C+"back",g.MINT)
- g.button(498,376,407,66,"确认交接给 "+next,C+"inherit",MILK,"",18)
+ var who="adult child" if Legacy.family(g.s).get("born",0) else "young heir"
+ g.txt("%s will pass peacefully. Your %s %s will start a new life at age 18."%[Book.name_of(g.s),who,next],48,162,18,g.INK,0,814)
+ g.txt("Keep homes, savings, pets, jobs, diaries and progress.",48,209,18,g.INK)
+ g.txt("Relationships and skills will be archived. Your heir starts single with no skills.",48,251,18,g.INK,0,804)
+ g.txt("You can't undo this. Cancel to keep playing as usual.",48,305,18,RUST)
+ g.button(20,376,465,66,"Cancel and keep playing",C+"back",g.MINT)
+ g.button(498,376,407,66,"Pass legacy to "+next,C+"inherit",MILK,"",18)

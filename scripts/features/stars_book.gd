@@ -8,7 +8,7 @@ const KEY="stars"
 const MINUTES=10
 const DUSK=19*60+30
 const DAWN=6*60
-const SAVING="观星进度未保存，请检查存档后重试"
+const SAVING="Couldn't save the star chart. Check your save and retry."
 
 static func site(id)->int:
  if not Learning.integer(id,0,5):return -1
@@ -86,13 +86,13 @@ static func wait_minutes(s)->int:
 static func _ready(sim)->String:
  var s=sim.s
  if sim.choosing or sim.source=="blocked" or not _solo(s) or not _clock(s) or not valid(s):return SAVING
- if Camp.today(s).is_empty():return "先和朋友一起露营吧"
+ if Camp.today(s).is_empty():return "Camp with a friend first."
  return ""
 
 static func wait_for_night(sim)->String:
  var error=_ready(sim)
  if error!="":return error
- if night(sim.s):return "现在就能观星了"
+ if night(sim.s):return "The stars are out!"
  return _save(sim,-1)
 
 static func blocked(sim,id)->String:
@@ -100,14 +100,14 @@ static func blocked(sim,id)->String:
  if error!="":return error
  var s=sim.s
  var camp=Camp.today(s)
- if site(id)!=camp.site:return "请选择这座岛上的星图"
- if not night(s):return "等到晚上七点半再观星吧"
+ if site(id)!=camp.site:return "Pick a chart for this island."
+ if not night(s):return "Stargazing starts at 19:30."
  if date(s,camp.who,id)>0:return ""
- if s.time<DAWN and s.time+MINUTES>=DAWN:return "天快亮了，晚上再来吧"
- if s.time+MINUTES>1439:return "快到午夜了，今晚来不及了"
+ if s.time<DAWN and s.time+MINUTES>=DAWN:return "Almost dawn. Come back tonight."
+ if s.time+MINUTES>1439:return "Almost midnight. Try tomorrow."
  # A successor can make a different camp plan on the handover day.
  for row in _entries(s):
-  if row.day==s.day and (row.who!=camp.who or site(row.id)!=camp.site):return "今天已经和另一组伙伴观过星了"
+  if row.day==s.day and (row.who!=camp.who or site(row.id)!=camp.site):return "You watched the stars with someone else today."
  return ""
 
 static func finish(sim,id)->String:
@@ -130,7 +130,7 @@ static func _save(sim,id:int,who:int=0)->String:
   entries.append({"who":who,"day":int(s.day),"id":id})
   var name=Patterns.NAMES[id]
   var tale=Patterns.TALES[who]
-  Learning.lock_in(sim,"stars-shape-%d"%id,Patterns.sentence(id),"我在星空中看到了%s。"%name[1])
+  Learning.lock_in(sim,"stars-shape-%d"%id,Patterns.sentence(id),"I spotted the %s in the night sky."%name[1])
   Learning.lock_in(sim,"stars-tale-%d"%who,tale[0],tale[1])
   sim.event("I found the %s in the stars with %s."%[name[0],sim.PEOPLE[who]])
  sim.save()

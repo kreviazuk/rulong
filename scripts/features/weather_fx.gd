@@ -11,7 +11,7 @@ func draw(g):
  var weather=sky.weather(g.s)
  var t=g.time
  var size=g.view
- if weather=="小雨":
+ if weather=="Light rain":
   for i in 132:
    var p=Vector2(fposmod(i*491.71-t*99,size.x),fposmod(i*376.37+t*(438+i%11*15),size.y))
    g.ui.draw_line(p,p+Vector2(-2,10+i%7),Color(.87,.96,1,.41),1.2,true)
@@ -23,13 +23,13 @@ func draw(g):
    g.ui.draw_set_transform(p,0,Vector2(1,.37))
    g.ui.draw_arc(Vector2.ZERO,r,0,TAU,10,Color(1,1,1,(1.-u)*.48),1.8,true)
   g.ui.draw_set_transform(Vector2.ZERO)
- elif weather=="小雪":
+ elif weather=="Light snow":
   for i in 104:
    var x=fposmod(i*343.74-t*16+sin(t*1.2+i)*21,size.x)
    var y=fposmod(i*529.68+t*(33+i%13*2.6),size.y)
    g.ui.draw_circle(Vector2(x,y),1.05+(i%6)*.36,Color(1,1,1,.48+(i%3)*.18),true,-1,true)
  elif season==0 or season==2:
-  var gust=weather=="微风"
+  var gust=weather=="Breezy"
   for i in (23 if gust else 13):
    var x=fposmod(i*271.97-t*(41 if gust else 19)+sin(t*.9+i)*24,size.x)
    var y=fposmod(i*113.13+t*(20+i%8*2.5),size.y+12)-6
@@ -47,11 +47,11 @@ func draw(g):
 
 func icon(g,x,y,sz):
  var kind=g.sim.weather()
- if kind=="小雪":
+ if kind=="Light snow":
   var center=g.origin+Vector2(x,y)
   for i in 6:
    var dir=Vector2.from_angle(i*PI/3)*sz*.4
    g.ui.draw_line(center,center+dir,Color("92dfff"),2.4,true)
    for side in [-1,1]:
     g.ui.draw_line(center+dir*.55,center+dir*.8+dir.orthogonal()*.25*side,Color("92dfff"),2.,true)
- else:g.pic("rain" if kind=="小雨" else ("moon" if g.sim.night() else "sun"),x,y,sz)
+ else:g.pic("rain" if kind=="Light rain" else ("moon" if g.sim.night() else "sun"),x,y,sz)

@@ -2,8 +2,8 @@ extends RefCounted
 
 # A visit can include one, two or all three stalls. Only the nine souvenirs
 # carry over to the next visit. Each booth can award its points just once.
-const NAMES=["月兔套圈","纸网捞鱼","花火大会"]
-const PRIZES=[["糯米兔","夕阳兔","月光兔"],["橘子鱼","柠檬鱼","锦鲤王"],["小流星","彩虹焰","金满天"]]
+const NAMES=["Bunny Ring Toss","Goldfish Scoop","Fireworks"]
+const PRIZES=[["Mochi Bunny","Sunset Bunny","Moon Bunny"],["Orange Fish","Lemon Fish","King Koi"],["Little Comet","Rainbow Flare","Golden Sky"]]
 const TARGETS=[[1,3,5],[1,4,8],[2,6,10]]
 const PALETTE=["ffa989","ffda66","a4eeff","e3a0ff","70f7ba","ff7194"]
 const DARK="202044"
@@ -102,7 +102,7 @@ func _fish_input(kind,p):
    f.x=80. if f.speed>0 else 920.
    caught+=1
  hits+=caught
- _say("捞到 %d 条！"%caught if caught else "扑空了，试试顺着鱼游的方向")
+ _say("Caught %d!"%caught if caught else "Missed! Follow the fish as they swim.")
 
 func _fire_input(kind,p):
  if kind!="down" or clock==0.:return
@@ -117,8 +117,8 @@ func _fire_input(kind,p):
  if pick.p.y>=99 and pick.p.y<=195:
   hits+=1
   _burst(pick.p,pick.tint)
-  _say("绽放！   +40")
- else:_say("还没到金色区域！" if pick.p.y>195 else "晚了一点")
+  _say("Bloom!   +40")
+ else:_say("Too soon! Wait for gold." if pick.p.y>195 else "Just too late")
  rockets.erase(pick)
 
 func input(h,kind,p):
@@ -132,7 +132,7 @@ func input(h,kind,p):
     _enter(i)
     return
   if counts.count(-1)<3 and Rect2(746,391,235,54).has_point(p):
-   h.finish(points,"逛了 %d 个摊位   ·   纪念品 %d / 9"%[3-counts.count(-1),_total()])
+   h.finish(points,"Visited %d stalls   ·   Prizes %d / 9"%[3-counts.count(-1),_total()])
   return
  if mode=="award":
   if kind=="down" and Rect2(374,319,252,57).has_point(p):mode="street"
@@ -165,9 +165,9 @@ func _tick_ring(h,dt):
   t.gone=true
   hits+=1
   _burst(Vector2(t.x,t.y),PALETTE[t.tint])
-  _say("套中啦！   +80")
+  _say("Got it!   +80")
   return
- _say("差一点！记得提前瞄准")
+ _say("So close! Aim a little ahead.")
 
 func _tick_fish(h,dt):
  if holding:strength=maxf(0.,strength-6.*dt)
@@ -191,7 +191,7 @@ func _tick_fire(h,dt):
   r.p.y-=r.speed*dt
   if r.p.y<60:
    rockets.remove_at(i)
-   _say("错过了…")
+   _say("Missed…")
  if launched==12 and rockets.is_empty() and flares.is_empty() and timer<=.5:_award(h)
 
 func tick(h,dt):
@@ -298,8 +298,8 @@ func _street(h):
   else:
    for j in 3:_flower(h,x-66+j*66,236+cos(j*4)*9,26+sin(h.time*3+j)*8,PALETTE[5-j])
   for d in [-1,1]:_lantern(h,x+d*124,185,14)
-  h.btn(x-115,314,230,49,"去玩" if counts[i]==-1 else "本次命中 %d"%counts[i],GOLD if counts[i]==-1 else "5f314b",DARK if counts[i]==-1 else MILK)
- h.text("纪念品   %d / 9"%_total(),104,419,18,GOLD)
+  h.btn(x-115,314,230,49,"Play" if counts[i]==-1 else "Hits %d"%counts[i],GOLD if counts[i]==-1 else "5f314b",DARK if counts[i]==-1 else MILK)
+ h.text("Prizes   %d / 9"%_total(),104,419,18,GOLD)
  for i in 9:
   var x=223+51*i+int(i/3)*20
   h.dot(x,418,21,"482442")
@@ -307,9 +307,9 @@ func _street(h):
    if i<3:_bunny(h,x,422,.41,i)
    elif i<6:_koi(h,x+2,418,.57,i%3,1)
    else:_flower(h,x,418,12,PALETTE[i%3])
-  else:h.text("？",x,418,17,"b37c96")
- if counts.count(-1)<3:h.btn(746,391,235,51,"收摊结算   %d 分"%points)
- else:h.text("任选一摊开始",861,418,19,MILK)
+  else:h.text("?",x,418,17,"b37c96")
+ if counts.count(-1)<3:h.btn(746,391,235,51,"Finish   %d pts"%points)
+ else:h.text("Pick any stall to start",861,418,19,MILK)
 
 func _ring(h,p,r,c):
  for i in 36:
@@ -334,7 +334,7 @@ func _table(h):
  elif holding:
   h.dot(aim.x,aim.y,49,"ffce6c26")
   _ring(h,aim,49,GOLD)
- _hud(h,"余 %d 圈"%rings,"按住瞄准，松手投圈。兔子会移动，提前半秒出手")
+ _hud(h,"%d rings left"%rings,"Hold to aim, release to throw. Lead the bunny by half a second.")
  if not holding and flight==0.:
   for i in rings:
    _ring(h,Vector2(92+i*40,367),18,GOLD)
@@ -356,7 +356,7 @@ func _pool(h):
   h.line(p.x,p.y+46,p.x+37,p.y+104,"f8bd69",11)
   h.dot(p.x,p.y,51,Color(1,1,1,.18+.24*strength/100.))
   _ring(h,p,51,MILK if strength>30 else "ff8053")
- _hud(h,"倒计时 %d 秒   纸网 %d%%"%[ceili(25.-clock),ceili(strength)],"按住移动纸网，松手捞鱼。纸网泡水和起网都会消耗耐久")
+ _hud(h,"%d s left   Net %d%%"%[ceili(25.-clock),ceili(strength)],"Drag the net, release to scoop. Soaking and lifting wear it out.")
 
 func _rockets(h):
  _sky(h)
@@ -371,14 +371,14 @@ func _rockets(h):
   h.box(x-10,y-12,20,30,r.tint,6)
   h.poly([Vector2(x-15,y-8),Vector2(x,y-29),Vector2(x+15,y-8)],MILK)
   h.box(x-10,y,20,7,MILK)
- if clock==0.:h.btn(353,238,294,58,"点亮夜空")
- _hud(h,"已升空 %d / 12"%launched,"烟花飞进金色区域时，点一下火箭让它绽放")
+ if clock==0.:h.btn(353,238,294,58,"Light the sky")
+ _hud(h,"Launched %d / 12"%launched,"Tap a rocket in the gold zone to set it off")
 
 func _hud(h,status,hint):
  h.box(0,0,1000,49,"251c40")
  h.text(NAMES[booth],98,24,21,GOLD)
  h.text(status,500,24,18,MILK)
- h.text("命中  %d"%hits,892,24,20,GOLD)
+ h.text("Hits  %d"%hits,892,24,20,GOLD)
  h.box(0,393,1000,57,"251c40")
  h.text(text if timer>0. else hint,500,421,18,GOLD if timer>0. else MILK)
 
@@ -386,7 +386,7 @@ func _award_panel(h):
  h.box(0,0,1000,450,"100a24ca")
  h.box(222,59,556,335,"552b52",24)
  h.box(231,67,538,319,"282041",20)
- h.text("%s    ·    命中 %d 次"%[NAMES[booth],hits],500,109,23,GOLD)
+ h.text("%s    ·    %d hits"%[NAMES[booth],hits],500,109,23,GOLD)
  for i in 3:
   var x=346+i*154
   var got=hits>=TARGETS[booth][i]
@@ -397,8 +397,8 @@ func _award_panel(h):
    2:_flower(h,x,201,37,PALETTE[i])
   if not got:h.dot(x,201,55,"221b41a3")
   h.text(PRIZES[booth][i],x,272,19,MILK)
-  h.text("已获得" if got else "命中 %d 次"%TARGETS[booth][i],x,299,16,GOLD if got else "bea2cc")
- h.btn(374,319,252,55,"回夜市")
+  h.text("Collected" if got else "%d hits"%TARGETS[booth][i],x,299,16,GOLD if got else "bea2cc")
+ h.btn(374,319,252,55,"Market")
 
 func draw(h):
  if mode=="street":

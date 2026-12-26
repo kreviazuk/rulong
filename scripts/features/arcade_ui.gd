@@ -43,8 +43,8 @@ static func chat(g,f,x,y):
  if f.mode=="chat":
   for i in 2:g.button(x+12,y+133+57*i,246,50,Prize.LINES[i][1 if f.translated else 0],C+["shelf","bed"][i],g.MINT,"",17)
  else:
-  g.txt("公寓  ·  布置家具  →  More",x+135,y+157,16,g.TEAL,1,243)
-  g.button(x+12,y+187,246,54,"再玩一次" if f.translated else "Play again",C+"again",g.GOLD)
+  g.txt("Apartment  ·  Furnish  →  More",x+135,y+157,16,g.TEAL,1,243)
+  g.button(x+12,y+187,246,54,"Play again" if f.translated else "Play again",C+"again",g.GOLD)
 
 static func draw(g,f):
  var left=g.margin
@@ -52,17 +52,17 @@ static func draw(g,f):
  var bottom=g.view.y-19
  if f.mode=="walk":
   g.card(g.rect(left,16,205,46),NIGHT,16,3)
-  g.txt("娱乐中心   /   Arcade",left+102,39,18,MILK,1)
-  g.button(right-96,16,96,46,"出门",C+"exit")
+  g.txt("Arcade",left+102,39,18,MILK,1)
+  g.button(right-96,16,96,46,"Exit",C+"exit")
   g.quiet.stick(g)
   if f.nearby(g):g.quiet.action_button(g,"Play",C+"use")
   elif f.at_pool(g):g.quiet.action_button(g,"8-Ball",C+"pool")
   elif g.path.is_empty():
    g.card(g.rect(g.view.x*.5-135,bottom-44,270,43),NIGHT,20,2)
-   g.txt("点抓娃娃机或球桌，走近就能玩",g.view.x*.5,bottom-23,16,MILK,1)
+   g.txt("Tap the claw machine or pool table to walk over and play",g.view.x*.5,bottom-23,16,MILK,1)
   return
- g.button(left,16,100,45,"返回" if f.translated else "Back","back")
- g.button(right-92,16,92,45,"English" if f.translated else "中文",C+"translate",g.PAPER,"",16)
+ g.button(left,16,100,45,"Back" if f.translated else "Back","back")
+ g.button(right-92,16,92,45,"Brief" if f.translated else "Tips",C+"translate",g.PAPER,"",16)
  if f.mode in ["chat","done"]:
   chat(g,f,right-270,g.view.y*.5-108)
   return
@@ -71,21 +71,21 @@ static func draw(g,f):
  var cn=f.translated
  if f.mode=="play" and r.phase=="aim":
   var y=bottom-170
-  action(g,left+75,y,"向后" if cn else "Far","far")
-  action(g,left,y+58,"左" if cn else "Left","left")
-  action(g,left+150,y+58,"右" if cn else "Right","right")
-  action(g,left+75,y+116,"向前" if cn else "Near","near")
-  g.button(right-173,bottom-74,173,71,"放爪" if cn else "Drop",C+"drop",g.GOLD,"",27)
-  var label="练习  ·  已收藏" if cn else "Practice  /  Collected"
-  if not Prize.owned(g.s):label="奖品  ·  枫叶小狐" if cn else "Maple fox plush"
+  action(g,left+75,y,"Back" if cn else "Far","far")
+  action(g,left,y+58,"Left" if cn else "Left","left")
+  action(g,left+150,y+58,"Right" if cn else "Right","right")
+  action(g,left+75,y+116,"Forward" if cn else "Near","near")
+  g.button(right-173,bottom-74,173,71,"Drop" if cn else "Drop",C+"drop",g.GOLD,"",27)
+  var label="Practice  ·  Collected" if cn else "Practice  /  Collected"
+  if not Prize.owned(g.s):label="Prize  ·  Maple Fox" if cn else "Maple fox plush"
   g.card(g.rect(right-194,bottom-133,194,46),NIGHT,16,3)
   g.txt(label,right-97,bottom-110,17,MILK,1,174)
  elif f.mode in ["won","result"]:
   var win=f.mode=="won"
-  var line=["Clean grab!","抓到了！"] if win else (["It slipped! Aim for the center.","滑掉了！再往中心挪一点。"] if r.phase=="lost" else ["A little wide. Try again!","抓空了！看左上角对准圆心。"])
-  if win and not f.first:line=["Great catch! Already yours.","抓到了！小狐已收藏。"]
+  var line=["Clean grab!","Got it!"] if win else (["It slipped! Aim for the center.","Slipped away! Move closer to the center."] if r.phase=="lost" else ["A little wide. Try again!","Missed! Use the top-left view to line up the dot."])
+  if win and not f.first:line=["Great catch! Already yours.","Got it! Maple Fox added to your collection."]
   var w=241
   g.card(g.rect(right-w,bottom-145,w,144),NIGHT,20,3)
   g.txt(line[int(cn)],right-w*.5,bottom-109,18,MILK,1,w-21)
-  var label=("取出玩偶" if cn else "Take it") if win else ("再试一次" if cn else "Try again")
+  var label=("Claim plush" if cn else "Take it") if win else ("Try again" if cn else "Try again")
   g.button(right-w+13,bottom-75,w-26,61,label,C+("take" if win else "again"),g.GOLD,"",21)

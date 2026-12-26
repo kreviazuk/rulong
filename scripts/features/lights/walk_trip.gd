@@ -47,7 +47,7 @@ func resume(g,c):
  c.guide.start(g,c,site,false,CODE)
  if c.guide.destination<0:
   pause()
-  g.notice("从人行道打开散步来信，可以继续赴约")
+  g.notice("Open Walk invites on the sidewalk to resume")
 
 func near(c):
  return active() and c.point.distance_squared_to(c.guide.goal(c.stage.district,site))<=2.25
@@ -134,29 +134,29 @@ func draw(g,c):
  h.box(12,16,598,468,A.MILK,17)
  var live=c.stage.viewport.get_texture()
  if DisplayServer.get_name()!="headless":A.cover(h,live,Rect2(24,28,574,375))
- var company=g.Life.PEOPLE[who]+(" 和 "+kid if kid!="" else "")
- h.text(c.guide.NAMES[site]+"   /   和 "+company+" 的一天",290,442,23,A.INK,468)
+ var company=g.Life.PEOPLE[who]+(" and "+kid if kid!="" else "")
+ h.text(c.guide.NAMES[site]+"   /   A day with "+company,290,442,23,A.INK,468)
  A.stamp(h,553,427,site)
  h.box(626,16,363,468,"f6e9cf",19)
  h.box(650,36,315,55,"e5d5b6",14)
- h.text("第 %d 天     "%g.s.day+g.sim.time_label(),807,63,18,A.SEA,280)
+ h.text("Day %d     "%g.s.day+g.sim.time_label(),807,63,18,A.SEA,280)
  h.text(story[0],807,129,27,A.INK,319)
  if decision<0:
   A.lines(h,story[2],807,200,15,19)
-  h.text("选一个做法，留下合影",807,263,17,"96704c")
+  h.text("Pick a response for your photo",807,263,17,"96704c")
   var seen=int(Book.read(g.s).get("cards",{}).get(str(site),{}).get("seen",0))
-  button(g,c,646,294,323,61,story[3]+("  ·  已选" if seen==1 else ""),"walk_a",A.GOLD)
-  button(g,c,646,369,323,61,story[4]+("  ·  已选" if seen==2 else ""),"walk_b",A.MINT)
-  button(g,c,37,41,153,50,["换到近景","换个角度","回到正面"][pose],"walk_angle",A.MILK)
-  h.text("共用时 25 分钟",805,458,15,A.SEA)
-  button(g,c,489,41,95,50,"稍后","walk_close",A.MILK)
+  button(g,c,646,294,323,61,story[3]+("  ·  Selected" if seen==1 else ""),"walk_a",A.GOLD)
+  button(g,c,646,369,323,61,story[4]+("  ·  Selected" if seen==2 else ""),"walk_b",A.MINT)
+  button(g,c,37,41,153,50,["Close up","New angle","Front view"][pose],"walk_angle",A.MILK)
+  h.text("25 min total",805,458,15,A.SEA)
+  button(g,c,489,41,95,50,"Later","walk_close",A.MILK)
  else:
   A.lines(h,story[5+decision],807,194,15,19)
   h.line(660,249,952,249,"d7c6a6",2.)
   h.face(who,700,299,60)
   A.lines(h,Words.NOTES[who],844,299,12,17,A.SEA)
   h.text(result,808,367,17,"a45435",314)
-  button(g,c,650,403,315,59,"收进明信片  ·  回街上","walk_close",A.GOLD)
+  button(g,c,650,403,315,59,"Save postcard  ·  Back to street","walk_close",A.GOLD)
  g.ui.draw_set_transform(Vector2.ZERO)
  h.ui=null
  rendered=true

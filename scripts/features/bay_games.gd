@@ -51,7 +51,7 @@ func close(g):
 func start(g):
  if not g.venues.visit.at_game_table(g):return
  if g.s.time+Book.MINUTES[index]>1439:
-  g.notice("离午夜不够一局了，明天再来吧。")
+  g.notice("Not enough time before midnight. Come back tomorrow.")
   return
  undo.clear()
  selected=-1
@@ -79,8 +79,8 @@ func place(g,cell):
   return
  turn_changed()
  if board.winner<0:return
- var text="黑棋 %d   ·   白棋 %d"%[board.cells.count(1),board.cells.count(2)]
- if kind=="gomoku":text="第 %d 手   ·   "%(board.cells.size()-board.cells.count(0))+["棋盘已满","黑棋连五","白棋连五"][board.winner]
+ var text="Black %d   ·   White %d"%[board.cells.count(1),board.cells.count(2)]
+ if kind=="gomoku":text="Move %d   ·   "%(board.cells.size()-board.cells.count(0))+["Board full","Five black stones in a row","Five white stones in a row"][board.winner]
  finish(g,"draw" if board.winner==0 else ("win" if player==board.winner else "loss"),text)
 
 func finish(g,result,text):

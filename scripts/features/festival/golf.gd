@@ -7,16 +7,16 @@ const BRAKE=405.
 const STEP=1./120.
 const COURSES=[
  # title, par, tee, cup, rail pairs, bumpers, pools
- ["花屿球场",2,Vector2(138,288),Vector2(833,157),
+ ["Flower Isle",2,Vector2(138,288),Vector2(833,157),
   [],[Vector2(464,136),Vector2(550,294)],[]],
- ["风车小径",3,Vector2(118,313),Vector2(866,312),
+ ["Windmill Lane",3,Vector2(118,313),Vector2(866,312),
   [[Vector2(495,225),Vector2(495,380)]],[Vector2(343,267),Vector2(648,267)],[]],
- ["双子池",3,Vector2(122,145),Vector2(867,302),
+ ["Twin Ponds",3,Vector2(122,145),Vector2(867,302),
   [],[Vector2(487,225)],[Vector3(352,150,81),Vector3(656,289,81)]],
- ["薄荷弯道",4,Vector2(133,162),Vector2(859,300),
+ ["Mint Bend",4,Vector2(133,162),Vector2(859,300),
   [[Vector2(315,68),Vector2(315,223)],[Vector2(675,235),Vector2(675,380)]],
   [Vector2(483,150),Vector2(505,295)],[]],
- ["灯塔决赛",4,Vector2(119,225),Vector2(866,225),
+ ["Lighthouse Final",4,Vector2(119,225),Vector2(866,225),
   [[Vector2(307,188),Vector2(428,317)],[Vector2(621,66),Vector2(621,223)]],
   [Vector2(281,313),Vector2(748,290)],[Vector3(485,115,61)]]
 ]
@@ -70,7 +70,7 @@ func input(h,kind,p):
     if wins==COURSES.size() and (best==0 or total<best):
      h.data.record=total
      h.save()
-    h.finish(points,"完成 %d 洞   ·   总计 %d 杆%s"%[wins,total,"   新纪录！" if h.data.get("record",0)==total and best!=total else ""])
+    h.finish(points,"%d holes   ·   %d strokes%s"%[wins,total,"   New record!" if h.data.get("record",0)==total and best!=total else ""])
   return
  if kind=="cancel":
   aim=false
@@ -137,8 +137,8 @@ func _complete(won):
   wins+=1
   var bonus=maxi(100,400+100*(COURSES[hole][1]-strokes))
   points+=bonus
-  result=("一杆进洞！" if strokes==1 else "漂亮入洞！")+"   +%d 分"%bonus
- else:result="已用完 7 杆，继续挑战吧"
+  result=("Hole in one!" if strokes==1 else "Nice shot!")+"   +%d pts"%bonus
+ else:result="Seven strokes! Try the next hole."
 
 func tick(_h,dt):
  flash=maxf(flash-dt,0.)
@@ -157,7 +157,7 @@ func tick(_h,dt):
   if code==1:_complete(true)
   elif code==-1:
    vel=Vector2.ZERO
-   result="落水了！回到上次击球点"
+   result="Splash! Back to your last shot."
    splash=.74
   elif vel.is_zero_approx() and strokes>=7:_complete(false)
   if vel.is_zero_approx():
@@ -260,19 +260,19 @@ func draw(h):
   h.dot(ball.x-1,ball.y-2,R-1,"ffffff")
  h.box(0,0,1000,43,"114a42")
  h.text("%d / 5     %s"%[hole+1,c[0]],121,21,20,"ffe69c")
- h.text("标准 %d 杆     ·     已打 %d / 7 杆"%[c[1],strokes],509,21,18,"ffffff")
- h.text("总分   %d"%points,891,21,19,"ffe69c")
+ h.text("Par %d     ·     Strokes %d / 7"%[c[1],strokes],509,21,18,"ffffff")
+ h.text("Total   %d"%points,891,21,19,"ffe69c")
  h.box(0,399,1000,51,"124338")
  if ended:
   h.text(result,316,423,20,"fff7bc")
-  h.btn(748,399,223,48,"下一洞" if hole<4 else "看成绩")
+  h.btn(748,399,223,48,"Next hole" if hole<4 else "Results")
  else:
-  var tip="按住球场选择落点，松手击球。可借边反弹，避开水池"
-  if aim:tip="松手击球   ·   拖回白球取消"
+  var tip="Hold to aim, release to putt. Bank off the sides and avoid water."
+  if aim:tip="Release to putt   ·   Drag back to cancel"
   elif result!="":tip=result
-  elif not vel.is_zero_approx():tip="滚动中…"
+  elif not vel.is_zero_approx():tip="Rolling…"
   h.text(tip,371,423,17,"ffffff")
-  h.text("全通最少 %d 杆"%best if best else "挑战五洞全通",850,423,17,"ffe6a0")
+  h.text("Best round · %d strokes"%best if best else "Play all five holes",850,423,17,"ffe6a0")
 
 static func valid(d)->bool:
  if not d is Dictionary:return false

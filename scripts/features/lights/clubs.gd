@@ -4,21 +4,21 @@ const Catalog=preload("res://scripts/features/festival/catalog.gd")
 const Book=preload("res://scripts/features/daily_book.gd")
 const Residents=preload("res://scripts/features/lights/residents.gd")
 const Num=Book.Learning
-const TABS=["社团挑战","聚会请柬","今日插曲"]
-const NAMES=["车模工坊","捉迷藏队","海鸟观察团","环岛车友会","潮池研究社","老物件收藏社","长坡挑战团","果岭小队","夜市同好会","灯塔怪谈社"]
+const TABS=["Club games","Invitations","Side stories"]
+const NAMES=["Model Car Club","Hide & Seek","Birdwatchers","Island Racers","Tide Pool Club","Antique Society","Downhill Club","Putting Club","Night Market Club","Lighthouse Mysteries"]
 const KEYS=["mini","hide","gull","kart","tide","auction","cart","golf","night","ghost"]
-const PARTIES=["海风野餐","屋顶舞会","画友茶会"]
+const PARTIES=["Seaside picnic","Rooftop dance","Artists' tea"]
 const STORIES=[
- ["决赛前，小车的马达突然冒烟了。","借出备用马达","一起拆开修","队友把奖杯刻上了两个人的名字。","那台修好的小车跑赢了新车！"],
- ["树屋里飘出一串笑声，比赛只剩一分钟。","悄悄绕到树后","装作没有听见","一群人跳出来，给了你满头的花瓣。","昨晚躲起来的朋友送来一幅藏宝图。"],
- ["一只海鸥叼走了面包店的招牌。","沿岸追过去","重画一块招牌","海鸥在旧招牌上孵出了一窝小鸟。","新招牌引来了排队拍照的客人。"],
- ["车队想把废弃车库改成练习场。","去动员邻居","画出弯道图","街坊们带着油漆和梯子来了。","新弯道被大家起名叫枫叶弯。"],
- ["退潮的水洼里，有一只搁浅的小章鱼。","找船长来帮忙","观察水道引流","船长寄来小章鱼回到大海的照片。","水流带走了小家伙，留下了一枚贝壳。"],
- ["旧唱机夹层里掉出一对刻着字的婚戒。","在镇上找失主","修好唱机找线索","老夫妻请你参加他们的金婚晚宴。","唱片里藏着求婚录音，主人认出了它。"],
- ["下坡前，大家都不敢第一个出发。","陪新手慢慢走","做个缓冲垫","那位新手报名当了安全员。","废纸箱变成了全镇最受欢迎的软垫墙。"],
- ["一只橘猫趴在球洞上睡着了。","轮流给它打伞","铺条绕行球道","橘猫又来了，这次还带着小猫。","新的绕行球道成了最难的一关。"],
- ["雨突然下起来，夜市的灯笼灭了一半。","招呼大家进屋","抢修屋檐灯串","大家约好以后每逢雨天就聚餐。","修好的灯串拼出了一条发光的小鱼。"],
- ["老旅舍半夜传出轻轻的敲门声。","叫上朋友探险","画一张声音地图","阁楼里藏着一对迷路的小松鼠。","你找到了在风里敲窗的旧风铃。"]]
+ ["The motor starts smoking before the final.","Lend a spare","Fix it together","Your teammate put both names on the trophy.","The repaired car beat a brand-new one!"],
+ ["A giggle in the treehouse. One minute left.","Sneak around","Pretend not to hear","Friends jumped out and showered you with petals.","The friend in hiding sent a treasure map."],
+ ["A gull snatches the bakery sign.","Chase it alongshore","Paint a new sign","The gull raised chicks on the old sign.","People lined up for photos with the new sign."],
+ ["The team wants an old garage for practice.","Rally the neighbors","Draw the bends","The neighbors arrived with paint and ladders.","Everyone named the new curve Maple Bend."],
+ ["A tiny octopus is stranded at low tide.","Call the captain","Dig a channel","The captain sent a photo of it back at sea.","It rode the current away, leaving a shell."],
+ ["Engraved wedding rings fall from a record player.","Ask around town","Fix it for clues","The couple invited you to their golden anniversary.","The owner recognized a proposal on the record."],
+ ["No one wants to go downhill first.","Guide a beginner","Make a cushion","The beginner volunteered for safety duty.","Old boxes became the town's favorite padded wall."],
+ ["A ginger cat is asleep on the putting hole.","Hold a parasol","Make a detour","The cat came back with kittens.","The detour became the hardest hole."],
+ ["Rain puts out half the market lanterns.","Call everyone in","Fix the lights","Everyone agreed to share meals on rainy days.","The lights formed a glowing fish."],
+ ["Soft knocks echo through the old inn at midnight.","Take a friend","Map the sounds","Two lost squirrels were hiding in the attic.","An old wind chime was tapping the window."]]
 var tab=0
 var idx=0
 var guests=[]
@@ -62,7 +62,7 @@ func challenge(h):
  if key!=d.key:
   if ready(h):
    idx=KEYS.find(d.key)
-   return h.toast("已返回待领奖的社团，先收下挑战奖吧")
+   return h.toast("Welcome back! Claim your club prize first.")
   d.key=key
   var row=Catalog.read(h.s,key)
   d.base=row.rounds
@@ -73,8 +73,8 @@ func challenge(h):
 func claim(h):
  if ready(h) and KEYS[idx]!=h.data.key:
   idx=KEYS.find(h.data.key)
-  return h.toast("已切换到待领奖的社团，点领取挑战奖")
- if not ready(h):return h.toast("每天可领奖一次，先去玩完一局吧")
+  return h.toast("Here's your club. Tap to claim your prize.")
+ if not ready(h):return h.toast("One prize a day. Finish a round first.")
  var d=h.data
  var row=Catalog.read(h.s,d.key)
  var prize=18 if row.best>d.record else 10
@@ -85,14 +85,14 @@ func claim(h):
  h.s.cash+=prize
  h.sim.reward(Residents.IDS[KEYS.find(d.key)],2)
  Book.benefit(h.sim,{"fun":25,"social":15})
- h.sim.event(NAMES[KEYS.find(d.key)]+"  ·  团体挑战奖 $%d"%prize)
+ h.sim.event(NAMES[KEYS.find(d.key)]+"  ·  Club prize $%d"%prize)
  h.save()
- h.toast("获得奖金 $%d，队长好感 +2"%prize)
+ h.toast("Won $%d. Captain's friendship +2"%prize)
 
 func host(h):
- if h.data.party==h.s.day:return h.toast("今天办过聚会了，明天再来")
- if guests.is_empty():return h.toast("先邀请一到三位朋友")
- if h.s.time+60>1439:return h.toast("太晚了，明天再聚吧")
+ if h.data.party==h.s.day:return h.toast("You've hosted today. Try tomorrow.")
+ if guests.is_empty():return h.toast("Invite one to three friends first")
+ if h.s.time+60>1439:return h.toast("It's late. Meet tomorrow.")
  var matches=0
  for id in guests:
   if id%3==theme:matches+=1
@@ -102,7 +102,7 @@ func host(h):
  h.data.stars=stars
  h.sim.advance(60,5)
  Book.benefit(h.sim,{"social":12*stars,"fun":8*stars},["cooking","music","painting"][theme],stars)
- var line=PARTIES[theme]+"  ·  %d 位来宾，%d 星评价"%[guests.size(),stars]
+ var line=PARTIES[theme]+"  ·  %d guests, %d stars"%[guests.size(),stars]
  h.sim.event(line)
  if Residents.active(h.s):Residents.bulletin(h.sim,line)
  h.toast(line)
@@ -110,7 +110,7 @@ func host(h):
 
 func respond(h,b):
  if h.data.story==h.s.day:return
- if h.s.time+30>1439:return h.toast("今天太晚了")
+ if h.s.time+30>1439:return h.toast("Too late today")
  h.data.story=h.s.day
  h.data.branch=b
  h.sim.advance(30)
@@ -119,7 +119,7 @@ func respond(h,b):
  Book.benefit(h.sim,{"social":25} if b==0 else {"fun":20},"" if b==0 else Book.SKILLS[story(h.s.day)%5],2)
  h.sim.event(h.sim.PEOPLE[id]+"  ·  "+STORIES[story(h.s.day)][1+b])
  h.save()
- h.toast("明天再来看看后续吧")
+ h.toast("Return tomorrow to see what happens")
 
 func input(h,kind,p):
  if kind!="down":return
@@ -142,7 +142,7 @@ func input(h,kind,p):
     var id=Residents.IDS[page*10+i]
     if guests.has(id):guests.erase(id)
     elif guests.size()<3:guests.append(id)
-    else:h.toast("本次最多邀请三人")
+    else:h.toast("Up to three guests")
    if Rect2(23,344,438,65).has_point(p):page=1-page
    if Rect2(501,346,452,63).has_point(p):host(h)
   2:
@@ -153,7 +153,7 @@ func draw(h):
  var d=h.data
  h.box(0,0,1000,450,"f7e9d5")
  for i in 3:h.btn(18+i*172,14,161,49,TABS[i],"246d68" if i==tab else "fffdf7","ffffff" if i==tab else "294958")
- h.text("本日聚会  "+("%d 星"%d.stars if d.party==h.s.day else "待安排")+"    /    已得奖 %d 个社团"%d.wins.size(),759,38,17,"355768",430)
+ h.text("Today's party  "+("%d stars"%d.stars if d.party==h.s.day else "No plans")+"    /    Prizes from %d clubs"%d.wins.size(),759,38,17,"355768",430)
  if tab==0:
   for i in 10:
    var key=KEYS[i]
@@ -168,12 +168,12 @@ func draw(h):
   h.box(476,94,489,147,c[2],17)
   h.dot(561,166,51,"ffdfa6")
   h.face(Residents.IDS[idx],561,166,106)
-  h.text(c[0],780,136,25,"fffdf7")
+  h.text(c[0],780,136,25,"fffdf7",321)
   h.text(c[1],782,190,18,"fff5d7",325)
-  h.text("最高分 %d      已玩 %d 局      得奖 %d 次"%[row.best,row.rounds,d.wins.get(key,0)],721,277,19)
-  h.text("每天一奖    /    完成一局 $10，破纪录 $18",721,320,17,"ac583c")
-  h.btn(482,362,224,59,"加入并开玩" if key!=d.key else "进入挑战")
-  h.btn(722,362,238,59,("领取挑战奖" if key==d.key else "回有奖社团") if ready(h) else ("明天再来" if d.prize==h.s.day else "等待完赛"),"bde9d6" if ready(h) else "e3e6e0")
+  h.text("Best %d      Rounds %d      Awards %d"%[row.best,row.rounds,d.wins.get(key,0)],721,277,19)
+  h.text("One daily prize    /    Finish $10, set a record $18",721,320,17,"ac583c",459)
+  h.btn(482,362,224,59,"Join & play" if key!=d.key else "Play")
+  h.btn(722,362,238,59,("Claim prize" if key==d.key else "Find prize") if ready(h) else ("Try tomorrow" if d.prize==h.s.day else "Finish a round"),"bde9d6" if ready(h) else "e3e6e0")
  elif tab==1:
   for i in 10:
    if page*10+i>=19:break
@@ -183,14 +183,14 @@ func draw(h):
    h.box(x,y,85,101,"ffd373" if guests.has(id) else "fffdf7",14)
    h.face(id,x+42,y+33,57)
    h.text(h.sim.PEOPLE[id],x+42,y+70,15)
-   h.text(PARTIES[id%3].right(2),x+42,y+89,13,"8b5a45")
-  h.btn(23,344,438,65,"换一批朋友   ·   %d / 2"%(page+1),"fffdf6")
+   h.text(PARTIES[id%3].get_slice(" ",1).capitalize(),x+42,y+89,13,"8b5a45")
+  h.btn(23,344,438,65,"More friends   ·   %d / 2"%(page+1),"fffdf6")
   h.box(482,80,496,355,"fffdf7",22)
   for i in guests.size():h.face(guests[i],611+i*115,132,92)
-  if guests.is_empty():h.text("点左侧头像邀请朋友",729,131,22)
+  if guests.is_empty():h.text("Tap portraits on the left to invite",729,131,22)
   for i in 3:h.btn(498+i*159,189,149,56,PARTIES[i],"ffca62" if theme==i else "dce9dc")
-  h.text("试试凑齐三人，照顾大家喜欢的主题",731,286,18)
-  h.btn(501,346,452,63,"举办"+PARTIES[theme]+"   ·   60 分钟","256b64","ffffff")
+  h.text("Invite three and match their favorite theme",731,286,18)
+  h.btn(501,346,452,63,"Host "+PARTIES[theme]+"   ·   60 min","256b64","ffffff")
  else:
   var id=person(h.s.day)
   var row=STORIES[story(h.s.day)]
@@ -199,13 +199,13 @@ func draw(h):
   h.face(id,155,218,208)
   h.text(h.sim.PEOPLE[id],155,363,24)
   if d.story and d.story<h.s.day:
-   h.text("上次的后续   /   "+STORIES[story(d.story)][3+int(d.branch)],628,126,18,"a25540",636)
+   h.text("Last time   /   "+STORIES[story(d.story)][3+int(d.branch)],628,126,18,"a25540",636)
   h.text(row[0],630,206,23,"224352",625)
   if d.story==h.s.day:
-   h.text("你选择了"+row[1+int(d.branch)]+"，明天来看后续。",630,332,20,"2b7564")
+   h.text("You chose "+row[1+int(d.branch)]+". Come back tomorrow.",630,332,20,"2b7564")
   else:
-   h.text("今天帮个忙  ·  30 分钟",631,274,18,"5c7777")
+   h.text("Help today  ·  30 min",631,274,18,"5c7777")
    for i in 2:
     h.btn(309+i*330,336,310,74,"","bbe6d4" if i==0 else "ffd17e")
     h.text(row[1+i],464+i*330,358,19)
-    h.text("好感 +3，社交 +25" if i==0 else Book.TITLES[story(h.s.day)%5]+" +2，好感 +1",464+i*330,388,16)
+    h.text("Bond +3, Social +25" if i==0 else Book.TITLES[story(h.s.day)%5]+" +2, Bond +1",464+i*330,388,16)

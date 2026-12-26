@@ -21,7 +21,7 @@ func register(v):
  for id in Book.Lines.STORIES:
   by_place.get_or_add(Book.Lines.get_story(id).place,[]).append(id)
  for place in by_place:
-  v.add_action(v.key_at(place),"friend_story","和朋友聊聊后续",open_here,here.bind(place))
+  v.add_action(v.key_at(place),"friend_story","Catch up with a friend",open_here,here.bind(place))
 
 # Only friends with shared outings can have a letter. The walk HUD calls this
 # every frame, so skip the catalog, story text and people with no history.
@@ -40,9 +40,9 @@ func messages(g):
   var r=Book.record(g.s,id)
   var update=state=="update"
   var item={"kind":"friend_story","who":id,"sender":g.Life.PEOPLE[id],"venue":g.Life.KEY[row.place],
-            "stage":state,"seen":not Book.unread(g.s,id),"subject":("后续" if update else "心事")+"  ·  "+row.title,
+            "stage":state,"seen":not Book.unread(g.s,id),"subject":("Follow-up" if update else "A secret")+"  ·  "+row.title,
             "en":row.paths[int(r.choice)].after[0] if update else row.ask[0],
-            "when":g.Life.ZH[row.place] if update else "朋友来信","day":r.day+2 if update else 0}
+            "when":g.Life.ZH[row.place] if update else "Friends' letters","day":r.day+2 if update else 0}
   rows.append(item)
  return rows
 
@@ -91,7 +91,7 @@ func tick(g,dt):
 func travel(g):
  if g.room==story.place:return
  if g.sim.late():
-  g.notice("太晚了，明天再去吧。朋友会等你。")
+  g.notice("Too late. Go tomorrow. Your friend will wait.")
   return
  stage.release()
  if origin=="screen/neighbors":g.venues.people.neighbors.close(g)
@@ -115,7 +115,7 @@ func command(g,op):
   if not guests.is_empty() and id not in guests:return
   if Book.phase(g.s,id)=="locked":
    if Book.Friends.record(g.s,id).get("visits",0)>=2 and g.sim.greet(id)>=6:
-    g.notice(g.Life.PEOPLE[id]+" 明天会写信来。")
+    g.notice(g.Life.PEOPLE[id]+" will write tomorrow.")
     return
    # The directory has already released the stage. Keep the original
    # return page when handing off to an existing outing or invitation.
@@ -154,7 +154,7 @@ func command(g,op):
   elif op=="go" and state=="update" and not history:travel(g)
   elif op=="keep" and state=="update" and not history and g.room==story.place:
    if Book.collect(g.sim,who,g.room).is_empty():
-    g.notice("太晚了，明天再来吧。")
+    g.notice("Too late. Try tomorrow.")
     return
    g.venues.update_clock(g)
    show(g,who)

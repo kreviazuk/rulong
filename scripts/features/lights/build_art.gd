@@ -218,7 +218,7 @@ static func thing(h,id,x,y,night=false):
     h.dot(x,y+4,8,AZURE)
    elif id==29:
     for dx in [-15,1]:h.box(x+dx,y-13,14,10,PAPER,4)
-   else:h.text(["玩","洗","衣","书","床","猫","烤","茶"][int(id)-25],x,y+4,16,PAPER)
+   else:h.text(["Toy","Wash","Wear","Read","Bed","Cat","Bake","Tea"][int(id)-25],x,y+4,16,PAPER,32)
   24:
    h.oval(x,y+11,26,11,"a6a196")
    h.oval(x,y+7,26,11,PAPER)
@@ -297,7 +297,7 @@ static func house(h,b):
   if i==P.ENTRY:
    h.box(x+10,y+6,52,39,WOOD,6)
    h.box(x+13,y+9,46,33,"b87752",5)
-   h.text("入口",v.x,v.y,15,PAPER)
+   h.text("Entry",v.x,v.y,15,PAPER)
  for i in P.SIZE:
   var v=pos(i)
   var c=b.plan.cells[base+i]

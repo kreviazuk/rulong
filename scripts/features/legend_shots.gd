@@ -10,21 +10,21 @@ const LAYOUTS=[
  {0:Vector2(299,221),3:Vector2(170,258),6:Vector2(531,354),9:Vector2(701,145),12:Vector2(839,341)},
  {0:Vector2(660,186),8:Vector2(680,102),2:Vector2(206,360),5:Vector2(327,108),11:Vector2(494,293),15:Vector2(815,349)}]
 const CALLS=[
- ["Pot the one in the top right corner.","把 1 号球打进右上角袋。"],
- ["Cut the three into the bottom left corner.","把 3 号球切进左下角袋。"],
- ["Bank the eight off the top rail into the bottom right corner.","让 8 号球碰一次上方库边，再进右下角袋。"]]
+ ["Pot the one in the top right corner.","Pot · top · corner"],
+ ["Cut the three into the bottom left corner.","Cut · three · corner"],
+ ["Bank the eight off the top rail into the bottom right corner.","Bank · eight · corner"]]
 const HINTS=[
- ["Aim straight at the center of the one.","正对着 1 号球的中心打。"],
- ["Clip the upper right side of the three.","薄薄地擦过 3 号球的右上侧。"],
- ["Send the eight up and right. Let it bounce once.","让 8 号球往右上方走，碰库反弹一次。"]]
+ ["Aim straight at the center of the one.","Aim · straight · center"],
+ ["Clip the upper right side of the three.","Clip · upper · three"],
+ ["Send the eight up and right. Let it bounce once.","Send · eight · once"]]
 const NOTES={
- "rolling":["Watch where the cue ball stops.","看看白球最后停在哪儿。"],
- "scratch":["The cue ball went in. Try a softer stroke.","白球也进袋了。试着轻一点。"],
- "wrong":["You hit a different ball first.","你先碰到了别的球。"],
- "miss":["The ball stayed out. Try a new angle or more power.","目标球没进，换个角度或加点力度试试。"],
- "pocket":["Right ball, wrong pocket.","球打对了，袋口不对。"],
- "rail":["The eight needs one bounce off the top rail.","要让 8 号球只碰一次上方库边。"],
- "win":["Right on the money!","正中目标！"]}
+ "rolling":["Watch where the cue ball stops.","Watch · cue · stops"],
+ "scratch":["The cue ball went in. Try a softer stroke.","Cue · ball · stroke"],
+ "wrong":["You hit a different ball first.","Hit · different · first"],
+ "miss":["The ball stayed out. Try a new angle or more power.","Ball · stayed · power"],
+ "pocket":["Right ball, wrong pocket.","Right · ball · pocket"],
+ "rail":["The eight needs one bounce off the top rail.","Eight · needs · rail"],
+ "win":["Right on the money!","Right on the money!"]}
 
 var table=Table.new()
 var level=0

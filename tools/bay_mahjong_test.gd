@@ -47,15 +47,15 @@ func check(ok,label):
 
 func shapes():
  for i in 34:check(not Rules.label(i).is_empty(),"tile name")
- check(Rules.winning(READY+[27])=="胡牌","four runs and a pair")
+ check(Rules.winning(READY+[27])=="Mahjong","four runs and a pair")
  check(Rules.winning([0,0,0,1,1,1,2,2,2,3,4,5,7,7])!="","ambiguous sets")
  check(Rules.winning([0,0],4)!="" and Rules.winning([0,1],4)=="","four open melds")
  check(Rules.winning([7,8,9,27,27],3)=="","no suit crossing")
  check(Rules.winning([27,28,29,31,31],3)=="","no honor sequence")
  check(Rules.winning([1,1,1,1,1],3)=="","fifth copy")
  check(Rules.winning([34,34],4)=="" and Rules.winning([-1,-1],4)=="","out of range")
- check(Rules.winning([0,0,0,0,2,2,9,9,12,12,27,27,33,33])=="七对","seven pairs")
- check(Rules.winning(Rules.ENDS+[33])=="十三幺" and Rules.winning(Rules.ENDS+[2])=="","orphans")
+ check(Rules.winning([0,0,0,0,2,2,9,9,12,12,27,27,33,33])=="Seven Pairs","seven pairs")
+ check(Rules.winning(Rules.ENDS+[33])=="Thirteen Orphans" and Rules.winning(Rules.ENDS+[2])=="","orphans")
  check(Rules.winning(READY)=="" and Rules.distance(READY,0)==0,"ready hand")
  var seen=Rules.counts(READY)
  check(Rules.waits(READY,0,seen)==[27],"single wait")
@@ -179,14 +179,14 @@ func calls():
  m.hands[0]=READY+[27]
  m._play(0,27)
  m.command("win")
- check(m.outcome()=="win" and "自摸" in m.summary(),"self draw")
+ check(m.outcome()=="win" and "Self-draw" in m.summary(),"self draw")
  m.start()
  m.hands[0]=[27]
  m.hands[1]=READY.duplicate()
  m.command("tile:0")
  m.command("tile:0")
  m.tick(1.)
- check(m.outcome()=="loss" and m.winner==1 and "你点炮" in m.summary(),"player deals in")
+ check(m.outcome()=="loss" and m.winner==1 and "You dealt in" in m.summary(),"player deals in")
 
 func inventory(m):
  var counts=Rules.counts(m.wall)

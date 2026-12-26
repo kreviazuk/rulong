@@ -10,13 +10,13 @@ const RUST=Color("a1402e")
 const PEACH=Color("ffdbc0")
 const SEASONS=["Spring","Summer","Fall","Winter"]
 const TINT=[Color("fbdcdb"),Color("cdf0dc"),Color("ffdfae"),Color("d8e9fa")]
-const GEAR=[["Tent poles","帐杆"],["Canvas","帐篷布"],["Skewers","蔬菜串"]]
-const STEPS=["搭帐篷","铺帐篷布","准备晚餐","烤蔬菜串","围炉聊天"]
+const GEAR=[["Tent poles","Poles"],["Canvas","Flysheet"],["Skewers","Veggies"]]
+const STEPS=["Pitch the tent","Cover the tent","Prep dinner","Grill skewers","Fireside chat"]
 
 static func friends(g):
- g.panel(926,466,"海岛露营","moon")
- g.txt("想和谁一起去？",301,34,18,g.TEAL)
- g.txt("免费    ·    90 分钟",840,34,17,g.SLATE,2)
+ g.panel(926,466,"Island Camping","moon")
+ g.txt("Who will you invite?",301,34,18,g.TEAL)
+ g.txt("Free    ·    90 min",840,34,17,g.SLATE,2)
  for i in 19:
   var id=i+1 if i<15 else i+2
   var x=19+i%5*179
@@ -26,18 +26,18 @@ static func friends(g):
   g.card(g.rect(x+7,y+7,70,74),Faces.MATS[i%4],12,0)
   Faces.portrait(g,id,x+7,y+11,70)
   g.txt(g.Life.PEOPLE[id],x+85,y+30,19,g.NAVY,0,78)
-  g.txt("好感  %d"%g.sim.greet(id),x+85,y+59,16,g.SLATE,0,78)
+  g.txt("Bond  %d"%g.sim.greet(id),x+85,y+59,16,g.SLATE,0,78)
   g.hit(box,C+"who:"+str(id))
  var last=g.rect(735,356,171,88)
  g.card(last,DUSK,16,2)
  g.pic("book",766,400,37)
- g.txt("相册与星图",836,383,18,g.WHITE,1)
+ g.txt("Photos & stars",836,383,18,g.WHITE,1)
  g.txt("%d / 8"%Book.album(g.s).size(),836,415,19,g.GOLD,1)
  g.hit(last,C+"album")
 
 static func controls(g,x,zh):
  g.button(x,13,54,45,"",C+"listen",g.GOLD,"sound")
- g.button(x+63,13,76,45,"EN" if zh else "中文",C+"translate",g.MINT,"",16)
+ g.button(x+63,13,76,45,"Hide" if zh else "Hints",C+"translate",g.MINT,"",16)
 
 # Break longer lines at spaces so the spoken instructions keep their size.
 static func speech(g,pair,x,y,zh,w=326,sz=20):
@@ -59,30 +59,30 @@ static func invite(g,f):
  var zh=f.translated
  var name=g.Life.PEOPLE[f.who]
  if f.mode=="cancel":
-  g.panel(536,252,"取消这次露营？","moon")
-  g.txt("收起营具后需要重新搭营。四季相册会保留。",268,106,18,g.INK,1,498)
+  g.panel(536,252,"Cancel this trip?","moon")
+  g.txt("You'll have to set up camp again. Your photos will stay.",268,106,18,g.INK,1,498)
   if f.message!="":g.txt(f.message,268,142,16,RUST,1,484)
-  g.button(20,169,242,61,"保留计划",C+"back",g.MINT)
-  g.button(274,169,242,61,"取消露营",C+"confirm",PEACH)
+  g.button(20,169,242,61,"Keep plans",C+"back",g.MINT)
+  g.button(274,169,242,61,"Cancel trip",C+"confirm",PEACH)
   return
  var plan=f.mode=="invite"
  var season=Book.Climate.season(g.s.day)
  var place=Book.SITES[f.site]
- g.panel(926,466,"和 "+name+" 去露营" if plan else name+"  ·  约好了","moon")
- if not plan:g.button(545,13,144,45,"四季相册",C+"album",g.PAPER,"book",17)
+ g.panel(926,466,"Camp with "+name if plan else name+"  ·  Confirmed","moon")
+ if not plan:g.button(545,13,144,45,"Seasonal Album",C+"album",g.PAPER,"book",17)
  controls(g,704,zh)
  g.card(g.rect(18,68,506,378),DUSK,10,2)
  if plan:
   g.ui.draw_texture_rect(f.stage.viewport.get_texture(),g.rect(25,75,492,364),false)
-  g.txt(Book.Climate.SEASONS[season]+"季  ·  营地预览",514,34,17,LEAF,2,170)
+  g.txt(Book.Climate.SEASONS[season]+"  ·  Campsite",514,34,17,LEAF,2,170)
  else:
   var p=Book.pending(g.s)
   g.ui.draw_circle(g.origin+Vector2(271,189),91.,TINT[season],true,-1,true)
   Faces.portrait(g,f.who,184,102,174)
   g.txt(place[0],271,313,26,g.WHITE,1,467)
-  g.txt(place[1]+"   /   "+STEPS[p.step],271,356,20,g.GOLD,1,467)
-  g.txt("中途离开，下次回到这里继续",271,407,16,g.MINT,1)
- var title=("选择营地" if zh else "Choose a campsite") if plan else name
+  g.txt(STEPS[p.step],271,356,20,g.GOLD,1,467)
+  g.txt("Leave anytime and pick up here later.",271,407,16,g.MINT,1)
+ var title=("Pick a site" if zh else "Choose a campsite") if plan else name
  g.txt(title,543,92,23,g.INK,0,358)
  if plan:
   for i in 2:
@@ -93,29 +93,29 @@ static func invite(g,f):
    g.card(box,g.MINT if active else g.PAPER,15,2,LEAF if active else null,2)
    Map._icon(g,Vector2(574,y+27),id)
    g.txt(Book.SITES[id][0],601,y+26,18,g.INK,0,207)
-   if zh:g.txt(Book.SITES[id][1],888,y+26,16,LEAF,2)
+   if zh:g.txt("Garden" if i==0 else "Seaside",888,y+26,16,LEAF,2,94)
    g.hit(box,C+"site:"+str(id))
  else:
-  g.button(767,72,139,44,"取消露营",C+"cancel",g.PAPER,"",16)
+  g.button(767,72,139,44,"Cancel trip",C+"cancel",g.PAPER,"",16)
   g.card(g.rect(543,247,363,94),TINT[season],17,1)
   g.txt("%s    ·    90 min    ·    $0"%g.sim.time_label(),724,277,19,g.INK,1)
-  g.txt("聊完天再结算，每天一次",724,310,16,g.SLATE,1)
+  g.txt("Once a day. Finish the chat to complete.",724,310,16,g.SLATE,1)
  var top=252 if plan else 131
  g.card(g.rect(543,top,363,96),g.PAPER,17,2)
  speech(g,f.lines()[0],724,top+48,zh,335,19)
- var hint="营具和食材免费    ·    90 分钟" if plan else "地图上的金色岛名也能带路"
- if plan and not Book.record(g.s,f.site,season).is_empty():hint="本季已有合影，完成后会换成新的一张"
+ var hint="Free gear and food    ·    90 min" if plan else "Tap the gold island name on the map."
+ if plan and not Book.record(g.s,f.site,season).is_empty():hint="This will replace your photo for this season."
  g.txt(f.message if f.message!="" else hint,724,368,16,RUST if f.message!="" else g.SLATE,1,354)
  var start=f.here(g.venues.coast,f.site)
- var label=("发出邀请" if zh else "Send invite") if plan else ("进入营地" if start else "带我去"+place[1])
+ var label=("Invite" if zh else "Send invite") if plan else ("Enter camp" if start else "Guide me to "+place[1])
  g.button(543,389,363,57,label,C+("invite" if plan else "go"),g.GOLD,"envelope" if plan else "compass",19)
 
 static func album(g):
- g.panel(926,466,"四季相册    %d / 8"%Book.album(g.s).size(),"book")
- var hint="每座岛每季保留最近一张合影"
- if not Book.today(g.s).is_empty():hint="今天已露营，夜里还能一起看星星"
+ g.panel(926,466,"Seasonal Album    %d / 8"%Book.album(g.s).size(),"book")
+ var hint="One photo per island per season."
+ if not Book.today(g.s).is_empty():hint="You've camped today. Come back for stars!"
  g.txt(hint,620,34,17,LEAF,2,333)
- g.button(641,12,200,46,"海边观星",C+"stars",g.GOLD,"moon",18)
+ g.button(641,12,200,46,"Stargazing",C+"stars",g.GOLD,"moon",18)
  for i in 8:
   var site=Book.PARK+i/4
   var season=i%4
@@ -130,7 +130,7 @@ static func album(g):
   if r.is_empty():
    g.ui.draw_circle(g.origin+Vector2(x+107,y+94),37.,Color("ffffff6b"),true,-1,true)
    g.pic("moon",x+107,y+94,39)
-   g.txt("还没来过",x+107,y+154,16,g.SLATE,1)
+   g.txt("Not visited",x+107,y+154,16,g.SLATE,1)
   else:
    Faces.portrait(g,0,x+20,y+46,90)
    Faces.portrait(g,r.who,x+101,y+46,90)
@@ -187,11 +187,11 @@ static func tool(g,p,i):
 
 static func gear(g,f,x,cy):
  var zh=f.translated
- g.txt(("搭帐篷" if zh else "Pitch the tent") if f.step<2 else ("烤晚餐" if zh else "Grill dinner"),x,cy-130,24,LEAF,1)
+ g.txt(("Pitch the tent" if zh else "Pitch the tent") if f.step<2 else ("Grill dinner" if zh else "Grill dinner"),x,cy-130,24,LEAF,1)
  g.card(g.rect(x-168,cy-97,336,106),g.PAPER,17,2)
  speech(g,f.lines()[0],x,cy-44,zh,316)
- var hint="选一样营具" if zh else "Pick an item."
- if f.miss!="":hint="再听听需要什么" if zh else "Try again. What do we need?"
+ var hint="Choose your gear" if zh else "Pick an item."
+ if f.miss!="":hint="Listen for the item again." if zh else "Try again. What do we need?"
  g.txt(hint,x,cy+43,17,RUST if f.miss!="" else g.SLATE,1)
  for j in 3:
   var i=(j+f.who+f.site)%3
@@ -205,7 +205,7 @@ static func gear(g,f,x,cy):
 
 static func grill(g,f,x,cy):
  var zh=f.translated
- g.txt("掌握火候" if zh else "Watch the grill",x,cy-130,24,LEAF,1)
+ g.txt("Time it right" if zh else "Watch the grill",x,cy-130,24,LEAF,1)
  g.card(g.rect(x-168,cy-97,336,106),g.PAPER,17,2)
  speech(g,f.lines()[0],x,cy-44,zh,313)
  var left=x-149
@@ -214,11 +214,11 @@ static func grill(g,f,x,cy):
  g.card(g.rect(left+298*f.GREEN_START,y,298*(f.GREEN_END-f.GREEN_START),23),Color("39ae76"),7,0)
  var point=g.origin+Vector2(left+f.heat()*298,y-2)
  g.ui.draw_colored_polygon(PackedVector2Array([point,point+Vector2(-10,-16),point+Vector2(10,-16)]),DUSK)
- var hint="点烤串或下方按钮" if zh else "Tap the skewers or the button."
- if f.miss=="early":hint="还差一点，等箭头进绿区" if zh else "Too soon! Wait for green."
- if f.miss=="late":hint="稍晚了一点，等箭头回来" if zh else "Too late! Try the next pass."
+ var hint="Tap the food or use the button." if zh else "Tap the skewers or the button."
+ if f.miss=="early":hint="Almost! Wait for the green zone." if zh else "Too soon! Wait for green."
+ if f.miss=="late":hint="A bit late. Wait for the arrow to return." if zh else "Too late! Try the next pass."
  g.txt(hint,x,cy+117,17,RUST if f.miss!="" else g.SLATE,1,330)
- g.button(x-167,cy+146,334,59,"取下烤串" if zh else "Take them off",C+"take",g.GOLD if f.ready() else g.PAPER,"",20)
+ g.button(x-167,cy+146,334,59,"Take off skewers" if zh else "Take them off",C+"take",g.GOLD if f.ready() else g.PAPER,"",20)
 
 static func chat(g,f,x,cy):
  var zh=f.translated
@@ -238,15 +238,15 @@ static func chat(g,f,x,cy):
    if zh:g.txt(choices[i][1],x,y+37,15,LEAF,1,318)
    g.hit(box,C+"reply:"+str(i))
   if f.choice>=0:
-   g.button(x-169,cy+159,338,51,"这样回答   ·   90 分钟" if zh else "Say it   ·   90 min",C+"finish",g.GOLD)
-  else:g.txt("选一句回应" if zh else "What would you say?",x,cy+184,18,LEAF,1)
+   g.button(x-169,cy+159,338,51,"Reply   ·   90 min" if zh else "Say it   ·   90 min",C+"finish",g.GOLD)
+  else:g.txt("Choose a reply" if zh else "What would you say?",x,cy+184,18,LEAF,1)
   return
  var season=Book.Climate.season(f.card.day)
  g.txt(Book.SITES[f.site][int(zh)],x,cy+69,23,LEAF,1,327)
  g.txt("%s    /    Day %d    /    %02d:%02d"%[SEASONS[season],f.card.day,f.card.minute/60,f.card.minute%60],x,cy+104,18,g.SLATE,1,328)
  if f.mode=="memory":
-  var label=("回看故事" if zh else "Our story") if not f.replay else ("当时的回答" if zh else "Our replies")
+  var label=("Replay story" if zh else "Our story") if not f.replay else ("Our answers" if zh else "Our replies")
   g.button(x-168,cy+143,336,61,label,C+"replay",g.GOLD)
  else:
-  g.button(x-168,cy+143,161,61,"四季相册" if zh else "Album",C+"album",g.MINT,"book")
-  g.button(x+4,cy+143,164,61,"海边观星" if zh else "Stargaze",C+"stars",g.GOLD,"moon",18)
+  g.button(x-168,cy+143,161,61,"Seasonal Album" if zh else "Album",C+"album",g.MINT,"book")
+  g.button(x+4,cy+143,164,61,"Stargazing" if zh else "Stargaze",C+"stars",g.GOLD,"moon",18)

@@ -8,19 +8,19 @@ const SEA=Color("115d59")
 const DEEP=Color("0b4748")
 const FOAM=Color("b6dfce")
 const ACTIVE=Color("24756b")
-const SEATS=["你","下家","对家","上家"]
+const SEATS=["You","Next","Across","Prev"]
 
 static func draw(g,m):
  var status=m.message
  if m.phase=="play":
-  if m.turn!=0:status=m.NAMES[m.turn]+"正在出牌"
-  elif m.drawn>=0:status="你摸到"+R.label(m.drawn)
+  if m.turn!=0:status=m.NAMES[m.turn]+" to play"
+  elif m.drawn>=0:status="Drew "+R.label(m.drawn)
  if m.phase=="idle":return
  g.card(g.rect(300,15,114,39),g.PAPER,16,1)
- g.txt("余  %d  张"%m.wall.size(),357,34,17,g.TEAL,1,102)
+ g.txt("%d left"%m.wall.size(),357,34,17,g.TEAL,1,102)
  g.txt(status,513,34,17,g.INK,1,181)
  if m.outcome()=="":
-  g.button(613,12,94,44,"三倍速" if m.fast else "常速",m.C+"speed",g.GOLD if m.fast else g.MINT,"",16)
+  g.button(613,12,94,44,"3x speed" if m.fast else "Normal",m.C+"speed",g.GOLD if m.fast else g.MINT,"",16)
  g.card(g.rect(14,62,898,390),WOOD,20,2)
  g.card(g.rect(15,63,896,384),RAIL,20,0,Color("eebe80"),2)
  g.card(g.rect(21,69,884,372),SEA,15,1,DEEP,2)
@@ -57,8 +57,8 @@ static func seat(g,m,p,y):
     else:Art.back(g,x,y+9-offset,step-1,30)
     x+=step
  elif opened.is_empty():
-  g.txt("门清",129,y+23,17,FOAM)
-  g.txt("手牌  %d  张"%hand.size(),196,y+23,16,FOAM)
+  g.txt("Closed",129,y+23,17,FOAM)
+  g.txt("%d tiles"%hand.size(),196,y+23,16,FOAM)
  # The river is chronological. Shrink the pitch only near an unusually
  # long finish so that earlier tiles remain visible during play.
  var river=m.rivers[p]
@@ -99,16 +99,16 @@ static func actions(g,m):
    var title=m.CALLS[op.kind]
    if op.kind=="chi":title+="  %d%d%d"%[op.tiles[0]%9+1,op.tiles[1]%9+1,op.tiles[2]%9+1]
    buttons.append([title,"win" if op.kind=="win" else "claim:"+str(i),g.GOLD if op.kind=="win" else g.MINT,94 if op.kind=="chi" else 76])
-  buttons.append(["过","pass",g.PAPER,78])
+  buttons.append(["Pass","pass",g.PAPER,78])
  elif m.phase=="play" and m.turn==0:
   info=m.hint
-  if info=="":info="可以自摸" if m.can_win else "点牌选中，再点一次打出"
-  buttons.append(["提示","hint",g.PAPER,84])
+  if info=="":info="You can win" if m.can_win else "Tap to select, tap again to discard"
+  buttons.append(["Hint","hint",g.PAPER,84])
   for i in m.options.size():
    var op=m.options[i]
    buttons.append([m.CALLS[op.kind]+" "+R.label(op.tile),"kong:"+str(i),g.MINT,107])
-  if m.can_win:buttons.append(["自摸","win",g.GOLD,90])
-  buttons.append(["打出","discard" if m.selected>=0 else "",g.GOLD if m.selected>=0 else Color("7ea9a2"),101])
+  if m.can_win:buttons.append(["Self-draw","win",g.GOLD,90])
+  buttons.append(["Discard","discard" if m.selected>=0 else "",g.GOLD if m.selected>=0 else Color("7ea9a2"),101])
  elif m.last>=0 and m.phase!="end":
   Art.face(g,m.last,40,284,36,52,true)
   x=88

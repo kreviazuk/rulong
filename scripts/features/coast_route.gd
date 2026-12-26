@@ -2,10 +2,10 @@ extends RefCounted
 
 # Sidewalk stations use (x, z), a facing angle and an activity. Station 3 is sheltered.
 const STATIONS=[
- [[9.82,-1.95,-1.53,"整理花束"],[8.57,4.2,.53,"等候客人"],[8.64,-9.56,1.16,"查看花摊"],[10.16,2.04,-1.3,"在雨棚下护花"]],
- [[8.97,-43.,1.12,"核对门牌"],[8.56,-33.85,-1.54,"等人取件"],[9.14,-52.21,-.62,"检查包裹"],[9.64,-49.76,-1.14,"在树下避雨"]],
- [[-8.76,-23.,1.56,"画远处的帆船"],[-8.02,-18.78,1.25,"观察海浪"],[-8.86,-29.6,1.76,"为码头写生"],[-7.91,-26.27,1.68,"收好画本"]]]
-const TRAVEL=["沿街送花","赶去送件","寻找取景点"]
+ [[9.82,-1.95,-1.53,"Arranging flowers"],[8.57,4.2,.53,"Waiting for customers"],[8.64,-9.56,1.16,"Checking the stall"],[10.16,2.04,-1.3,"Keeping flowers dry"]],
+ [[8.97,-43.,1.12,"Checking house numbers"],[8.56,-33.85,-1.54,"Waiting for pickup"],[9.14,-52.21,-.62,"Checking a parcel"],[9.64,-49.76,-1.14,"Sheltering under a tree"]],
+ [[-8.76,-23.,1.56,"Painting sailboats"],[-8.02,-18.78,1.25,"Watching waves"],[-8.86,-29.6,1.76,"Sketching the pier"],[-7.91,-26.27,1.68,"Packing away sketches"]]]
+const TRAVEL=["Delivering flowers","Making a delivery","Looking for a view"]
 const LANES=[Vector2(8.33,10.21),Vector2(8.35,9.73),Vector2(-8.93,-7.76)]
 var pos:Vector2
 var yaw:float

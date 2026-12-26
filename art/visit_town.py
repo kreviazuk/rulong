@@ -103,8 +103,8 @@ class Hall(Interior):
         self.island(-4.64,5.61,3.42,1.25)
         for i,shade in enumerate((MILK,TEAL,CORAL,INK)):
             self.plant(-5.81+i*.78,5.60,.86+.19*((i+1)%3),.77,shade,(CORAL,SUN,MILK) if i%2 else None)
-        self.stop((-4.64,5.61,3.52,1.32,2.05),(-4.64,6.99),'Window garden','室内花园',
-                  'The pots get plenty of morning light.','这些盆栽早上能晒到充足的阳光。')
+        self.stop((-4.64,5.61,3.52,1.32,2.05),(-4.64,6.99),'Window garden','Window garden',
+                  'The pots get plenty of morning light.','Pots · plenty · light')
         x,z=4.05,5.24
         self.island(x,z,3.58,1.13)
         for side in (-1,1):
@@ -118,8 +118,8 @@ class Hall(Interior):
         self.post(x-.182,.947,z,.444,.043,NAVY,22)
         self.post(x-.182,.979,z,.167,.022,CORAL,16)
         self.rod((x+.56,.998,z-.29),(x+.214,1.002,z+.138),.033,GOLD)
-        self.stop((x,z,3.60,1.18,1.72),(x,6.62),'Record player','黑胶唱机',
-                  'Could you put on a record?','能放张唱片吗？')
+        self.stop((x,z,3.60,1.18,1.72),(x,6.62),'Record player','Record player',
+                  'Could you put on a record?','Put · record')
 
     def inn_walk(self):
         x,z=-4.56,5.29
@@ -137,8 +137,8 @@ class Hall(Interior):
             self.b(u,.495+h,z,.351,.148,.106,INK)
             self.rect(u,.67+h*.5,z+.374,.271,.16,PAPER)
         self.b(x,2.153,z,1.69,.109,.109,GOLD)
-        self.stop((x,z,2.76,1.15,2.24),(x,6.65),'Luggage cart','行李推车',
-                  'Can I leave my bags here after checkout?','退房后可以把行李寄存在这里吗？')
+        self.stop((x,z,2.76,1.15,2.24),(x,6.65),'Luggage cart','Luggage cart',
+                  'Can I leave my bags here after checkout?','Leave · bags · checkout')
         x,z=5.47,5.13
         self.island(x,z,3.17,1.19)
         for j in range(2):
@@ -150,8 +150,8 @@ class Hall(Interior):
             u=x+.42+.30*(k%3)
             self.post(u,.9,z-.19+.379*(k//3),.10,.251,MILK,9,.135)
             self.post(u,1.024,z-.19+.379*(k//3),.106,.01,COCOA,9)
-        self.stop((x,z,3.24,1.24,1.63),(x,6.49),'Tea station','茶水台',
-                  'Is there any tea left in this pot?','这壶里还有茶吗？')
+        self.stop((x,z,3.24,1.24,1.63),(x,6.49),'Tea station','Tea station',
+                  'Is there any tea left in this pot?','Any · tea · pot')
         self.game_lounge(6.73,1.65)
 
     def game_lounge(self,x,z):
@@ -217,8 +217,8 @@ class Hall(Interior):
             for j in range(-1,2):
                 self.post(u+.036*j,1.004,z-side*.24+.036*j,.011,.006,RED,7)
             self.dot(u,.931,z-side*.24+.071,.021,RED,.007)
-        self.stop((x,z,2.78,2.8,1.76),(6.5,3.73),'Game lounge','棋牌室',
-                  'Would you like to play a game?','要不要一起玩一局？')
+        self.stop((x,z,2.78,2.8,1.76),(6.5,3.73),'Game lounge','Game lounge',
+                  'Would you like to play a game?','Play · game')
         self.stops[-1]['activity']='bay_games'
 
     def clinic_walk(self):
@@ -231,8 +231,8 @@ class Hall(Interior):
         for k in range(4):
             self.oval(x+.16,1.51-k*.34,z+.142,.114,.114,(GOLD,MINT,CORAL,TEAL)[k])
         self.m.box((x,.065,z+.543),(1.37,.13,.91),IRON,bevel=.047)
-        self.stop((x,z+.43,1.46,1.21,2.27),(x,5.12),'Height chart','身高尺',
-                  'How tall am I without my shoes?','我脱了鞋有多高？')
+        self.stop((x,z+.43,1.46,1.21,2.27),(x,5.12),'Height chart','Height chart',
+                  'How tall am I without my shoes?','Tall · without · shoes')
         x,z=4.74,5.15
         self.island(x,z,3.16,1.22)
         self.b(x-.714,1.155,z,.748,.769,.786,MILK)
@@ -245,8 +245,8 @@ class Hall(Interior):
         for i in range(4):
             self.post(x+.038,.887+i*.075,z,.108,.217,MILK,9,.14)
         self.plant(x+.89,z,.991,.77,TEAL)
-        self.stop((x,z,3.25,1.29,2.24),(x,6.59),'Water cooler','饮水台',
-                  'Where can I refill my bottle?','哪里可以给水杯加水？')
+        self.stop((x,z,3.25,1.29,2.24),(x,6.59),'Water cooler','Water cooler',
+                  'Where can I refill my bottle?','Refill · bottle')
 
     def school_walk(self):
         x,z=-4.23,5.399
@@ -254,8 +254,8 @@ class Hall(Interior):
         self.globe(x-.75,.802,z)
         self.book(x+.57,.803,z+.179,BLUE,True)
         self.book(x+1.23,.803,z-.249,TEAL)
-        self.stop((x,z,3.47,1.33,2.12),(x,6.82),'Geography table','地理角',
-                  'Can you find Japan on the globe?','你能在地球仪上找到日本吗？')
+        self.stop((x,z,3.47,1.33,2.12),(x,6.82),'Geography table','Geography table',
+                  'Can you find Japan on the globe?','Find · japan · globe')
         x,z=6.66,3.74
         self.painting(x,1.41,2.26,1.46,2,z)
         for side in (-1,1):
@@ -265,8 +265,8 @@ class Hall(Interior):
         for k in range(6):
             self.post(x+(k-2.5)*.304,.686,z+.612,.12,.232,GOODS[k])
             self.post(x+(k-2.5)*.304,.808,z+.612,.117,.039,MILK)
-        self.stop((x,z+.367,2.4,1.39,2.34),(x,5.55),'Art supplies','绘画角',
-                  'Can I borrow your yellow paint?','能借我用一下你的黄色颜料吗？')
+        self.stop((x,z+.367,2.4,1.39,2.34),(x,5.55),'Art supplies','Art supplies',
+                  'Can I borrow your yellow paint?','Borrow · yellow · paint')
 
     def garage_walk(self):
         import bicycle
@@ -278,8 +278,8 @@ class Hall(Interior):
                                  nz,ny,-nx,r,g,b)
                                 for u,v,w,nx,ny,nz,r,g,b in model.verts)
             self.m.indices.extend(base+i for i in model.indices)
-        self.stop((x,z,3.52,1.52,1.97),(x,6.80),'City bike','城市自行车',
-                  'Does the bike come with a basket?','这辆自行车自带车篮吗？')
+        self.stop((x,z,3.52,1.52,1.97),(x,6.80),'City bike','City bike',
+                  'Does the bike come with a basket?','Does · bike · basket')
         x,z=5.53,5.18
         for side in (-1,1):
             self.patch(x+.75*side,.006,z,1.412,1.466,GOLD)
@@ -288,8 +288,8 @@ class Hall(Interior):
                 self.post(x+.75*side,.197+.373*j,z,.616,.112,NAVY,16)
                 self.post(x+.75*side,.376+.373*j,z,.442,.018,IRON,12)
                 self.post(x+.75*side,.389+.373*j,z,.28,.023,NAVY,9)
-        self.stop((x,z,2.85,1.29,1.55),(x,6.62),'Spare tires','备用轮胎',
-                  'Do you have a spare tire that fits my car?','店里有适合我这辆车的备胎吗？')
+        self.stop((x,z,2.85,1.29,1.55),(x,6.62),'Spare tires','Spare tires',
+                  'Do you have a spare tire that fits my car?','Spare · tire · car')
 
     def bank_walk(self):
         x,z=-6.69,3.48
@@ -306,8 +306,8 @@ class Hall(Interior):
             for j in range(4):
                 self.patch(x+j*.108-.33,1.08,z+.66+i*.066,.087,.048,MILK)
         self.rect(x,.714,z+.58,.83,.106,INK)
-        self.stop((x,z+.13,1.69,1.47,2.35),(x,5.11),'Cash machine','自动取款机',
-                  'Can I get smaller bills here?','这里能取小面额的纸币吗？')
+        self.stop((x,z+.13,1.69,1.47,2.35),(x,5.11),'Cash machine','Cash machine',
+                  'Can I get smaller bills here?','Smaller · bills · here')
         x,z=4.42,5.38
         self.island(x,z,3.52,1.16)
         self.book(x-.94,.773,z,NAVY,True)
@@ -317,8 +317,8 @@ class Hall(Interior):
         for j in range(4):
             for k in range(3+j%3):
                 self.post(x+.24+j*.36,.811+k*.083,z,.161,.076,GOLD if j%2 else IRON,11)
-        self.stop((x,z,3.58,1.21,1.43),(x,6.75),'Deposit slips','填单台',
-                  'Could you show me how to fill this out?','能教我怎么填这张表吗？')
+        self.stop((x,z,3.58,1.21,1.43),(x,6.75),'Deposit slips','Deposit slips',
+                  'Could you show me how to fill this out?','Show · fill · out')
 
     def library_walk(self):
         x,z=-4.62,5.27
@@ -327,16 +327,16 @@ class Hall(Interior):
         self.book(x-1.06,1.622,z,RED)
         self.book(x+.194,1.477,z,TEAL,True)
         self.bouquet(x+1.24,1.477,z,.60,MILK,(SUN,CORAL,RED))
-        self.stop((x,z,3.55,1.00,2.15),(x,6.74),'New arrivals','新书架',
-                  'How long can I keep this book?','这本书能借多久？')
+        self.stop((x,z,3.55,1.00,2.15),(x,6.74),'New arrivals','New arrivals',
+                  'How long can I keep this book?','Long · keep · book')
         x,z=5.17,5.32
         self.rug(x,z,4.813,2.43,TEAL)
         self.bench(x-.74,z,2.64,TEAL)
         self.desk(x+1.35,z,1.18,1.15,.665)
         self.lamp(x+1.62,z-.165,.987,.674)
         self.book(x+1.05,.672,z+.071)
-        self.stop((x-.04,z,4.12,1.26,1.78),(x,6.77),'Reading nook','阅读角',
-                  'Is anyone sitting here?','这里有人坐吗？')
+        self.stop((x-.04,z,4.12,1.26,1.78),(x,6.77),'Reading nook','Reading nook',
+                  'Is anyone sitting here?','Anyone · sitting · here')
 
     def post_walk(self):
         x,z=-5.91,5.131
@@ -351,8 +351,8 @@ class Hall(Interior):
         self.rect(x,.762,z+.55,.495,.296,MILK)
         for i in range(3):
             self.rect(x,.833-i*.066,z+.56,.32,.024,NAVY)
-        self.stop((x,z,1.37,1.37,2.10),(x,6.59),'Street mailbox','红色邮筒',
-                  'When is the last collection today?','今天最后一次收信是几点？')
+        self.stop((x,z,1.37,1.37,2.10),(x,6.59),'Street mailbox','Street mailbox',
+                  'When is the last collection today?','Last · collection · today')
         x,z=4.51,5.09
         self.island(x,z,3.66,1.37)
         for j in range(3):
@@ -361,8 +361,8 @@ class Hall(Interior):
                 depth=z+.489-.466*j
                 if j:self.b(u,.77+.176*j,depth,.802,.352*j,.26,OAK)
                 self.painting(u,1.028+.351*j,.796,.526,j+k,depth)
-        self.stop((x,z,3.71,1.44,2.02),(x,6.64),'Postcard stand','明信片架',
-                  'I want to send this postcard overseas.','我想把这张明信片寄到国外。')
+        self.stop((x,z,3.71,1.44,2.02),(x,6.64),'Postcard stand','Postcard stand',
+                  'I want to send this postcard overseas.','Send · postcard · overseas')
 
     def museum_walk(self):
         x,z=-4.72,5.24
@@ -377,16 +377,16 @@ class Hall(Interior):
             self.m.tri(*points,c)
             self.m.tri(*points[::-1],c)
         self.m.tri((x-.23,2.518,z),(x-.23,2.29,z),(x+.19,2.45,z),RED)
-        self.stop((x,z,3.22,1.49,2.55),(x,6.83),'Model sailboat','帆船模型',
-                  'Look at the tiny flag on the mast.','看，桅杆上有一面小旗子。')
+        self.stop((x,z,3.22,1.49,2.55),(x,6.83),'Model sailboat','Model sailboat',
+                  'Look at the tiny flag on the mast.','Look · tiny · mast')
         x,z=5.58,4.58
         self.rug(x,z,3.86,1.49,RUBY,GOLD)
         for side in (-1,1):
             self.b(x+side*1.22,.937,z,.11,1.874,.14,WOOD)
             self.b(x+side*1.22,.105,z,.313,.158,1.037,WOOD)
         self.painting(x,1.54,3.179,1.958,3,z+.244)
-        self.stop((x,z,3.22,1.10,2.59),(x,6.08),'Moonlit harbor','月下海港',
-                  'The purple sky makes the water look darker.','紫色的天空让水面显得更深了。')
+        self.stop((x,z,3.22,1.10,2.59),(x,6.08),'Moonlit harbor','Moonlit harbor',
+                  'The purple sky makes the water look darker.','Purple · sky · darker')
 
     def station_walk(self):
         x,z=-6.41,3.417
@@ -398,8 +398,8 @@ class Hall(Interior):
                 self.rect(u,y,z+.487,.76,.772,TEAL if j==1 else LAGOON)
                 self.type(str(7-3*j+i),u-.174,y+.121,z+.50,.25,CREAM)
                 self.rect(u+.212,y,z+.503,.073,.252,NAVY)
-        self.stop((x,z,2.52,1.01,2.56),(x,4.78),'Luggage lockers','行李寄存柜',
-                  'Will my suitcase fit in this locker?','这个寄存柜放得下我的行李箱吗？')
+        self.stop((x,z,2.52,1.01,2.56),(x,4.78),'Luggage lockers','Luggage lockers',
+                  'Will my suitcase fit in this locker?','Suitcase · fit · locker')
         x,z=4.77,5.30
         self.island(x,z,3.79,1.36)
         for i in range(16):
@@ -413,59 +413,59 @@ class Hall(Interior):
                 self.rect(u+(k-1.5)*.357,1.385,z+.354,.292,.252,NAVY,.035)
             for k in (-1,1):
                 self.dot(u+k*.52,.939,z+.187,.131,INK,.28,9)
-        self.stop((x,z,3.83,1.41,1.67),(x,6.95),'Model train','列车模型',
-                  'Which train goes along the coast?','哪趟列车沿着海岸行驶？')
+        self.stop((x,z,3.83,1.41,1.67),(x,6.95),'Model train','Model train',
+                  'Which train goes along the coast?','Train · goes · coast')
         self.stops[-1]['activity']='midnight'
 
 # The three original exhibits per room. The last list, if present, holds
 # collision-only furnishings such as pots and queue rails.
 NORTH = {
     1: (
-        'Lease desk|租房登记桌|Is this apartment still available?|这套公寓还能租吗？',
-        [(-4.04,.60,2.2,3.11,1.55),(-4.03,3.13),'Bedroom|卧室|The blanket is folded at the foot of the bed.|毯子叠在床尾。'],
-        [(4.03,.78,2.15,2.58,1.31),(2.06,1.45),'Coffee table|起居室茶几|I left my book on the coffee table.|我把书落在茶几上了。'],
+        'Lease desk|Lease desk|Is this apartment still available?|Apartment · still · available',
+        [(-4.04,.60,2.2,3.11,1.55),(-4.03,3.13),'Bedroom|Bedroom|The blanket is folded at the foot of the bed.|Blanket · folded · bed'],
+        [(4.03,.78,2.15,2.58,1.31),(2.06,1.45),'Coffee table|Coffee table|I left my book on the coffee table.|Left · book · table'],
         [(4.58,2.97,1.02,1.03,1.71)]),
     3: (
-        'Front desk|旅舍前台|Do you have a room for tonight?|今晚还有空房吗？',
-        [(-3.93,.61,2.23,.87,1.25),(-4.87,1.96),'Lobby bench|大堂长椅|Can we wait here until our room is ready?|房间收拾好之前，我们能在这里等吗？'],
-        [(3.51,2.67,1.06,1.06,1.81),(3.51,4.03),'Lobby plants|大堂绿植|Who takes care of all these plants?|这些植物由谁照料？'],
+        'Front desk|Front desk|Do you have a room for tonight?|Room · tonight',
+        [(-3.93,.61,2.23,.87,1.25),(-4.87,1.96),'Lobby bench|Lobby bench|Can we wait here until our room is ready?|Wait · here · ready'],
+        [(3.51,2.67,1.06,1.06,1.81),(3.51,4.03),'Lobby plants|Lobby plants|Who takes care of all these plants?|Who · takes · plants'],
         [(3.94,.61,2.23,.87,1.25),(-3.51,2.67,1.06,1.06,1.81)]),
     5: (
-        'Reception|接待处|I have an appointment at ten.|我预约了十点。',
-        [(-3.96,.91,1.89,3.15,1.18),(-3.96,3.44),'Exam table|检查床|Should I sit on the edge of the table?|我要坐在检查床边吗？'],
-        [(4.03,1.84,2.26,.86,1.25),(4.03,3.10),'Waiting area|候诊区|Will someone call my name?|到我的时候会有人叫我吗？'],
+        'Reception|Reception|I have an appointment at ten.|Appointment · ten',
+        [(-3.96,.91,1.89,3.15,1.18),(-3.96,3.44),'Exam table|Exam table|Should I sit on the edge of the table?|Sit · edge · table'],
+        [(4.03,1.84,2.26,.86,1.25),(4.03,3.10),'Waiting area|Waiting area|Will someone call my name?|Someone · call · name'],
         [(4.03,-.16,2.26,.86,1.25)]),
     6: (
-        "Teacher's desk|讲台|Where should I hand in my homework?|我应该把作业交到哪里？",
-        [(-3.97,1.83,1.73,1.54,1.33),(-3.97,3.40),'Open textbook|课本|Which page are we on?|我们讲到第几页了？'],
-        [(3.97,1.83,1.73,1.54,1.33),(3.97,3.40),'Classroom desk|课桌|May I sit next to you?|我能坐在你旁边吗？'],
+        "Teacher's desk|Teacher\'s desk|Where should I hand in my homework?|Hand · homework",
+        [(-3.97,1.83,1.73,1.54,1.33),(-3.97,3.40),'Open textbook|Open textbook|Which page are we on?|Page'],
+        [(3.97,1.83,1.73,1.54,1.33),(3.97,3.40),'Classroom desk|Classroom desk|May I sit next to you?|Sit · next'],
         [(-3.97,-.38,1.73,1.54,1.33),(3.97,-.38,1.73,1.54,1.33)]),
     7: (
-        'Repair desk|维修柜台|How long will the repairs take?|修好要多久？',
-        [(-4.01,.72,1.94,3.55,1.64),(-4.01,3.48),'Compact car|小型汽车|Can I take this car for a test drive?|我能试驾这辆车吗？'],
-        [(4.07,1.50,2.17,1.57,1.63),(4.07,3.29),'Toolbox|工具箱|Do you have a smaller wrench?|你有小一点的扳手吗？'],[]),
+        'Repair desk|Repair desk|How long will the repairs take?|Long · repairs',
+        [(-4.01,.72,1.94,3.55,1.64),(-4.01,3.48),'Compact car|Compact car|Can I take this car for a test drive?|Car · test · drive'],
+        [(4.07,1.50,2.17,1.57,1.63),(4.07,3.29),'Toolbox|Toolbox|Do you have a smaller wrench?|Smaller · wrench'],[]),
     8: (
-        'Teller window|银行柜台|I would like to make a deposit.|我想存一笔钱。',
-        [(-3.64,-2.84,2.82,2.11,3.05),(-4.04,.46),'Vault door|金库门|That door looks incredibly heavy.|那扇门看起来特别重。'],
-        [(3.99,-.71,2.26,.86,1.25),(4.06,.58),'Waiting seats|等候区|What number are they calling now?|现在叫到几号了？'],
+        'Teller window|Teller window|I would like to make a deposit.|Deposit',
+        [(-3.64,-2.84,2.82,2.11,3.05),(-4.04,.46),'Vault door|Vault door|That door looks incredibly heavy.|Door · looks · heavy'],
+        [(3.99,-.71,2.26,.86,1.25),(4.06,.58),'Waiting seats|Waiting seats|What number are they calling now?|Number · calling'],
         [(s*x,z,w,d,h) for s in (-1,1) for x,z,w,d,h in [(3.04,1.45,.44,3.16,1.18),(4.24,1.82,1.14,1.14,1.99)]]),
     9: (
-        'Loan desk|借阅台|Can I renew these books?|这些书能续借吗？',
-        [(-4.02,1.12,2.01,3.08,1.63),(-4.02,3.54),'Reading lamp|阅读灯|Could you turn on the reading lamp?|能帮我打开阅读灯吗？'],
-        [(4.02,1.12,2.01,3.08,1.63),(4.02,3.54),'Study desk|自习桌|Do I need to reserve this desk?|这张桌子需要预约吗？'],[]),
+        'Loan desk|Loan desk|Can I renew these books?|Renew · these · books',
+        [(-4.02,1.12,2.01,3.08,1.63),(-4.02,3.54),'Reading lamp|Reading lamp|Could you turn on the reading lamp?|Turn · reading · lamp'],
+        [(4.02,1.12,2.01,3.08,1.63),(4.02,3.54),'Study desk|Study desk|Do I need to reserve this desk?|Reserve · desk'],[]),
     12: (
-        'Service counter|邮政柜台|How much is it to mail this package?|寄这个包裹多少钱？',
-        [(-4.05,1.39,2.16,.95,1.32),(-4.05,2.84),'Parcel stack|包裹堆|Is my package ready for pickup?|我的包裹可以取了吗？'],
-        [(4.02,.29,2.17,1.43,1.63),(2.08,1.24),'Stamping desk|盖章台|Could you stamp this for me?|能帮我盖个章吗？'],
+        'Service counter|Service counter|How much is it to mail this package?|Much · mail · package',
+        [(-4.05,1.39,2.16,.95,1.32),(-4.05,2.84),'Parcel stack|Parcel stack|Is my package ready for pickup?|Package · ready · pickup'],
+        [(4.02,.29,2.17,1.43,1.63),(2.08,1.24),'Stamping desk|Stamping desk|Could you stamp this for me?|Stamp'],
         [(-4.05,-.65,2.28,1.18,2.50),(4.21,2.51,1.07,1.07,1.92)]),
     13: (
-        'Guest book|留言簿|Can I leave a message for the artist?|可以给艺术家留言吗？',
-        [(-3.98,.54,2.24,2.85,3.24),(-3.98,2.95),'Bronze cat|铜猫雕塑|The cat looks as if it might jump down.|这只猫像是随时会跳下来。'],
-        [(3.98,.54,2.24,2.85,3.24),(3.98,2.95),'Ceramic vase|陶瓷花瓶|I love the shape of this vase.|我喜欢这个花瓶的造型。'],[]),
+        'Guest book|Guest book|Can I leave a message for the artist?|Leave · message · artist',
+        [(-3.98,.54,2.24,2.85,3.24),(-3.98,2.95),'Bronze cat|Bronze cat|The cat looks as if it might jump down.|Cat · looks · down'],
+        [(3.98,.54,2.24,2.85,3.24),(3.98,2.95),'Ceramic vase|Ceramic vase|I love the shape of this vase.|Love · shape · vase'],[]),
     14: (
-        'Ticket window|售票窗口|When does the next train leave?|下一趟列车什么时候开？',
-        [(-4.04,1.55,2.32,.89,1.51),(-4.04,2.98),'Waiting room|候车室|Is this the waiting room for platform two?|这是二号站台的候车室吗？'],
-        [(4.04,1.55,2.32,.89,1.51),(4.04,2.98),'Suitcase|旅行箱|Whose suitcase is this?|这个旅行箱是谁的？'],[]),
+        'Ticket window|Ticket window|When does the next train leave?|Does · next · leave',
+        [(-4.04,1.55,2.32,.89,1.51),(-4.04,2.98),'Waiting room|Waiting room|Is this the waiting room for platform two?|Waiting · room · platform'],
+        [(4.04,1.55,2.32,.89,1.51),(4.04,2.98),'Suitcase|Suitcase|Whose suitcase is this?|Whose · suitcase'],[]),
 }
 
 

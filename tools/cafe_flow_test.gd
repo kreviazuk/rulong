@@ -90,14 +90,14 @@ func independent_order():
  var p=Progress.info(g.s)
  check(g.s.cash==494 and g.s.coffee==1 and p.orders==1,"pay exactly once")
  check(p.solo==1 and p.assisted==0 and p.last_help==0 and p.today_solo==1,"independent order")
- check("独立" in c.result_note and "面包房" in c.result_note,"independent feedback suggests next shop")
+ check("solo" in c.result_note and "bakery" in c.result_note,"independent feedback suggests next shop")
  return check(p.target==4 and p.due==2 and Progress.due(g.s)==-1,"bakery visit scheduled for tomorrow")
 
 func assisted_order():
  var f=g.venues.learning
  var c=f.chat
  if not (await tap(L+"cn")):return false
- check(c.help_level==1 and c.line[1]!="" and f.input.text.is_empty(),"translation only")
+ check(c.help_level==1 and c.line[1]!="" and f.input.text.is_empty(),"hint only")
  if not (await tap(L+"keywords")):return false
  check(c.help_level==2 and f.input.text.is_empty(),"keywords leave room to reply")
  if not (await tap(L+"example")):return false
@@ -109,7 +109,7 @@ func assisted_order():
  if not (await tap(L+"buy")):return false
  var p=Progress.info(g.s)
  check(p.orders==2 and p.solo==1 and p.assisted==1 and p.last_help==3,"highest hint counts even after editing")
- check("例句" in c.result_note,"feedback reflects strongest help")
+ check("examples" in c.result_note,"feedback reflects strongest help")
  check(p.today_assisted==1 and p.today_solo==1 and p.transfers==0 and p.due==2,"same day repeat leaves schedule intact")
  check(g.s.coffee==2 and g.s.cash==488 and c.peak_help==0,"new order starts clean")
  return await leave_counter()
@@ -122,7 +122,7 @@ func bakery_visit():
  var p=Progress.info(g.s)
  check(g.s.day==2 and not g.sim.fallback and p.orders==2 and p.today_solo==0 and p.today_assisted==0,"reload and reset only daily totals")
  if not check(Progress.due(g.s)==4,"bakery visit due"):return false
- check("独立 1 次，借助提示 1 次" in g.s.diary.back().lines.back() and "面包房" in g.s.diary.back().lines.back(),"daily order summary and next destination")
+ check("1 solo, 1 with hints" in g.s.diary.back().lines.back() and "bakery" in g.s.diary.back().lines.back().to_lower(),"daily order summary and next destination")
  if not (await tap(H+"menu")) or not (await tap(H+"order_review")) or not arrive(4):return false
  if not (await tap("ext/bakery/counter")):return false
  var c=g.venues.learning.chat
@@ -138,7 +138,7 @@ func bakery_visit():
  check(g.s.cash==478 and g.s.bread==bread+2 and p.orders==3,"one bakery purchase")
  check(p.solo==2 and p.assisted==1 and p.today_solo==1 and p.today_assisted==0 and p.last_help==0,"independent in a different shop")
  check(p.transfers==1 and p.target==10 and p.due==5 and Progress.due(g.s)==-1,"flowers due in three days")
- check("复习完成" in c.result_note,"shop transfer acknowledged")
+ check("Reviewed" in c.result_note,"shop transfer acknowledged")
  check(g.s.extensions.get("errands_en",{}).get("bakery-road-trip",{}).get("seen",false),"multi-turn order linked to a matching phrase")
  var disk=Life.new(true,slot,true)
  return check(disk.source=="primary" and disk.is_solo() and disk.s.cash==478 and Progress.info(disk.s)==p,"checkout and progress persisted together")

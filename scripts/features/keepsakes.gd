@@ -94,8 +94,8 @@ func draw(g,book):
  var learned=0
  for k in book.routes:
   if book.saved(g,k).get("clean")==true:learned+=1
- g.panel(904,466,"我的纪念柜     %d / %d"%[count,total],"keyring")
- g.txt("独立拼对    %d 句"%learned,811,34,17,g.TEAL,2)
+ g.panel(904,466,"My keepsakes     %d / %d"%[count,total],"keyring")
+ g.txt("Built %d sentences solo"%learned,811,34,17,g.TEAL,2)
  g.card(g.rect(18,70,484,371),Color("87452f"),18,4,Color("b66c42"),4)
  for i in SIZE:
   var x=30+i%4*115
@@ -120,8 +120,8 @@ func draw(g,book):
   g.hit(g.rect(x+1,y+1,111,108),CMD+"slot:"+key)
  if is_instance_valid(viewport):g.ui.draw_texture_rect(viewport.get_texture(),g.rect(29,79,460,345),false)
  if pages>1:
-  g.button(468,12,90,44,"上一页",CMD+"prev",g.PAPER,"",16)
-  g.button(566,12,90,44,"下一页",CMD+"next",g.PAPER,"",16)
+  g.button(468,12,90,44,"Previous",CMD+"prev",g.PAPER,"",16)
+  g.button(566,12,90,44,"Next",CMD+"next",g.PAPER,"",16)
  var pair=book.routes[selected]
  var chapter=book.stories[pair[0]]
  var r=route(book,selected)
@@ -129,23 +129,23 @@ func draw(g,book):
  g.card(g.rect(518,71,366,370),g.PAPER,18,2)
  g.txt(chapter.title,538,100,22,g.INK,0,230)
  var n=chapter.routes.keys().find(pair[1])+1
- g.txt("结局  "+str(n),864,100,16,g.TEAL,2)
+ g.txt("Ending  "+str(n),864,100,16,g.TEAL,2)
  if saved.is_empty():
-  g.txt("还没有这件纪念物",701,174,21,g.TEAL,1)
-  g.txt("试试从这句话开始",701,211,16,g.SLATE,1)
+  g.txt("Not collected yet",701,174,21,g.TEAL,1)
+  g.txt("Start with this phrase",701,211,16,g.SLATE,1)
   g.txt(r.choice[0],701,250,18,g.INK,1,328)
   g.txt(r.choice[1],701,282,16,g.SLATE,1,329)
-  g.txt("完成这一条路线，物品就会摆进柜子。",701,332,16,g.TEAL,1,326)
-  g.button(536,366,330,56,"看看这个故事",CMD+"chapter",g.GOLD,"stories",18)
+  g.txt("Finish this route to display the item here.",701,332,16,g.TEAL,1,326)
+  g.button(536,366,330,56,"See story",CMD+"chapter",g.GOLD,"stories",18)
   return
  var title=labeler.call(r.items[0])
  g.txt(title[0]+"   ·   "+title[1],538,142,18,g.TEAL,0,252)
  g.button(820,119,46,46,"",CMD+"item",g.MINT,"sound")
- g.txt("第 %d 天    ·    %s    ·    回想 %d 次"%[int(saved.day),g.Life.ZH[g.Life.KEY.find(r.end)],int(saved.get("reviews",0))],538,181,15,g.SLATE,0,328)
+ g.txt("Day %d    ·    %s    ·    Recalled %d times"%[int(saved.day),g.Life.ZH[g.Life.KEY.find(r.end)],int(saved.get("reviews",0))],538,181,15,g.SLATE,0,328)
  g.card(g.rect(534,199,334,122),g.NAVY,13,0)
  g.txt(g.Life.PEOPLE[int(r.to)].to_upper(),549,222,14,g.GOLD)
  g.txt(r.ask[0],549,253,17,g.WHITE,0,302)
  g.txt(" ".join(r.say),549,292,17,g.MINT,0,302)
- g.button(535,329,162,43,"听问题",CMD+"listen",g.MINT,"sound",16)
- g.button(704,329,165,43,"听回答",CMD+"mine",g.MINT,"sound",16)
- g.button(535,381,334,48,"再练一次接话",CMD+"review",g.GOLD,"chat",17)
+ g.button(535,329,162,43,"Question",CMD+"listen",g.MINT,"sound",16)
+ g.button(704,329,165,43,"Answer",CMD+"mine",g.MINT,"sound",16)
+ g.button(535,381,334,48,"Practice replies",CMD+"review",g.GOLD,"chat",17)

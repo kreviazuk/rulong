@@ -141,7 +141,7 @@ func _visit(g,f,i):
   f.stage.update(0.,spot,angle,false,true)
   update(g,f,0.)
   return
- g.notice("这里有点挤，等街坊走几步再试吧。")
+ g.notice("It's crowded. Give the neighbors a moment to move.")
 
 func listen(g,f):
  g.speak(line.ask if f.mode=="meet" else line.answer)

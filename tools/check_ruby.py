@@ -18,7 +18,7 @@ ROOM = "features/ruby_room.gd"
 FIELDS = set("room day title item ask hint say zh question".split())
 ROUTE = ("line", "reaction", "later")
 
-# Validate both language tracks against the physical placement, independently
+# Validate the dialogue and its hints against the physical placement, independently
 # of the order of the objects in RubyRoom.ITEMS and the day each is used.
 POSITIONS = {
     "bedroom": {
@@ -35,48 +35,43 @@ POSITIONS = {
     },
 }
 RELATIONS = {
-    "under": (r"under(?:neath)?|below", r"下|底"),
-    "on": (r"on|top of|seat of", r"上|顶|面"),
-    "near": (r"next to|by|beside|near", r"边|旁"),
-}
-FURNITURE = {
-    "bed": "床", "pillow": "枕", "rug": "地毯", "chair": "椅",
-    "desk": "书桌", "window": "窗", "table": "桌", "cabinet": "柜", "sofa": "沙发",
+    "under": r"under(?:neath)?|below",
+    "on": r"on|top of|seat of",
+    "near": r"next to|by|beside|near",
 }
 OBJECTS = {
-    "socks": ("socks", "袜"), "shoes": ("shoes", "鞋"), "teddy": ("teddy", "熊"),
-    "bag": ("backpack|bag", "书包"), "pencil": ("pencil", "铅笔"), "book": ("book", "书|画册"),
-    "hat": ("hat", "帽"), "milk": ("milk", "奶"), "apple": ("apple", "苹果"), "ball": ("ball", "球"),
+    "socks": "socks", "shoes": "shoes", "teddy": "teddy",
+    "bag": "backpack|bag", "pencil": "pencil", "book": "book",
+    "hat": "hat", "milk": "milk", "apple": "apple", "ball": "ball",
 }
 
 
 def pair(value, path):
-    require(isinstance(value, list) and len(value) == 2, path, "expected [English, Chinese]")
+    require(isinstance(value, list) and len(value) == 2, path, "expected [English, hint]")
     line(value[0], path + "[0]", 63)
-    line(value[1], path + "[1]", 25, chinese=True)
+    line(value[1], path + "[1]", 32)
 
 
 def location(en, zh, position, path):
     rel, furniture = position.split()
-    eng, cn = RELATIONS[rel]
-    require(re.search(rf"\b(?:{eng})\b.*\b{furniture}\b", en, re.I)
-            and re.search(rf"{FURNITURE[furniture]}.*(?:{cn})", zh),
-            path, f"check English and Chinese location against {position!r}")
+    pattern = rf"\b(?:{RELATIONS[rel]})\b.*\b{furniture}\b"
+    require(all(re.search(pattern, text, re.I) for text in (en, zh)),
+            path, f"check dialogue and hint against {position!r}")
 
 
 def dialogue(row, key, branches):
-    line(row["title"], key + ".title", 8, chinese=True)
+    line(row["title"], key + ".title", 32)
     for name in ("ask", "hint", "question"):
         pair(row[name], key + "." + name)
-    en, zh = OBJECTS[row["item"]]
-    require(re.search(rf"\b(?:{en})\b", row["ask"][0], re.I) and re.search(zh, row["ask"][1]),
-            key + ".ask", "Ruby must name the requested item in both languages")
-    require(row["question"][0].endswith("?") and row["question"][1].endswith("？"),
+    obj = OBJECTS[row["item"]]
+    require(all(re.search(rf"\b(?:{obj})\b", text, re.I) for text in row["ask"]),
+            key + ".ask", "the request and hint must name the item")
+    require(row["question"][0].endswith("?"),
             key + ".question", "expected a follow-up question")
     check_reply(row["say"], key + ".say")
     for idx, part in enumerate(row["say"]):
         line(part, f"{key}.say[{idx}]", 17)
-    line(row["zh"], key + ".zh", 25, chinese=True)
+    line(row["zh"], key + ".zh", 32)
     position = POSITIONS[row["room"]][row["item"]]
     location(*row["hint"], position, key + ".hint")
     location(" ".join(row["say"]), row["zh"], position, key + ".say")

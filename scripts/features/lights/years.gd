@@ -3,7 +3,7 @@ extends RefCounted
 # One day normally adds two quarters of a year. Store the date of each
 # rate change so an older resident never gets younger when the rate changes.
 const RATES=[2,1,0]
-const NAMES=["两天一岁","四天一岁","停止长大"]
+const NAMES=["1 year every 2 days","1 year every 4 days","Stop aging"]
 
 static func age(s,born,day=-1):
  var last=int(s.day) if day<0 else day

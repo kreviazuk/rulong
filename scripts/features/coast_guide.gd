@@ -3,7 +3,7 @@ extends RefCounted
 # The map and walking assistance share exact doorstep coordinates with the
 # player and the neighbourhood timetable. Never move the player directly.
 const C="screen/coast/"
-const NAMES=["咖啡馆","公寓","超市","旅舍","面包房","诊所","学校","车行","银行","图书馆","花店","餐厅","邮局","美术馆","车站","公园","沙滩","花屿公园","灯塔岛","海湾机场","云顶峰","太阳金字塔","唐吉诃德","单词游乐场","娱乐中心"]
+const NAMES=["Café","Apartments","Market","Inn","Bakery","Clinic","School","Garage","Bank","Library","Florist","Diner","Post Office","Gallery","Station","Park","Beach","Flower Island Park","Lighthouse Island","Bay Airport","Cloud Peak","Sun Pyramid","Don Quijote","Word Park","Arcade"]
 const DONKI=preload("res://scripts/features/coast_district.gd").DONKI
 const WORD_PARK=23
 const ARCADE=preload("res://scripts/features/coast_district.gd").ARCADE
@@ -96,7 +96,7 @@ func start(g,f,id,enter_room=false,story_route=""):
  if id<0 or id>=NAMES.size():return
  clear()
  if absf(f.point.x)<6.5:
-  g.notice("走到人行道上再看路线吧")
+  g.notice("Step onto the sidewalk to check your route.")
   return
  if not grid:_build(f.stage)
  var target=goal(f.stage.district,id)
@@ -104,7 +104,7 @@ func start(g,f,id,enter_room=false,story_route=""):
  if crossing:target=Vector2(signf(f.point.x)*CROSS.x,CROSS.y)
  var origin=_nearest(f.point)
  if not grid.is_in_boundsv(origin) or grid.is_point_solid(origin):
-  g.notice("先往街口走两步吧")
+  g.notice("Walk toward the intersection first.")
   return
  # Follow the signposted switchbacks when arriving from the bay. The
  # saddle remains the direct route from the summit down to the pyramid.
@@ -117,7 +117,7 @@ func start(g,f,id,enter_room=false,story_route=""):
   else:path.append_array(climb.slice(1))
  else:path=grid.get_point_path(origin,_nearest(target))
  if path.is_empty():
-  g.notice("这里太挤了，换个位置再试吧")
+  g.notice("It's crowded. Try a different spot.")
   return
  path.append(target)
  destination=id
@@ -182,7 +182,7 @@ func progress(g,moved,dt):
  stuck=0. if moved else stuck+dt
  if stuck>1.:
   clear()
-  g.notice("前面有障碍，拨动摇杆绕开吧")
+  g.notice("Path blocked. Steer around it.")
 
 func draw(g,f):
  preload("res://scripts/features/coast_bay_map.gd").draw(g,f,self)

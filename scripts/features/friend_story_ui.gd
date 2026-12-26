@@ -13,15 +13,15 @@ const PAPER=Color("fff2d6")
 static func menu(g,cmd,unread):
  var box=g.rect(612,0,248,113)
  g.card(box,PLUM,19,4)
- g.txt("街坊来信",631,22,15,PINK)
- g.txt("朋友的故事",631,51,22,g.WHITE)
- var label="出门两次，听听朋友的心事"
+ g.txt("Neighbor mail",631,22,15,PINK)
+ g.txt("Friends' Stories",631,51,21,g.WHITE,0,150)
+ var label="Go out twice to unlock a story"
  for id in Book.Friends.read(g.s).get("records",{}):
   var state=Book.phase(g.s,int(id))
   if unread and Book.unread(g.s,int(id)):
-   label=g.Life.PEOPLE[int(id)]+(" 有新消息" if state=="update" else " 想听听你的意见")
+   label=g.Life.PEOPLE[int(id)]+(" has news" if state=="update" else " wants your advice")
    break
-  if state!="locked":label="读来信，翻看小纪念品"
+  if state!="locked":label="Read letters and browse keepsakes"
  g.txt(label,631,86,16,g.GOLD,0,213)
  Art.letter(g,811,43,.67,unread)
  g.hit(box,cmd)
@@ -44,8 +44,8 @@ static func directory(g):
   if states[id]=="locked":others.append(id)
   else:active.append(id)
  var ids=active+others
- g.panel(926,466,"朋友的故事","envelope")
- g.txt("点头像约出门。一起出门两次，好感达到 6，隔天就有来信",842,34,17,g.TEAL,2,531)
+ g.panel(926,466,"Friends' Stories","envelope")
+ g.txt("Tap to invite. After two outings and 6 bond, expect mail the next day.",842,34,17,g.TEAL,2,531)
  for i in ids.size():
   var id=ids[i]
   var state=states[id]
@@ -64,8 +64,8 @@ static func directory(g):
    g.card(g.rect(x+7,y+7,70,74),MATS[(id-1)%4],12,0)
    portrait(g,id,x+7,y+11,70)
    g.txt(name,x+84,y+20,19,g.INK,0,81)
-   g.txt("好感  %d"%points,x+84,y+44,15,g.SLATE,0,81)
-   var progress="明天收信" if visits>=2 and points>=6 else "出门  %d/2"%mini(2,visits)
+   g.txt("Bond  %d"%points,x+84,y+44,15,g.SLATE,0,81)
+   var progress="Mail tomorrow" if visits>=2 and points>=6 else "Outings  %d/2"%mini(2,visits)
    g.txt(progress,x+84,y+67,15,g.TEAL,0,81)
    g.hit(box,C+"who:"+str(id))
    continue
@@ -77,21 +77,21 @@ static func directory(g):
    caption=path.token[1]
   else:
    Art.letter(g,x+35,y+44,.51,unread)
-   if state=="waiting":caption="第 %d 天回信"%int(r.day+2)
-   elif state=="update":caption="有后续" if unread else "去见面"
-   else:caption="新来信" if unread else "待回复"
+   if state=="waiting":caption="Reply on day %d"%int(r.day+2)
+   elif state=="update":caption="Follow-up" if unread else "Meet"
+   else:caption="New mail" if unread else "Reply due"
   g.txt(name,x+71,y+19,19,g.WHITE if unread else g.INK,0,93)
   g.txt(title,x+71,y+43,15,PINK if unread else g.SLATE,0,93)
   g.txt(caption,x+71,y+67,15,g.GOLD if unread else g.TEAL,0,93)
   g.hit(box,C+"who:"+str(id))
  g.card(g.rect(735,356,171,88),g.NAVY,16,2)
  portrait(g,0,739,367,68)
- g.txt("我的纪念品",855,381,16,g.MINT,1)
+ g.txt("My keepsakes",855,381,16,g.MINT,1)
  g.txt("%d / %d"%[total,ids.size()],855,415,21,g.GOLD,1)
 
 static func draw(g,f):
  if not f.guests.is_empty():
-  g.panel(508,316,g.Life.ZH[g.room]+"   ·   想先见谁？","chat")
+  g.panel(508,316,g.Life.ZH[g.room]+"   ·   Who first?","chat")
   for i in f.guests.size():
    var id=f.guests[i]
    var label=g.Life.PEOPLE[id]+"   ·   "+Book.Lines.get_story(id).title
@@ -103,13 +103,13 @@ static func draw(g,f):
  var state=Book.phase(g.s,f.who)
  var name=g.Life.PEOPLE[f.who]
  g.panel(926,466,name+"   ·   "+f.story.title,"envelope")
- g.txt("好感  %d"%g.sim.greet(f.who),537,34,17,g.TEAL,2,102)
- g.button(556,12,163,46,"朋友的故事",C+"list",g.PAPER,"book",17)
- g.button(733,12,110,46,"中文 "+("开" if f.cn else "关"),C+"cn",g.MINT,"",16)
+ g.txt("Bond  %d"%g.sim.greet(f.who),537,34,17,g.TEAL,2,102)
+ g.button(556,12,163,46,"Friends' Stories",C+"list",g.PAPER,"book",17)
+ g.button(733,12,110,46,"Hints "+("On" if f.cn else "Off"),C+"cn",g.MINT,"",16)
  g.card(g.rect(18,68,348,378),g.PAPER,17,2)
  f.stage.draw(g,25,75,334,321)
  var place=f.story.place
- g.txt(g.Life.ZH[place]+"    /    "+g.Life.EN[place],192,420,17,g.INK,1,316)
+ g.txt(g.Life.EN[place],192,420,17,g.INK,1,316)
  if state=="ready":
   choose(g,f)
   return
@@ -120,32 +120,32 @@ static func draw(g,f):
   speech(g,f,path.say,172,"say",true)
   speech(g,f,path.reply,276,"reply")
   if state=="waiting":
-   g.txt("第 %d 天再听听 %s 的消息"%[int(r.day+2),name],386,418,17,g.TEAL,0,312)
-   g.button(709,389,198,56,"收好来信",C+"done",g.GOLD,"envelope",18)
+   g.txt("Day %d. Check in with %s"%[int(r.day+2),name],386,418,17,g.TEAL,0,312)
+   g.button(709,389,198,56,"Keep letter",C+"done",g.GOLD,"envelope",18)
   else:
-   g.button(382,390,199,55,"回到后续",C+"history",g.GOLD,"envelope",18)
-   g.txt("第 %d 天  ·  给 %s 的回信"%[r.day,name],895,418,17,g.TEAL,2,305)
+   g.button(382,390,199,55,"Back to story",C+"history",g.GOLD,"envelope",18)
+   g.txt("Day %d  ·  Reply to %s"%[r.day,name],895,418,17,g.TEAL,2,305)
   return
  speech(g,f,path.after,68,"after")
- g.button(382,390,199,55,"看当时的对话",C+"history",g.PAPER,"book",17)
+ g.button(382,390,199,55,"Review the chat",C+"history",g.PAPER,"book",17)
  var here=g.room==place
  if state=="update":
   g.card(g.rect(382,178,525,196),PAPER,17,2)
   Art.letter(g,467,275,1.25,true)
-  g.txt(name+" 给你留了一件纪念品",561,225,21,PLUM,0,325)
-  g.txt("在"+g.Life.ZH[place]+"见面   ·   10 分钟",561,276,18,g.INK,0,326)
-  g.txt("免费  ·  每晚 11 点前，哪天都行",561,320,16,g.SLATE,0,326)
-  if here:g.button(596,390,311,55,"见面，收下纪念品",C+"keep",g.GOLD,"chat",18)
-  else:g.button(596,390,311,55,"去"+g.Life.ZH[place]+"找 "+name,C+"go",g.GOLD,"compass",18)
+  g.txt(name+" left you a keepsake",561,225,21,PLUM,0,325)
+  g.txt("Meet at "+g.Life.ZH[place]+" ·   10 min",561,276,18,g.INK,0,326)
+  g.txt("Free  ·  Any day before 11 PM",561,320,16,g.SLATE,0,326)
+  if here:g.button(596,390,311,55,"Meet and collect",C+"keep",g.GOLD,"chat",18)
+  else:g.button(596,390,311,55,"Meet "+name+" at "+g.Life.EN[place],C+"go",g.GOLD,"compass",18)
  else:
   g.card(g.rect(382,178,525,196),PLUM,17,2)
   g.card(g.rect(395,191,168,170),PAPER,13,0)
   Art.draw(g,f.who,r.choice,479,276,1.53)
-  g.txt("第 %d 天   ·   %s 送的纪念品"%[r.kept,name],587,221,16,PINK,0,297)
+  g.txt("Day %d   ·   Gift from %s"%[r.kept,name],587,221,16,PINK,0,297)
   g.txt(path.token[0],587,275,23,g.WHITE,0,239)
-  if f.cn:g.txt(path.token[1],587,322,19,g.GOLD,0,229)
+  if f.cn and path.token[1]!=path.token[0]:g.txt(path.token[1],587,322,19,g.GOLD,0,229)
   g.button(836,250,53,53,"",C+"token",g.GOLD,"sound")
-  g.button(593,390,154,55,"收好纪念品",C+"done",g.MINT,"envelope",16)
+  g.button(593,390,154,55,"Keep it",C+"done",g.MINT,"envelope",16)
   g.button(759,390,148,55,g.venues.first_date.label(g,f.who),C+"date",g.GOLD,"",17)
 
 static func speech(g,f,pair,y,cmd,mine=false,prefix=C):
@@ -172,5 +172,5 @@ static func choose(g,f):
  speech(g,f,f.story.ask,68,"ask")
  answer_rows(g,f,[f.story.paths[0].say,f.story.paths[1].say],C)
  var ready=f.preview>=0
- g.txt("发出后，故事会按你的选择继续" if ready else "点一句试听，再决定怎么回",385,417,16,g.SLATE,0,299)
- g.button(694,390,213,55,("发送回复  "+["A","B"][f.preview]) if ready else "先选一句",C+"send" if ready else "",g.GOLD if ready else g.PALE,"envelope",18)
+ g.txt("Your reply shapes the story" if ready else "Tap to listen before you reply",385,417,16,g.SLATE,0,299)
+ g.button(694,390,213,55,("Send reply  "+["A","B"][f.preview]) if ready else "Choose a line",C+"send" if ready else "",g.GOLD if ready else g.PALE,"envelope",18)

@@ -50,7 +50,7 @@ func person(i):
 
 func load_card(h,id):
  var entry=h.data.get("cards",{}).get(str(id),{})
- if entry.is_empty():return h.toast("和朋友走到这里，就能收集这张明信片")
+ if entry.is_empty():return h.toast("Walk here together to collect this card")
  selected=id
  branch=int(entry.pick)
  texture=null
@@ -79,7 +79,7 @@ func input(h,kind,p):
  for i in 3:
   if Rect2(462+i*171,16,163,52).has_point(p):
    if i==2:album(h)
-   elif i==1 and booked:h.toast("取消原约定后可以换同伴")
+   elif i==1 and booked:h.toast("Cancel your walk before changing partners")
    else:tab=i
    return
  if tab==2:
@@ -96,7 +96,7 @@ func input(h,kind,p):
     who=int(a.who)
     kid=a.kid if a.kid in Routes.children(h.s,who) else ""
     tab=0
-   else:h.toast("先完成或取消当前约定")
+   else:h.toast("Finish or cancel your walk first")
   return
  if tab==1:
   for i in 19:
@@ -108,7 +108,7 @@ func input(h,kind,p):
  else:
   for i in 25:
    if cell(i).has_point(p):
-    if booked:h.toast("取消原约定后可以换地点")
+    if booked:h.toast("Cancel your walk before changing places")
     else:site=i
     return
  if Rect2(41,288,367,52).has_point(p) and not booked:
@@ -120,12 +120,12 @@ func input(h,kind,p):
  if Rect2(37,362,148,57).has_point(p):
   if booked:
    Routes.cancel(h.sim)
-   h.toast("约定已取消，随时可以重新约")
+   h.toast("Walk canceled. Plan another anytime.")
   elif not recall:
    Routes.state(h.sim).passed=h.s.day
    recall=true
    h.save()
-   h.toast("今天的邀请已婉拒，还可以自己约朋友")
+   h.toast("Declined. You can still invite someone.")
   else:
    var next=Routes.invitation(h.s)
    who=next[0]
@@ -145,7 +145,7 @@ func draw(h):
   return
  var booked=not Routes.route(h.s).is_empty()
  for i in 3:
-  h.btn(462+i*171,16,163,52,["选目的地","换同伴","明信片  %d / 25"%h.data.get("cards",{}).size()][i],A.SEA if i==tab else A.MILK,A.MILK if i==tab else A.INK,18)
+  h.btn(462+i*171,16,163,52,["Destination","Companion","Cards  %d / 25"%h.data.get("cards",{}).size()][i],A.SEA if i==tab else A.MILK,A.MILK if i==tab else A.INK,18)
  h.box(19,20,411,418,"c9baa0",19)
  h.box(19,15,411,418,A.MILK,19)
  if tab==1:
@@ -179,14 +179,14 @@ func draw(h):
   label=Town.PROJECTS[project][0]
  h.text(h.sim.PEOPLE[who]+"   →   "+label,274,204,21,A.INK,264)
  h.text(Words.ROWS[site][1],224,238,18,A.SEA,372)
- h.text("用时 25 分钟   ·   每天首次增加好感和技能",224,267,15,"906246",375)
+ h.text("25 min   ·   Daily bonus for bond and skills",224,267,15,"906246",375)
  var family=Routes.children(h.s,who)
- var line="与 "+h.sim.PEOPLE[who]+" 同行" if booked else "换位街坊一起出门"
+ var line="Walking with "+h.sim.PEOPLE[who]+" today" if booked else "Pick a neighbor for company"
  if not family.is_empty():
-  line=("两个人散步" if kid=="" else "带上 "+kid+" 一起散步")+("" if booked else "  ·  点此切换")
+  line=("Just the two of us" if kid=="" else "Bring "+kid)+("" if booked else "  ·  Tap to switch")
  h.btn(40,289,369,51,line,A.MINT,A.INK,17)
- h.btn(37,362,148,57,"取消约定" if booked else ("今日来信" if recall else "今天婉拒"),"efdcc0",A.INK,17)
- h.btn(193,362,221,57,"继续同行" if booked else "出门散步",A.GOLD,A.INK,20)
+ h.btn(37,362,148,57,"Cancel walk" if booked else ("Today's invite" if recall else "Pass today"),"efdcc0",A.INK,17)
+ h.btn(193,362,221,57,"Keep walking" if booked else "Go for a walk",A.GOLD,A.INK,20)
 
 func memory(h):
  var row=h.data.cards[str(selected)]
@@ -195,22 +195,22 @@ func memory(h):
 func draw_album(h):
  if selected<0:
   A.vignette(h,29,24,391,h.time,15)
-  h.text("第一张明信片",223,231,25,A.SEA)
-  h.text("和伙伴抵达目的地，一起选个结局",223,285,18)
-  h.text("每处有两种结局，保留最近六处合影",223,323,16)
+  h.text("First postcard",223,231,25,A.SEA)
+  h.text("Reach the spot and pick an ending together",223,285,18,A.INK,379)
+  h.text("Two endings each. Last six places keep photos.",223,323,16,A.INK,379)
   return
  var a=h.data.cards[str(selected)]
  if texture and a.pick==branch:A.cover(h,texture,Rect2(31,26,387,175))
  else:A.vignette(h,30,36,389,h.time,selected)
  A.stamp(h,376,58,selected)
  h.box(42,38,88,33,"16434bdc",14)
- h.text("展开看",86,54,16,A.MILK)
+ h.text("Expand",86,54,16,A.MILK)
  var m=memory(h)
- var mate="早期收藏" if m.is_empty() else h.sim.PEOPLE[int(m.who)]+(" 和 "+m.kid if m.kid!="" else "")
+ var mate="Early collection" if m.is_empty() else h.sim.PEOPLE[int(m.who)]+(" and "+m.kid if m.kid!="" else "")
  h.text(Guide.NAMES[selected]+"   ·   "+Words.ROWS[selected][0],224,224,21,A.SEA,380)
- h.text(mate if m.is_empty() else "第 %d 天   %02d:%02d   /   "%[m.day,int(m.time)/60,int(m.time)%60]+mate,225,257,16,"976141",369)
+ h.text(mate if m.is_empty() else "Day %d   %02d:%02d   /   "%[m.day,int(m.time)/60,int(m.time)%60]+mate,225,257,16,"976141",369)
  A.lines(h,Words.ROWS[selected][5+branch],225,312,16,19)
- h.btn(39,368,372,54,"再看另一个结局" if a.seen==3 else "重游这里，试试另一条路",A.MINT)
+ h.btn(39,368,372,54,"See other ending" if a.seen==3 else "Visit again and take another path",A.MINT)
 
 func draw_full(h):
  var a=h.data.cards[str(selected)]
@@ -221,16 +221,16 @@ func draw_full(h):
  else:
   A.vignette(h,27,30,613,h.time,selected)
   if not memory(h).is_empty():h.face(memory(h).who,333,251,130)
-  h.text("这里保留了当时的故事",334,342,18,A.SEA)
+  h.text("The story lives on here",334,342,18,A.SEA)
  A.stamp(h,594,375,selected)
  var m=memory(h)
- var mate="早期收藏" if m.is_empty() else h.sim.PEOPLE[int(m.who)]+(" 和 "+m.kid if m.kid!="" else "")
- h.text(("" if m.is_empty() else "第 %d 天   ·   "%m.day)+Guide.NAMES[selected]+"   /   "+mate,314,398,21,A.SEA,495)
- h.text(words[0],823,53,25,A.SEA)
+ var mate="Early collection" if m.is_empty() else h.sim.PEOPLE[int(m.who)]+(" and "+m.kid if m.kid!="" else "")
+ h.text(("" if m.is_empty() else "Day %d   ·   "%m.day)+Guide.NAMES[selected]+"   /   "+mate,314,398,21,A.SEA,495)
+ h.text(words[0],823,53,25,A.SEA,310)
  A.lines(h,words[2],824,119,15,18)
  h.box(694,171,260,40,A.MINT,16)
  h.text(words[3+branch],824,191,18,A.INK)
  A.lines(h,words[5+branch],824,252,15,18)
- if a.seen==3:h.btn(688,294,281,48,"换一个结局",A.MILK)
- else:h.text("再走一次，发现另一种结局",825,319,17,"8f5938")
- h.btn(684,364,291,60,"收起明信片",A.GOLD)
+ if a.seen==3:h.btn(688,294,281,48,"Other ending",A.MILK)
+ else:h.text("Walk again for another ending",825,319,17,"8f5938")
+ h.btn(684,364,291,60,"Close postcard",A.GOLD)

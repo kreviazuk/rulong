@@ -4,7 +4,7 @@ const Data = preload("res://scripts/features/coast_stories.gd")
 const Book = preload("res://scripts/features/coast_events.gd")
 const Badges = preload("res://scripts/features/coast_badges.gd")
 const C = "screen/coast/"
-const WHEN = {"any": "随时", "morning": "白天", "evening": "傍晚或夜间", "rain": "雨天"}
+const WHEN = {"any": "Anytime", "morning": "Daytime", "evening": "Evening or night", "rain": "Rain"}
 
 static func draw(g, f):
  var vw = int(g.view.x)
@@ -19,9 +19,9 @@ static func draw(g, f):
  var done = Book.count(g.s)
  g.ui.draw_rect(Rect2(0, 0, vw, vh), Color(0.08, 0.14, 0.2, 0.36))
  g.card(g.rect(px, py, pw, ph), g.PAPER, 20, 10)
- g.txt("街坊手记", px + 24, py + 34, 24, g.INK, 0, 140)
+ g.txt("Town Journal", px + 24, py + 34, 24, g.INK, 0, 140)
  g.card(g.rect(px + 136, py + 20, 108, 28), Color("ebe4d4"), 14, 0)
- g.txt("已记 " + str(done) + " / " + str(Data.EVENTS.size()), px + 190, py + 34, 14, g.SLATE, 1, 100)
+ g.txt("Filed " + str(done) + " / " + str(Data.EVENTS.size()), px + 190, py + 34, 14, g.SLATE, 1, 100)
  g.close_btn(px + pw - 68, py + 12, C + "back")
  g.ui.draw_line(Vector2(px + 24, py + 64), Vector2(px + pw - 24, py + 64), Color("e2dacb"), 1.0)
  var cy = py + 74
@@ -52,8 +52,8 @@ static func draw(g, f):
     var ty = sy + 21
     g.ui.draw_colored_polygon(PackedVector2Array([Vector2(tx - 4, ty - 5), Vector2(tx + 5, ty), Vector2(tx - 4, ty + 5)]), accents[i])
    else:
-    var w = WHEN.get(str(ev["when"]), "随时")
+    var w = WHEN.get(str(ev["when"]), "Anytime")
     g.card(r, Color("f3efe7"), 10, 0)
     g.txt(str(ev.title), cx + 24, sy + 21, 14, Color("68777e"), 0, cw - 129)
     g.txt(w, cx + cw - 25, sy + 21, 13, g.SLATE, 2, 78)
-  g.button(cx + 12, cy + 316, cw - 24, 42, "去找 " + str(p.name), C + "visit:" + str(i), btns[i], "", 17)
+  g.button(cx + 12, cy + 316, cw - 24, 42, "Find " + str(p.name), C + "visit:" + str(i), btns[i], "", 17)

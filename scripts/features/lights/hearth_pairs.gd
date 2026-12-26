@@ -22,7 +22,7 @@ var recall=4
 
 func deal(h,w,me,guest):
  keys=[me,guest]
- names=[w.members[me].name,"独自挑战" if guest=="" else w.members[guest].name]
+ names=[w.members[me].name,"Play solo" if guest=="" else w.members[guest].name]
  if guest!="":recall=clampi(int(w.members[guest].age/3)+2,3,8)
  var faces=FACES.duplicate()
  faces.shuffle()
@@ -30,7 +30,7 @@ func deal(h,w,me,guest):
  deck.shuffle()
  claimed.resize(12)
  claimed.fill(-1)
- line="找出六对相同图案"
+ line="Find all six pairs"
 
 func rect(i):
  return Rect2(34+(i%4)*153,23+(i/4)*137,138,123)
@@ -43,7 +43,7 @@ func flip(i):
  while memory.size()>recall:memory.pop_front()
  if exposed.size()==2:
   delay=.85
-  line="配成一对！" if deck[exposed[0]]==deck[exposed[1]] else "记住它们的位置"
+  line="A match!" if deck[exposed[0]]==deck[exposed[1]] else "Remember their positions"
  else:delay=.7
 
 func opponent():
@@ -77,13 +77,13 @@ func tick(h,w,dt):
  elif keys[1]!="":turn=1-turn
  exposed.clear()
  delay=.71
- line="配对成功，继续翻牌" if match_found else "再试试看"
+ line="A match! Play again" if match_found else "Try again"
  if points[0]+points[1]<6:return
  done=true
- line="平局" if points[0]==points[1] else names[int(points[1]>points[0])]+" 赢了"
- if keys[1]=="":line="用 %d 次找齐六对"%attempts
+ line="Draw" if points[0]==points[1] else names[int(points[1]>points[0])]+" wins"
+ if keys[1]=="":line="All six pairs in %d tries"%attempts
  if h.data.play==h.s.day:
-  line+="  ·  练习局"
+  line+="  ·  Practice"
   return
  h.data.play=h.s.day
  h.sim.advance(20)
@@ -93,8 +93,8 @@ func tick(h,w,dt):
   B.benefit(h.sim,key,r,{"fun":25,"social":15},0)
   B.feel(h.s,r,1)
   B.gain(h,key,w.members[key],3)
-  if key.begins_with("p"):B.Visits.remember(h.sim,w.members[key].id,"一起玩翻翻乐")
- var text=names[0]+(" 和 "+names[1] if keys[1]!="" else "")+" 玩翻翻乐  ·  "+line
+  if key.begins_with("p"):B.Visits.remember(h.sim,w.members[key].id,"Play matching pairs")
+ var text=names[0]+(" and "+names[1] if keys[1]!="" else "")+"  ·  Matching pairs  ·  "+line
  h.sim.event(text)
  B.note(h,text)
  h.save()
@@ -129,12 +129,12 @@ func draw(h):
     h.dot(c.x+a.x*25,c.y+a.y*25,6,"63aca5")
    h.text(i+1,c.x,c.y,25,PAPER)
  h.box(657,17,326,415,PAPER,20)
- h.text("家里的翻翻乐",820,56,27,DARK)
+ h.text("Family Pairs",820,56,27,DARK)
  for i in 2:
   h.box(680,90+i*64,279,53,GOLD if i==turn and not done else "d7e7dc",13)
   h.text(names[i],766,117+i*64,19,DARK,153)
-  h.text(str(points[i])+" 对" if i==0 or keys[i]!="" else "%d 次"%attempts,915,117+i*64,18,DARK)
+  h.text(str(points[i])+" pairs" if i==0 or keys[i]!="" else "%d tries"%attempts,915,117+i*64,18,DARK)
  h.text(line,820,245,20,DARK,278)
- h.text("本局完成" if done else names[turn]+" 翻牌",820,288,18,"9e583f",271)
- h.text("每天首局完成用时 20 分钟",820,324,15,DARK)
- h.btn(681,363,278,55,"回家" if done else "离开本局",GOLD)
+ h.text("Round complete" if done else names[turn]+" to flip",820,288,18,"9e583f",271)
+ h.text("First round takes 20 min each day",820,324,15,DARK)
+ h.btn(681,363,278,55,"Home" if done else "Leave round",GOLD)

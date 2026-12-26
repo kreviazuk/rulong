@@ -63,12 +63,12 @@ func casual():
   celebrate(1,gift)
   g.s.day+=2
   chat.begin(g,0,true)
-  check(chat.opening==Social.THANKS[gift][0] and chat.line[1]!="","English and translation")
+  check(chat.opening==Social.THANKS[gift][0] and chat.line[1]!="","English and hint")
   check(not Social.complete(g,0,"...",false) and not Picnic.recalled(g.s,1),"empty answer keeps note")
   chat.last="I'm glad you liked it."
-  chat._reply(g,["Thanks!","谢谢！"],false,false)
+  chat._reply(g,["Thanks!","Thanks"],false,false)
   check(chat.credited and Picnic.recalled(g.s,1) and not n.has_memory(g,1),"shared receipt")
-  chat._reply(g,["Thanks!","谢谢！"],false,false)
+  chat._reply(g,["Thanks!","Thanks"],false,false)
   check(not chat.credited and g.sim.greet(1)==3,"no extra chat points")
   g.s.day+=1
   check(Social.opener(g,0)!=Social.THANKS[gift] and g.sim.valid(g.s),"no repeat tomorrow")
@@ -76,7 +76,7 @@ func casual():
  chat.begin(g,0,true)
  chat.change_topic(g)
  chat.last="I like sunny days."
- chat._reply(g,["Me too!","我也是！"],false,false)
+ chat._reply(g,["Me too!","Same here"],false,false)
  check(not Picnic.recalled(g.s,1),"conversation changed topic")
  g.s.day+=1
  g.s.extensions.learning.people={"0":{"day":1,"plan":"go fishing","plan_day":1}}

@@ -21,11 +21,11 @@ func choose(f,op):
 
 func check_tray(f):
  if pumps==0 or ice<0 or f.tray[1]<0:
-  f.warning="选好糖浆泵数、冰量和点心。"
+  f.warning="Choose pumps, ice and a snack."
   return false
  if pumps!=Lab.PUMPS[index] or ice!=Lab.CUBES[index]:
   f.issue="both" if f.issue in ["reply","both"] else "tray"
-  f.warning="再核对一下糖浆泵数。" if pumps!=Lab.PUMPS[index] else "糖浆量合适，再看看冰量。"
+  f.warning="Check the syrup pumps." if pumps!=Lab.PUMPS[index] else "Right syrup. Check ice."
   return false
  return true
 
@@ -56,20 +56,20 @@ func preview(g,f,x,y):
  if f.step=="tray":
   var n=str(pumps) if pumps>0 else "?"
   var hint=Lab.ICE[ice][1 if f.cn else 0] if ice>=0 else "?"
-  text=(n+" 泵" if f.cn else n+(" pump" if pumps==1 else " pumps"))+" · "+hint
+  text=(n+" pumps" if f.cn else n+(" pump" if pumps==1 else " pumps"))+" · "+hint
  g.txt(text,x,y+52,15,f.BROWN,1,133)
 
 func draw(g,f):
  var qty=Lab.PUMPS[index]
  var cubes=Lab.CUBES[index]
  var label=Lab.TITLES[index] if f.cn else Lab.NAMES[index]
- var recipe=("%d 泵糖浆    ·    %s"%[qty,Lab.ICE[cubes][1]]) if f.cn else ("%d %s    ·    %s"%[qty,"pump" if qty==1 else "pumps",Lab.ICE[cubes][0]])
+ var recipe=("%d pumps    ·    %s"%[qty,Lab.ICE[cubes][1]]) if f.cn else ("%d %s    ·    %s"%[qty,"pump" if qty==1 else "pumps",Lab.ICE[cubes][0]])
  g.card(g.rect(354,68,550,51),Lab.PAPER[index],11,1)
  g.txt(label,371,94,18,g.INK,0,229)
  g.txt(recipe,886,94,17,f.BROWN,2,262)
  for i in 3:
   var x=354+i*185
-  var syrup="%d 泵"%(i+1) if f.cn else ["1 pump","2 pumps","3 pumps"][i]
+  var syrup="Pumps %d"%(i+1) if f.cn else ["1 pump","2 pumps","3 pumps"][i]
   g.button(x,129,179,50,syrup,f.CMD+"pump:"+str(i+1),g.MINT if pumps==i+1 else g.PAPER,"",17)
   g.button(x,189,179,50,Lab.ICE[i][1 if f.cn else 0],f.CMD+"ice:"+str(i),g.MINT if ice==i else g.PAPER,"",17)
   var item=f.goods[i+3]
@@ -79,17 +79,17 @@ func draw(g,f):
   Menu.draw(g,item,x+46,254,86,86)
   g.txt(Menu.ITEMS[item].zh if f.cn else Menu.ITEMS[item].en,x+89,356,16,g.INK,1,165)
   g.hit(box,f.CMD+"item:"+str(i+3))
- g.txt(f.warning if f.warning!="" else "按配方调好特饮，再配一份点心。",357,415,16,g.CORAL if f.warning!="" else g.SLATE,0,310)
- g.button(682,386,221,59,"交给 "+f.row.guest,f.CMD+"serve",g.TEAL,"",18)
+ g.txt(f.warning if f.warning!="" else "Follow the recipe and add a snack.",357,415,16,g.CORAL if f.warning!="" else g.SLATE,0,310)
+ g.button(682,386,221,59,"Serve "+f.row.guest,f.CMD+"serve",g.TEAL,"",18)
 
 func tasting(g,f):
  var pair=Lines.feedback(index,f.issue)
  g.card(g.rect(354,67,551,379),Lab.PAPER[index],18,1)
- g.txt(f.row.guest+" 的试喝反馈",380,104,21,g.INK)
- g.button(752,80,126,47,"听评价",f.CMD+"taste",g.PAPER,"sound",16)
+ g.txt(f.row.guest+"'s review",380,104,21,g.INK)
+ g.button(752,80,126,47,"Listen",f.CMD+"taste",g.PAPER,"sound",16)
  g.card(g.rect(377,143,505,121),g.NAVY,15,1)
  g.txt(pair[0],630,184 if f.cn else 204,21,g.WHITE,1,474)
  if f.cn:g.txt(pair[1],630,227,17,g.MINT,1,473)
- g.txt("一次做对   ·   小费 +$3" if f.issue=="" else "已经改好，客人收到了特饮。",630,296,19,g.TEAL,1,490)
- g.txt("完成本班三单后，销量和评价会一起记入每日特饮。",630,328,15,f.BROWN,1,494)
- g.button(378,358,504,63,"接待下一位",f.CMD+"next",g.TEAL)
+ g.txt("First try   ·   Tip +$3" if f.issue=="" else "Fixed and served.",630,296,19,g.TEAL,1,490)
+ g.txt("Finish all three orders to save the special's sales and reviews.",630,328,15,f.BROWN,1,494)
+ g.button(378,358,504,63,"Next guest",f.CMD+"next",g.TEAL)

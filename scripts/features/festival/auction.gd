@@ -2,10 +2,10 @@ extends RefCounted
 
 const Num=preload("res://scripts/features/learning_book.gd")
 const Art=preload("res://scripts/features/festival/auction_art.gd")
-const NAMES=["旧闹钟","小台灯","搪瓷壶","木帆船","胶片相机","手提唱机","落日花瓶","赛车模型","铜座钟","蓝宝石戒","黄金猫","海湾王冠"]
+const NAMES=["Old alarm clock","Desk lamp","Enamel kettle","Wooden sailboat","Film camera","Record player","Sunset vase","Model racer","Brass clock","Sapphire ring","Golden cat","Bay crown"]
 const VALUES=[18,24,33,46,63,82,110,144,185,248,360,525]
-const HINT=["纸箱很轻","标有易碎","上了铜锁"]
-const SITES=["码头仓库","旧剧场后台","灯塔工作室"]
+const HINT=["Light box","Fragile","Brass lock"]
+const SITES=["Dock warehouse","Backstage","Lighthouse studio"]
 const BOXES=[Vector2(151,165),Vector2(378,143),Vector2(595,171),Vector2(239,314),Vector2(486,307)]
 const START=500
 const STEP=20
@@ -68,15 +68,15 @@ func start(h):
  var factor=clampf(estimate*.76,105,700)
  offer=20*maxi(1,floori(factor*.012))
  caps=[int(factor*randf_range(.57,1.10)),int(factor*randf_range(.67,1.35))]
- last_bid="起拍价 %d 票"%offer
- note="点一只箱子，免费验货一次"
+ last_bid="Opening bid · %d tickets"%offer
+ note="Tap a box for one free peek"
 
 func bid(_h,amount):
  offer=amount
  lead=2
  tick_bid=.84
- last_bid="我出到 %d 票"%offer
- note="正在等两位买家举牌…"
+ last_bid="My bid · %d tickets"%offer
+ note="Waiting for two bidders…"
 
 func tick(h,dt):
  if tick_bid<=0:return
@@ -88,8 +88,8 @@ func tick(h,dt):
    offer+=STEP
    lead=j
    rival=1-j
-   last_bid=("老陶" if j==0 else "米娅")+"出到 %d 票"%offer
-   note="继续举牌，或者放弃这座仓库"
+   last_bid=("Tao" if j==0 else "Mia")+" bid %d tickets"%offer
+   note="Bid again or pass on this lot"
    return
  # Charge once and save the sealed lot BEFORE any reveal. Reopening the
  # cabinet resumes that same lot even if the application was terminated.
@@ -118,8 +118,8 @@ func settle(h,keep):
  d.won=mini(999999,int(d.won)+1)
  d.erase("lot")
  var gain=value-offer
- var result="赚了 %d"%gain if gain>=0 else "亏了 %d"%-gain
- h.finish(maxi(0,gain),("已上架" if keep else "已转卖")+"  ·  估值 %d 票，%s 票"%[value,result])
+ var result="Profit %d"%gain if gain>=0 else "Loss %d"%-gain
+ h.finish(maxi(0,gain),("In store" if keep else "Sold")+"  ·  Worth %d tickets, %s tickets"%[value,result])
 
 func resale(h,index):
  # The customer looks for one type of product at a premium on each
@@ -131,7 +131,7 @@ func stop(h):
  if mode!="bid" or tick_bid>0:return
  h.data.cash=mini(99999999,int(h.data.cash)+35)
  withdrawn=true
- h.finish(0,"放弃竞拍，帮码头搬货赚了 35 张票")
+ h.finish(0,"Passed! Dock work earned you 35 tickets.")
 
 func input(h,kind,p):
  if kind!="down" or tick_bid>0:return
@@ -158,13 +158,13 @@ func input(h,kind,p):
    if Rect2(766,214+i*72,210,60).has_point(p):
     var price=(offer if lead<0 else offer+STEP)+i*40
     if d.cash>=price:bid(h,price)
-    else:note="票不够了，去旧货铺卖货或帮忙搬货"
+    else:note="Low on tickets? Sell stock or work at the docks."
     return
   if seen<0:
    for i in 5:
     if Art.crate(BOXES[i]).has_point(p):
      seen=i
-     note="验到%s，价值 %d 票。其余四箱一起拍下"%[NAMES[ids[i]],VALUES[ids[i]]]
+     note="Found %s worth %d tickets. The lot includes four more boxes."%[NAMES[ids[i]],VALUES[ids[i]]]
      return
  else:
   if d.lot.mask==31:
@@ -180,18 +180,18 @@ func input(h,kind,p):
 func draw(h):
  var d=h.data
  h.box(0,0,1000,450,"3e3442")
- h.text("拍卖票  %d"%d.cash,871,38,23,"ffda83",216)
+ h.text("Tickets  %d"%d.cash,871,38,23,"ffda83",216)
  if shop:
   Art.store(h,self)
   return
  Art.warehouse(h,self)
  if mode=="bid":
-  h.btn(765,77,210,50,"我的旧货铺","fff1d9")
+  h.btn(765,77,210,50,"My thrift shop","fff1d9")
   h.text(last_bid,870,168,21,"fff4df",223)
   for i in 2:
    var price=(offer if lead<0 else offer+STEP)+i*40
-   h.btn(766,214+i*72,210,60,("举牌  " if i==0 else "跳价  ")+str(price),"ffca52" if d.cash>=price and tick_bid<=0 else "baacab")
-  h.btn(766,365,210,61,"放弃并搬货  +35","b5e2d3")
+   h.btn(766,214+i*72,210,60,("Bid  " if i==0 else "Jump to  ")+str(price),"ffca52" if d.cash>=price and tick_bid<=0 else "baacab")
+  h.btn(766,365,210,61,"Pass & work  +35","b5e2d3")
   h.text(note,370,417,19,"fff6dd",680)
  else:
   var open=0
@@ -200,14 +200,14 @@ func draw(h):
    if opened(h,i):
     open+=1
     cash+=VALUES[ids[i]]
-  h.text("成交  %d 票"%offer,870,101,21,"ffefc2")
-  h.text("开箱 %d / 5"%open,870,153,19,"ffefc2")
-  h.text("估值 %d 票"%cash,870,190,19,"b6f6dd")
+  h.text("Sold for %d tickets"%offer,870,101,21,"ffefc2")
+  h.text("Opened %d / 5"%open,870,153,19,"ffefc2")
+  h.text("Worth %d tickets"%cash,870,190,19,"b6f6dd")
   if open==5:
-   h.btn(766,225,208,69,"全部转卖")
-   h.btn(766,315,208,69,"全部上架","b5e2d3")
-   h.text("上架可等客人高价收购，成交即记入图鉴",370,417,18,"fff6dd")
+   h.btn(766,225,208,69,"Sell all")
+   h.btn(766,315,208,69,"Stock all","b5e2d3")
+   h.text("Stock items for better offers. Winning bids fill your catalog.",370,417,18,"fff6dd")
   else:
-   h.text("点箱子拆封",870,279,21,"ffefc2")
-   h.text("离开后可继续",870,315,17,"f9c67c")
-   h.text("整仓已归你，看看哪一箱最值钱！",370,417,19,"fff6dd")
+   h.text("Tap a box to open it",870,279,21,"ffefc2")
+   h.text("Resume anytime",870,315,17,"f9c67c")
+   h.text("It's all yours! Which box holds the best find?",370,417,19,"fff6dd")

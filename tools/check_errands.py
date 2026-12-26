@@ -7,6 +7,11 @@ from pathlib import Path
 import sys
 import zipfile
 
+if __package__:
+    from .check_stories import line as check_line
+else:
+    from check_stories import line as check_line
+
 PATH = Path(__file__).resolve().parents[1] / "data/errands.json"
 
 
@@ -27,11 +32,8 @@ def verify(data):
         if not ok:
             raise ValueError(f"{where}: {detail}")
 
-    def line(text, maximum, english=True):
-        require(isinstance(text, str) and text.strip() == text and
-                1 <= len(text) <= maximum and text.isprintable(), repr(text))
-        require(text.isascii() if english else any('\u4e00' <= ch <= '\u9fff' for ch in text),
-                f"check language of {text!r}")
+    def line(text, maximum):
+        check_line(text, where, maximum)
 
     where = "errands"
     root = PATH.parents[1]
@@ -49,7 +51,7 @@ def verify(data):
         points = []
         for en, zh, x, y, z in spots:
             line(en, 15)
-            line(zh, 10, False)
+            line(zh, 15)
             require(-5.5 <= x <= 5.5 and 0 <= y <= 3.8 and -4 <= z <= 4, en)
             px, py = project(x, y, z)
             require(100 < px < 900 and 110 < py < 390, f"off screen: {en}")
@@ -63,7 +65,7 @@ def verify(data):
             require(isinstance(code, str) and re.fullmatch(r"[a-z][a-z0-9_.-]*", code), "invalid stable ID")
             require(code not in ids, f"duplicate ID {code}")
             ids.add(code)
-            line(title, 10, False)
+            line(title, 32)
             line(end, 57)
             require(end.startswith("I ") and end.endswith("."), "expected diary sentence")
             require(title not in names and end not in logs, "duplicate task")
@@ -82,7 +84,7 @@ def verify(data):
             for target, instruction, hint, reaction in steps:
                 require(type(target) is int and target in range(len(spots)), "invalid target")
                 line(instruction, 53)
-                line(hint, 32, False)
+                line(hint, 32)
                 line(reaction, 41)
                 count += 1
     print(f"Errands OK: {len(data)} venues, {len(names)} tasks, {count} steps")

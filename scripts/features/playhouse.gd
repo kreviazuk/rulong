@@ -3,7 +3,7 @@ const Book=preload("res://scripts/features/playhouse_book.gd")
 const PAGE="screen/playhouse"
 const C=PAGE+"/"
 const VENUE=13
-const SPOTS=["左边","中间","右边"]
+const SPOTS=["Left","Middle","Right"]
 var book=Book.new()
 var stage=preload("res://scripts/features/playhouse_stage.gd").new()
 var ui=preload("res://scripts/features/playhouse_ui.gd").new()
@@ -53,7 +53,7 @@ func count():return index()+int(p.phase=="say")
 func response(n):
  var q=row().cues[n]
  return [" ".join(q.reply),q.zh]
-func cast_name(cast):return "Ruby 当导演" if cast=="solo" else "一起当导演"
+func cast_name(cast):return "Ruby directs" if cast=="solo" else "Co-direct"
 func prop_order():
  var a=items.duplicate()
  a.shuffle()
@@ -141,7 +141,7 @@ func go(g):
  if not book.unlock(g.sim,id):return
  if record(g).is_empty():
   if g.s.time>1439-Book.MINUTES:
-   g.notice("今晚来不及了，睡一晚再来演吧。")
+   g.notice("Too late. Sleep and come back tomorrow.")
    return
   if g.room!=VENUE:
    walking=id
@@ -202,11 +202,11 @@ func select(g,key):
 func drop(g,n):
  if n not in [0,1,2]:return
  if selected=="":
-  error="先从下方挑一件道具。"
+  error="Pick a prop below."
   return
  for i in index():
   if row().cues[i].spot==n:
-   error="这里已有道具，换个位置吧。"
+   error="Spot taken. Try another."
    return
  spot=n
  error=""
@@ -223,7 +223,7 @@ func help(g):
 func submit(g):
  if selected=="" or spot<0:return
  if not book.place(id,p,selected,spot):
-  error="换一件道具试试。" if selected!=cue().item else "道具对啦！再听一次位置。"
+  error="Try another prop." if selected!=cue().item else "Right prop! Listen for the spot."
   save(g)
   listen(g)
   return
@@ -249,7 +249,7 @@ func assemble(g,op):
  elif op=="submit" and picks.size()==tiles.size():
   if not book.speak_line(id,p,picks):
    shorten()
-   error="开头再想想。" if picks.is_empty() else "保留了正确的开头。"
+   error="Rethink the opening." if picks.is_empty() else "Kept the correct start."
    save(g)
    return
   if not encore:emit(g,"cue",{"id":id,"act":index(),"clean":bool(int(p.stars)&(1<<(index()-1)))})
@@ -259,7 +259,7 @@ func finish(g,n):
  if not encore and g.room!=VENUE:return
  var result=book.finish(g.sim,id,p,n,encore)
  if result.is_empty():
-  g.notice("今晚来不及了，进度已保留。")
+  g.notice("Too late. Progress saved.")
   return
  receipt=result
  emit(g,"completed" if not encore else "replayed",result.duplicate())
@@ -267,7 +267,7 @@ func finish(g,n):
  display(g,"done")
  listen(g)
 func direction(info):
- if info.debut:return ["Daddy, let's put on a play! You and me, together!","爸爸，咱们一起演一出戏吧！"]
+ if info.debut:return ["Daddy, let's put on a play! You and me, together!","Dad, let's put on a play!"]
  return row()[info.cast]
 func listen(g):
  var line=[]
@@ -298,14 +298,14 @@ func watch(g,route,from_result=false):
  dialogue=[["Ruby",r.intro,0],["Ruby",direction(rec),0]]
  for i in 3:
   dialogue.append(["Ruby",r.cues[i].ask,i])
-  dialogue.append(["爸爸",response(i),i+1])
- dialogue.append_array([["Ruby",r.question,3],["爸爸",finale.line,3],["Ruby",finale.reaction,3]])
- if rec.day<g.s.day and route==rec.ending:dialogue.append(["次日",finale.later,3])
+  dialogue.append(["Dad",response(i),i+1])
+ dialogue.append_array([["Ruby",r.question,3],["Dad",finale.line,3],["Ruby",finale.reaction,3]])
+ if rec.day<g.s.day and route==rec.ending:dialogue.append(["Next day",finale.later,3])
  cursor=0
  display(g,"watch")
  watch_at(g,0,true)
 func my_turn():
- return (role==1 and dialogue[cursor][0] in ["Ruby","次日"]) or (role==2 and dialogue[cursor][0]=="爸爸")
+ return (role==1 and dialogue[cursor][0] in ["Ruby","Next day"]) or (role==2 and dialogue[cursor][0]=="Dad")
 func watch_at(g,n,auto=true):
  if n<0 or n>=dialogue.size():return
  cursor=n

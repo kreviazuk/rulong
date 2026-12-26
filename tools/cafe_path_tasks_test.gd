@@ -123,16 +123,16 @@ func lessons():
   for i in 4:
    var label="%s %d"%[path,i]
    var q=Book.lesson(path,i)
-   check(line(q.get("ask"),72) and line(q.get("cn"),32) and line(q.get("tip"),36),label+" bilingual prompt and tip")
+   check(line(q.get("ask"),72) and line(q.get("cn"),32) and line(q.get("tip"),36),label+" prompt, hint and tip")
    if not check(q.get("answers") is Array and q.answers.size()==3,label+" three choices"):continue
    var english=[]
-   var chinese=[]
+   var hints=[]
    for pair in q.answers:
-    if not check(pair is Array and pair.size()==2 and line(pair[0],72) and line(pair[1],32),label+" bilingual answer"):continue
+    if not check(pair is Array and pair.size()==2 and line(pair[0],72) and line(pair[1],32),label+" answer with hint"):continue
     var key=Learning.canonical(pair[0])
-    check(not key.is_empty() and key not in english and pair[1] not in chinese,label+" distinct choices")
+    check(not key.is_empty() and key not in english and pair[1] not in hints,label+" distinct choices")
     english.append(key)
-    chinese.append(pair[1])
+    hints.append(pair[1])
    if english.size()!=3:continue
    check(not expressions.has(english[0]),label+" distinct correct phrase")
    expressions[english[0]]=true

@@ -49,9 +49,9 @@ func friend_outings():
   check(favorite in [0,1,2] and memory not in unique,"personal favorite for "+sim.PEOPLE[who])
   unique.append(memory)
   for line in [reason,memory,Friends.Lines.memory(who,(favorite+1)%3)]:
-   check(line.size()==2 and line[0]!="" and line[1]!="" and line[0].split(" ",false).size()<=20,"short bilingual outing line")
+   check(line.size()==2 and line[0]!="" and line[1]!="" and line[0].split(" ",false).size()<=20,"short outing line with a hint")
   if who<=15:check(World.answer(g,who-1,like,true).pair==reason,"preference uses the right neighbor ID")
- check("还没约好" in World.answer(g,0,meeting).pair[1] and "还没一起" in World.answer(g,0,last).pair[1],"no invented outing or appointment")
+ check("don't have any plans" in World.answer(g,0,meeting).pair[1] and "haven't had an outing" in World.answer(g,0,last).pair[1],"no invented outing or appointment")
  check(g.s==before and not g.s.extensions.has(Friends.KEY),"questions never create an outing ledger")
  check(Friends.plan(sim,1,1,2),"plan flowers with Mia tomorrow")
  g.s.extensions=JSON.parse_string(JSON.stringify(g.s.extensions))
@@ -59,7 +59,7 @@ func friend_outings():
  var planned=World.answer(g,0,"Mia, what time are we meeting?")
  check("tomorrow" in planned.pair[0] and "19:15" in planned.pair[0] and Life.EN[10] in planned.pair[0] and Life.ZH[10] in planned.pair[1],"date, venue and latest start from the saved plan")
  check("You invited me" in World.answer(g,0,"What did you invite me to do?").pair[0],"remember which friend proposed an ordinary plan")
- check("明天" not in World.answer(g,1,meeting).pair[1] and Life.EN[10] not in World.Player.hint(g,1,meeting),"other people don't learn about Mia's plans")
+ check("tomorrow" not in World.answer(g,1,meeting).pair[1] and Life.EN[10] not in World.Player.hint(g,1,meeting),"other people don't learn about Mia's plans")
  check(World.answer(g,0,"What’s your favourite thing to do with me?").pair==Friends.Lines.reason(1),"natural preference variant")
  check(World.Player.answer(g,0,"What do you like to do?").is_empty() and World.Player.answer(g,0,"I'd like tea. "+meeting).is_empty() and before==g.s,"leave hobbies and mixed orders alone")
  check(Friends.move(sim,1) and "today" in World.answer(g,0,"Where are we meeting?").pair[0],"rescheduling updates the reply")
@@ -68,7 +68,7 @@ func friend_outings():
  g.s.time=480
  check(Friends.finish(sim,1,1,10,false).get("favorite",false),"complete the favorite activity")
  var bouquet=Friends.Lines.memory(1,1)
- check(bouquet[0] in World.answer(g,0,last).pair[0] and "还没约好" in World.answer(g,0,meeting).pair[1],"completed plan becomes a shared memory")
+ check(bouquet[0] in World.answer(g,0,last).pair[0] and "don't have any plans" in World.answer(g,0,meeting).pair[1],"completed plan becomes a shared memory")
  check(bouquet[0] not in World.Player.hint(g,1,last) and Social.opener(g,0)!=bouquet,"no cross-person or same-day reminders")
  sim.sleep_at(3)
  g.s.extensions=JSON.parse_string(JSON.stringify(g.s.extensions))
@@ -117,23 +117,23 @@ func friend_invitations():
   var question=World.answer(g,npc,ask,true)
   var time=World.answer(g,npc,meet).pair
   check(question.target==-1 and question.pair==invite and invite[0] in World.Player.hint(g,npc,ask),"repeat this friend's invitation")
-  check("等你答复" in time[1] and World.Places.Hours.clock(proposed.start) in time[0] and World.Places.Hours.clock(proposed.last) in time[0],"proposed hours don't confirm a meeting")
+  check("Let me know" in time[1] and World.Places.Hours.clock(proposed.start) in time[0] and World.Places.Hours.clock(proposed.last) in time[0],"proposed hours don't confirm a meeting")
   check(World.answer(g,other,ask).pair!=invite and invite[0] not in World.Player.hint(g,other,ask),"only the sender recalls the invitation")
   check(World.Player.answer(g,npc,"Yes, "+ask).is_empty() and Friends.pending(g.s).is_empty() and before==g.s,"chat never answers an invitation for the player")
   var choice=1 if who==1 else (2 if who==15 else 0)
   if choice==1:
    g.s.time=proposed.last+1
    var later=World.answer(g,npc,meet).pair
-   check("tomorrow" in later[0] and "等你答复" in later[1] and Friends.pending(g.s).is_empty(),"suggest a later day without accepting")
+   check("tomorrow" in later[0] and "Let me know" in later[1] and Friends.pending(g.s).is_empty(),"suggest a later day without accepting")
   check(Friends.respond(sim,choice),"answer in the invitation screen")
   if choice==2:
-   check(World.answer(g,npc,ask).pair!=invite and "还没约好" in World.answer(g,npc,meet).pair[1],"declined invitation is no longer proposed")
+   check(World.answer(g,npc,ask).pair!=invite and "don't have any plans" in World.answer(g,npc,meet).pair[1],"declined invitation is no longer proposed")
    continue
   g.s.extensions=JSON.parse_string(JSON.stringify(g.s.extensions))
   var span=Friends.window(g.s)
   var plan=Friends.pending(g.s)
   var booked=World.answer(g,npc,"What time are we meeting?").pair
-  check("约好" in booked[1] and Life.EN[Friends.PLACES[plan.kind]] in booked[0],"confirmed activity uses the venue, not the friend's workplace")
+  check("We're meeting" in booked[1] and Life.EN[Friends.PLACES[plan.kind]] in booked[0],"confirmed activity uses the venue, not the friend's workplace")
   check(World.Places.Hours.clock(span.start) in booked[0] and World.Places.Hours.clock(span.last) in booked[0],"confirmed hours use the accepted day")
   if choice==1:
    check("tomorrow" in booked[0] and proposed.start!=span.start,"weekend rescheduling changes the actual start")
@@ -257,7 +257,7 @@ func first_dates():
   check(Dates.express(sim,who,true),"agree to a date "+name)
   before=g.s.duplicate(true)
   var unscheduled=World.answer(g,npc,when,true)
-  check(unscheduled.target==-1 and "时间菜单" in unscheduled.pair[1] and "日子还没定" in unscheduled.pair[1],"no invented day before booking")
+  check(unscheduled.target==-1 and "time menu" in unscheduled.pair[1] and "choose a day" in unscheduled.pair[1],"no invented day before booking")
   check("still friends" in World.answer(g,npc,couple).pair[0] and "still friends" in Social.instructions(g,npc,{}) and before==g.s,"accepting a date doesn't start a relationship "+name)
   check(Dates.book(sim,who,g.s.day+1),"make a date")
   check("White Sand Beach" in World.answer(g,npc,"Where are we meeting?").pair[0] and "White Sand Beach" not in World.Player.hint(g,other,"When are we meeting?"),"meeting question remembers only our date")
@@ -265,11 +265,11 @@ func first_dates():
   g.s.extensions=JSON.parse_string(JSON.stringify(g.s.extensions))
   before=g.s.duplicate(true)
   var plan=World.answer(g,npc,name+", where is our date?",true)
-  check(plan.target==-1 and "White Sand Beach" in plan.pair[0] and "明天" in plan.pair[1] and "时间菜单" in plan.pair[1],"private meeting without a route "+name)
+  check(plan.target==-1 and "White Sand Beach" in plan.pair[0] and "tomorrow" in plan.pair[1] and "time menu" in plan.pair[1],"private meeting without a route "+name)
   check("16:00" in plan.pair[0] and "18:30" in plan.pair[0] and plan.pair[0] in World.Player.hint(g,npc,when),"date window from the saved booking")
   check("still friends" in World.answer(g,npc,dating).pair[0] and "still friends" in World.answer(g,npc,friends).pair[0],"booking isn't dating")
   check("Flower Shop" in World.answer(g,npc,"Where are we meeting?").pair[0] and "White Sand Beach" not in World.answer(g,npc,"What did we do last time?").pair[0],"ordinary plans and memories stay separate")
-  check("第 " in World.answer(g,npc,"What's today's date?").pair[1] and World.Player.answer(g,npc,"I'd like tea. "+when).is_empty(),"calendar date and mixed order stay separate")
+  check("Day " in World.answer(g,npc,"What's today's date?").pair[1] and World.Player.answer(g,npc,"I'd like tea. "+when).is_empty(),"calendar date and mixed order stay separate")
   check(World.Player.answer(g,other,name+", "+when).is_empty() and "White Sand Beach" not in World.Player.hint(g,other,where),"another speaker cannot see the date")
   check(Social.instructions(g,other,{})==stranger and before==g.s,"planning never leaks or writes "+name)
   sim.sleep_at(3)
@@ -289,7 +289,7 @@ func first_dates():
   check(Dates.decide(sim,who,true),"become a couple explicitly")
   before=g.s.duplicate(true)
   for q in [dating,couple,friends]:
-   check("we're dating" in World.answer(g,npc,q,true).pair[0] and "交往" in World.answer(g,npc,q).pair[1],"partner knows the relationship "+name)
+   check("we're dating" in World.answer(g,npc,q,true).pair[0] and "dating" in World.answer(g,npc,q).pair[1],"partner knows the relationship "+name)
   check("player are dating" in Social.instructions(g,npc,{}) and Social.instructions(g,other,{})==stranger,"only this person sees the dating prompt")
   check("couple" in World.answer(g,npc,"How close are we?").pair[0] and "couple" not in World.answer(g,other,"How close are we?").pair[0],"relationship answer matches contact label")
   check(line[0] not in World.Player.hint(g,other,memory) and "White Sand Beach" not in World.answer(g,other,memory).pair[0] and "not dating" in World.answer(g,other,couple).pair[0],"no private photo or relationship for another speaker")
@@ -312,7 +312,7 @@ func date_privacy():
  _date_candidate(sim,1)
  check(Dates.express(sim,1,true) and Dates.book(sim,1,g.s.day) and Dates.decide(sim,1,false),"cancel before meeting")
  var initial=g.s.duplicate(true)
- check("没有约会安排" in World.answer(g,0,"Where is our date?").pair[1] and "还没有约会过" in World.answer(g,0,"What was our first date like?").pair[1] and initial==g.s,"no stale booking or photo after cancellation")
+ check("no date planned" in World.answer(g,0,"Where is our date?").pair[1] and "haven't gone on a date" in World.answer(g,0,"What was our first date like?").pair[1] and initial==g.s,"no stale booking or photo after cancellation")
  # Frank's town ID would overlap the first cafe guest without a strict chat ID check.
  _date_candidate(sim,17)
  check(Dates.express(sim,17,true) and Dates.book(sim,17,g.s.day),"Frank has a separate date")
@@ -335,7 +335,7 @@ func coaching():
  var practice="What should I practice?"
  check("interview" in World.answer(g,0,last).pair[0],"Mia suggests the interview")
  g.s.employed=true
- check("接待顾客" in World.answer(g,0,practice).pair[1] and not g.s.extensions.has(Coaching.KEY),"no made-up shift or new ledger")
+ check("customer service" in World.answer(g,0,practice).pair[1] and not g.s.extensions.has(Coaching.KEY),"no made-up shift or new ledger")
  g.s.day=2
  g.s.extensions.careers={"barista":{"shifts":1,"perfect":0,"points":1}}
  for i in 3:
@@ -348,7 +348,7 @@ func coaching():
   var tip=World.answer(g,0,"Mia, what should I practise next?",true)
   check(feedback.target==-1 and r.guests[i] in feedback.pair[0] and "2 of 3" in feedback.pair[0],"recall the right customer")
   check(("reply" in feedback.pair[0])==(i!=1) and ("tray" in feedback.pair[0])==(i!=0),"distinguish response and tray mistakes")
-  check(r.guests[i] in tip.pair[0] and ["点单","改口","售后"][i] in tip.pair[1],"recommend the skill to practice")
+  check(r.guests[i] in tip.pair[0] and ["special requests","changes","apologize"][i] in tip.pair[1],"recommend the skill to practice")
   var fact=World.Player.hint(g,0,"Tell me about my last shift. secret-text")
   check(r.guests[i] in fact and fact.length()<=180 and "secret" not in fact,"bounded, controlled Mia hint")
   check(r.guests[i] not in World.Player.hint(g,1,last) and r.guests[i] not in World.Player.hint(g,0,"Any pastries?"),"no shift memory for other people or topics")
@@ -379,12 +379,12 @@ func cafe_paths():
  g.s.day=5
  g.s.orders=9
  var before=g.s.duplicate(true)
- check("还没选" in World.answer(g,0,choice).pair[1] and g.s==before,"old order totals unlock paths without creating records")
+ check("choose between" in World.answer(g,0,choice).pair[1] and g.s==before,"old order totals unlock paths without creating records")
  var paths={"active":"lab","lab":{"shifts":0,"perfect":0},"lead":{"shifts":0,"perfect":0},"last":{}}
  g.s.extensions[CafePaths.KEY]=paths
  g.s.extensions.careers={"barista":{"shifts":3,"perfect":0,"points":3}}
  g.s.extensions[Coaching.KEY]={"shifts":1,"day":2,"hits":[1,0,1],"guests":["Sam","Kim","Iris"],"issues":["","reply",""],"together":0}
- check("饮品研发" in World.answer(g,0,choice).pair[1] and "还没上过" in World.answer(g,0,lab).pair[1],"a choice is not a completed shift")
+ check("Drink design" in World.answer(g,0,choice).pair[1] and "haven't tried" in World.answer(g,0,lab).pair[1],"a choice is not a completed shift")
  check("Kim" in World.answer(g,0,last).pair[0],"choosing a path preserves the previous service shift")
  paths.lab={"shifts":2,"perfect":1}
  paths.active="lead"
@@ -405,7 +405,7 @@ func cafe_paths():
   check(World.Player.answer(g,npc,choice).is_empty() and World.Player.answer(g,npc,lab).is_empty() and "drink development" not in World.Player.hint(g,npc,lab),"no other NPC knows the cafe path")
  check(World.Player.answer(g,0,"I'd like a latte. "+choice).is_empty() and CafePaths.valid(g.s) and g.s==before,"valid lab shift, no mixed order or side effects")
  paths.last.issues=[true,false,false]
- check(CafePaths.STEPS.lab[0] in World.answer(g,0,practice).pair[1],"practice the first sample when needed")
+ check("base and syrup" in World.answer(g,0,practice).pair[1],"practice the first sample when needed")
  paths.lead={"shifts":2,"perfect":1}
  paths.last={"day":5,"path":"lead","index":1,"issues":[false,false,false],"serial":7}
  g.s.extensions.careers.barista={"shifts":7,"perfect":2,"points":9}
@@ -435,26 +435,26 @@ func cafe_specials():
  var review="What did the last customer think of the special?"
  var price="$%d"%Special.PRICE
  var before=g.s.duplicate(true)
- check("饮品研发" in World.answer(g,0,menu).pair[1] and before==g.s,"no special or new ledger before research")
+ check("develop a drink" in World.answer(g,0,menu).pair[1] and before==g.s,"no special or new ledger before research")
  g.s.day=3
  g.s.employed=true
  g.s.orders=9
  CafePaths.choose(sim,"lab")
  for i in 2:sim.careers.finish(sim,"barista",3,3,CafePaths.finish.bind("lab",i,[false,false,false]))
  sim.sleep_at(3)
- check("还没上架" in World.answer(g,0,menu).pair[1],"a tested recipe is not automatically listed")
+ check("haven't put a special" in World.answer(g,0,menu).pair[1],"a tested recipe is not automatically listed")
  check(Special.select(sim,1),"list the second recipe")
  before=g.s.duplicate(true)
  for q in ["I'd like today's special.","Could I get one orange cold brew, please?","How much for an orange cold brew, please?"]:
   var preview=World.answer(g,0,q)
   check(preview.get("special")==1 and preview.special_day==g.s.day and price in preview.pair[0],"preview exact daily recipe "+q)
- check("没有上架" in World.answer(g,0,"Can I get an iced maple latte?").pair[1],"no basic latte quote for unavailable recipe")
+ check("isn't available" in World.answer(g,0,"Can I get an iced maple latte?").pair[1],"no basic latte quote for unavailable recipe")
  for q in ["I'd like a cold brew.","I'd like a latte and an orange cold brew.","I don't want today's special."]:
   check(not World.answer(g,0,q).has("special"),"keep other requests out of special preview")
  for q in [menu,"MIA, WHAT’S TODAY’S SPECIAL?","What's the special today?","What is the special of the day?","Do you have a special today?","Any specials today?"]:
   var answer=World.answer(g,0,q)
   check(answer.target==-1 and Special.Lab.NAMES[1].to_lower() in answer.pair[0] and price in answer.pair[0] and Special.Lab.TITLES[1] in answer.pair[1],"actual special and price for "+q)
- check("0 cups" in World.answer(g,0,sales).pair[0] and "还没有客人" in World.answer(g,0,review).pair[1],"no invented sales or feedback")
+ check("0 cups" in World.answer(g,0,sales).pair[0] and "Nobody has tried" in World.answer(g,0,review).pair[1],"no invented sales or feedback")
  check("drink development" in World.answer(g,0,"How was my last shift?").pair[0] and g.s==before,"listing questions leave lab history intact")
  sim.careers.finish(sim,"barista",3,3,_special_sale.bind(1,"Sam",""))
  check("1 cup" in World.answer(g,0,"How many specials did we sell today?").pair[0],"a single guest purchase")
@@ -462,7 +462,7 @@ func cafe_specials():
  sim.careers.finish(sim,"barista",2,3,_special_sale.bind(1,"Lena","tray"))
  g.s.extensions=JSON.parse_string(JSON.stringify(g.s.extensions))
  before=g.s.duplicate(true)
- check(Special.valid(g.s) and "2 杯" in World.answer(g,0,sales).pair[1],"guest sales survive JSON number conversion")
+ check(Special.valid(g.s) and "cups sold today · 2" in World.answer(g,0,sales).pair[1],"guest sales survive JSON number conversion")
  var words=SpecialLines.feedback(1,"tray")
  var opinion=World.answer(g,0,review,true).pair
  check("Lena" in opinion[0] and words[0] in opinion[0] and words[1] in opinion[1],"latest guest and actual correction")
@@ -476,11 +476,11 @@ func cafe_specials():
   check(World.Player.answer(g,0,q).is_empty(),"special questions do not capture orders or dinner")
  check(before==g.s,"special questions never change the order, sales or business day")
  sim.sleep_at(3)
- check("还没上架" in World.answer(g,0,menu).pair[1] and "0 杯" in World.answer(g,0,sales).pair[1],"daily listing and sales expire")
+ check("haven't put a special" in World.answer(g,0,menu).pair[1] and "None sold" in World.answer(g,0,sales).pair[1],"daily listing and sales expire")
  Special.select(sim,0)
  var past=World.answer(g,0,review).pair[1]
- check("第 4 天" in past and Special.Lab.TITLES[1] in past and words[1] in past,"last guest refers to the actual drink and day")
- check("还没有客人" in World.answer(g,0,"What did the last customer think of today’s special?").pair[1],"do not reuse yesterday's review for a new special")
+ check("Day 4" in past and Special.Lab.TITLES[1] in past and words[1] in past,"last guest refers to the actual drink and day")
+ check("Nobody has tried" in World.answer(g,0,"What did the last customer think of today’s special?").pair[1],"do not reuse yesterday's review for a new special")
  var old=Life.new(false)
  check(World.Player.answer({"sim":old,"s":old.s,"room":0},0,menu).is_empty(),"legacy family keeps its previous dialogue")
 
@@ -512,21 +512,21 @@ func cashier_coaching():
  r.issues[1]=["short","coupon"]
  r.issues[2]=["extra"]
  var review=World.answer(g,2,last)
- check("1 of 3" in review.pair[0] and "少找" in review.pair[1],"multiple errors on a single checkout count once")
- check("普通收银班" in World.answer(g,2,exam).pair[1],"ordinary shift is not a failed assessment")
+ check("1 of 3" in review.pair[0] and "Too little" in review.pair[1],"multiple errors on a single checkout count once")
+ check("Regular cashier shift" in World.answer(g,2,exam).pair[1],"ordinary shift is not a failed assessment")
  r.exam=3
- check("少找" in World.answer(g,2,exam).pair[1],"a till mistake prevents passing")
+ check("Too little" in World.answer(g,2,exam).pair[1],"a till mistake prevents passing")
  r.issues=[[],[],[]]
  r.help[0]=true
- check("求助" in World.answer(g,2,exam).pair[1] and "独立" in World.answer(g,2,practice).pair[1],"help prevents passing")
+ check("help" in World.answer(g,2,exam).pair[1] and "without my help" in World.answer(g,2,practice).pair[1],"help prevents passing")
  r.help[0]=false
  r.exam=2
- check("2 of 3" in World.answer(g,2,exam).pair[0] and "情境题" in World.answer(g,2,practice).pair[1],"scenario assessment is separate")
+ check("2 of 3" in World.answer(g,2,exam).pair[0] and "trouble paying" in World.answer(g,2,practice).pair[1],"scenario assessment is separate")
  r.exam=3
  r.passes=1
  g.s.extensions.careers.cashier={"shifts":1,"perfect":1,"points":2}
  before=g.s.duplicate(true)
- check("通过了" in World.answer(g,2,"Did I pass my cashier assessment?").pair[1] and sim.valid(g.s),"all assessment conditions met")
+ check("Yes!" in World.answer(g,2,"Did I pass my cashier assessment?").pair[1] and sim.valid(g.s),"all assessment conditions met")
  check("on your own" in World.Player.hint(g,2,exam) and "on your own" not in World.Player.hint(g,2,"Any offers?"),"assessment facts only when relevant")
  check(World.Player.answer(g,0,"How was my last market shift?").is_empty() and World.Player.answer(g,2,"How was my last café shift?").is_empty(),"no cross-job recall")
  check("on your own" in World.answer(g,2,"How was my last shift at Fresh Market?").pair[0] and "on your own" not in World.Player.hint(g,2,"How was my last shift at Maple Café?"),"explicit workplace in shift question")
@@ -547,7 +547,7 @@ func hotel_coaching():
  check("front desk interview" in World.answer(g,3,last).pair[0] and g.s==before,"Olivia invites a new player to interview")
  g.s.day=2
  g.s.extensions.careers={"hotel":{"shifts":1,"perfect":0,"points":1}}
- check("前台" in World.answer(g,3,exam).pair[1] and not g.s.extensions.has(Hotel.KEY),"no assessment invented for a legacy hire")
+ check("front desk" in World.answer(g,3,exam).pair[1] and not g.s.extensions.has(Hotel.KEY),"no assessment invented for a legacy hire")
  var r={"shifts":1,"day":1,"cases":["arrival","twin","noise"],"issues":["","",""],"help":[false,false,false],"exam":false,"passes":0}
  g.s.extensions[Hotel.KEY]=r
  for i in 3:
@@ -565,22 +565,22 @@ func hotel_coaching():
   r.issues[i]="room"
   g.s.extensions.careers.hotel={"shifts":1,"perfect":0,"points":1}
   var advice=World.answer(g,3,practice)
-  check(advice.pair==Hotel.TIPS[i] and "入住单" in World.answer(g,3,last).pair[1],"practice the right form check")
- check("普通前台班" in World.answer(g,3,exam).pair[1],"a normal shift is not a failed exam")
+  check(advice.pair==Hotel.TIPS[i] and "the form" in World.answer(g,3,last).pair[1],"practice the right form check")
+ check("Regular front desk shift" in World.answer(g,3,exam).pair[1],"a normal shift is not a failed exam")
  r.exam=true
  r.issues=["","","both"]
  var result=World.answer(g,3,"Did I pass my inn assessment?")
- check("没通过" in result.pair[1] and "回应和入住单" in result.pair[1],"both mistakes affect the assessment")
+ check("Not this time" in result.pair[1] and "reply and the form" in result.pair[1],"both mistakes affect the assessment")
  r.issues=["reply","",""]
  g.s.extensions.careers.hotel={"shifts":1,"perfect":1,"points":2}
- check("没通过" in World.answer(g,3,exam).pair[1] and sim.valid(g.s),"clean forms alone do not pass")
+ check("Not this time" in World.answer(g,3,exam).pair[1] and sim.valid(g.s),"clean forms alone do not pass")
  r.issues=["","",""]
  r.help[1]=true
- check("求助" in World.answer(g,3,exam).pair[1] and "I helped" in World.answer(g,3,last).pair[0],"assisted front desk shift")
+ check("help" in World.answer(g,3,exam).pair[1] and "I helped" in World.answer(g,3,last).pair[0],"assisted front desk shift")
  r.help[1]=false
  r.passes=1
  before=g.s.duplicate(true)
- check("通过了" in World.answer(g,3,"Did I pass my promotion assessment at Harbor Inn?").pair[1] and sim.valid(g.s),"independent front desk assessment")
+ check("Yes!" in World.answer(g,3,"Did I pass my promotion assessment at Harbor Inn?").pair[1] and sim.valid(g.s),"independent front desk assessment")
  check("on your own" in World.answer(g,3,"How was my last shift at the hotel?").pair[0],"explicit workplace")
  var hint=World.Player.hint(g,3,"Please tell me about my last Harbor Inn shift. secret-text")
  check("front desk" in hint and "secret" not in hint and hint.length()<=180,"controlled Olivia hint")
@@ -605,7 +605,7 @@ func developer_coaching():
  check("developer shift" in World.answer(g,9,exam).pair[0] and not g.s.extensions.has(Developer.KEY),"no made-up assessment on a legacy job")
  var r={"day":1,"shifts":1,"passes":0,"exam":false,"ticket":0,"issues":["change"],"help":[false,false,false]}
  g.s.extensions[Developer.KEY]=r
- check("普通开发班" in World.answer(g,9,exam).pair[1],"ordinary developer shift")
+ check("Regular developer shift" in World.answer(g,9,exam).pair[1],"ordinary developer shift")
  for i in Developer.Lines.CHANGES.size():
   g.s.day=i+2
   r.day=i+1
@@ -628,7 +628,7 @@ func developer_coaching():
   var perfect=1 if step in ["change","review"] else 0
   g.s.extensions.careers.developer={"shifts":1,"perfect":perfect,"points":1+perfect}
   var result=World.answer(g,9,"Did I pass my developer assessment?")
-  check("没通过" in result.pair[1] and Developer.TOPICS[step] in result.pair[1],"assessment retry at "+step)
+  check("Not this time" in result.pair[1] and Developer.TOPICS[step] in result.pair[1],"assessment retry at "+step)
   check(Developer.practice(r)[0] in World.answer(g,9,practice).pair[0],"targeted developer drill for "+step)
  r.issues=["change","edit","review"]
  check("2 of 5" in World.answer(g,9,"How did I do on my last ticket?").pair[0],"count each step only once")
@@ -637,11 +637,11 @@ func developer_coaching():
  for i in Developer.ASSISTED.size():
   r.help[i]=true
   var step=Developer.ASSISTED[i]
-  check(Developer.TOPICS[step] in World.answer(g,9,last).pair[1] and "求助" in World.answer(g,9,exam).pair[1],"assisted stage "+step)
+  check(Developer.TOPICS[step] in World.answer(g,9,last).pair[1] and "help" in World.answer(g,9,exam).pair[1],"assisted stage "+step)
   r.help[i]=false
  r.passes=1
  before=g.s.duplicate(true)
- check("通过了" in World.answer(g,9,"Did I pass my promotion assessment at the public library?").pair[1] and sim.valid(g.s),"all five steps done independently")
+ check("Passed!" in World.answer(g,9,"Did I pass my promotion assessment at the public library?").pair[1] and sim.valid(g.s),"all five steps done independently")
  var hint=World.Player.hint(g,9,"Tell me about my last coding shift. secret-text")
  check("five steps" in hint and "secret" not in hint and hint.length()<=180,"controlled Rosa hint")
  for npc in [0,2,3,14]:
@@ -669,10 +669,10 @@ func taxi_coaching():
  var train={"kind":"train","variant":0,"pickup":0,"original":14,"stop":14,"issues":[],"help":false,"steps":5,"limit":5}
  var r={"day":1,"shifts":1,"exam":false,"passes":0,"trips":[change]}
  g.s.extensions[Taxi.KEY]=r
- check("普通出租车班" in World.answer(g,14,exam).pair[1] and sim.valid(g.s),"ordinary taxi shift")
+ check("Regular taxi shift" in World.answer(g,14,exam).pair[1] and sim.valid(g.s),"ordinary taxi shift")
  check("Fresh Market" in World.answer(g,14,last).pair[0] and World.answer(g,14,practice).pair==Taxi.TIPS.change,"recall original destination, not replacement")
  change.issues=["reply"]
- check("drop-off" in World.answer(g,14,last).pair[0] and "下车" in World.answer(g,14,practice).pair[1],"distinct drop-off response")
+ check("drop-off" in World.answer(g,14,last).pair[0] and "receipt" in World.answer(g,14,practice).pair[1],"distinct drop-off response")
  change.issues=[]
  check("whole taxi trip" in World.answer(g,14,"How was my last shift at Bay Station?").pair[0],"single clean ride")
  r.trips=[change,via]
@@ -687,7 +687,7 @@ func taxi_coaching():
    var review=World.answer(g,14,"Ben, how was my last taxi shift?",true)
    var drill=World.answer(g,14,"What should I practise for my next cab shift?")
    check(review.target==-1 and Taxi.LABELS[trip.kind] in review.pair[1] and Life.ZH[trip.stop] in review.pair[1],"remember the right stop for "+trip.kind)
-   check("没通过" in World.answer(g,14,exam).pair[1],"a route dialogue retry prevents passing")
+   check("Not this time" in World.answer(g,14,exam).pair[1],"a route dialogue retry prevents passing")
    check(TaxiLines.CASES[trip.kind][variant].answers[0][0] in drill.pair[0],"repeat the specific English answer")
    check(sim.valid(g.s) and g.s==before,"no effect on routes or shift results")
   trip.issues=[]
@@ -695,16 +695,16 @@ func taxi_coaching():
  train.steps=7
  var hint=World.Player.hint(g,14,"Tell me about my last taxi shift. secret-text")
  check("7 road segments" in hint and "5" in hint and "secret" not in hint and hint.length()<=180,"only controlled route facts reach Ben")
- check("没通过" in World.answer(g,14,exam).pair[1] and World.answer(g,14,practice).pair==Taxi.TIPS.train,"route limit affects assessment and advice")
+ check("Not this time" in World.answer(g,14,exam).pair[1] and World.answer(g,14,practice).pair==Taxi.TIPS.train,"route limit affects assessment and advice")
  train.issues=[]
  train.steps=5
  via.help=true
- check("求助" in World.answer(g,14,exam).pair[1] and "trip 2" in World.answer(g,14,last).pair[0],"a hint prevents passing")
+ check("help" in World.answer(g,14,exam).pair[1] and "trip 2" in World.answer(g,14,last).pair[0],"a hint prevents passing")
  via.help=false
  r.passes=1
  g.s.extensions.careers.taxi={"shifts":1,"perfect":1,"points":2}
  before=g.s.duplicate(true)
- check("通过了" in World.answer(g,14,"Did I pass my taxi driver assessment?").pair[1] and sim.valid(g.s),"passed taxi assessment")
+ check("Yes!" in World.answer(g,14,"Did I pass my taxi driver assessment?").pair[1] and sim.valid(g.s),"passed taxi assessment")
  for npc in [0,2,3]:
   check(World.Player.answer(g,npc,"How was my last taxi shift?").is_empty() and "on your own" not in World.Player.hint(g,npc,"Did I pass my taxi assessment?"),"no Ben feedback for another coworker")
  for wrong in ["How was my last shift at Harbor Inn?","Kai, did I pass my assessment?","What should I practice for my next cafe shift?"]:
@@ -764,7 +764,7 @@ func run():
  Turn.turn(g,c,"How was my last shift?")
  check("interview" in c.line[0] and c.field=="size" and c.order.is_empty(),"Mia's answer preserves the pending cup")
  Turn.turn(g,c,"What’s today’s special?")
- check("饮品研发" in c.line[1] and c.field=="size" and c.order.is_empty(),"voice special inquiry preserves the pending latte")
+ check("develop a drink" in c.line[1] and c.field=="size" and c.order.is_empty(),"voice special inquiry preserves the pending latte")
  before=g.s.duplicate(true)
  c.send(g,"What do you recommend for $4?",f.voice)
  check(c.field=="size" and "small hot latte" in c.line[0] and "$4" in c.line[0],"rain, budget, draft")

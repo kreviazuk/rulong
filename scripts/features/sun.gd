@@ -8,13 +8,13 @@ const SUMMIT=20
 const COURT=21
 const STEP=deg_to_rad(4.)
 const LINES={
- "gate":["Find the red flag on Cloud Peak.","先去云顶峰找红旗。"],
- "aim":["Line up the golden tip with the circle.","把金色塔尖对准圆圈。"],
- "dial":["Turn the stones to make a sun.","转动石盘，拼出完整的太阳。"],
- "address":["Who should get this postcard?","把这张明信片送给谁呢？"]}
+ "gate":["Find the red flag on Cloud Peak.","Find the red flag on Cloud Peak."],
+ "aim":["Line up the golden tip with the circle.","Center the golden tip in the ring."],
+ "dial":["Turn the stones to make a sun.","Turn the disks to complete the sun."],
+ "address":["Who should get this postcard?","Who gets the postcard?"]}
 const NOTES=[
- ["Come by for ginger cake. It's still warm!","来吃姜味蛋糕吧，还热着呢！"],
- ["I sketched the view in my red mittens.","我戴着红手套画下了这片风景。"]]
+ ["Come by for ginger cake. It's still warm!","Have some warm ginger cake!"],
+ ["I sketched the view in my red mittens.","I wore red gloves to paint this view."]]
 var room=Room.new()
 var place=-1
 var mode=""
@@ -32,8 +32,8 @@ var photo_time=0.
 func register(v):
  v.sun=self
  v.add_screen("sun",draw,back,command)
- v.add_action("cafe","tin","Mia 的旧咖啡罐",cafe,tin,true)
- v.add_action("cafe","wall","照片墙  ·  Mia 的回信",cafe,wall,true)
+ v.add_action("cafe","tin","Mia's Old Coffee Tin",cafe,tin,true)
+ v.add_action("cafe","wall","Photo Wall  ·  Mia's Reply",cafe,wall,true)
 
 func tin(g):
  return g.sim.is_solo() and Book.read(g.s).stage<2
@@ -62,12 +62,12 @@ func near(g,c):
 func label(g,c):
  var p=Book.read(g.s)
  if spot(c)==COURT:
-  if p.stage<2:return "查看石门上的字"
-  return "转动太阳石盘" if p.stage==2 else "进入旧邮局"
- if p.stage==0:return "红旗下的明信片"
- if p.stage==1:return "向东看金色塔尖"
- if p.choice==1 and (p.stage==5 or Book.ready(g.s)):return "翻开山顶留言簿"
- return "查看明信片"
+  if p.stage<2:return "Read the inscription"
+  return "Turn the sun disks" if p.stage==2 else "Enter the old post office"
+ if p.stage==0:return "Postcard Under the Flag"
+ if p.stage==1:return "Look east for the golden tip"
+ if p.choice==1 and (p.stage==5 or Book.ready(g.s)):return "Open the summit guestbook"
+ return "View postcard"
 
 func cafe(g):
  if g.room!=0 or g.page!="site" or not g.sim.is_solo():return
@@ -236,7 +236,7 @@ func command(g,op):
    elif op=="right":pan(g,-STEP)
    elif op=="snap":
     if not aligned(g):
-     message="再往右一点" if angle>0. else "再往左一点"
+     message="A little to the right" if angle>0. else "A little to the left"
     elif Book.photo(g.sim):
      progress=Book.read(g.s)
      aim(g,true)
@@ -255,7 +255,7 @@ func command(g,op):
      spins[i]+=1.
      message=""
    elif op=="open":
-    if progress.left!=0 or progress.right!=0:message="让两边的金线连到中间的太阳"
+    if progress.left!=0 or progress.right!=0:message="Line up both gold lines with the sun."
     elif Book.unlock(g.sim):
      progress=Book.read(g.s)
      inside(g,true)

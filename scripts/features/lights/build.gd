@@ -82,7 +82,7 @@ func tick(h,dt):
   if guest_pos==target:guest_cell=guest_path.pop_front()
  elif h.time>=next_guest:
   next_guest=h.time+5.
-  companion="来看看你的新家"
+  companion="Take a tour of your new home"
   var offset=int(h.time*3)+int(plan.host)
   for n in Plan.SIZE:
    var cell=(offset+n*7)%Plan.SIZE
@@ -92,7 +92,7 @@ func tick(h,dt):
    var trip=Plan.route(plan.cells,level,guest_cell,cell)
    if trip.is_empty() or trip.back()==player:continue
    guest_path=trip
-   companion="想"+Plan.USE[object][0]
+   companion="Wants to "+Plan.USE[object][0].to_lower()
    break
 
 func kind():
@@ -191,16 +191,16 @@ func confirm(h):
  if prompt=="sleep":
   prompt=""
   if not design and plan.owned and item()==1:
-   h.sim.event("在"+Plan.SITES[site][0]+"听着海风入睡。")
+   h.sim.event("Fell asleep at "+Plan.SITES[site][0]+" to the sound of the sea.")
    if h.sim.sleep_at(4):
     reset_walk()
-    h.toast("早安，新的一天开始了")
+    h.toast("Good morning!")
     store(h)
   return
  if prompt not in ["move","buy"]:return
  if not h.sim.pay(quote()):
   prompt=""
-  h.toast("现金不足，可以先免费画好设计图")
+  h.toast("Short on cash? Design for free first.")
   return
  if prompt=="move":
   site=destination
@@ -211,9 +211,9 @@ func confirm(h):
  design=false
  prompt=""
  reset_walk()
- h.sim.event("搬进了"+Plan.SITES[site][0]+"。")
+ h.sim.event("Moved into "+Plan.SITES[site][0]+".")
  store(h)
- h.toast("欢迎回家，点家具靠近，再选择互动")
+ h.toast("Welcome home! Tap furniture to walk over and use it.")
 
 func item():
  if pick<0:return 0
@@ -225,10 +225,10 @@ func broken():
 
 func check_time(h,minutes,cost):
  if h.s.time+minutes>1439:
-  h.toast("今天太晚了，点床铺睡到明早吧")
+  h.toast("It's late. Tap a bed to sleep until morning.")
   return false
  if cost>0 and h.s.energy<cost:
-  h.toast("太累了，去沙发或床上歇会儿吧")
+  h.toast("Tired? Rest on a sofa or bed.")
   return false
  return true
 
@@ -240,42 +240,42 @@ func use(h):
   if not check_time(h,25,3):return
   h.sim.advance(25,3)
   plan.wear[a[5]]=0
-  h.toast(Plan.STUFF[id]+"修好啦")
+  h.toast(Plan.STUFF[id]+" fixed!")
   store(h)
   return
  if not check_time(h,a[1],a[2]):return
  if id==18 and plan.water==h.s.day:
-  h.toast("今天浇过水了，明天来摘水果")
+  h.toast("Already watered. Pick the fruit tomorrow.")
   return
  if id in [3,6]:
   if h.s.meals<1:
-   h.toast("需要一份食材，去超市买或收获庭院水果")
+   h.toast("Buy food at the market or pick fruit in the yard.")
    return
   h.s.meals-=1
  if id==22 and not has_dog(h):
-  h.toast("先去「兴趣爱好」领养一只小狗吧")
+  h.toast("Adopt a dog in Hobbies first.")
   return
  var caption=a[0]
  if id==18:
   if ripe(h):
    h.s.meals+=1
    plan.harvest=plan.water
-   caption="收获水果，食材 +1"
+   caption="Fruit picked. Food +1"
   else:plan.water=h.s.day
  var friend=visiting(h) and id in [2,7,9,11,12,13,15,16,17,18,19,20,21,22,24]
  h.sim.advance(a[1],a[2])
  var benefits=a[3].duplicate()
  if friend:
   benefits.social=16
-  caption="和 "+h.sim.PEOPLE[int(plan.host)]+" 一起"+caption
+  caption+=" with "+h.sim.PEOPLE[int(plan.host)]
   if not plan.bond:
    h.sim.reward(int(plan.host),1)
    plan.bond=true
  if a[5]:plan.wear[a[5]]+=1
  if dirty(h):benefits.fun=int(benefits.get("fun",0))-6
  Daily.benefit(h.sim,benefits,a[4])
- h.sim.event(caption+"。")
- h.toast(caption+"  ·  %d 分钟"%a[1])
+ h.sim.event(caption+".")
+ h.toast(caption+"  ·  %d min"%a[1])
  store(h)
 
 func dirty(h):
@@ -283,14 +283,14 @@ func dirty(h):
 
 func tidy(h):
  if not dirty(h):
-  h.toast("家里很干净")
+  h.toast("The house is spotless")
   return
  if not check_time(h,20,3):return
  plan.clean=h.s.day
  h.sim.advance(20,3)
  Daily.benefit(h.sim,{"fun":12})
  store(h)
- h.toast("打扫干净，娱乐 +12")
+ h.toast("All clean! Fun +12")
 
 func invite(h):
  if visiting(h):
@@ -298,13 +298,13 @@ func invite(h):
   store(h)
   return
  if plan.invite==h.s.day:
-  h.toast("今天已经接待过朋友啦")
+  h.toast("You already had a guest today")
   return
  if h.s.time<480 or h.s.time>=1260:
-  h.toast("请在早上八点到晚上九点之间邀请朋友")
+  h.toast("Invite friends between 8 AM and 9 PM")
   return
  if Neighbor.visitor(h.s)>0:
-  h.toast("公寓还有客人，先去陪陪他们吧")
+  h.toast("You have guests at the apartment")
   return
  if not check_time(h,15,1):return
  var who=Plan.FRIENDS[person]
@@ -313,18 +313,18 @@ func invite(h):
  plan.host=who
  plan.bond=false
  plan.until=minf(1439,ceili(h.s.time)+180)
- h.sim.event(h.sim.PEOPLE[who]+" 来新家做客。")
+ h.sim.event(h.sim.PEOPLE[who]+" came to see the new house.")
  store(h)
  next_guest=0.
  guest_cell=Plan.ENTRY
  guest_pos=Art.pos(guest_cell)
  guest_path=[]
- h.toast("朋友会逗留三小时，试试一起看电影")
+ h.toast("Your guest has three hours. Watch a movie together!")
 
 func approach(h,i):
  var path=Plan.route(plan.cells,level,player,i)
  if path.is_empty():
-  h.toast("这里走不通，试试在墙上开扇门或挪开家具")
+  h.toast("No path. Add a door or move some furniture.")
   return
  pick=i
  walk=Art.pos(player)
@@ -363,7 +363,7 @@ func input(h,event,p):
   if design:
    painting=true
    plan=plan.duplicate(true)
-   if cell==Plan.ENTRY and kind()==1 and brush_id()>0:h.toast("请留出入口")
+   if cell==Plan.ENTRY and kind()==1 and brush_id()>0:h.toast("Keep the entrance clear")
    drag(cell)
   else:approach(h,cell)
   return
@@ -394,7 +394,7 @@ func input(h,event,p):
     brush=2
     erase=false
   elif Rect2(290,400,109,45).has_point(p):
-   if edits.is_empty():h.toast("没有可撤销的操作")
+   if edits.is_empty():h.toast("Nothing to undo")
    else:
     var item_old=edits.pop_back()
     var prev=item_old[0]
@@ -413,7 +413,7 @@ func input(h,event,p):
     if plan.cells[level*Plan.SIZE+j][1]==1:
      approach(h,j)
      return
-   h.toast("这层没有床，换一层或先建一张床")
+   h.toast("No bed here. Add one or try another floor.")
  elif Rect2(715,373,130,58).has_point(p):invite(h)
  elif Rect2(854,373,129,58).has_point(p) and not visiting(h):
   person=posmod(person+1,Plan.FRIENDS.size())
@@ -425,15 +425,15 @@ func draw(h):
  Art.house(h,self)
  h.btn(10,6,48,45,"←",CREAM)
  h.box(65,6,152,45,INK,13)
- h.text(Plan.SITES[site][0],141,28,19,CREAM)
+ h.text(Plan.SITES[site][0],141,28,19,CREAM,143)
  h.btn(224,6,48,45,"→",CREAM)
  for j in 3:
   h.btn(290+j*80,6,75,45,Plan.FLOORS[j],GOLD if level==j else CREAM,INK,16)
  h.box(538,6,147,45,INK,13)
- h.text("现金  %d"%h.s.cash,611,28,17,GOLD,133)
+ h.text("Cash  $%d"%h.s.cash,611,28,17,GOLD,133)
  h.box(698,0,302,450,CREAM)
- h.btn(710,11,133,48,"自由建房",TEAL if design else PALE,CREAM if design else INK)
- h.btn(853,11,134,48,"入住生活",PALE if design else TEAL,INK if design else CREAM)
+ h.btn(710,11,133,48,"Build",TEAL if design else PALE,CREAM if design else INK)
+ h.btn(853,11,134,48,"Live",PALE if design else TEAL,INK if design else CREAM)
  if design:tools(h)
  else:living(h)
  if prompt!="":panel(h)
@@ -452,50 +452,50 @@ func tools(h):
    h.line(x+13,y+21,x+37,y+21,"ffffff91",2)
   elif group==1:
    h.box(x+10,y+13,30,22,Art.EDGE_COL[j] if j>0 else "cd7558",4)
-   h.text(["×","墙","门","窗","花","栏","灯","砖"][j],x+25,y+23,15,PAPER_COLOR)
+   h.text(["×","W","D","G","H","R","L","B"][j],x+25,y+23,15,PAPER_COLOR)
   else:Art.thing(h,1+(group-2)*8+j,x+33,y+26)
   h.text(label(j),x+82 if group<2 else x+94,y+24,17,CREAM if on else INK,69)
- var tool="移除家具" if erase else label(brush)
- if group==1 and not erase:tool+=(" · 左边" if west else " · 上边")
- h.text("已选 "+tool+"   ·   点按或拖动",848,366,16,INK,271)
- h.btn(710,388,277,49,"回家体验" if plan.owned else "购地入住   %d 元"%Plan.SITES[site][1],GOLD)
- h.btn(16,400,125,45,"取消移除" if erase else "移除家具",GOLD if erase else CREAM,INK,16)
- h.btn(152,400,127,45,("改画上边" if west else "改画左边") if group==1 else "安装房门",CREAM,INK,16)
- h.btn(290,400,109,45,"撤销",PALE if edits.is_empty() else MINT,INK,16)
- h.btn(410,400,128,45,"恢复样板",CREAM,INK,16)
+ var tool="Remove" if erase else label(brush)
+ if group==1 and not erase:tool+=(" · West" if west else " · North")
+ h.text("Selected "+tool+"   ·   Tap or drag",848,366,16,INK,271)
+ h.btn(710,388,277,49,"Go inside" if plan.owned else "Move in   $%d"%Plan.SITES[site][1],GOLD)
+ h.btn(16,400,125,45,"Stop erasing" if erase else "Remove",GOLD if erase else CREAM,INK,16)
+ h.btn(152,400,127,45,("North edge" if west else "West edge") if group==1 else "Add door",CREAM,INK,16)
+ h.btn(290,400,109,45,"Undo",PALE if edits.is_empty() else MINT,INK,16)
+ h.btn(410,400,128,45,"Reset layout",CREAM,INK,16)
  h.box(549,400,133,45,INK,13)
- h.text("免费设计",615,422,16,CREAM)
+ h.text("Free design",615,422,16,CREAM)
 const PAPER_COLOR="ffffe4"
 func living(h):
  var dirty_now=dirty(h)
- h.text("第 %d 天   %s"%( [h.s.day,h.sim.time_label()] ),789,88,18,INK)
- h.text("积灰" if dirty_now else "整洁",945,88,16,"b64636" if dirty_now else TEAL)
+ h.text("Day %d   %s"%( [h.s.day,h.sim.time_label()] ),789,88,18,INK)
+ h.text("Dusty" if dirty_now else "Clean",945,88,16,"b64636" if dirty_now else TEAL)
  h.box(710,112,277,88,PALE,16)
  var a=Plan.USE[item()]
- var name=Plan.STUFF[item()] if item() else ("休闲散步" if pick>=0 else "欢迎回家")
- var tip="点家具靠近，再选择互动"
- var btn="先选家具或空地"
+ var name=Plan.STUFF[item()] if item() else ("Stroll" if pick>=0 else "Welcome home")
+ var tip="Tap furniture to walk over and use it"
+ var btn="Select an item or open space"
  if pick>=0:
-  tip="正在走近…" if not route.is_empty() else "耗时 %d 分钟"%(25 if broken() else a[1])
-  if a[5]>0:tip+="   ·   耐久 %d / 4"%(4-int(plan.wear[a[5]]))
-  btn="维修" if broken() else ("采摘水果" if item()==18 and ripe(h) else a[0])
-  if not route.is_empty():btn="走近中…"
+  tip="Walking…" if not route.is_empty() else "%d min"%(25 if broken() else a[1])
+  if a[5]>0:tip+="   ·   Condition %d / 4"%(4-int(plan.wear[a[5]]))
+  btn="Repair" if broken() else ("Pick fruit" if item()==18 and ripe(h) else a[0])
+  if not route.is_empty():btn="On my way…"
  h.text(name,848,138,22,INK)
  h.text(tip,848,174,17,TEAL,254)
  h.btn(714,213,270,51,btn,GOLD if route.is_empty() and pick>=0 else MINT)
- h.btn(715,276,130,49,"打扫卫生",MINT)
- h.btn(854,276,129,49,"睡到明早" if item()==1 and route.is_empty() else "去找床",MINT)
+ h.btn(715,276,130,49,"Clean up",MINT)
+ h.btn(854,276,129,49,"Sleep overnight" if item()==1 and route.is_empty() else "Find a bed",MINT)
  var friend=int(plan.host) if visiting(h) else Plan.FRIENDS[person]
  h.face(friend,740,350,39)
- h.text(h.sim.PEOPLE[friend]+("  "+companion if visiting(h) else "  ·  邀请来家里玩"),873,348,16,INK,212)
- h.btn(715,373,130,58,"送客" if visiting(h) else "邀请",PALE if visiting(h) else GOLD)
- h.btn(854,373,129,58,"做客中" if visiting(h) else "换一位",PALE)
+ h.text(h.sim.PEOPLE[friend]+("  "+companion if visiting(h) else "  ·  Invite home"),873,348,16,INK,212)
+ h.btn(715,373,130,58,"Say bye" if visiting(h) else "Invite",PALE if visiting(h) else GOLD)
+ h.btn(854,373,129,58,"Visiting" if visiting(h) else "Next friend",PALE)
  h.box(14,400,670,45,INK,17)
  for j in 4:
   var k=["energy","hunger","social","fun"][j]
   var val=Daily.value(h.s,k)
   var x=51+j*166
-  h.text(["精力","饱腹","社交","娱乐"][j],x,422,15,CREAM)
+  h.text(["Energy","Hunger","Social","Fun"][j],x,422,15,CREAM)
   h.box(x+28,418,90,9,"416571",4)
   h.box(x+28,418,val*.9,9,GOLD if val<=30 else "8ae4bc",4)
 
@@ -504,25 +504,25 @@ func panel(h):
  h.box(224,83,552,284,CREAM,26)
  var title=""
  var note=""
- var accept="确定"
+ var accept="OK"
  match prompt:
   "buy":
-   title="入住"+Plan.SITES[site][0]
-   note="含三层地皮和家具。海景公寓与原租约保持不变。"
-   accept="支付 %d 元"%quote()
+   title="Move into "+Plan.SITES[site][0]
+   note="Includes three floors and furniture. Your apartment lease stays the same."
+   accept="Pay $%d"%quote()
   "move":
-   title="搬去"+Plan.SITES[destination][0]
-   note="此处地皮将置换为新地皮，保留现有户型和家具。"
-   accept="支付 %d 元"%quote()
+   title="Move to "+Plan.SITES[destination][0]
+   note="Swap lots and keep your layout and furniture."
+   accept="Pay $%d"%quote()
   "sleep":
-   title="睡到明天早上八点？"
-   note="今天的来客将回家，未完成的今日邀约可能过期。"
-   accept="晚安"
+   title="Sleep until 8 AM tomorrow?"
+   note="Guests will leave and unfinished plans may expire."
+   accept="Good night"
   "fresh":
-   title="恢复当前地皮的样板设计？"
-   note="将覆盖三层布局并清空撤销记录，保留地皮和耐久。"
-   accept="恢复样板"
+   title="Restore the model home?"
+   note="Replaces all floors and clears undo history. Keeps the lot and wear."
+   accept="Reset layout"
  h.text(title,500,148,25,INK,509)
  h.text(note,500,212,18,TEAL,514)
- h.btn(273,274,206,60,"取消",PALE)
+ h.btn(273,274,206,60,"Cancel",PALE)
  h.btn(519,274,206,60,accept,GOLD)

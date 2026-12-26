@@ -89,6 +89,6 @@ func parse(text:String)->Dictionary:
   return {"kind":"clarify","qty":1}
  if p.qty>1 and noun==p.drink and not "cups of" in t:
   var n="two" if p.qty==2 else "three"
-  tip="点多杯时用复数，试试 %s %ss。"%[n,p.drink]
+  tip="Use a plural. Try %s %ss."%[n,p.drink]
  draft=p
  return _advance(tip)

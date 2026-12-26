@@ -4,7 +4,7 @@ const Book=preload("res://scripts/features/dive_book.gd")
 const Stage=preload("res://scripts/features/dive_stage.gd")
 const UI=preload("res://scripts/features/dive_ui.gd")
 const PAGE="screen/dive"
-const NOTE=["May this brass compass always lead you home.","愿这枚黄铜罗盘总能指引你回家。"]
+const NOTE=["May this brass compass always lead you home.","May this brass compass always show you the way home."]
 var stage=Stage.new()
 var mode=""
 var zone=-1
@@ -109,9 +109,9 @@ func listen_line(g):
  if mode in ["photo","memory"]:return Book.ROWS[selected].slice(4)
  if target>=0:return Book.ROWS[target].slice(2,4)
  if Book.count(g.s)==Book.ROWS.size() and not Book.claimed(g.s):
-  if zone==2:return ["Open the chest beside the shipwreck.","打开沉船旁的宝箱。"]
-  return ["Swim back to the shipwreck.","游回沉船旁。"]
- return ["Tap a sea creature for a closer look.","点一下海洋生物，凑近看看吧。"]
+  if zone==2:return ["Open the chest beside the shipwreck.","Unlock the chest beside the wreck."]
+  return ["Swim back to the shipwreck.","Swim back to the wreck."]
+ return ["Tap a sea creature for a closer look.","Tap a creature for a closer look."]
 
 func observe(g,id):
  if id/3!=zone:return

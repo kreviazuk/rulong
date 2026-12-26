@@ -95,7 +95,7 @@ static func model(h,x,y,i,level):
    h.line(x+d*30,y-height+12,x+d*30,y-height+30,MILK,2)
  if i==4:
   h.box(x-29,y-height-12,58,24,TEAL,4)
-  h.text("书屋",x,y-height,14,MILK)
+  h.text("Library",x,y-height,14,MILK)
 
 static func draw(h,f):
  sky(h,f.season)
@@ -103,10 +103,10 @@ static func draw(h,f):
  var tab=0 if f.mode=="map" else (1 if f.mode=="homes" else 2)
  for i in 3:
   h.btn(15+i*162,12,151,48,f.TABS[i],GOLD if tab==i else "34626b",INK if tab==i else PAPER)
- h.text("%s季  ·  第 %d 天"%[f.Climate.SEASONS[f.season],h.s.day],593,36,18,"d3f6df")
- h.text("现金 %d"%h.s.cash,745,36,17,PAPER,140)
+ h.text("%s  ·  Day %d"%[f.Climate.SEASONS[f.season],h.s.day],585,36,18,"d3f6df",165)
+ h.text("Cash $%d"%h.s.cash,745,36,17,PAPER,140)
  h.box(822,13,162,46,"12343a",16)
- h.text("贝壳 %d"%h.data.shells,901,36,19,GOLD,141)
+ h.text("Shells %d"%h.data.shells,901,36,19,GOLD,141)
  if tab==0:map_view(h,f)
  elif tab==1:residents(h,f)
  else:festival(h,f)
@@ -116,7 +116,7 @@ static func map_view(h,f):
  h.line(8,243,650,243,"f4dcaa",34)
  for i in 3:h.line(116+i*213,190,116+i*213,359,"f4dcaa",25)
  h.box(185,78,300,31,"1d504bde",14)
- h.text("点选建筑，和街坊一起建设小镇",335,94,16,PAPER)
+ h.text("Pick a project to build with neighbors",335,94,16,PAPER,282)
  for i in 6:
   var r=plot(i)
   var p=r.get_center()
@@ -126,18 +126,18 @@ static func map_view(h,f):
   var level=int(d.projects[i])
   model(h,p.x,p.y+15,i,level)
   h.box(p.x-90,p.y+27,180,36,INK if i!=f.project else TEAL,14)
-  h.text("%s  %s"%[f.PROJECTS[i][0],["待建","★","★★"][level]],p.x,p.y+45,17,GOLD if level else MILK)
+  h.text("%s  %s"%[f.PROJECTS[i][0],["Planned","★","★★"][level]],p.x,p.y+45,17,GOLD if level else MILK,166)
  var what=f.PROJECTS[f.project]
  var rank=int(d.projects[f.project])
  h.box(656,83,336,353,MILK,19)
  h.text(what[0],823,119,24,TEAL)
  h.text(what[1],823,164,17,INK,311)
  h.text(what[2],823,202,16,INK,303)
- h.text("建设需要 15 分钟" if rank<2 else "已建到最高等级",824,244,16,"805543")
- var label="建设完成" if rank==2 else "升到 %d 级   ·   %d 贝壳   +   %d 现金"%[rank+1,f.PROJECT_COST[rank],f.CASH_COST[rank]]
+ h.text("Build in 15 min" if rank<2 else "Max level",824,244,16,"805543")
+ var label="Complete" if rank==2 else "Level %d   ·   %d shells   +   $%d"%[rank+1,f.PROJECT_COST[rank],f.CASH_COST[rank]]
  h.btn(678,278,295,55,label,GOLD if rank<2 else "cedcc7",INK,17)
- h.btn(678,347,295,54,"今天已做义工" if d.worked==h.s.day else "做义工 40 分钟   ·   贝壳 +%d"%(3+d.projects[0]),"c5eddd",INK,17)
- h.text("节庆也能获得贝壳",823,418,14,TEAL)
+ h.btn(678,347,295,54,"Volunteered today" if d.worked==h.s.day else "Volunteer 40 min   ·   Shells +%d"%(3+d.projects[0]),"c5eddd",INK,17)
+ h.text("Earn shells at festivals too",823,418,14,TEAL)
  if f.note!="":
   h.box(91,403,483,43,INK,18)
   h.text(f.note,332,424,17,GOLD,465)
@@ -163,7 +163,7 @@ static func residents(h,f):
  var living=f.occupied(d,h.s.day)
  var ids=living+f.applicants(d,h.s.day)
  h.box(14,78,588,36,INK,14)
- h.text("新月公寓    %d / %d 户    ·    新居民 %d 人    ·    每户带来 1 位顾客"%[living.size(),f.capacity(d),f.population(d,h.s.day)],310,96,16,PAPER,553)
+ h.text("Crescent Court    %d / %d homes    ·    %d people    ·    +1 customer per home"%[living.size(),f.capacity(d),f.population(d,h.s.day)],310,96,16,PAPER,553)
  for i in ids.size():
   var id=ids[i]
   var r=room(i)
@@ -171,23 +171,23 @@ static func residents(h,f):
   h.box(r.position.x,r.position.y,140,136,GOLD if id==f.focus else MILK,15)
   newcomer(h,id,p.x,p.y-27,33)
   h.text(f.FAMILIES[id][0]+(" ★" if int(d.friends)&(1<<id) else ""),p.x,p.y+19,17,INK)
-  h.text("住到第 %d 天"%d.residents[str(id)].until if id in living else "申请入住",p.x,p.y+45,15,TEAL)
+  h.text("Until day %d"%d.residents[str(id)].until if id in living else "Applying",p.x,p.y+45,15,TEAL)
  h.box(621,85,362,350,MILK,20)
  var family=f.FAMILIES[f.focus]
  var name=family[0]
  var together=f.focus in living
- h.text(name+"   ·   "+family[1],804,126,24,TEAL)
+ h.text(name+"   ·   "+family[1],804,126,24,TEAL,332)
  h.text(family[2],804,168,17,INK,326)
- h.text("%d 人   ·   喜欢%s"%[family[3],f.PROJECTS[family[4]][0]],804,208,17,INK)
+ h.text("%d people   ·   Likes %s"%[family[3],f.PROJECTS[family[4]][0]],804,208,17,INK,331)
  if together:
   var a=d.residents[str(f.focus)]
-  h.text("交情 %d / 3   ·   住到第 %d 天"%( [a.bond,a.until] ),804,250,18,"8b503c")
-  h.text("拜访可多住一天，总共最多九天",804,285,16,TEAL)
+  h.text("Bond %d / 3   ·   Until day %d"%( [a.bond,a.until] ),804,250,18,"8b503c")
+  h.text("Each visit adds one day, up to nine days",804,285,16,TEAL,331)
  else:
-  h.text("可住 %d 天   ·   到期会离开"%(3+d.projects[family[4]]),804,250,18,"8b503c")
-  h.text("喜欢的设施每升一级，多住一天",804,285,16,TEAL)
- h.btn(659,321,297,67,"拜访  ·  20 分钟" if together else "帮忙搬家  ·  10 分钟",GOLD)
- h.text(f.note if f.note else "每天可以拜访一户，交情满三次有礼",804,409,15,TEAL,332)
+  h.text("Stay %d days   ·   Leave when up"%(3+d.projects[family[4]]),804,250,18,"8b503c")
+  h.text("One extra day per favorite project level",804,285,16,TEAL,331)
+ h.btn(659,321,297,67,"Visit  ·  20 min" if together else "Help move  ·  10 min",GOLD)
+ h.text(f.note if f.note else "Visit one family a day. Earn a gift after three visits.",804,409,15,TEAL,332)
 
 static func festival(h,f):
  isometric(h,f)
@@ -196,8 +196,8 @@ static func festival(h,f):
  for i in 4:
   var x=32+i*142
   h.box(x,337,133,81,INK if i!=f.season else TEAL,16)
-  h.text(f.Climate.FESTIVALS[i],x+66,359,17,PAPER)
-  h.text("★ %d"%h.data.best[i] if h.data.best[i] else "未集章",x+66,391,16,GOLD)
+  h.text(f.Climate.FESTIVALS[i],x+66,359,17,PAPER,123)
+  h.text("★ %d"%h.data.best[i] if h.data.best[i] else "No stamp",x+66,391,16,GOLD)
 
 static func isometric(h,f):
  h.oval(310,292,240,34,"39797351")
@@ -225,13 +225,13 @@ static func current(h,f):
  var entry=f.Fair.RULES[s]
  h.text(entry[0],798,130,24,TEAL)
  if f.mode=="result":
-  h.text("本局 %d 分"%f.fair.score,798,186,24,INK)
-  h.text("贝壳 +%d"%f.gift if f.gift>0 else "自由练习  ·  已记录最佳成绩",798,243,19,"a25a29")
+  h.text("%d points"%f.fair.score,798,186,24,INK)
+  h.text("Shells +%d"%f.gift if f.gift>0 else "Free practice  ·  Best saved",798,243,19,"a25a29")
  else:
   h.text(entry[1],798,182,18,INK,330)
   h.text(entry[2],798,220,17,INK,330)
-  h.text("周末双倍奖励！" if f.Climate.weekend(h.s.day) else "周末贝壳奖励翻倍",798,265,17,TEAL)
+  h.text("Double weekend prize!" if f.Climate.weekend(h.s.day) else "Double weekend shells",798,265,17,TEAL)
  var played=h.data.fairday==h.s.day
- h.btn(645,325,307,67,"免费再练一场" if played else "参加节庆  ·  30 分钟",GOLD)
- h.text("每天首场发奖   ·   每季保留最高分",798,409,16,"86503d")
+ h.btn(645,325,307,67,"Practice again" if played else "Festival  ·  30 min",GOLD)
+ h.text("First round pays   ·   Best saved per season",798,409,16,"86503d",341)
 const PINK="fca051"

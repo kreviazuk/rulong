@@ -96,17 +96,17 @@ func draw(g,f):
  if checking_help:
   UI.confirm_help(g,f,"Ben","  H / X")
   return
- UI.header(g,f,"乘客有新请求",("考核" if exam else "出车")+"   ·   %d / %d"%[f.ride+1,f.rides])
+ UI.header(g,f,"Rider request",("Test" if exam else "Drive")+"   ·   %d / %d"%[f.ride+1,f.rides])
  g.card(g.rect(20,70,283,374),g.NAVY,16,2)
  g.pic("cab",63,106,42)
  g.txt("BAY TAXI",99,105,20,g.GOLD)
  g.ui.draw_dashed_line(g.origin+Vector2(40,139),g.origin+Vector2(282,139),g.SLATE,2,7)
  var include_stop=answered or trip.help
- var places=[["上车点",trip.pickup],["原目的地",trip.original]]
+ var places=[["Pickup",trip.pickup],["Original",trip.original]]
  if include_stop and trip.kind=="via":
-  places.insert(1,["中途停靠",trip.stop])
+  places.insert(1,["Stop",trip.stop])
  elif include_stop and trip.kind=="change":
-  places[1]=["新目的地",trip.stop]
+  places[1]=["New stop",trip.stop]
  for i in places.size():
   var y=175+i*64
   if i>0:g.ui.draw_line(g.origin+Vector2(48,y-43),g.origin+Vector2(48,y+5),g.SLATE,3,true)
@@ -115,15 +115,15 @@ func draw(g,f):
   g.txt(places[i][0],68,y-6,14,g.MINT)
   g.txt(g.Life.ZH[places[i][1]],68,y+18,19,color,0,200)
  if include_stop and trip.kind=="train":
-  g.txt("全程限 %d 段   ·   已走 %d 段"%[trip.limit,trip.steps],41,310,17,g.GOLD,0,242)
+  g.txt("Limit %d blocks   ·   Driven %d"%[trip.limit,trip.steps],41,310,17,g.GOLD,0,242)
  if include_stop and trip.kind=="change":
-  g.txt("已取消   ·   "+g.Life.ZH[trip.original],41,310,17,g.MINT,0,242)
+  g.txt("Canceled   ·   "+g.Life.ZH[trip.original],41,310,17,g.MINT,0,242)
  if answered or trip.help:
   g.txt(Book.LABELS[trip.kind],41,371,18,g.GOLD)
   g.txt(Book.TIPS[trip.kind][1],41,410,16,g.WHITE,0,244)
- else:g.button(40,365,243,55,"问 Ben   H / X",f.CMD+"help",g.MINT,"chat",17)
- var action={"change":"改去"+g.Life.ZH[trip.stop],"via":"先去"+g.Life.ZH[trip.stop]+"停一下","train":"按最短路线去车站"}[trip.kind]
- UI.replies(g,f,"Ben",action,"选一句合适的回应，确认后再开车。",f.selected)
+ else:g.button(40,365,243,55,"Ask Ben   H / X",f.CMD+"help",g.MINT,"chat",17)
+ var action={"change":"Reroute to "+g.Life.ZH[trip.stop],"via":"First visit "+g.Life.ZH[trip.stop]+" briefly","train":"Shortest route to station"}[trip.kind]
+ UI.replies(g,f,"Ben",action,"Confirm your reply before driving.",f.selected)
 
 func road_note(g,f):
  if f.stage=="pickup" or pending:return
@@ -131,13 +131,13 @@ func road_note(g,f):
  var text=""
  var bg=Color("153c45ed")
  match trip.kind:
-  "change":text="已改道   ·   取消前往"+g.Life.ZH[trip.original]
-  "via":text="加站后继续去"+g.Life.ZH[trip.original] if f.stage=="via" else "已停靠"+g.Life.ZH[trip.stop]+"   ·   继续送客"
+  "change":text="Rerouted   ·   Skip "+g.Life.ZH[trip.original]
+  "via":text="After stop, head to "+g.Life.ZH[trip.original] if f.stage=="via" else "Stopped at "+g.Life.ZH[trip.stop]+"   ·   Keep driving"
   "train":
-   text="赶火车    已走 %d / %d 段    ·    最短还需 %d 段"%[trip.steps,trip.limit,f.route.size()-1]
+   text="Train    %d / %d blocks    ·    At least %d left"%[trip.steps,trip.limit,f.route.size()-1]
    if trip.steps+f.route.size()-1>trip.limit:
     bg=Color("8c4436ed")
-    text="已绕路    ·    继续送客，工资照常结算"
+    text="Detour    ·    Keep driving for normal pay"
  var y=84 if compact else 102
  g.card(g.rect(g.margin,y,322,39),bg,13,1)
  g.txt(text,g.margin+161,y+19,16,g.CREAM,1,299)

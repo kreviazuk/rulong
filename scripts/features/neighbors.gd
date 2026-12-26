@@ -4,7 +4,7 @@ const Clock=preload("res://scripts/features/neighborhood_clock.gd")
 const Social=preload("res://scripts/features/social_chat.gd")
 const PAGE="screen/neighbors"
 const CMD=PAGE+"/"
-const WHEN=["上午","下午","傍晚"]
+const WHEN=["Morning","Afternoon","Evening"]
 const MINUTES=10
 # These conversations mention Ruby, sometimes in the following day's reply.
 const FAMILY_TOPICS={1:"foam",2:"garden",7:"show",8:"paint",10:"clue",13:"route",15:"time",19:"beat"}
@@ -250,7 +250,7 @@ func sentence(g,text,x,y,w,size,color):
 func speech(g,lines,y,h,op,mine=false):
  g.card(g.rect(383,y,524,h),g.PAPER if mine else g.NAVY,15,2)
  if audio:
-  g.txt("先听一听 "+name(g)+" 怎么说。",401,y+h/2.,19,g.MINT)
+  g.txt("Listen to "+name(g)+" first.",401,y+h/2.,19,g.MINT)
  else:
   sentence(g,lines[0],400,y+h/2.-(15 if cn else 0),423,19,g.INK if mine else g.WHITE)
   if cn:g.txt(lines[1],400,y+h-19,16,g.SLATE if mine else g.MINT,0,419)
@@ -264,25 +264,25 @@ func draw(g):
  if plans:
   g.button(373,12,137,46,g.venues.friend_plans.label(g,who),CMD+"plans",g.GOLD,"planner",16)
  var hearts=g.sim.greet(who)
- if mode=="ask":g.button(580,12,139,46,"显示原文" if audio else "只听英语",CMD+"audio",g.PAPER,"",16)
+ if mode=="ask":g.button(580,12,139,46,"Show text" if audio else "Audio only",CMD+"audio",g.PAPER,"",16)
  else:
-  g.txt("好感  %d"%hearts,619,33,17,g.TEAL,2,133)
+  g.txt("Bond  %d"%hearts,619,33,17,g.TEAL,2,133)
   g.bar(633,30,84,hearts/100.,g.CORAL)
- g.button(735,12,108,46,"中文 "+("开" if cn and not audio else "关"),CMD+"cn",g.MINT,"",16)
+ g.button(735,12,108,46,"Hints "+("On" if cn and not audio else "Off"),CMD+"cn",g.MINT,"",16)
  g.card(g.rect(18,70,350,377),g.PAPER,16,2)
  stage.draw(g,25,77,336,323)
  var seen=connections(g)
  var times=previous(g,who).get("visits",0)
- var note="见面聊天 %d 次"%times
- if seen>0:note+="    ·    光顾小铺 %d 次"%seen
- elif g.s.extensions.get("social",{}).get("visits",{}).has(name(g)):note+="    ·    赴过约"
- elif times==0:note="来听听 "+name(g)+" 的故事"
+ var note="Chats %d"%times
+ if seen>0:note+="    ·    Shop visits %d"%seen
+ elif g.s.extensions.get("social",{}).get("visits",{}).has(name(g)):note+="    ·    Met up"
+ elif times==0:note="Meet "+name(g)+" · Story"
  if plans and g.Life.FriendStory.phase(g.s,who)!="locked":
   var unread=g.Life.FriendStory.unread(g.s,who)
   if g.Life.FriendStory.phase(g.s,who)=="kept":
-   g.button(25,400,170,46,"朋友的故事",CMD+"story",g.MINT,"envelope",16)
+   g.button(25,400,170,46,"Friends' Stories",CMD+"story",g.MINT,"envelope",16)
    g.button(205,400,156,46,g.venues.first_date.label(g,who),CMD+"date",g.GOLD,"",17)
-  else:g.button(25,400,336,46,("新来信" if unread else "朋友的故事")+"   ·   "+g.Life.FriendStory.Lines.get_story(who).title,CMD+"story",g.GOLD if unread else g.MINT,"envelope",17)
+  else:g.button(25,400,336,46,("New mail" if unread else "Friends' Stories")+"   ·   "+g.Life.FriendStory.Lines.get_story(who).title,CMD+"story",g.GOLD if unread else g.MINT,"envelope",17)
  else:g.txt(note,193,424,17,g.INK,1,320)
  if mode=="profile":draw_profile(g,bio)
  elif mode=="ask":draw_choices(g)
@@ -293,13 +293,13 @@ func draw_profile(g,bio):
  var done=finished(g)
  var at=slot(g)
  var current=home(g)
- var status="我的喜好"
+ var status="My favorites"
  match memory_kind(g,who):
-  "outing","chat":status="还记得昨天吗？"
-  "order":status="昨天的外送  ·  回听留言"
-  "picnic":status="生日野餐  ·  谢谢你的礼物"
+  "outing","chat":status="Remember yesterday?"
+  "order":status="Yesterday's delivery  ·  Replay message"
+  "picnic":status="Birthday picnic  ·  Thanks for the gift!"
  g.txt(status,385,83,17,g.TEAL,0,291)
- g.txt("第 %d 天  %s    %s"%[g.s.day,g.Life.DAYS[(g.s.day-1)%7],g.sim.time_label()],905,83,16,g.SLATE,2,227)
+ g.txt("Day %d  %s    %s"%[g.s.day,g.Life.DAYS[(g.s.day-1)%7],g.sim.time_label()],905,83,16,g.SLATE,2,227)
  speech(g,prompt(g),104,97,"listen")
  var plan=bio.agenda
  for i in 3:
@@ -307,39 +307,39 @@ func draw_profile(g,bio):
   var now=i==at
   var appointment=plan[offset(g)+i]
   g.card(g.rect(x,213,168,108),g.MINT if now else g.PAPER,14,2,g.TEAL if now else null,2)
-  g.txt(WHEN[i]+("  ·  现在" if now else ""),x+84,234,15,g.TEAL if now else g.SLATE,1)
+  g.txt(WHEN[i]+("  ·  Now" if now else ""),x+84,234,15,g.TEAL if now else g.SLATE,1)
   g.txt(g.Life.ZH[g.Life.KEY.find(appointment[0])],x+84,265,18,g.INK,1,144)
   g.txt(appointment[1],x+84,295,16,g.TEAL if now else g.SLATE,1,140)
  var late=int(g.s.time)+MINUTES>1439
- var message="聊 10 分钟，明天再来听听后续。"
- if done:message="今天聊过了，明天再来听听后续吧。"
- elif late:message="今晚来不及聊了，明天再约吧。"
- elif not present(g):message="去"+g.Life.ZH[current]+"见 "+name(g)+"    ·    聊天 10 分钟"
+ var message="Chat for 10 min. Come back tomorrow for more."
+ if done:message="You talked today. Come back tomorrow for more."
+ elif late:message="It's late. Catch up tomorrow."
+ elif not present(g):message="Meet "+name(g)+" at "+g.Life.ZH[current]+"    ·    Chat 10 min"
  g.txt(message,645,355,17,g.TEAL,1,509)
  var split=not memory.is_empty()
  var x=383
  if who in range(1,16) and g.sim.is_solo():
-  g.button(x,387,151,60,"英语闲聊",CMD+"casual",g.MINT,"chat",17)
+  g.button(x,387,151,60,"Small Talk",CMD+"casual",g.MINT,"chat",17)
   x+=161
  if split:
-  g.button(x,387,144,60,"回听上次",CMD+"replay",g.PAPER,"book",16)
+  g.button(x,387,144,60,"Replay chat",CMD+"replay",g.PAPER,"book",16)
   x+=154
  if done or late:
-  g.button(x,387,907-x,60,"明天见",CMD+"close",g.MINT,"sun")
+  g.button(x,387,907-x,60,"See you tomorrow",CMD+"close",g.MINT,"sun")
  else:
   var here=present(g)
-  var go="和 "+name(g)+" 聊聊" if here else "前往"+g.Life.ZH[current]
+  var go="Chat with "+name(g) if here else "Go to "+g.Life.ZH[current]
   g.button(x,387,907-x,60,go,CMD+"go",g.GOLD,"chat" if here else "compass")
 
 func draw_choices(g):
  var r=event()
  speech(g,r.ask,70,104,"listen")
  if hidden:
-  g.txt("你会怎么回答？",645,252,24,g.INK,1)
-  g.txt("先说说你的主意，再看看两种说法。",645,305,18,g.TEAL,1)
-  g.button(383,387,524,60,"显示两种回答",CMD+"show",g.GOLD,"chat")
+  g.txt("What would you say?",645,252,24,g.INK,1)
+  g.txt("Say it yourself first, then see two suggestions.",645,305,18,g.TEAL,1)
+  g.button(383,387,524,60,"Show both replies",CMD+"show",g.GOLD,"chat")
   return
- g.txt("听听两种说法，选一句。对方会记住你的主意。",387,200,17,g.TEAL,0,516)
+ g.txt("Listen and pick a reply. They'll remember your idea.",387,200,17,g.TEAL,0,516)
  for i in 2:
   var key="a" if i==0 else "b"
   var lines=r[key].say
@@ -349,14 +349,14 @@ func draw_choices(g):
   sentence(g,lines[0],401,y+(37 if cn and not audio else 53),410,19,g.INK)
   if cn and not audio:g.txt(lines[1],401,y+80,16,g.SLATE,0,403)
   g.button(843,y+7,64,57,"",CMD+"hear:"+str(i),g.MINT,"sound")
-  g.txt("说过" if known else "新回答",875,y+86,15,g.SLATE if known else g.TEAL,1,64)
+  g.txt("Said before" if known else "New reply",875,y+86,15,g.SLATE if known else g.TEAL,1,64)
 
 func draw_result(g):
  var r=event()
  speech(g,r.ask,70,95,"question")
  speech(g,r[path].say,174,95,"mine",true)
  speech(g,r[path].reply,278,95,"listen")
- var text="回听不会消耗时间。"
- if mode=="result":text="新回答    好感 +3    经验 +5" if fresh else "聊过的话题，明天还有新的故事。"
+ var text="Replays take no time."
+ if mode=="result":text="New reply    Bond +3    XP +5" if fresh else "You've discussed this. More stories tomorrow."
  g.txt(text,389,416,17,g.TEAL,0,306)
- g.button(702,389,205,58,"回到档案",CMD+"finish",g.GOLD,"book",17)
+ g.button(702,389,205,58,"Back to profile",CMD+"finish",g.GOLD,"book",17)

@@ -1,14 +1,15 @@
 extends RefCounted
 
+const LegacyEnglish=preload("res://scripts/features/legacy_english.gd")
 const LifePath=preload("res://scripts/features/life_path.gd")
 const Solo=preload("res://scripts/features/learning_solo.gd")
 const Priority=preload("res://scripts/features/trade_priority.gd")
 const CafeProgress=preload("res://scripts/features/cafe_progress.gd")
 const AREAS=["cafe","home","market","inn","bakery","clinic","school","garage","bank","library","florist","diner","post","museum","station","beach","forest","airport","zoo","park","hospital","university","farm","mall","abroad"]
-const ZH=["咖啡馆","公寓","超市","旅舍","面包房","诊所","学校","车行","银行","图书馆","花店","餐厅","邮局","美术馆","车站","海滨度假区","森林露营区","国际机场","动物园","游乐园","综合医院","大学校园","乡村农场","商业中心","海外海洋馆"]
+const ZH=["Café","Home","Market","Inn","Bakery","Clinic","School","Garage","Bank","Library","Florist","Diner","Post Office","Art Museum","Station","Beach resort","Forest camp","Airport","Zoo","Theme park","Hospital","Campus","Farm","Mall","Aquarium abroad"]
 const CAP=200
 const GOALS=[50,100,300,500,1000,3000,5000]
-const PRIZES=["家具和装饰","私人花园","海景别墅","海边餐厅","商业中心","海外旅行","私人岛屿"]
+const PRIZES=["Furniture & decor","Private garden","Sea View Villa","Seaside diner","Mall","Travel Abroad","Private Island"]
 const WAITS=[1,3,7,14,30]
 static var catalog={}
 static var index={}
@@ -38,9 +39,14 @@ static func row(s,id):
   if not LifePath.has_child(s):line=Solo.TALKS.get(site,{}).get(slot,line)
   return [line[3],line[2],line[0],line[1]]
  var extra=bonus(s).get(id,[])
- if extra.size()==3:return [extra[0],extra[1],"How would you say it?","试着再用一次这句表达。"]
+ if extra.size()==3:
+  # The old bonus record holds the English phrase and a translated hint.
+  # Derive a fresh prompt without rewriting its original contents.
+  var hint=extra[1]
+  if LegacyEnglish.han.search(hint):hint=extra[0].get_slice(" ",0)+" …"
+  return [extra[0],hint,"How would you say it?","Try the saved phrase."]
  var own=read(s).get("custom",{}).get(id,[])
- if own.size()==2:return [own[0],own[1],"How would you say it?","这一句可以怎么说？"]
+ if own.size()==2:return [own[0],own[1],"How would you say it?","Use the phrase you imported."]
  return []
 static func canonical(text):
  var out=""

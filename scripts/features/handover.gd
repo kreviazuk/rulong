@@ -52,9 +52,9 @@ func nearby(g):
 
 func counter_label(g):
  var p=Book.read(g.s)
- if p.thanks:return "收银台  ·  纸船纪念"
- if p.ending>=0 and p.day<g.s.day:return "收银台  ·  船员来信"
- return "收银台  ·  Reed 交班"
+ if p.thanks:return "Checkout  ·  Paper boat"
+ if p.ending>=0 and p.day<g.s.day:return "Checkout  ·  Crew mail"
+ return "Checkout  ·  Reed's handover"
 
 func target(g):
  if staff.is_empty():return -1
@@ -102,7 +102,7 @@ func approach(g,store,id):
  g.stop_walk()
  g.path=store.route(g.pos,VISITS[id])
  store.dest=store.sections.size()+id if not g.path.is_empty() else -1
- if store.dest<0:g.notice("这里有点挤，换个位置再试吧")
+ if store.dest<0:g.notice("Crowded here. Try another spot.")
 
 func meet(g,store,id):
  if not store.free_roam(g) or id<0 or nearby(g)!=id or not g.sim.is_solo():return

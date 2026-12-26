@@ -7,7 +7,7 @@ const LEAF=Color("277957")
 const BLUE=Color("155378")
 const DARK=Color("2e303b")
 const TINT=[Color("b6e3ed"),Color("cfedc4"),Color("ddcff4"),Color("f7dbb6")]
-const TITLE=["白沙滩钓鱼","枫叶公园菜园","跟着节拍唱","我的小狗"]
+const TITLE=["White Beach Fishing","Maple Park Garden","Sing to the Beat","My Dog"]
 const SUB=["Shore fishing","Community garden","Sing along","Puppy pals"]
 
 static func oval(g,p,rx,ry,color,angle=0.):
@@ -77,14 +77,14 @@ static func draw(g,f):
  var i=f.KEYS.find(f.mode)
  var r=f.read(g.s)
  if i<0:
-  g.panel(926,466,"兴趣爱好")
-  g.button(553,12,286,46,"白沙滩浮潜  ·  海洋图鉴",C+"dive",g.MINT,"book",18)
+  g.panel(926,466,"Hobbies")
+  g.button(553,12,286,46,"White Beach  ·  Marine Guide",C+"dive",g.MINT,"book",18)
   var pet=r.get("dog",{})
   var summaries=[
-   "钓到 %d 条    ·    图鉴 %d / 4"%[r.get("landed",0),r.get("fish",{}).size()],
-   "种植 %d / 3    ·    已收获 %d 次"%[r.get("plots",{}).size(),r.get("harvests",0)],
-   "最佳 %d / 6    ·    演唱 %d 次"%[r.get("best",0),r.get("rounds",0)],
-   "领养一个新伙伴" if pet.is_empty() else "%s    ·    亲密度 %d"%[f.DOGS[pet.id],pet.bond]]
+   "Caught %d    ·    Guide %d / 4"%[r.get("landed",0),r.get("fish",{}).size()],
+   "Planted %d / 3    ·    Harvests %d"%[r.get("plots",{}).size(),r.get("harvests",0)],
+   "Best %d / 6    ·    Songs %d"%[r.get("best",0),r.get("rounds",0)],
+   "Adopt a companion" if pet.is_empty() else "%s    ·    Bond %d"%[f.DOGS[pet.id],pet.bond]]
   for j in 4:
    var x=20+(j%2)*448
    var y=73+(j/2)*161
@@ -97,8 +97,8 @@ static func draw(g,f):
    g.txt(summaries[j],x+146,y+111,17,g.SLATE,0,260)
    g.txt("→",x+402,y+66,23,g.INK,1,43)
    g.hit(box,C+f.KEYS[j])
-  g.txt("带着收获回家做饭。想下棋或打麻将，去港湾旅舍的棋桌看看。",23,424,17,g.SLATE)
-  g.button(710,398,195,49,"我的生活",C+"back",g.MINT,"",17)
+  g.txt("Cook your catch at home. For chess or mahjong, visit Harbor Inn.",23,424,17,g.SLATE)
+  g.button(710,398,195,49,"My Life",C+"back",g.MINT,"",17)
   return
  g.panel(926,466,TITLE[i]+"   /   "+SUB[i])
  g.txt(g.sim.day_label()+"   "+g.sim.time_label(),842,34,17,g.SLATE,2,280)
@@ -110,10 +110,10 @@ static func draw(g,f):
  if i<2 and not f.location(g,f.mode):
   g.card(g.rect(20,150,884,222),TINT[i],17)
   illustration(g,Vector2(174,263),i,f)
-  g.txt("等鱼咬钩时提竿，钓到的鱼能带回家做饭。" if i==0 else "种下蔬菜，浇水后睡一晚再来看看。",290,220,21,g.INK,0,574)
-  g.txt("到了白沙滩，点「钓鱼与浮潜」。" if i==0 else "到了枫叶公园，点「照看菜园」。",290,277,18,g.SLATE)
-  g.button(21,386,286,59,"返回",C+"back",g.PAPER)
-  g.button(322,386,582,59,"带我去白沙滩" if i==0 else "带我去枫叶公园",C+"go",g.GOLD,"compass")
+  g.txt("Reel in when a fish bites. Cook your catch at home." if i==0 else "Plant and water your crops. Check on them after a night's sleep.",290,220,21,g.INK,0,574)
+  g.txt("At White Beach, tap Fishing & Snorkeling." if i==0 else "At Maple Park, tap Tend garden.",290,277,18,g.SLATE)
+  g.button(21,386,286,59,"Back",C+"back",g.PAPER)
+  g.button(322,386,582,59,"Go to White Beach" if i==0 else "Go to Maple Park",C+"go",g.GOLD,"compass")
   return
  match i:
   0:fishing(g,f,r)
@@ -140,24 +140,24 @@ static func fishing(g,f,r):
   fish(g,Vector2(lerpf(82.,px-38.,approach),bob+26),2)
  else:fish(g,Vector2(122,250),maxi(0,f.last))
  var note=f.note
- if f.fishing:note="咬钩了！快提竿！" if bite else "盯着浮标，等它沉下去…"
- if note=="":note="每竿 10 分钟，钓到一条鱼可得 1 份食材。"
+ if f.fishing:note="A bite! Reel in now!" if bite else "Watch for the float to sink…"
+ if note=="":note="10 min per cast. Each fish adds 1 ingredient."
  g.txt(note,369,208,21,BLUE,0,510)
- g.txt("快慢决定鱼种    ·    成功 %d / %d 次"%[r.get("landed",0),r.get("casts",0)],369,254,17,g.INK,0,510)
+ g.txt("Timing decides the fish    ·    Caught %d / %d"%[r.get("landed",0),r.get("casts",0)],369,254,17,g.INK,0,510)
  for i in 4:
   var x=20+i*223
   var n=r.get("fish",{}).get(str(i),0)
   g.card(g.rect(x,305,215,69),g.PAPER,12,2)
   fish(g,Vector2(x+57,340),i)
   g.txt(f.FISH[i],x+100,326,17,g.INK)
-  g.txt("未钓到" if n==0 else "最长 %d 厘米"%n,x+100,352,15,g.SLATE)
- g.button(21,388,245,58,"收竿离开",C+"back",g.PALE)
+  g.txt("Not caught" if n==0 else "Longest %d cm"%n,x+100,352,15,g.SLATE)
+ g.button(21,388,245,58,"Pack up",C+"back",g.PALE)
  if f.fishing:
-  g.button(280,388,624,58,"提竿！" if bite else "提竿",C+"pull",g.GOLD if bite else g.MINT)
+  g.button(280,388,624,58,"Reel in!" if bite else "Reel in",C+"pull",g.GOLD if bite else g.MINT)
  else:
-  g.button(280,388,206,58,"浮潜探险",C+"dive",g.MINT,"compass")
-  g.button(500,388,187,58,"赶海",C+"tide",g.PAPER)
-  g.button(701,388,203,58,"抛竿",C+"cast",g.GOLD)
+  g.button(280,388,206,58,"Snorkeling",C+"dive",g.MINT,"compass")
+  g.button(500,388,187,58,"Tide Pools",C+"tide",g.PAPER)
+  g.button(701,388,203,58,"Cast",C+"cast",g.GOLD)
 
 static func garden(g,f,r):
  var selected=r.get("plots",{}).get(str(f.plot))
@@ -174,18 +174,18 @@ static func garden(g,f,r):
    for j in 3:
     sprout(g,Vector2(x+103+j*41,231-absf(j-1)*4),int(b.crop) if ready else -1,1.04 if ready else .56+.14*b.count)
   else:g.txt("+",x+144,196,34,g.SLATE,1)
-  var title="空地" if b==null else f.CROPS[b.crop]+"   ·   浇水 %d/%d"%[b.count,b.crop+1]
+  var title="Empty" if b==null else f.CROPS[b.crop]+"   ·   Water %d/%d"%[b.count,b.crop+1]
   g.txt(title,x+144,267,18,g.INK,1)
-  var hint="选这里播种" if b==null else ("可以收获" if ready else ("今天浇过了" if wet else "需要浇水"))
+  var hint="Plant here" if b==null else ("Ready to harvest" if ready else ("Watered today" if wet else "Needs water"))
   g.txt(hint,x+144,295,16,g.TEAL,1)
   g.hit(box,C+"bed:"+str(i))
- g.txt(f.note if f.note!="" else "每天可浇一次，最后一次浇水后隔天成熟。每次操作用时 5 分钟。",462,350,17,g.SLATE,1,859)
- g.button(20,386,192,60,"离开菜园",C+"back",g.PALE)
+ g.txt(f.note if f.note!="" else "Water once a day. Crops ripen the day after the last watering. Each action takes 5 min.",462,350,17,g.SLATE,1,859)
+ g.button(20,386,192,60,"Leave garden",C+"back",g.PALE)
  if selected==null:
-  for i in 3:g.button(225+i*230,386,219,60,"种%s · %d 天"%( [f.CROPS[i],i+1] ),C+"seed:"+str(i),g.GOLD,"",17)
- elif selected.water==g.s.day:g.txt("明天再来吧",563,416,19,g.TEAL,1)
- elif selected.count<=selected.crop:g.button(225,386,679,60,"浇水",C+"water",g.MINT)
- else:g.button(225,386,679,60,"收获    ·    食材 +%d"%(selected.crop+1),C+"pick",g.GOLD)
+  for i in 3:g.button(225+i*230,386,219,60,"Plant %s · %d days"%( [f.CROPS[i],i+1] ),C+"seed:"+str(i),g.GOLD,"",17)
+ elif selected.water==g.s.day:g.txt("Try tomorrow",563,416,19,g.TEAL,1)
+ elif selected.count<=selected.crop:g.button(225,386,679,60,"Water",C+"water",g.MINT)
+ else:g.button(225,386,679,60,"Harvest    ·    Food +%d"%(selected.crop+1),C+"pick",g.GOLD)
 
 static func song(g,f,r):
  g.card(g.rect(20,148,884,167),Color("49396b"),17)
@@ -200,12 +200,12 @@ static func song(g,f,r):
  if f.singing:
   var x=119+136*beat
   if x>=50:oval(g,Vector2(x,186),12,12,g.GOLD)
-  else:g.txt("准备   %d"%ceili(-beat),462,181,18,g.GOLD,1)
- else:g.txt("开口唱，金色圆点到达时按一下节拍    ·    最佳 %d / 6"%r.get("best",0),462,181,17,g.WHITE,1)
- g.txt(f.note if f.note!="" else "每词一拍，合拍 3 次可练习音乐。按键计分，不录音。",462,350,17,g.INK,1)
- g.button(20,386,190,60,"返回",C+"back",g.PALE)
- if not f.singing:g.button(223,386,206,60,"换一句",C+"verse",g.MINT)
- g.button(223 if f.singing else 442,386,681 if f.singing else 462,60,"打拍子  ·  %d / 6"%f.hits.size() if f.singing else "开始唱   ·   8 分钟",C+("beat" if f.singing else "sing"),g.GOLD)
+  else:g.txt("Ready   %d"%ceili(-beat),462,181,18,g.GOLD,1)
+ else:g.txt("Sing and tap when the gold dot arrives    ·    Best %d / 6"%r.get("best",0),462,181,17,g.WHITE,1)
+ g.txt(f.note if f.note!="" else "One beat per word. Hit 3 to practice music. Only taps count. No audio is recorded.",462,350,17,g.INK,1)
+ g.button(20,386,190,60,"Back",C+"back",g.PALE)
+ if not f.singing:g.button(223,386,206,60,"Next line",C+"verse",g.MINT)
+ g.button(223 if f.singing else 442,386,681 if f.singing else 462,60,"Tap the beat  ·  %d / 6"%f.hits.size() if f.singing else "Sing   ·   8 min",C+("beat" if f.singing else "sing"),g.GOLD)
 
 static func pet(g,f,r):
  var dog=r.get("dog")
@@ -215,22 +215,22 @@ static func pet(g,f,r):
  puppy(g,Vector2(131,235+3.*sin(g.time*4)),index)
  g.txt(f.DOGS[index],237,190,25,g.INK)
  if dog==null:
-  g.txt("栗色小狗    ·    爱追浪花" if index==0 else "奶油色小狗    ·    喜欢草地",237,237,20,g.INK)
-  g.txt("免费领养一只，选定后会一直陪你生活。",237,279,17,g.SLATE)
-  g.button(20,386,208,60,"返回",C+"back",g.PALE)
-  g.button(242,386,256,60,"看看另一只",C+"switch",g.PAPER)
-  g.button(510,386,394,60,"领养"+f.DOGS[index],C+"adopt",g.GOLD)
+  g.txt("Chestnut pup    ·    Loves chasing waves" if index==0 else "Cream pup    ·    Loves grassy fields",237,237,20,g.INK)
+  g.txt("Adopt one for free. Your choice is permanent.",237,279,17,g.SLATE)
+  g.button(20,386,208,60,"Back",C+"back",g.PALE)
+  g.button(242,386,256,60,"See other pup",C+"switch",g.PAPER)
+  g.button(510,386,394,60,"Adopt"+f.DOGS[index],C+"adopt",g.GOLD)
  else:
-  g.txt("亲密度   %d / 100"%dog.bond,861,192,20,g.INK,2)
+  g.txt("Bond   %d / 100"%dog.bond,861,192,20,g.INK,2)
   g.bar(237,218,624,dog.bond/100.)
   var d=dog.meters if dog.log==g.s.day else 0.
-  g.txt("今日散步    %d / 50 米"%floori(d),237,267,18,g.INK)
-  g.txt("已完成" if d>=50 else "步行或慢跑，骑车时暂停",861,267,17,g.SLATE,2)
+  g.txt("Walk today    %d / 50 m"%floori(d),237,267,18,g.INK)
+  g.txt("Done" if d>=50 else "Walk or jog. Cycling pauses progress.",861,267,17,g.SLATE,2)
   for i in 2:
    var k=["feed","pat"][i]
    var done=dog[k]==g.s.day
-   var title=(["已喂过","已摸过"][i] if done else ["喂狗粮","摸摸头"][i])
+   var title=(["Fed","Petted"][i] if done else ["Feed","Pet"][i])
    g.button(223+i*196,386,186,60,title,C+k if not done else "",g.PALE if done else g.MINT)
-  g.button(20,386,192,60,"返回",C+"back",g.PAPER)
-  g.button(615,386,289,60,"在家等我" if dog.follow else "一起出门",C+"follow",g.GOLD)
- g.txt(f.note if f.note!="" else "每天喂食、摸头和散步都能增进感情。",462,353,17,g.SLATE,1,852)
+  g.button(20,386,192,60,"Back",C+"back",g.PAPER)
+  g.button(615,386,289,60,"Wait at home" if dog.follow else "Go out together",C+"follow",g.GOLD)
+ g.txt(f.note if f.note!="" else "Grow closer each day with food, pats and walks.",462,353,17,g.SLATE,1,852)

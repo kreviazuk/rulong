@@ -210,8 +210,8 @@ func lighting():
  var hour=sky.current_time(s)/60.
  var weather=sky.weather(s)
  var season=sky.current_season(s)
- var cloud=1. if weather in ["小雨","小雪"] else (.58 if weather=="多云" else 0.)
- var wind=.96 if weather=="微风" else (.7 if weather=="小雨" else .26)
+ var cloud=1. if weather in ["Light rain","Light snow"] else (.58 if weather=="Cloudy" else 0.)
+ var wind=.96 if weather=="Breezy" else (.7 if weather=="Light rain" else .26)
  var sunset=[18.4,18.85,18.0,17.5][season]
  var night=smoothstep(sunset-1.1,sunset+.95,hour) if outside else 0.
  var dusk=(1.-smoothstep(.32,1.85,absf(hour-(sunset-.62))))*(1.-.68*cloud)

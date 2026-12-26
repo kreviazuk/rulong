@@ -8,9 +8,9 @@ const GOLD="ffcb5b"
 const TEAL="207766"
 const PINK="eb7057"
 const SEAS=["d5604a","278477","496ca1","a4618a"]
-const STYLES=["红茶屋","青柠铺","深蓝湾","紫藤园"]
+const STYLES=["Red Tea","Lime","Deep Blue","Wisteria"]
 const PASTELS=["ffd8be","c4e8d9","cedff4","f4d1e4"]
-const SKILL=["烹饪","音乐","绘画","运动","编程"]
+const SKILL=["Cooking","Music","Art","Fitness","Program"]
 
 static func card(i):return Rect2(16+(i%3)*209,139+(i/3)*145,199,135)
 static func slot(i):return Rect2(15+(i%5)*196,82+(i/5)*178,186,168)
@@ -30,9 +30,9 @@ static func draw(h,f):
  if f.mode=="rentals":menu=3
  for i in 4:
   h.btn(15+i*162,12,151,48,f.BAR[i],GOLD if i==menu else "34626b",INK if i==menu else PAPER,18)
- h.text("精力  %d"%h.s.energy,747,36,17,PAPER)
+ h.text("Energy  %d"%h.s.energy,747,36,17,PAPER)
  h.box(815,13,169,46,"12343a",16)
- h.text("现金   %d"%h.s.cash,900,36,19,GOLD,158)
+ h.text("Cash   $%d"%h.s.cash,900,36,19,GOLD,158)
  match f.mode:
   "jobs":jobs(h,f)
   "craft":f.craft.draw(h)
@@ -64,7 +64,7 @@ static func jobs(h,f):
   h.box(x+15,y+109,169,9,"e4daca",4)
   h.box(x+15,y+109,maxi(7,int(h.data.xp[n])*169/9),9,SEAS[f.page],4)
  h.box(652,84,330,334,"1d605d",21)
- h.text("海湾招募栏",817,114,24,GOLD)
+ h.text("Bay job board",817,114,24,GOLD)
  h.oval(816,211,120,16,"144d4a")
  h.box(719,148,194,64,"934d38",11)
  h.box(710,174,213,46,"c57d4d",10)
@@ -74,46 +74,46 @@ static func jobs(h,f):
  h.box(775,130,83,27,"854e38",12)
  h.box(786,137,61,16,"1d605d",7)
  h.text("★",816,184,28,GOLD)
- h.text("一天一份兼职，保留原工作",817,258,19,PAPER)
- h.text("75 分钟  ·  9 精力",817,293,18,"a8e4ce")
- h.text("带星号的兼职可以实操",817,323,17,PAPER)
- h.text("每岗独立晋升  ·  影响工资",817,350,17,PAPER)
+ h.text("One extra shift per day",817,258,19,PAPER)
+ h.text("75 min  ·  9 energy",817,293,18,"a8e4ce")
+ h.text("★ means hands-on work",817,323,17,PAPER)
+ h.text("Rank up for higher pay",817,350,17,PAPER)
  var label=f.blocked(h)
- h.text(label if label!="" else "挑一张卡，查看今日任务",817,391,17,GOLD,300)
+ h.text(label if label!="" else "Pick a card for today's task",817,391,17,GOLD,300)
 
 static func brief(h,f):
  var role=f.JOBS[f.job]
  var rank=f.rank_of(h,f.job)
  h.box(15,88,339,343,SEAS[f.job/6],20)
- h.text("工作搭档",186,121,19,PAPER)
+ h.text("Coworker",186,121,19,PAPER)
  h.dot(185,206,67,PASTELS[f.job/6])
  var who=f.STAFF[(f.job+2)%19]
  h.face(who,185,206,132)
  h.text(h.sim.PEOPLE[who],185,297,20,PAPER)
  h.text(role[0]+"   ·   "+f.LEVEL[rank],185,344,23,"fff2bb",310)
- var next="已是大师" if rank==3 else "再做 %d 次晋升"%[f.STEPS[rank+1]-int(h.data.xp[f.job])]
+ var next="Master rank" if rank==3 else "%d more to rank up"%[f.STEPS[rank+1]-int(h.data.xp[f.job])]
  h.text(next,185,383,17,PAPER)
  h.box(368,88,615,343,MILK,20)
  h.text(role[2],672,128,29,INK)
  if f.mode=="shift":
-  h.text("先后顺序选三次   ·   已完成 %d / 3"%f.progress,672,175,19,TEAL)
+  h.text("Pick in order   ·   %d / 3 done"%f.progress,672,175,19,TEAL)
   for i in 3:
    var k=f.order[i]
    var complete=k<f.progress
    h.btn(380+i*200,242,186,112,("✓  " if complete else "")+role[3+k],"b6e3d6" if complete else GOLD,INK,20)
-  h.text(f.message if f.message!="" else "哪一步先做？",674,390,18,TEAL)
+  h.text(f.message if f.message!="" else "What comes first?",674,390,18,TEAL)
   return
  if f.mode=="result":
   h.text(f.message,678,205,22,TEAL,566)
-  h.text(SKILL[role[1]]+" 技能也获得了练习",678,255,18,INK)
+  h.text(SKILL[role[1]]+" skill improved",678,255,18,INK)
  else:
-  h.text("预计收入 %d   ·   答错一次少 3，最多扣 9"%f.wage(h),675,186,19,TEAL)
-  h.text("练习"+SKILL[role[1]]+"    /    75 分钟    /    9 精力",675,234,18,INK)
+  h.text("Pay $%d   ·   Lose $3 per mistake, up to $9"%f.wage(h),675,186,19,TEAL)
+  h.text("Practice "+SKILL[role[1]]+"    /    75 min    /    9 energy",675,234,18,INK)
   if f.job in f.Craft.JOBS:
-   h.btn(392,253,554,63,"★  "+f.Craft.TITLES[f.Craft.JOBS.find(f.job)]+"实操    ·    最高多赚 12","b9e5ca")
-  else:h.text(f.blocked(h) if f.blocked(h)!="" else "退出这份任务不会扣除精力或时间",675,286,16,"895041")
-  h.btn(614,337,329,68,"开始兼职",GOLD if f.blocked(h)=="" else "cad5d3")
- h.btn(391,337,203,68,"回招募栏","d9eade")
+   h.btn(392,253,554,63,"★  "+f.Craft.TITLES[f.Craft.JOBS.find(f.job)]+"    ·    Hands-on    ·    Up to $12 extra","b9e5ca")
+  else:h.text(f.blocked(h) if f.blocked(h)!="" else "Leave now at no cost in time or energy",675,286,16,"895041")
+  h.btn(614,337,329,68,"Start shift",GOLD if f.blocked(h)=="" else "cad5d3")
+ h.btn(391,337,203,68,"Job board","d9eade")
 
 static func storefront(h,x,y,s,style,shop,lights):
  var tint=SEAS[style]
@@ -137,7 +137,7 @@ static func storefront(h,x,y,s,style,shop,lights):
  h.line(x-72*s,y-79*s,x+71*s,y-79*s,"ffffff59",3*s)
  h.box(x-81*s,y-16*s,18*s,19*s,"c77249",int(4*s))
  for j in 4:h.dot(x-(80-j*5)*s,y-(21+j%2*6)*s,7*s,TEAL if j%2 else "68b06e")
- var badge=["咖","鲜","甜","花","宠","玩","车","藏","鱼","宿"][shop]
+ var badge=["Cup","Box","Pie","Hedge","Paw","Toy","Car","Art","Fin","Inn"][shop]
  h.dot(x,y-75*s,17*s,"864735")
  h.dot(x,y-75*s,15*s,GOLD)
  h.text(badge,x,y-75*s,roundi(17*s),INK)
@@ -153,8 +153,8 @@ static func shops(h,f):
   var owned=not a.is_empty()
   h.box(x-93,y-84,186,168,"d0e8d4" if owned else MILK,18)
   storefront(h,x,y+10,.9,int(a.get("style",i%4)),i,owned)
-  h.text(f.SHOPS[i][0],x,y+35,19,INK)
-  h.text("查看经营   →" if owned else "开店  %d"%f.SHOPS[i][2],x,y+65,16,TEAL if owned else "a15533")
+  h.text(f.SHOPS[i][0],x,y+35,19,INK,155)
+  h.text("Manage   →" if owned else "Open  $%d"%f.SHOPS[i][2],x,y+65,16,TEAL if owned else "a15533")
 
 static func quote(h,f):
  var item=f.SHOPS[f.shop]
@@ -162,15 +162,15 @@ static func quote(h,f):
  h.dot(278,153,36,"ffea9a")
  h.box(15,281,339,126,"77bca5",8)
  storefront(h,184,313,1.87,0,f.shop,true)
- h.text(item[0]+"  ·  新店筹备",184,370,22,INK)
+ h.text(item[0]+"  ·  New shop",184,370,22,INK,311)
  h.box(368,88,615,343,MILK,18)
  h.text(item[0],670,128,26,INK)
- h.text("主打%s    进货 %d / 份    建议售价 %d"%[item[1],item[3],item[4]],670,181,19,TEAL)
- h.text("含首批 8 份货和招牌，耗时 30 分钟，精力 -2",671,225,17,INK)
- h.text("每天可营业一次，可雇街坊帮忙、扩建分店",671,263,17,INK)
- h.text("兼职%s每升一级，每班可多接待一人"%f.JOBS[f.SPECIALIST[f.shop]][0],671,301,16,"885240")
- h.btn(390,337,205,68,"再逛逛","d9eade")
- h.btn(610,337,333,68,"确认开店  -%d"%item[2],GOLD)
+ h.text("%s    Cost $%d each    Suggested price $%d"%[item[1],item[3],item[4]],670,181,19,TEAL)
+ h.text("Includes 8 units and a sign. Takes 30 min and 2 energy.",671,225,17,INK)
+ h.text("Open once daily. Hire help and expand.",671,263,17,INK)
+ h.text("%s ranks add one guest per level."%f.JOBS[f.SPECIALIST[f.shop]][0],671,301,16,"885240")
+ h.btn(390,337,205,68,"Keep looking","d9eade")
+ h.btn(610,337,333,68,"Open  -$%d"%item[2],GOLD)
 
 static func manage(h,f):
  var a=f.current(h)
@@ -178,7 +178,7 @@ static func manage(h,f):
  var sale=f.forecast(h)
  var tier=int(a.tier)
  h.box(14,83,360,349,"fdf2da",17)
- h.text(item[0]+"  ·  "+["街边小店","人气店铺","连锁分店"][tier],194,112,22,INK)
+ h.text(item[0]+"  ·  "+["Small shop","Popular shop","Chain"][tier],194,112,22,INK,311)
  h.box(29,139,330,164,"9dded8",13)
  h.dot(305,178,24,"fff3bd")
  h.box(29,247,330,55,"87ba7a",8)
@@ -187,20 +187,20 @@ static func manage(h,f):
  if a.staff:h.face(int(a.staff),70,245,68)
  if a.ad:
   h.box(239,147,102,32,PINK,13)
-  h.text("广告投放中",290,163,15,MILK)
- h.text(("店员 "+h.sim.PEOPLE[int(a.staff)] if a.staff else "亲自当班")+"  ·  工资 %d"%sale.salary,194,329,18,INK,335)
- h.text("累计售出 %d 份"%a.sold,194,365,17,TEAL)
- h.text("营业利润 %d  ·  未扣开店及装修费"%a.profit,194,403,15,"81523e",328)
+  h.text("Ad active",290,163,15,MILK)
+ h.text(("Staff "+h.sim.PEOPLE[int(a.staff)] if a.staff else "Self-run")+"  ·  Pay $%d"%sale.salary,194,329,18,INK,335)
+ h.text("Sold %d total"%a.sold,194,365,17,TEAL)
+ h.text("Profit $%d  ·  Excludes setup and decor"%a.profit,194,403,15,"81523e",328)
  h.box(388,83,597,89,INK,16)
- h.text("%s  ·  库存 %d/%d     售价 %d    成本 %d"%[item[1],a.stock,20+tier*10,sale.unit,item[3]],685,108,19,GOLD,550)
- h.text("客流 %d    接待上限 %d    预计卖出 %d    利润 %d"%[sale.orders,sale.capacity,sale.sold,sale.margin],685,145,18,MILK,550)
+ h.text("%s  ·  Stock %d/%d     Price $%d    Cost $%d"%[item[1],a.stock,20+tier*10,sale.unit,item[3]],685,108,19,GOLD,550)
+ h.text("Visitors %d    Capacity %d    Sales %d    Profit $%d"%[sale.orders,sale.capacity,sale.sold,sale.margin],685,145,18,MILK,550)
  for i in 6:
   var r=action(i)
   h.btn(r.position.x,r.position.y,r.size.x,r.size.y,f.TOOLS[i],MILK,INK,19)
  var delegated=a.get("delegate",false)
- h.btn(402,333,280,65,"代管中   ·   点此关闭" if delegated else "委托店员   ·   每班 4 元","afe2c8" if delegated else MILK,INK,18)
- h.btn(702,333,275,72,"今天已打烊" if a.day==h.s.day else "开门营业",GOLD if a.day!=h.s.day else "bcd6cf",INK,23)
- var note="亲自开门 %d 分钟，精力 -%d。托管次日生效，缺货或亏损暂停"%[sale.minutes,sale.drain]
+ h.btn(402,333,280,65,"Staff in charge  ·  Tap to stop" if delegated else "Let staff run it  ·  $4 per shift","afe2c8" if delegated else MILK,INK,18)
+ h.btn(702,333,275,72,"Closed today" if a.day==h.s.day else "Open shop",GOLD if a.day!=h.s.day else "bcd6cf",INK,23)
+ var note="Run it for %d min and %d energy. Staff start tomorrow and pause for shortages or losses."%[sale.minutes,sale.drain]
  h.text(f.message if f.message else note,686,427,16,"794f38",581)
 
 static func popup(h,f):
@@ -210,41 +210,41 @@ static func popup(h,f):
  var tier=int(a.tier)
  h.box(0,0,1000,450,"0f2539a1")
  h.box(128,34,754,367,MILK,22)
- h.text(f.TOOLS[k] if k<6 else "本班可能亏损",500,81,23,INK)
- h.btn(757,58,105,47,"返回","e6d8ba")
+ h.text(f.TOOLS[k] if k<6 else "May lose money",500,81,23,INK)
+ h.btn(757,58,105,47,"Back","e6d8ba")
  if k==2:
-  h.text("每班工资 9，可多接待 4 人  ·  ★ 工资 12，多接待 7 人",464,111,15,TEAL)
+  h.text("$9 per shift for 4 extra guests  ·  ★ $12 for 7 extra",464,111,15,TEAL)
   for i in 20:
    var r=option(k,i)
    var who=f.STAFF[i-1] if i else 0
-   var label="自己来" if not i else h.sim.PEOPLE[who]+(" ★" if who==item[5] else "")
+   var label="Just me" if not i else h.sim.PEOPLE[who]+(" ★" if who==item[5] else "")
    var fill=GOLD if who==a.staff else ("d7d6d1" if f.assigned(h,who) else "d6efe1")
    h.btn(r.position.x,r.position.y,r.size.x,r.size.y,label,fill,INK,16)
-  h.text("灰色为已在其他店铺当班",500,382,15,"785142")
+  h.text("Gray means employed elsewhere",500,382,15,"785142")
   return
  var labels=[]
  var note=""
  match k:
   0:
-   for n in [1,5,10]:labels.append("进 %d 份  -%d"%[n,n*item[3]])
-   note="剩余库位 %d   ·   货物不过期"%(20+10*tier-a.stock)
+   for n in [1,5,10]:labels.append("Buy %d  -$%d"%[n,n*item[3]])
+   note="Space for %d   ·   Goods keep forever"%(20+10*tier-a.stock)
   1:
-   for i in 5:labels.append("售价 %d"%(item[4]+2*(i-2)))
-   note="降价吸引更多客人，提价增加单件收益"
+   for i in 5:labels.append("Price $%d"%(item[4]+2*(i-2)))
+   note="Lower prices attract visitors. Higher prices earn more per sale."
   3:
-   note="下次营业多来 5 位客人"
-   labels=["已投放" if a.ad else "投放广告  -12"]
+   note="Bring in 5 extra visitors next shift"
+   labels=["Ad active" if a.ad else "Run ad  -$12"]
   4:
    labels=STYLES
-   note="更换招牌花费 15，后三款多吸引一位顾客"
+   note="New sign $15. The last three attract an extra visitor."
   5:
    var sold=[10,30,30][tier]
    var can=tier<2 and a.sold>=sold
-   note="累计售出 %d / %d   ·   扩建增加客流、库位和接待上限"%[a.sold,sold]
-   labels=["已开分店" if tier==2 else (("升级店面" if tier==0 else "开设分店")+"  -%d"%f.FEES[tier+1] if can else "销量不足")]
+   note="Sold %d / %d   ·   Expand for more visitors, stock and service"%[a.sold,sold]
+   labels=["Branch open" if tier==2 else (("Upgrade" if tier==0 else "Add branch")+"  -%d"%f.FEES[tier+1] if can else "Sell more first")]
   6:
-   labels=["确认开门"]
-   note="预计亏损 %d，仍然要开门营业吗？"%-f.forecast(h).margin
+   labels=["Open anyway"]
+   note="Expect to lose $%d. Open anyway?"%-f.forecast(h).margin
  h.text(note,500,166,20,TEAL,702)
  for i in labels.size():
   var r=option(k,i)

@@ -5,9 +5,9 @@ const KEY="darts"
 const PARTNERS=[8,11,3,14,12]
 const MINUTES=5
 const OPTIONS=[
- {"en":"Sure, I'm in!","zh":"好啊，算我一个。","hint":"I'm in"},
- {"en":"No thanks, I'll pass.","zh":"不了，谢谢。","hint":"I'll pass"},
- {"en":"How about tomorrow?","zh":"明天怎么样？","hint":"tomorrow"}
+ {"en":"Sure, I'm in!","zh":"Count me in!","hint":"I'm in"},
+ {"en":"No thanks, I'll pass.","zh":"No thanks.","hint":"I'll pass"},
+ {"en":"How about tomorrow?","zh":"How about tomorrow?","hint":"tomorrow"}
 ]
 
 static func read(s):return s.extensions.get(KEY,{})
@@ -30,11 +30,11 @@ static func partner(s):
 static func invite(g,who):
  var r=read(g.s)
  if r.get("choice",-1)==2 and r.asked==g.s.day-1:
-  return ["You said today might work. Still up for darts?","你说今天可能有空。还想玩飞镖吗？"]
+  return ["You said today might work. Still up for darts?","Said · today · darts"]
  if r.get("who",-1)==who and r.played>=g.s.day-1:
-  return ["You scored %d last time. Fancy a rematch?"%int(r.score),"上次你得了 %d 分。再比一场？"%int(r.score)]
- if g.sim.greet(who)>=4:return ["Hey, I've saved you three darts. Want a game?","嘿，给你留了三支飞镖。要来一局吗？"]
- return ["Fancy a game of darts? Three throws each!","来一局飞镖吗？我们每人投三次！"]
+  return ["You scored %d last time. Fancy a rematch?"%int(r.score),"Last time you scored %d. Rematch?"%int(r.score)]
+ if g.sim.greet(who)>=4:return ["Hey, I've saved you three darts. Want a game?","Hey · i've · game"]
+ return ["Fancy a game of darts? Three throws each!","Fancy · game · each"]
 
 static func choose(g,who,index,solo):
  var r=g.sim.extension_state(KEY)
@@ -59,14 +59,14 @@ static func finish(g,who,board):
  r.best=maxi(int(r.get("best",0)),board.score)
  if first:
   g.sim.reward(who,2)
-  reward.append("好感 +2")
+  reward.append("Bond +2")
   g.sim.event("I played darts with "+g.Life.PEOPLE[who]+".")
  if board.score>board.rival_score and r.get("won",0)!=g.s.day:
   r.won=g.s.day
   g.s.coffee+=1
-  reward.append("饮料 +1")
+  reward.append("Drink +1")
   g.sim.event("I won a drink at the dartboard.")
  g.sim.advance(MINUTES)
  g.sim.save()
- reward.append("最高 %d 分"%int(r.best))
+ reward.append("Best %d"%int(r.best))
  return "   ·   ".join(reward)

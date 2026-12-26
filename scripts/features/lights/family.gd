@@ -4,13 +4,13 @@ const N=preload("res://scripts/features/neighborhood_book.gd")
 const D=preload("res://scripts/features/first_date_book.gd")
 const Art=preload("res://scripts/features/lights/family_art.gd")
 const Num=preload("res://scripts/features/learning_book.gd")
-const TABS=["相伴","家务","账本","关系"]
-const PLANS=["去海边画晚霞","骑车去野餐","在家做甜点"]
-const WISHES=["想留住晚霞的颜色","想吹着海风去野餐","想学做一盘甜点"]
-const JOBS=["洗衣","收拾客厅","做饭"]
-const ROLES=["我来做","对方做"]
-const COUPLE=["相拥看晚霞","牵手去野餐","做一盘爱心甜点"]
-const NOTES=["两人合画的海景，已经挂在窗边","今天的风里有柠檬和面包的香味","最后一块饼干，一人分一半"]
+const TABS=["Couple","Chores","Budget","Status"]
+const PLANS=["Paint the sunset","Bike to a picnic","Make dessert"]
+const WISHES=["Wants to capture sunset colors","Wants a picnic in the sea breeze","Wants to learn to make dessert"]
+const JOBS=["Laundry","Tidy lounge","Cook"]
+const ROLES=["Me","Partner"]
+const COUPLE=["Cuddle at sunset","Picnic hand in hand","Bake with love"]
+const NOTES=["Your seascape hangs by the window","Today the breeze smells of lemons and bread","Half a cookie each"]
 var who=1
 var actor=0
 var tab=0
@@ -77,11 +77,11 @@ func _resolve(h,op):
  var d=read(h)
  if op=="express":
   if h.sim.greet(who)>=D.MIN_BOND and D.express(h.sim,who,true):
-   h.toast("已表达心意。到「第一次约会」商量见面时间")
+   h.toast("Feelings shared. Pick a time in First Date.")
   return
  if op=="live" or op=="wed" or op=="ask" or op=="apart":
   if N.finish(h.sim,who,op):
-   _save(h,read(h),N.ACTIVITIES[op][0]+"，把这一天记下来")
+   _save(h,read(h),N.ACTIVITIES[op][0]+". A day to remember!")
    start(h)
   else:h.toast(N.blocked(h.sim,who,op))
   return
@@ -94,21 +94,21 @@ func _resolve(h,op):
   if not D.decide(h.sim,who,false):
    if not f.is_empty():N.data(s).family=f
    return
-  _save(h,read(h),"以后以朋友的身份见面")
+  _save(h,read(h),"We'll meet as friends")
   start(h)
   return
  if f.is_empty() or who!=N.partner(s):return
  if op=="sleep":
   d.apart=not d.apart
   if not d.apart:d.tension=0
-  _save(h,d,"各自静一静，准备好再来谈" if d.apart else "已经和好，再次一起生活")
+  _save(h,d,"Take a break and talk when ready" if d.apart else "Made up and living together again")
  elif op=="share":
   d.shared=not d.shared
-  _save(h,d,"下一次兼职工资存入银行" if d.shared else "下一次兼职工资由伴侣保管")
+  _save(h,d,"Next shift's pay goes to the bank" if d.shared else "Your partner keeps your next shift's pay")
 
 func _can(h,minutes):
  if h.s.time+minutes>1439:
-  h.toast("太晚了，明天再安排吧")
+  h.toast("Too late. Make plans tomorrow.")
   return false
  return true
 
@@ -132,40 +132,40 @@ func _outing(h,p):
  h.sim.advance(35,3)
  h.sim.reward(who,3 if liked else 1)
  N.Daily.benefit(h.sim,{"social":24,"fun":18},["painting","sport","cooking"][i])
- _save(h,d,NOTES[i]+("  ·  正合心意" if liked else ""))
+ _save(h,d,NOTES[i]+("  ·  Just right!" if liked else ""))
 
 func _chores(h,d,p):
  if Rect2(505,350,437,57).has_point(p):
   if d.last==h.s.day:
-   h.toast("今天已经聊过分工了")
+   h.toast("You discussed chores today")
    return
   if not _can(h,15):return
   h.sim.advance(15)
   d.last=h.s.day
   d.tension=maxi(0,d.tension-3)
   N.Daily.benefit(h.sim,{"social":14})
-  _save(h,d,"分工都说清楚啦" if not N.family(h.s).is_empty() else "给自己留一段安静的时间")
+  _save(h,d,"Chores assigned!" if not N.family(h.s).is_empty() else "Take some quiet time")
   return
  var together=not N.family(h.s).is_empty()
  for i in 3:
   var y=143+i*65
   if not Rect2(505,y,441,55).has_point(p):continue
   if d.chores[i]==h.s.day:
-   h.toast("这件家务今天已完成")
+   h.toast("Already done today")
    return
   if p.x<788:
    if not together:
-    h.toast("一起住后可商量分工")
+    h.toast("Move in together to share chores")
     return
    d.assigned[i]=1-int(d.assigned[i])
-   _save(h,d,"已重新商量"+JOBS[i]+"的分工")
+   _save(h,d,"Reassigned "+JOBS[i]+" chores")
    return
   if not _can(h,20):return
   if i==2 and h.s.meals<1:
-   h.toast("先准备一份快捷食材")
+   h.toast("Prepare one meal kit first")
    return
   if actor==0 and h.s.energy<4:
-   h.toast("先休息一下，补充精力")
+   h.toast("Rest to regain energy")
    return
   d.chores[i]=h.s.day
   h.sim.advance(20,4 if actor==0 else 0)
@@ -176,7 +176,7 @@ func _chores(h,d,p):
    else:
     h.sim.reward(who,1)
     d.tension=maxi(d.tension-1,0)
-  _save(h,d,"临时替班，记得聊聊分工" if together and actor!=d.assigned[i] else JOBS[i]+"完成啦")
+  _save(h,d,"Covered a shift. Talk about chores." if together and actor!=d.assigned[i] else JOBS[i]+" done!")
   return
 
 func _money(h,d,p):
@@ -184,36 +184,36 @@ func _money(h,d,p):
  if Rect2(504,173,209,54).has_point(p):
   if actor==0:
    if not h.sim.pay(20):
-    h.toast("手上不足 20 元")
+    h.toast("You need $20 cash")
     return
   elif together and d.wallet>=20:d.wallet-=20
   else:
-   h.toast("伴侣的零钱不足 20 元")
+   h.toast("Your partner needs $20")
    return
   h.s.bank+=20
-  _save(h,d,"存入 20 元")
+  _save(h,d,"Deposited $20")
  elif Rect2(726,173,218,54).has_point(p):
   if actor!=0 or h.s.bank<20:
-   h.toast("由本人取款，银行余额需满 20 元")
+   h.toast("Withdraw yourself with $20 or more in the bank")
    return
   h.s.bank-=20
   h.s.cash+=20
-  _save(h,d,"取出 20 元")
+  _save(h,d,"Withdrew $20")
  elif together and Rect2(505,278,438,56).has_point(p):
   if actor!=1:
-   h.toast("点击左下方伴侣姓名，切换到对方")
+   h.toast("Tap your partner's name at bottom left to switch")
    return
   if d.shift==h.s.day:
-   h.toast("今天已结束兼职")
+   h.toast("Shift done today")
    return
   if not _can(h,60):return
   d.shift=h.s.day
   h.sim.advance(60)
   if d.shared:h.s.bank+=30
   else:d.wallet=mini(9999999,d.wallet+30)
-  _save(h,d,"兼职结束，30 元已到账")
+  _save(h,d,"Shift done. Received $30.")
  elif together and Rect2(505,351,438,55).has_point(p):
-  _prompt("share","改用独立收入？" if d.shared else "改用共同账户？","仅改变未来兼职工资的去向，账户余额保留")
+  _prompt("share","Separate income?" if d.shared else "Share income?","This affects future pay only. Current balances stay the same.")
 
 func _relation(h,d,p):
  if not Rect2(504,198,441,210).has_point(p):return
@@ -222,22 +222,22 @@ func _relation(h,d,p):
   if who!=paired:
    if D.phase(h.s,who)=="ready" and h.sim.greet(who)>=D.MIN_BOND:
     var old=h.sim.Lights.Residents.attached(h.s,who)
-    var msg="接受后将结束与 "+h.sim.PEOPLE[old]+" 的伴侣关系" if old>0 else "确定后可以安排第一次约会"
-    _prompt("express","向 "+h.sim.PEOPLE[who]+" 表达心意？",msg)
-   else:h.toast("在时间菜单中查看朋友的故事和第一次约会")
+    var msg="This ends your relationship with "+h.sim.PEOPLE[old]+"." if old>0 else "Then you can plan your first date"
+    _prompt("express","Tell "+h.sim.PEOPLE[who]+" how you feel?",msg)
+   else:h.toast("See Friends' Stories and First Date in the time menu")
    return
   if f.get("step")=="married":
-   _prompt("sleep","和好并结束分房？" if d.apart else "暂时分房冷静？","分房期间暂停亲密约会，孩子与存款不受影响")
+   _prompt("sleep","Make up and share a room?" if d.apart else "Sleep apart for a while?","Dates pause while apart. Children and savings stay the same.")
    return
   var op=N.milestone(h.s)
   var problem=N.blocked(h.sim,who,op)
   if problem!="":h.toast(problem)
-  else:_prompt(op,N.ACTIVITIES[op][0]+"？","和 %s 一起迈出下一步，耗时 %d 分钟"%[h.sim.PEOPLE[who],N.ACTIVITIES[op][1]])
+  else:_prompt(op,N.ACTIVITIES[op][0]+"?","Take the next step with %s. Takes %d min."%[h.sim.PEOPLE[who],N.ACTIVITIES[op][1]])
  elif p.y>282 and p.y<351 and paired==who:
   if f.get("step") in ["living","engaged"]:
-   _prompt("apart","结束同住安排？","保留恋爱关系和银行存款，伴侣带走个人零钱")
-  elif f.get("due",0):h.toast("共同育儿期间保留家庭，可选择分房冷静")
-  else:_prompt("end","确定离婚？" if not f.is_empty() else "结束交往？","回到朋友关系，保留合照和银行存款，各自保留零钱")
+   _prompt("apart","Stop living together?","Stay together and keep savings. Your partner takes their cash.")
+  elif f.get("due",0):h.toast("Stay a family while raising kids. You can sleep apart.")
+  else:_prompt("end","Get divorced?" if not f.is_empty() else "Break up?","Stay friends. Keep photos, savings and your own cash.")
 
 func input(h,kind,p):
  if kind!="down":return
@@ -264,9 +264,9 @@ func input(h,kind,p):
   0:
    for i in 3:
     if not Rect2(506,171+62*i,438,53).has_point(p):continue
-    if d.out==h.s.day:h.toast("今天已经一起出过门了")
-    elif d.apart:h.toast("等彼此冷静下来，先到关系页和好吧")
-    elif d.tension>=4:h.toast("先聊聊家务分配，再一起出门吧")
+    if d.out==h.s.day:h.toast("Already went out today")
+    elif d.apart:h.toast("Take a break. Make up in Status first.")
+    elif d.tension>=4:h.toast("Discuss chores before going out")
     elif _can(h,35):
      outing=i
      progress=0
@@ -280,7 +280,7 @@ func draw(h):
  var s=h.s
  var name=h.sim.PEOPLE[who]
  var together=not N.family(s).is_empty()
- var status="冷静中" if d.apart else (D.relationship(s) if who==paired else ("好朋友" if h.sim.greet(who)>=8 else "街坊"))
+ var status="Cooling off" if d.apart else (D.relationship(s) if who==paired else ("Close friends" if h.sim.greet(who)>=8 else "Neighbors"))
  Art.room(h)
  if outing>=0:Art.outing(h,outing,progress)
  elif sparkle and last_outing>=0 and tab==0:Art.outing(h,last_outing,3)
@@ -288,69 +288,69 @@ func draw(h):
  Art.actor(h,320,289,who,1.35,.35+.23*cos(h.time*3) if sparkle or outing>=0 else .08,d.tension<4)
  if paired==who and not d.apart:Art.heart(h,237,167+5*sin(h.time*2),1.45)
  h.box(29,291,430,32,Art.BLUE,14)
- h.text("%s  ·  %s    好感 %d    分歧 %d / 6"%[name,status,h.sim.greet(who),d.tension],245,307,17,Art.SHELL)
+ h.text("%s  ·  %s    Bond %d    Conflict %d / 6"%[name,status,h.sim.greet(who),d.tension],245,307,17,Art.SHELL)
  if together:
-  for i in 2:h.btn(23+i*226,350,211,62,"操控  ·  "+[N.Daily.name_of(s),name][i],Art.GOLD if i==actor else Art.SHELL)
+  for i in 2:h.btn(23+i*226,350,211,62,"Playing  ·  "+[N.Daily.name_of(s),name][i],Art.GOLD if i==actor else Art.SHELL)
  else:
   if D.active(s).is_empty():
    h.btn(23,350,76,62,"←",Art.SHELL)
    h.btn(385,350,76,62,"→",Art.SHELL)
-  h.text("今天约 "+name,242,380,20,Art.BLUE,271)
+  h.text("Today with "+name,242,380,20,Art.BLUE,271)
  Art.sidebar(h)
  if outing>=0:
   var point=_scene_point()
   h.dot(point.x,point.y,34+2*sin(h.time*6),"ffed9d9f")
   h.dot(point.x,point.y,26,Art.GOLD)
   h.text("★",point.x,point.y,33,Art.CORAL)
-  h.text("记录今天的心情",725,49,22)
+  h.text("Today's mood",725,49,22)
   h.text(PLANS[outing],725,148,24,Art.WATER)
-  h.text("点亮画面中的三颗星星",725,211,20)
+  h.text("Light up three stars in the scene",725,211,20)
   h.text("★".repeat(progress)+"☆".repeat(3-progress),725,271,38,Art.CORAL)
-  h.btn(548,341,354,59,"稍后再约",Art.PAPER)
+  h.btn(548,341,354,59,"Maybe later",Art.PAPER)
   return
  Art.tabs(h,TABS,tab)
  match tab:
   0:
-   h.text("“"+WISHES[who%3]+"。”",725,123,22,Art.WATER)
+   h.text("“"+WISHES[who%3]+".”",725,123,22,Art.WATER,420)
    for i in 3:
     var label=(COUPLE if who==paired else PLANS)[i]
     h.btn(506,171+62*i,438,53,label+"   "+("★" if int(d.photos)&(1<<i) else "☆"),Art.GOLD if i==who%3 else "c6eada")
-   h.text("今天已出游，明天再约" if d.out==s.day else "每次 35 分钟   ·   每天可出游一次",725,390,17,Art.WATER)
+   h.text("Already out today. Try tomorrow." if d.out==s.day else "35 min each   ·   Once a day",725,390,17,Art.WATER)
   1:
-   h.text("点分工可换人，完成一项用 20 分钟" if together else "每项 20 分钟，做饭用一份快捷食材",725,115,17)
+   h.text("Tap to reassign. Each chore takes 20 min." if together else "20 min each. Cooking uses a meal kit.",725,115,17)
    for i in 3:
     var y=143+i*65
-    h.text(JOBS[i],555,y+26,18)
-    h.btn(614,y,158,55,ROLES[d.assigned[i]] if together else "我来做",Art.PAPER)
-    h.btn(786,y,161,55,"已完成" if d.chores[i]==s.day else "去做",Art.GOLD if d.chores[i]!=s.day else "e0d9c8")
-   h.btn(505,350,437,57,"聊聊分工  ·  15 分钟" if together else "独处放松  ·  15 分钟","bde7d1")
+    h.text(JOBS[i],555,y+26,18,"183a43",106)
+    h.btn(614,y,158,55,ROLES[d.assigned[i]] if together else "Me",Art.PAPER)
+    h.btn(786,y,161,55,"Done" if d.chores[i]==s.day else "Do it",Art.GOLD if d.chores[i]!=s.day else "e0d9c8")
+   h.btn(505,350,437,57,"Discuss chores  ·  15 min" if together else "Time alone  ·  15 min","bde7d1")
   2:
-   h.text("现金  %d      银行  %d"%[s.cash,s.bank],725,132,22)
-   h.btn(504,173,209,54,"存 20 元",Art.GOLD)
-   h.btn(726,173,218,54,"取 20 元","cde5d8")
+   h.text("Cash  $%d      Bank  $%d"%[s.cash,s.bank],725,132,22)
+   h.btn(504,173,209,54,"Deposit $20",Art.GOLD)
+   h.btn(726,173,218,54,"Take $20","cde5d8")
    if together:
-    h.text("伴侣零钱 %d  ·  %s"%[d.wallet,"共同收入" if d.shared else "独立收入"],725,252,18)
-    h.btn(505,278,438,56,"伴侣兼职   60 分钟   +30","b6e4dc")
-    h.btn(505,351,438,55,"改为独立收入" if d.shared else "改为共同收入",Art.GOLD)
-   else:h.text("同住后，可以和伴侣管理收入",725,309,18,Art.WATER)
+    h.text("Partner $%d  ·  %s"%[d.wallet,"Shared pay" if d.shared else "Separate pay"],725,252,18)
+    h.btn(505,278,438,56,"Partner shift   60 min   +$30","b6e4dc")
+    h.btn(505,351,438,55,"Separate pay" if d.shared else "Share pay",Art.GOLD)
+   else:h.text("Move in together to manage income",725,309,18,Art.WATER)
   3:
    h.text(name+"  ·  "+status,725,127,22,Art.WATER)
    var step=N.family(s).get("step","")
-   var title="如何相识"
-   var sub="先约朋友出门，完成故事，再尝试表白"
+   var title="How to meet"
+   var sub="Go out with a friend, finish their story and share your feelings."
    if paired==who:
-    title=("和好" if d.apart else "冷静分房") if step=="married" else N.ACTIVITIES[N.milestone(s)][0]
-    sub="一起迎接家庭的新变化"
-    var end="分开住" if step in ["living","engaged"] else ("离婚" if step=="married" else "结束交往")
-    if N.family(s).get("due",0)>0:end="共同育儿中"
+    title=("Make up" if d.apart else "Sleep apart") if step=="married" else N.ACTIVITIES[N.milestone(s)][0]
+    sub="A new chapter together"
+    var end="Move apart" if step in ["living","engaged"] else ("Divorce" if step=="married" else "Break up")
+    if N.family(s).get("due",0)>0:end="Raising kids"
     h.btn(504,284,441,62,end,Art.PAPER,Art.CORAL)
    elif D.phase(s,who)=="ready" and h.sim.greet(who)>=D.MIN_BOND:
-    title="表达心意"
-    sub="也可以一直做朋友"
+    title="Share feelings"
+    sub="You can stay friends, too"
    elif not D.active(s).is_empty():
-    title="继续第一次约会"
-    sub="从时间菜单进入「第一次约会」"
-   h.text(sub,725,166,17,Art.WATER)
+    title="Resume first date"
+    sub="Open First Date in the time menu"
+   h.text(sub,725,166,17,Art.WATER,423)
    h.btn(504,198,441,60,title,Art.GOLD)
-   h.text("关系变化都会先征求你的同意",725,393,16,Art.WATER)
+   h.text("You choose how each relationship changes",725,393,16,Art.WATER)
  if ask!="":Art.confirm(h,heading,detail)

@@ -5,13 +5,13 @@ const Lines=preload("res://scripts/features/cafe_coaching_lines.gd")
 const Specials=preload("res://scripts/features/cafe_special_lines.gd")
 const Learning=preload("res://scripts/features/learning_book.gd")
 const KEY="cafe_coaching"
-const SKILLS=["柜台点单","临时改口","售后处理"]
+const SKILLS=["Orders","Changes","Fixes"]
 const GUESTS=[["Sam","Lena","Dev"],["Kim","Robin","Ava"],["Iris","Jules","Max"]]
 const FEEDBACK={
- "":"这单你一次就做对了。",
- "reply":"你换了个说法，回应了客人的要求。",
- "tray":"你听懂了，交餐前又换了托盘上的东西。",
- "both":"你改了回应，又重新配了餐。"
+ "":"Perfect on your first try.",
+ "reply":"You corrected your reply to meet the request.",
+ "tray":"You understood, then fixed the tray before serving.",
+ "both":"You changed both your reply and the order."
 }
 
 static func read(s):
@@ -85,7 +85,7 @@ static func followup(r,special=-1):
  var ask=["Remember %s's order? How can we catch extra requests?",
           "When %s changed the order, what helped you keep track?",
           "What would you do if another guest had a problem like %s?"][i]%guest
- var cn=recall(r,i,special)+["怎么记住额外要求？","怎样记清哪些要换？","下次遇到这种情况怎么办？"][i]
+ var cn=recall(r,i,special)+["How will you remember special requests?","How will you track changes?","What will you do next time?"][i]
  return {"ask":[ask,cn],
-  "options":[["I'll repeat the request back.","我会向客人复述要求。"],["I'll check the tray before serving.","我会在交餐前检查托盘。"]],
-  "feedback":[["Great. Let's practice that together next shift.","好，下个班我们一起练。"],["Good call. Check both the drink and the pastry.","好主意。饮品和点心都要检查。"]]}
+  "options":[["I'll repeat the request back.","I'll repeat the request back."],["I'll check the tray before serving.","I'll check the tray before serving."]],
+  "feedback":[["Great. Let's practice that together next shift.","Good. Let's practice next shift."],["Good call. Check both the drink and the pastry.","Great idea. Check the drink and snack."]]}

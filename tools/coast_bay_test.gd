@@ -83,7 +83,7 @@ func _highlands(d):
   var q=p-highlands.ORIGIN
   var vertex=terrain[int(q.x+q.y*highlands.WIDTH)]
   check(absf(vertex.y-s.ground_height(p))<.01,"walking and rendered heights match "+str(p))
- check(d.name_at(summit)=="云顶峰" and d.name_at(plaza)=="太阳金字塔","map names on arrival")
+ check(d.name_at(summit)=="Cloud Peak" and d.name_at(plaza)=="Sun Pyramid","map names on arrival")
  check(not highlands.contains(Vector2(-123,-205)),"steep north ridge closed")
  # Reproject a point on the incline through the same tap ray as the HUD.
  var slope=Vector2(-106,-118.6)
@@ -122,8 +122,8 @@ func _routes(d,guide):
   check(not f.stage._blocked(p),"open goal "+str(i))
  check(points[15]==d.PARK+Vector2(0,7.) and points[16]==d.BEACH,"original park and beach")
  check(points[guide.DONKI]==d.door(d.DONKI) and points[guide.DONKI].is_equal_approx(points[12]+Vector2(0,9.)),"Don Quijote across from post office")
- check(points[guide.WORD_PARK]==d.Fair.GATE and d.name_at(d.Fair.GATE)=="单词游乐场","Word Park at North Oak Street")
- check(points[guide.ARCADE]==d.door(d.ARCADE) and points[guide.ARCADE].x==points[12].x+12. and d.name_at(points[guide.ARCADE])=="商业街","arcade east of the post office")
+ check(points[guide.WORD_PARK]==d.Fair.GATE and d.name_at(d.Fair.GATE)=="Word Park","Word Park at North Oak Street")
+ check(points[guide.ARCADE]==d.door(d.ARCADE) and points[guide.ARCADE].x==points[12].x+12. and d.name_at(points[guide.ARCADE])=="Shops","arcade east of the post office")
  for i in range(1,4):
   var p=points[16+i]
   check(p==d.bay.GOALS[i-1] and d.name_at(p)==d.bay.NAMES[i],"island goal "+str(i))

@@ -3,11 +3,11 @@ extends RefCounted
 const Cases=preload("res://scripts/features/friend_cases.gd")
 const Canvas=preload("res://scripts/features/friend_canvas.gd")
 const ROWS=[
- [["Main","主食"],["Drink","饮品"]],
- [["Flowers","鲜花"],["Ribbon","丝带"]],
- [["Painting","画作"],["Frame","画框"]]
+ [["Main","Main"],["Drink","Drink"]],
+ [["Flowers","Flowers"],["Ribbon","Ribbon"]],
+ [["Painting","Painting"],["Frame","Frame"]]
 ]
-const FINISH=["一起开饭","扎好花束","装上画框"]
+const FINISH=["Eat together","Tie bouquet","Frame it"]
 const ACCENT=[Color("a2442c"),Color("2d7164"),Color("3c5682")]
 const PASTEL=[Color("ffdfbe"),Color("ccefdc"),Color("dce8ff")]
 const IVORY=Color("fff9e8")
@@ -37,7 +37,7 @@ func command(op:String)->bool:
  if finished or goal.is_empty():return false
  if op=="submit":
   if -1 in picked:
-   warning="先选好%s吧。"%ROWS[kind][picked.find(-1)][1]
+   warning="Choose from %s first."%ROWS[kind][picked.find(-1)][1]
   elif picked==goal:
    warning=""
    finished=true
@@ -45,8 +45,8 @@ func command(op:String)->bool:
    clean=false
    var a=picked[0]==goal[0]
    var b=picked[1]==goal[1]
-   if not a and not b:warning="再听听朋友想要哪两样。"
-   else:warning="%s对了，再看看%s。"%[ROWS[kind][0 if a else 1][1],ROWS[kind][1 if a else 0][1]]
+   if not a and not b:warning="Listen for the two things your friend wants."
+   else:warning="%s is right. Check %s."%[ROWS[kind][0 if a else 1][1],ROWS[kind][1 if a else 0][1]]
   return finished
  var parts=op.split(":")
  if parts.size()==3 and parts[0]=="pick" and parts[1] in ["0","1"] and parts[2] in ["0","1","2"]:
@@ -82,15 +82,15 @@ func draw(g,cn,prefix):
    if cn:g.txt(pair[1],x+83,y+131,15,ink,1,151)
    g.hit(box,prefix+"pick:%d:%d"%[row,i])
  var ready=-1 not in picked
- var hint="每排选一样，搭配给朋友看。"
+ var hint="Pick one from each row and show your friend."
  var tx=388
  if ready:
   g.card(g.rect(382,377,100,63),g.PAPER,13,0)
   art(g,kind,picked[0],picked[1],432,408,.47,painted)
   tx=491
-  hint="看看搭配，再确认吧。"
+  hint="Check your choices before you confirm."
  elif picked!=[-1,-1]:
-  hint="还差%s，选哪一种？"%ROWS[kind][picked.find(-1)][1]
+  hint="Still need %s. Which one?"%ROWS[kind][picked.find(-1)][1]
  g.txt(hint if warning=="" else warning,tx,408,17,g.SLATE if warning=="" else g.CORAL,0,706-tx)
  g.button(718,378,187,60,FINISH[kind],prefix+"submit",g.TEAL if ready else g.PALE,"",19)
 

@@ -6,19 +6,19 @@ const Book=preload("res://scripts/features/legend_book.gd")
 const UI=preload("res://scripts/features/legend_ui.gd")
 const SEAT=Vector3(3.26,.08,2.10)
 const PARK_BLOCK=[Actor.POINT,.58*.58]
-const WATCH=["Watch the replay. He hit the eight too hard.","看这段回放。他打八号球时太用力了。"]
-const OFFER=["I'd play it off the rail. Want to see how?","我会让它先碰库。想看看怎么打吗？"]
-const MEET=["Meet me by the pool table at Maple Arcade.","在娱乐中心的台球桌旁等我吧。"]
-const BOOKED=["Three shots. Then I'll tell you who won.","打好这三杆，我就告诉你那场比赛谁赢了。"]
-const PRAISE=[["Nice and easy. Now try a cut shot.","打得很稳。现在试试切球。"],
- ["That's it. Ready for the shot in the video?","就是这样。准备好打回放里的那一杆了吗？"],
- ["That's the shot that won me the Bay Cup.","当年我就是靠这一杆赢了海湾杯。"]]
+const WATCH=["Watch the replay. He hit the eight too hard.","Watch · replay · hard"]
+const OFFER=["I'd play it off the rail. Want to see how?","Play · off · see"]
+const MEET=["Meet me by the pool table at Maple Arcade.","Meet · by · arcade"]
+const BOOKED=["Three shots. Then I'll tell you who won.","Three · shots · won"]
+const PRAISE=[["Nice and easy. Now try a cut shot.","Nice · easy · shot"],
+ ["That's it. Ready for the shot in the video?","That's · ready · video"],
+ ["That's the shot that won me the Bay Cup.","That's · shot · cup"]]
 const STORY=[
- [["That's me in the video, missing the eight.","回放里没打进八号球的那个人，就是我。"],["But you won. How?","可你还是赢了，怎么赢的？"]],
- [["My brother missed too. I got one more shot.","我哥哥也没进。于是我又有了一次机会。"],["You played your brother?","你的对手是哥哥？"]],
- [["In the final! He handed me his blue chalk.","正是决赛！他把自己的蓝色巧粉递给了我。"],["What did he say?","他说了什么？"]],
- [["“Easy now. Just like we practiced.”","“放轻松。就像咱们练习时那样。”"],["And you made the bank shot.","然后你就打进了那记翻袋球。"]],
- [["He cheered louder than anyone. Here, it's yours.","他比谁都喊得响。来，这块巧粉送给你。"],["Thanks, Walter.","谢谢你，Walter。"]]]
+ [["That's me in the video, missing the eight.","That's · video · eight"],["But you won. How?","But you won. How?"]],
+ [["My brother missed too. I got one more shot.","Brother · missed · shot"],["You played your brother?","Played · brother"]],
+ [["In the final! He handed me his blue chalk.","Final · handed · chalk"],["What did he say?","What did he say?"]],
+ [["“Easy now. Just like we practiced.”","“Relax. Just like we practiced.”"],["And you made the bank shot.","Made · bank · shot"]],
+ [["He cheered louder than anyone. Here, it's yours.","Cheered · louder · yours"],["Thanks, Walter.","Thanks, Walter."]]]
 var actor
 var outdoors=false
 var mode=""
@@ -103,7 +103,7 @@ func meet(g):
 func lobby(g,f):
  var stage=Book.stage(g.s)
  if stage==0:return
- var badge=("蓝色巧粉" if f.translated else "Blue chalk") if stage==4 else "%d / 3"%stage
+ var badge=("Red chalk" if f.translated else "Blue chalk") if stage==4 else "%d / 3"%stage
  g.button(421,13,239,44,"Walter   ·   "+badge,"screen/pool/walter",g.GOLD,"",17)
 
 func at_table(g):
@@ -158,7 +158,7 @@ func story(g):
  show(g,"story",STORY[page][0])
 
 func keepsake(g):
- show(g,"chalk",["A little blue chalk goes a long way.","这一小块蓝色巧粉，还能陪你打很多场球。"])
+ show(g,"chalk",["A little blue chalk goes a long way.","Little · blue · way"])
 
 func show(g,state,line):
  mode=state

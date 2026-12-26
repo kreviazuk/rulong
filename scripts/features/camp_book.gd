@@ -9,14 +9,14 @@ const KEY="camp"
 const MINUTES=90
 const PARK=17
 const LIGHT=18
-const SITES={PARK:["Flower Island Park","花屿公园"],LIGHT:["Lighthouse Island","灯塔岛"]}
-const SAVING="露营进度未保存，请检查存档后重试"
-const LATE="快到午夜了，明天再来吧"
+const SITES={PARK:["Flower Island Park","Flower Island Park"],LIGHT:["Lighthouse Island","Lighthouse Island"]}
+const SAVING="Couldn't save the trip. Check your save and try again."
+const LATE="It's nearly midnight. Try tomorrow."
 const LESSONS=[
- ["Put up the tent poles first.","先把帐杆支起来。"],
- ["Pull the canvas over the poles.","把帐篷布搭到杆子上。"],
- ["Put the veggie skewers on the grill.","把蔬菜串放到烤架上。"],
- ["Take them off when the arrow hits green!","箭头进入绿色区域就把烤串取下来！"]]
+ ["Put up the tent poles first.","Start with the tent poles."],
+ ["Pull the canvas over the poles.","Drape the fabric over the frame."],
+ ["Put the veggie skewers on the grill.","Put the vegetable skewers on the grill."],
+ ["Take them off when the arrow hits green!","Take them off when the arrow reaches green!"]]
 
 # Match the coast's daylight bands at the time of the group portrait.
 static func light(minute):
@@ -76,26 +76,26 @@ static func today(s):
 
 static func blocked(sim):
  if sim.choosing or sim.source=="blocked" or not valid(sim.s) or not sim.is_solo():return SAVING
- if not today(sim.s).is_empty():return "今天已经露营过了"
+ if not today(sim.s).is_empty():return "You've already camped today."
  if sim.s.time+MINUTES>=1440:return LATE
  return ""
 
 static func plan(sim,who,site):
  var error=blocked(sim)
  if error!="":return error
- if not Friends.eligible(sim.s,who) or not Learning.integer(site,PARK,LIGHT):return "请选择同行的朋友和营地"
- if not pending(sim.s).is_empty():return "已经约好露营了"
+ if not Friends.eligible(sim.s,who) or not Learning.integer(site,PARK,LIGHT):return "Pick a friend and a campsite."
+ if not pending(sim.s).is_empty():return "You already have camping plans."
  return _save(sim,{"who":int(who),"site":int(site),"day":int(sim.s.day),"step":0})
 
 static func cancel(sim):
- if sim.choosing or sim.source=="blocked" or pending(sim.s).is_empty():return "无法取消"
+ if sim.choosing or sim.source=="blocked" or pending(sim.s).is_empty():return "Can't cancel now."
  return _save(sim,{})
 
 static func advance(sim,expected_step):
  var error=blocked(sim)
  if error!="":return error
  var p=pending(sim.s)
- if not Learning.integer(expected_step,0,3) or p.get("step")!=expected_step:return "请按顺序准备"
+ if not Learning.integer(expected_step,0,3) or p.get("step")!=expected_step:return "Follow the steps in order."
  p.step+=1
  return _save(sim,p)
 
@@ -103,7 +103,7 @@ static func finish(sim,choice):
  var error=blocked(sim)
  if error!="":return error
  var p=pending(sim.s)
- if p.get("step")!=4 or not Learning.integer(choice,0,1):return "还没选好回答"
+ if p.get("step")!=4 or not Learning.integer(choice,0,1):return "Choose a reply first."
  var card={"day":int(sim.s.day),"who":p.who,"site":p.site,"choice":int(choice),"minute":int(sim.s.time)+MINUTES}
  return _save(sim,{},card)
 

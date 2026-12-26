@@ -18,15 +18,15 @@ func _init(assessment):
 func hint(f):
  if f.stage=="scan":
   for item in f.scanned:
-   if item not in f.order:return "多了"+f.products[item][1]+"，再点一次撤销。"
+   if item not in f.order:return "Extra "+f.products[item][1]+". Tap again to undo."
   for item in f.order:
-   if item not in f.scanned:return "还要扫"+f.products[item][1]+"，找找 "+f.products[item][0]+"。"
-  return "商品和清单一致，可以核对了。"
- if f.coupon and not f.applied:return "先用 $%d 券，应收 $%d。"%[f.coupon,f.due()]
+   if item not in f.scanned:return "Scan "+f.products[item][0]+"."
+  return "Items match. Ready to check."
+ if f.coupon and not f.applied:return "Apply $%d coupon. Due $%d."%[f.coupon,f.due()]
  var expected=f.tender-f.due()
  var gap=expected-f.change()
- if gap==0:return "零钱正好，可以交给顾客了。"
- return "$%d − $%d = $%d，还要%s $%d。"%[f.tender,f.due(),expected,"取出" if gap>0 else "放回",abs(gap)]
+ if gap==0:return "Exact change! Ready to hand over."
+ return "$%d − $%d = $%d. %s $%d."%[f.tender,f.due(),expected,"Take" if gap>0 else "Return",abs(gap)]
 
 func complaint(g,f,code,item):
  if code in issues[f.guest]:return

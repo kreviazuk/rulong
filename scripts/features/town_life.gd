@@ -94,15 +94,15 @@ func show(g,here=false):
 func directory(g):
  var local=locals(g)
  var index=ruby.book.period(g.sim)
- var title="这里的朋友" if nearby else "镇上朋友"
+ var title="Friends Here" if nearby else "Town Friends"
  g.panel(864,464,title,"chat")
  var all=range(1,g.Life.PEOPLE.size())
  if not g.sim.has_child():all.erase(16)
  var known=g.s.met.size()-int(not g.sim.has_child() and g.s.met.has("16"))
- g.txt(g.sim.time_label()+"   "+ruby.book.LABELS[index]+"     已相识  %d / %d"%[known,all.size()],430,34,16,g.TEAL,2,217)
+ g.txt(g.sim.time_label()+"   "+ruby.book.LABELS[index]+"     Met  %d / %d"%[known,all.size()],430,34,16,g.TEAL,2,217)
  if g.room>=0:
-  g.button(449,12,168,46,"全镇" if nearby else "这里的朋友 "+str(local.size()),"friends_area",g.PAPER,"compass",16)
- g.button(630,12,151,46,"回到日程" if practice else "随口练习","friends_mode",g.MINT,"book",16)
+  g.button(449,12,168,46,"All" if nearby else "Nearby "+str(local.size()),"friends_area",g.PAPER,"compass",16)
+ g.button(630,12,151,46,"Schedule" if practice else "Quick Chat","friends_mode",g.MINT,"book",16)
  var list=local if nearby else all
  for i in list.size():
   var n=list[i]
@@ -111,7 +111,7 @@ func directory(g):
   var is_ruby=n==16
   var memory=not ruby.book.memories(g.sim).is_empty() if is_ruby else neighbors.has_memory(g,n)
   var slot=g.Life.KEY.find(place(g,n))
-  var line=["晨间准备","课后活动","晚间时光"][index] if is_ruby else neighbors.activity(g,n)
+  var line=["Morning Prep","After School","Evening"][index] if is_ruby else neighbors.activity(g,n)
   var bg=Color("ffdfbc") if is_ruby else (g.MINT if memory else g.PAPER)
   g.button(x,y,158,78,"","friend:"+str(n),bg)
   g.txt(g.Life.PEOPLE[n],x+12,y+17,17,g.INK,0,90)
@@ -120,13 +120,13 @@ func directory(g):
   g.txt(g.Life.ZH[slot],x+12,y+41,15,g.TEAL,0,132)
   g.txt(line,x+12,y+62,14,g.SLATE,0,132)
  if nearby:
-  g.txt("这里暂时没人，看看大家在镇上哪里吧。" if list.is_empty() else "点击上方的朋友，一起聊聊吧。",432,275,21,g.TEAL,1)
- var note="选择一个朋友练习原有英语对话。" if practice else "点名字看日程和喜好。红点表示对方还记得昨天的事。"
+  g.txt("No one's here. Check where your friends are." if list.is_empty() else "Tap a friend above to chat.",432,275,21,g.TEAL,1)
+ var note="Pick a friend to practice a conversation." if practice else "Tap a name for plans and interests. A red dot marks a memory from yesterday."
  g.txt(note,432,435,16,g.SLATE,1,790)
 func site_buttons(g):
  var n=locals(g).size()
- if n>0:g.button(g.margin,21,211,49,"这里的朋友   "+str(n),"friends_here",g.PAPER,"chat",17)
+ if n>0:g.button(g.margin,21,211,49,"Friends Here   "+str(n),"friends_here",g.PAPER,"chat",17)
  if not g.sim.has_child():return
- if g.room in [1,3,6]:g.button(g.margin,81,211,49,"Ruby 的一天","ruby",Color("ffdeac"),"ruby",17)
+ if g.room in [1,3,6]:g.button(g.margin,81,211,49,"Ruby's Day","ruby",Color("ffdeac"),"ruby",17)
  if g.room in [1,3,6,13]:
-  g.button(g.margin,81 if g.room==13 else 141,211,49,"亲子小剧场","playhouse",g.GOLD,"play_meadow",17)
+  g.button(g.margin,81 if g.room==13 else 141,211,49,"Family Playhouse","playhouse",g.GOLD,"play_meadow",17)

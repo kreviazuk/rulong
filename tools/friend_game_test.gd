@@ -1,5 +1,7 @@
 extends SceneTree
 
+const FONT=preload("res://assets/maple.ttf")
+
 # --headless --audio-driver Dummy -s tools/friend_game_test.gd -- --smoke
 # Drive the public commands only. No game scene, save slot or speech service.
 const Game=preload("res://scripts/features/friend_game.gd")
@@ -24,13 +26,16 @@ func valid_line(pair):
  if not pair is Array or pair.size()!=2:return false
  for s in pair:
   if not s is String or s.strip_edges().is_empty() or s.contains("\n"):return false
- return pair[0].length()<=56 and pair[1].length()<=24
+ # The narrowest speech card has 310 px for its English keyword line.
+ for word in pair[1].to_lower().split(" · "):
+  if word.is_empty() or not pair[0].to_lower().contains(word):return false
+ return pair[0].length()<=56 and FONT.get_string_size(pair[1],HORIZONTAL_ALIGNMENT_LEFT,-1,16).x<=310
 
 func prompts(kind,index,label):
  var item=Cases.get_case(kind,index)
  if not check(item.get("goal") is Array and item.goal.size()==2,label+" two choices"):return
  for key in ["ask","reply"]:
-  if not check(valid_line(item.get(key)),label+" bilingual "+key):continue
+  if not check(valid_line(item.get(key)),label+" speech and hint "+key):continue
   var text=item[key][0].to_lower()
   check(text not in phrases and not text.contains("coffee"),label+" distinct "+key)
   phrases.append(text)

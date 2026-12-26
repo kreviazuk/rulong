@@ -15,7 +15,7 @@ android {
         targetSdk 35
         versionCode = coast ? 31 : 17
         versionName = coast ? '0.27.0' : '0.16.1'
-        manifestPlaceholders = [mapleLabel: (coast ? '枫叶湾·海岸' : '枫叶湾')]
+        manifestPlaceholders = [mapleLabel: (coast ? 'Maple Bay Coast' : 'Maple Bay')]
         ndk { abiFilters 'arm64-v8a' }
     }
     compileOptions {

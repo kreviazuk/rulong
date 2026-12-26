@@ -6,10 +6,10 @@ const Residents=preload("res://scripts/features/lights/residents.gd")
 const Book=preload("res://scripts/features/neighborhood_book.gd")
 const ADULTS=Book.Date.ADULTS
 const AFTERNOON=[
- ["market","逛超市"],["library","读书"],["museum","看展"],["bakery","挑面包"],
- ["inn","下棋"],["diner","吃点心"],["florist","插花"],["garage","试骑"],
- ["station","拍照"],["school","跑步"]]
-const NIGHT=[["inn","打麻将"],["diner","吃夜宵"],["market","买早餐食材"],["station","看夜景"],["home","串门"],["library","读书会"],["garage","见车友"]]
+ ["market","Shopping"],["library","Reading"],["museum","At an exhibit"],["bakery","Picking bread"],
+ ["inn","Playing chess"],["diner","Snacking"],["florist","Arranging flowers"],["garage","Test ride"],
+ ["station","Photo"],["school","Run"]]
+const NIGHT=[["inn","Mahjong"],["diner","Late snack"],["market","Buying breakfast"],["station","Night views"],["home","Visiting"],["library","Book club"],["garage","Meeting friends"]]
 
 static func partner(day,id):
  var i=ADULTS.find(id)
@@ -19,9 +19,9 @@ static func partner(day,id):
 static func friendship(s,id):
  if Residents.active(s):return Residents.status(s,id)
  var mate=partner(s.day,id)
- if mate<0:return "今天自己逛逛"
+ if mate<0:return "Exploring solo"
  var count=(int(s.day)-1)/4+int(s.time>=900)
- return "初次见面" if count==0 else ("新朋友" if count<3 else "老朋友")
+ return "Just met" if count==0 else ("New friend" if count<3 else "Old friend")
 
 static func period(t):
  if t<780:return 0
@@ -36,11 +36,11 @@ static func home_time(id):return 1260+(id%6)*10
 static func at(g,id):
  if id not in ADULTS:return []
  var t=g.s.time
- if Book.villa_visitor(g.s)==id:return ["home","在海边新家做客"]
- if Book.visitor(g.s)==id:return ["home","来你家做客"]
- if Book.guest(g.s)==id:return ["home","在家等你"]
- if Residents.active(g.s) and Residents.date_guest(g.s)==id:return ["station","准备去白沙滩赴约"]
- if t>=home_time(id) or t<420:return ["home","回家休息"]
+ if Book.villa_visitor(g.s)==id:return ["home","At your seaside home"]
+ if Book.visitor(g.s)==id:return ["home","Visiting you"]
+ if Book.guest(g.s)==id:return ["home","Waiting at home"]
+ if Residents.active(g.s) and Residents.date_guest(g.s)==id:return ["station","Heading to a beach date"]
+ if t>=home_time(id) or t<420:return ["home","Heading home"]
  if t>=1200:return NIGHT[(id+int(g.s.day))%NIGHT.size()]
  var custom=Residents.outing(g,id)
  if not custom.is_empty():return custom
@@ -50,8 +50,8 @@ static func at(g,id):
   var activity=AFTERNOON[(pair+int(g.s.day)-1)%AFTERNOON.size()]
   var other=partner(g.s.day,id)
   if other<0 or Book.guest(g.s)==other:return activity
-  return [activity[0],"和 "+g.Life.PEOPLE[other]+" "+activity[1]]
+  return [activity[0],activity[1]+" with "+g.Life.PEOPLE[other]]
  if t>=780 and t<900:
-  if (int(g.s.day)-1)%7<5 and id<=15:return [g.Life.KEY[id-1],"上班"]
+  if (int(g.s.day)-1)%7<5 and id<=15:return [g.Life.KEY[id-1],"Working"]
   return AFTERNOON[(id+int(g.s.day))%AFTERNOON.size()]
  return []

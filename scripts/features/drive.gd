@@ -5,7 +5,7 @@ const Street=preload("res://scripts/features/drive_street.gd")
 const PAGE="screen/drive"
 const CMD=PAGE+"/"
 const COMPASS=["east","south","west","north"]
-const ZH=["东","南","西","北"]
+const ZH=["East","South","West","North"]
 const KEYS={KEY_D:0,KEY_RIGHT:0,KEY_S:1,KEY_DOWN:1,KEY_A:2,KEY_LEFT:2,KEY_W:3,KEY_UP:3}
 const PAD=[JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_DOWN,JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_UP]
 
@@ -123,7 +123,7 @@ func _steer(g,d):
  elif not moving() and Street.open_road(cell,d):
   _begin(d)
  else:
-  tip="此处无法向"+ZH[d]+"开，请在路口转向"
+  tip="Can't go "+ZH[d]+" here. Turn at an intersection."
   tip_until=g.time+1.6
 
 func _navigate():
@@ -153,18 +153,18 @@ func tick(g,dt):
 
 func _guide():
  if leisure and not navigating:
-  if moving():return ["Drive "+COMPASS[heading]+".","向"+ZH[heading]+"开"]
-  if not segments:return ["Choose a direction.","选择方向，开始兜风"]
-  if parked_at()>=0:return ["You can park here.","可以在这里停车"]
-  return ["Choose a turn.","在路口选择方向"]
+  if moving():return ["Drive "+COMPASS[heading]+".","Head "+ZH[heading]]
+  if not segments:return ["Choose a direction.","Choose a direction to start"]
+  if parked_at()>=0:return ["You can park here.","Parking available"]
+  return ["Choose a turn.","Choose a turn here"]
  var d=_next()
  if d<0:
-  if moving():return ["Slow down.","即将到达"]
-  return ["You have arrived.","到达目的地，可停车下车"]
+  if moving():return ["Slow down.","Almost there"]
+  return ["You have arrived.","Arrived. Park to get out."]
  var turn=posmod(d-heading,4)
  var en=["Head ","Turn right and go ","Make a U-turn and go ","Turn left and go "][turn]
- var zh=["","右转，","掉头，","左转，"][turn]
- return [en+COMPASS[d]+".",zh+"向"+ZH[d]+"开"]
+ var zh=["","Right, ","U-turn, ","Left, "][turn]
+ return [en+COMPASS[d]+".",zh+"Head "+ZH[d]]
 
 func command(g,op):
  if street==null or g.page!=PAGE:return
@@ -335,13 +335,13 @@ func _controls(g,left,right,h,compact):
  g.txt(roundi(street.speed*3.6),center.x,center.y-6,19,g.PAPER,1)
  g.txt("km/h",center.x,center.y+11,11,g.MINT,1)
  var place=parked_at()
- var nav="导航回起点" if leisure else "自动导航"
+ var nav="Guide me back" if leisure else "Auto drive"
  var width=146 if compact else 194
  var x=right-width
  var height=52 if compact else 63
  var y=h-height-23
  if navigating:
-  g.button(x,y,width,height,"暂停导航",CMD+"brake",g.MINT,"compass",18)
+  g.button(x,y,width,height,"Pause route",CMD+"brake",g.MINT,"compass",18)
   return
  if segments==0 and not moving():
   if not leisure:g.button(x,y,width,height,nav,CMD+"navigate",g.GOLD,"compass",18 if compact else 20)
@@ -351,12 +351,12 @@ func _controls(g,left,right,h,compact):
   if compact:nav_y=y-60 if place>=0 or moving() else y
   g.button(x,nav_y,width,52 if compact else 57,nav,CMD+"navigate",g.PAPER,"compass",18)
  if place>=0:
-  g.button(x,y,width,height,"停车 · "+g.Life.ZH[place],CMD+"park",g.GOLD,"",18 if compact else 20)
+  g.button(x,y,width,height,"Park · "+g.Life.ZH[place],CMD+"park",g.GOLD,"",18 if compact else 20)
  elif moving():
-  g.button(x,y,width,height,"前方停稳",CMD+"brake",g.NAVY,"",18 if compact else 19)
+  g.button(x,y,width,height,"Stop ahead",CMD+"brake",g.NAVY,"",18 if compact else 19)
  elif not compact:
   g.card(g.rect(right-194,h-86,194,63),g.NAVY,17,2)
-  g.txt("路口不能停车",right-97,h-55,17,g.PAPER,1)
+  g.txt("No parking here",right-97,h-55,17,g.PAPER,1)
 
 func paint(g):
  if street==null:return
@@ -369,14 +369,13 @@ func paint(g):
  var free_drive=leisure and not navigating
  var label_id=street.stops.find_key(target) if free_drive else goal_id
  var place=g.Life.EN[label_id] if label_id!=null else "Intersection"
- var zh=g.Life.ZH[label_id] if label_id!=null else "路口"
  var guide=_guide()
  var d=_next()
  draw_map(g,right-52 if compact else right,street,goal,[] if free_drive else route,compact)
  if compact:
   var direction=guide[1]
-  if free_drive and not segments and not moving():direction="自由兜风"
-  elif not free_drive and d<0 and not moving():direction="已到达"
+  if free_drive and not segments and not moving():direction="Free drive"
+  elif not free_drive and d<0 and not moving():direction="Arrived"
   var detail=direction+"  ·  "+place
   if g.time<tip_until:detail=tip
   compact_guide(g,CMD,-1 if free_drive else d,guide[0],detail)
@@ -384,28 +383,26 @@ func paint(g):
   return
  var remaining=route.size()-1+(1 if moving() else 0)
  g.card(g.rect(left,14,215,88),g.NAVY,18,3)
- g.txt("自由兜风" if free_drive else "目的地",left+16,34,15,g.GOLD)
- g.txt(("已行 "+str(segments) if free_drive else "剩余 "+str(remaining))+" 段",left+199,34,15,g.MINT,2)
- g.txt(place,left+16,59,21,g.PAPER,0,185)
- g.txt(zh,left+16,83,15,g.PAPER)
- g.button(left,112,117,44,"取消行程",CMD+"exit",g.PAPER,"",16)
+ g.txt("Free drive" if free_drive else "Destination",left+16,34,15,g.GOLD)
+ g.txt(("Done "+str(segments) if free_drive else "Left "+str(remaining))+" blocks",left+199,34,15,g.MINT,2)
+ g.txt(place,left+16,71,21,g.PAPER,0,185)
+ g.button(left,112,117,44,"End trip",CMD+"exit",g.PAPER,"",16)
  var mid=w*.5
  var width=minf(354.,w-2*left-450.)
  g.card(g.rect(mid-width*.5,14,width,69),g.PAPER,19,3)
  if free_drive:g.pic("compass",mid-width*.5+32,48,37)
  elif d>=0:_arrow(g,Vector2(mid-width*.5+32,48),d,g.TEAL,14)
  else:g.txt("P",mid-width*.5+32,48,25,g.TEAL,1)
- g.txt(guide[0],mid-7,36,20,g.INK,1,width-116)
- g.txt(guide[1],mid-7,62,15,g.TEAL,1,width-116)
+ g.txt(guide[0],mid-7,48,20,g.INK,1,width-116)
  g.button(mid+width*.5-57,24,47,48,"",CMD+"listen",g.MINT,"sound")
  _controls(g,left,right,h,false)
- var help="轻点开一段，按住连续行驶"
+ var help="Tap for one block. Hold to keep driving."
  if moving():
-  if navigating:help="正在导航，按方向键可接管驾驶"
-  elif queued>=0:help="下个路口向"+ZH[queued]+"开"
-  else:help="松开后靠停，可提前选择转向"
- elif cell==goal and not free_drive:help="已到目的地，点击停车下车"
- elif parked_at()<0:help="驶到店铺门前即可停车"
+  if navigating:help="Auto drive on. Steer to take over."
+  elif queued>=0:help="Next turn · "+ZH[queued]
+  else:help="Release to stop. Pick a turn ahead."
+ elif cell==goal and not free_drive:help="Arrived. Tap Park to get out."
+ elif parked_at()<0:help="Drive to a storefront to park"
  if g.time<tip_until:help=tip
  g.card(g.rect(mid-155,h-64,310,43),Color("163f46f3"),18,2)
  g.txt(help,mid,h-43,16,g.PAPER,1,288)

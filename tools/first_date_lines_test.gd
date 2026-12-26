@@ -4,11 +4,11 @@ extends SceneTree
 # Only the dialogue data and the game's font are needed. No player or save.
 const Dates=preload("res://scripts/features/first_date_lines.gd")
 const FONT=preload("res://assets/maple.ttf")
-const LIMITS={"yes":[84,30],"ask":[84,30],"say":[56,22],"reply":[84,30]}
+const LIMITS={"yes":[84,30],"ask":[84,30],"say":[56,32],"reply":[84,30]}
 var checks=0
 var failures=0
 var seen_en={}
-var seen_zh={}
+var seen_hints={}
 var titles=[]
 
 func check(ok,label):
@@ -32,7 +32,7 @@ func has_glyphs(text):
 func width(text,size):
  return FONT.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
 
-# Match the dialogue card's two balanced English lines and single Chinese line.
+# Match the dialogue card's two balanced English lines and single hint line.
 func fits_english(text,available):
  if width(text,18)<=available:return true
  var middle=text.length()/2
@@ -43,7 +43,7 @@ func fits_english(text,available):
 
 func line(pair,key,label):
  label+=" "+key
- if not check(pair is Array and pair.size()==2,label+" bilingual pair"):return
+ if not check(pair is Array and pair.size()==2,label+" line and hint"):return
  for i in 2:
   var t=pair[i]
   if not check(t is String and t.strip_edges()!="" and t==t.strip_edges(),label+" text"):return
@@ -51,25 +51,27 @@ func line(pair,key,label):
   check(has_glyphs(t),label+" font coverage")
   check(not t.contains("%") and not t.contains("\n") and not t.contains("  "),label+" final copy")
  var en=pair[0]
- var zh=pair[1]
+ var hint=pair[1]
  var normalized=""
  var valid=true
  for c in en.to_lower():
   if c>="a" and c<="z":normalized+=c
   elif c not in " ,.!?'-":valid=false
  check(valid and normalized!="" and en[0]==en[0].to_upper(),label+" spoken English")
- check(has_han(zh),label+" Chinese")
- check(en.right(1) in [".","!","?"] and zh.right(1) in ["。","！","？"],label+" complete sentences")
+ check(not has_han(hint) and hint!="",label+" English hint")
+ check(en.right(1) in [".","!","?"],label+" complete sentence")
+ var words=hint.to_lower().split(" · ")
+ check(words.size()>=2 and words.size()<=3,label+" short keyword list")
+ for word in words:check(not word.is_empty() and en.to_lower().contains(word),label+" hint matches spoken word")
  var available=401 if key=="say" else 436
  check(fits_english(en,available),label+" two English lines")
- check(width(zh,16)<=available,label+" one Chinese line")
- check(not seen_en.has(normalized) and not seen_zh.has(zh),label+" distinct lines")
+ check(width(hint,16)<=available,label+" one hint line")
+ check(not seen_en.has(normalized) and not seen_hints.has(hint),label+" distinct lines")
  seen_en[normalized]=label
- seen_zh[zh]=label
+ seen_hints[hint]=label
  if key=="yes":
   check(en.contains("White Sand Beach") and en.contains("date"),label+" beach invitation")
-  check(zh.contains("白沙滩") and zh.contains("约会"),label+" destination in translation")
- if key=="ask":check(en.ends_with("?") and zh.ends_with("？"),label+" player question")
+ if key=="ask":check(en.ends_with("?"),label+" player question")
 
 func scene(who):
  var label="adult "+str(who)
@@ -85,8 +87,8 @@ func scene(who):
   for key in ["say","reply"]:line(path.get(key),key,note)
   var title=path.get("title")
   if not check(title is String,note+" caption"):continue
-  check(title.length() in range(3,9) and has_han(title) and title not in titles,note+" distinct short caption")
-  check(has_glyphs(title) and width(title,20)<=160,note+" photo title width")
+  check(title.length() in range(3,26) and not has_han(title) and title not in titles,note+" distinct short caption")
+  check(has_glyphs(title) and width(title,14)<=202,note+" photo title width")
   titles.append(title)
 
 func _init():
@@ -98,6 +100,6 @@ func _init():
   if id!=16:scene(id)
  for bad in [-1,0,16,16.0,21,1.5,NAN,INF,null,false,true,"1",[],{}]:
   check(Dates.get_date(bad)=={},"exclude Ruby and invalid IDs "+str(bad))
- check(titles.size()==38 and seen_en.size()==114 and seen_zh.size()==114,"38 photographs and 114 bilingual lines")
+ check(titles.size()==38 and seen_en.size()==114 and seen_hints.size()==114,"38 photographs and 114 lines with hints")
  print("First date lines: ",checks," checks, failures=",failures)
  quit(0 if failures==0 else 1)

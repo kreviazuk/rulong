@@ -1,272 +1,272 @@
 {
   "school_snack": {
-    "title": "课间小帮手", "place": "school", "who": 7,
-    "line": ["Can you bring a banana and a carton of milk to school?", "能送一根香蕉和一盒牛奶来学校吗？"],
+    "title": "Snack Break", "place": "school", "who": 7,
+    "line": ["Can you bring a banana and a carton of milk to school?", "1x Banana · 1x Milk"],
     "basket": {"banana": 1, "milk": 1}, "spot": "between",
-    "drop": ["Put the bag between the flowers and the books.", "把袋子放在花和书之间。"],
-    "ask": ["Can Ruby help me set the table?", "露比能帮我摆餐桌吗？"],
-    "say": ["Ruby can", "hand out", "the napkins."], "zh": "露比可以帮忙分发餐巾。",
-    "thanks": ["Great! I'll get the cups.", "好呀！我去拿杯子。"]
+    "drop": ["Put the bag between the flowers and the books.", "Between flowers and books"],
+    "ask": ["Can Ruby help me set the table?", "Ruby · help · table"],
+    "say": ["Ruby can", "hand out", "the napkins."], "zh": "Ruby · hand · napkins",
+    "thanks": ["Great! I'll get the cups.", "Great · cups"]
   },
   "home_toast": {
-    "title": "吐司上的笑脸", "place": "home", "who": 2,
-    "line": ["I'd like a loaf of bread for breakfast, please.", "早餐想要一条面包。"],
+    "title": "Smiley Toast", "place": "home", "who": 2,
+    "line": ["I'd like a loaf of bread for breakfast, please.", "1x Bread"],
     "basket": {"bread": 1}, "spot": "left",
-    "drop": ["Leave it to the left of the flowers.", "放在花的左边。"],
-    "ask": ["What does Ruby like on her toast?", "露比喜欢在吐司上放什么？"],
-    "say": ["She likes", "a smiley face", "made of fruit."], "zh": "她喜欢用水果摆成的笑脸。",
-    "thanks": ["Two grapes for eyes. I can do that!", "两颗葡萄当眼睛。我会做！"]
+    "drop": ["Leave it to the left of the flowers.", "Left of flowers"],
+    "ask": ["What does Ruby like on her toast?", "Does · ruby · toast"],
+    "say": ["She likes", "a smiley face", "made of fruit."], "zh": "Likes · smiley · fruit",
+    "thanks": ["Two grapes for eyes. I can do that!", "Grapes · eyes"]
   },
   "library_whisper": {
-    "title": "轻声读故事", "place": "library", "who": 10,
-    "line": ["Could you bring me an apple for my break?", "能给我送一个苹果，休息时吃吗？"],
+    "title": "A Quiet Story", "place": "library", "who": 10,
+    "line": ["Could you bring me an apple for my break?", "1x Apple"],
     "basket": {"apple": 1}, "spot": "right",
-    "drop": ["Set the bag to the right of the books.", "把袋子放在书的右边。"],
-    "ask": ["Can Ruby use her quiet voice in here?", "露比在这儿能小声说话吗？"],
-    "say": ["We can", "read together", "in a whisper."], "zh": "我们可以一起轻声读。",
-    "thanks": ["Now we sound just like the mouse in the story!", "这下我们说话也像故事里的小老鼠啦！"]
+    "drop": ["Set the bag to the right of the books.", "Right of books"],
+    "ask": ["Can Ruby use her quiet voice in here?", "Ruby · use · here"],
+    "say": ["We can", "read together", "in a whisper."], "zh": "Read · together · whisper",
+    "thanks": ["Now we sound just like the mouse in the story!", "Sound · mouse · story"]
   },
   "florist_card": {
-    "title": "送给奶奶的花", "place": "florist", "who": 11,
-    "line": ["One cupcake for Grandma's birthday, please.", "请送一个纸杯蛋糕，给奶奶过生日。"],
+    "title": "Flowers for Grandma", "place": "florist", "who": 11,
+    "line": ["One cupcake for Grandma's birthday, please.", "1x Cupcake"],
     "basket": {"cake": 1}, "spot": "front",
-    "drop": ["Put it in front of the flowers, please.", "请放在花的前面。"],
-    "ask": ["Would Ruby like to sign Grandma's card?", "露比想在奶奶的贺卡上签名吗？"],
-    "say": ["She can", "write her name", "all by herself."], "zh": "她自己就会写名字了。",
-    "thanks": ["Look at that big R! Grandma will love it.", "瞧这个大大的字母 R！奶奶会喜欢的。"]
+    "drop": ["Put it in front of the flowers, please.", "In front of flowers"],
+    "ask": ["Would Ruby like to sign Grandma's card?", "Ruby · sign · card"],
+    "say": ["She can", "write her name", "all by herself."], "zh": "Write · name · herself",
+    "thanks": ["Look at that big R! Grandma will love it.", "Look · big · love"]
   },
   "inn_luggage": {
-    "title": "箱子上的丝带", "place": "inn", "who": 4,
-    "line": ["Please send two bottles of orange juice to the inn.", "请送两瓶橙汁到旅舍。"],
+    "title": "A Ribbon on the Box", "place": "inn", "who": 4,
+    "line": ["Please send two bottles of orange juice to the inn.", "2x Orange juice"],
     "basket": {"juice": 2}, "spot": "behind",
-    "drop": ["Leave the bag behind the books.", "把袋子放在书的后面。"],
-    "ask": ["Which suitcase belongs to your family?", "哪个行李箱是你们家的？"],
-    "say": ["Ours has", "a red ribbon", "on the handle."], "zh": "我们那个箱子的提手上系着红丝带。",
-    "thanks": ["Found it! I'll bring it right over.", "找到了！我这就送过来。"]
+    "drop": ["Leave the bag behind the books.", "Behind books"],
+    "ask": ["Which suitcase belongs to your family?", "Suitcase · belongs · family"],
+    "say": ["Ours has", "a red ribbon", "on the handle."], "zh": "Ours · red · handle",
+    "thanks": ["Found it! I'll bring it right over.", "Found · bring · right"]
   },
   "garage_bell": {
-    "title": "单车铃响了", "place": "garage", "who": 8,
-    "line": ["We're fixing bikes. Can you send over two bananas?", "我们在修自行车。能送两根香蕉来吗？"],
+    "title": "The Bike Bell", "place": "garage", "who": 8,
+    "line": ["We're fixing bikes. Can you send over two bananas?", "2x Banana"],
     "basket": {"banana": 2}, "spot": "left",
-    "drop": ["Please put it to the left of the flowers.", "请放在花的左边。"],
-    "ask": ["Would Ruby like to try the new bike bell?", "露比想试试新车铃吗？"],
-    "say": ["Go ahead,", "Ruby.", "Ring the bell!"], "zh": "露比，试试吧，按一下车铃！",
-    "thanks": ["Ding! That'll wake up the whole street!", "叮！整条街都要被叫醒了！"]
+    "drop": ["Please put it to the left of the flowers.", "Left of flowers"],
+    "ask": ["Would Ruby like to try the new bike bell?", "Ruby · try · bell"],
+    "say": ["Go ahead,", "Ruby.", "Ring the bell!"], "zh": "Ahead · ruby · bell",
+    "thanks": ["Ding! That'll wake up the whole street!", "Ding · that'll · street"]
   },
   "museum_moon": {
-    "title": "画里的月亮", "place": "museum", "who": 14,
-    "line": ["A carton of milk and an apple for the art workshop, please.", "美术课要一盒牛奶和一个苹果。"],
+    "title": "A Painted Moon", "place": "museum", "who": 14,
+    "line": ["A carton of milk and an apple for the art workshop, please.", "1x Milk · 1x Apple"],
     "basket": {"milk": 1, "apple": 1}, "spot": "front",
-    "drop": ["Set it down in front of the flowers.", "就放在花的正前方。"],
-    "ask": ["What did Ruby put in her night sky?", "露比在夜空里画了什么？"],
-    "say": ["She drew", "a tiny moon", "above the trees."], "zh": "她在树梢上方画了一弯小月亮。",
-    "thanks": ["I see it now! It looks like a little boat.", "我看到啦！真像一艘小船。"]
+    "drop": ["Set it down in front of the flowers.", "In front of flowers"],
+    "ask": ["What did Ruby put in her night sky?", "Ruby · put · sky"],
+    "say": ["She drew", "a tiny moon", "above the trees."], "zh": "Drew · tiny · trees",
+    "thanks": ["I see it now! It looks like a little boat.", "See · looks · boat"]
   },
   "market_bags": {
-    "title": "谁来提袋子", "place": "market", "who": 3,
-    "line": ["One loaf of bread and two apples for our picnic, please.", "野餐要一条面包和两个苹果。"],
+    "title": "Who's Got the Bag?", "place": "market", "who": 3,
+    "line": ["One loaf of bread and two apples for our picnic, please.", "1x Bread · 2x Apple"],
     "basket": {"bread": 1, "apple": 2}, "spot": "behind",
-    "drop": ["Could you put it behind the books?", "可以放在书的后面吗？"],
-    "ask": ["Can Ruby carry one of the picnic bags?", "露比能帮忙提一个野餐袋吗？"],
-    "say": ["Let's give her", "the light bag", "of bread."], "zh": "把那袋轻的面包给她吧。",
-    "thanks": ["Good thinking! I'll take the heavy one.", "好主意！重的我来提。"]
+    "drop": ["Could you put it behind the books?", "Behind books"],
+    "ask": ["Can Ruby carry one of the picnic bags?", "Ruby · carry · bags"],
+    "say": ["Let's give her", "the light bag", "of bread."], "zh": "Give · light · bread",
+    "thanks": ["Good thinking! I'll take the heavy one.", "Good · thinking · heavy"]
   },
   "cafe_duet": {
-    "title": "杯子小乐队", "place": "cafe", "who": 1,
-    "line": ["Can I get a cupcake and a bottle of orange juice for the singer?", "能给歌手送一个纸杯蛋糕和一瓶橙汁吗？"],
+    "title": "The Cup Band", "place": "cafe", "who": 1,
+    "line": ["Can I get a cupcake and a bottle of orange juice for the singer?", "1x Cupcake · 1x Orange juice"],
     "basket": {"cake": 1, "juice": 1}, "spot": "between",
-    "drop": ["Slip the bag between the books and the flowers.", "把袋子放进书和花之间的空位。"],
-    "ask": ["How can Ruby join in with the music?", "露比怎么跟着音乐一起玩呢？"],
-    "say": ["She can", "tap the beat", "on a paper cup."], "zh": "她可以敲纸杯打节拍。",
-    "thanks": ["Listen! The whole room is clapping along.", "听！屋里的人都跟着拍手了。"]
+    "drop": ["Slip the bag between the books and the flowers.", "Between flowers and books"],
+    "ask": ["How can Ruby join in with the music?", "Ruby · join · music"],
+    "say": ["She can", "tap the beat", "on a paper cup."], "zh": "Tap · beat · cup",
+    "thanks": ["Listen! The whole room is clapping along.", "Listen · whole · along"]
   },
   "bank_coins": {
-    "title": "小小储蓄罐", "place": "bank", "who": 9,
-    "line": ["Two cartons of milk for the kids at our savings club, please.", "请给储蓄小组的孩子们送两盒牛奶。"],
+    "title": "A Little Piggy Bank", "place": "bank", "who": 9,
+    "line": ["Two cartons of milk for the kids at our savings club, please.", "2x Milk"],
     "basket": {"milk": 2}, "spot": "right",
-    "drop": ["The spot to the right of the books is free.", "书右边有空位，放那儿吧。"],
-    "ask": ["What is Ruby saving up for?", "露比在攒钱买什么？"],
-    "say": ["She's saving up", "for a pair", "of roller skates."], "zh": "她在攒钱买一双轮滑鞋。",
-    "thanks": ["I'll draw skates on her savings chart!", "我来给她的储蓄表画双轮滑鞋！"]
+    "drop": ["The spot to the right of the books is free.", "Right of books"],
+    "ask": ["What is Ruby saving up for?", "Ruby · saving"],
+    "say": ["She's saving up", "for a pair", "of roller skates."], "zh": "She's · saving · skates",
+    "thanks": ["I'll draw skates on her savings chart!", "Draw · skates · chart"]
   },
   "post_stamp": {
-    "title": "寄给爷爷的信", "place": "post", "who": 13,
-    "line": ["Could you deliver a banana and an apple before my mail run?", "能在我出发投递前送一根香蕉和一个苹果吗？"],
+    "title": "A Letter to Grandpa", "place": "post", "who": 13,
+    "line": ["Could you deliver a banana and an apple before my mail run?", "1x Banana · 1x Apple"],
     "basket": {"banana": 1, "apple": 1}, "spot": "right",
-    "drop": ["Put it just to the right of the books.", "就放在书的右边。"],
-    "ask": ["Where should Ruby stick the stamp?", "露比应该把邮票贴在哪里？"],
-    "say": ["It goes", "in the top", "right corner."], "zh": "贴在右上角。",
-    "thanks": ["All set! This one's off to Grandpa.", "好啦！这封信要寄给爷爷了。"]
+    "drop": ["Put it just to the right of the books.", "Right of books"],
+    "ask": ["Where should Ruby stick the stamp?", "Ruby · stick · stamp"],
+    "say": ["It goes", "in the top", "right corner."], "zh": "Goes · top · corner",
+    "thanks": ["All set! This one's off to Grandpa.", "Set · one's · grandpa"]
   },
   "diner_soup": {
-    "title": "面包蘸汤", "place": "diner", "who": 12,
-    "line": ["We need two loaves of bread for our soup special.", "今天的招牌汤要配两条面包。"],
+    "title": "Bread and Soup", "place": "diner", "who": 12,
+    "line": ["We need two loaves of bread for our soup special.", "2x Bread"],
     "basket": {"bread": 2}, "spot": "behind",
-    "drop": ["Could you tuck the bag behind the books?", "请把袋子放到书后面，好吗？"],
-    "ask": ["How does Ruby like to eat her bread?", "露比喜欢怎么吃面包？"],
-    "say": ["She likes", "to dip it", "in her soup."], "zh": "她喜欢蘸着汤吃。",
-    "thanks": ["I'll cut hers into strips for dipping.", "我把她那份切成条，方便蘸着吃。"]
+    "drop": ["Could you tuck the bag behind the books?", "Behind books"],
+    "ask": ["How does Ruby like to eat her bread?", "Does · ruby · bread"],
+    "say": ["She likes", "to dip it", "in her soup."], "zh": "Likes · dip · soup",
+    "thanks": ["I'll cut hers into strips for dipping.", "Cut · hers · dipping"]
   },
   "clinic_bear": {
-    "title": "小熊也来排队", "place": "clinic", "who": 6,
-    "line": ["Please bring a bottle of orange juice and a banana for my break.", "请送一瓶橙汁和一根香蕉，我休息时吃。"],
+    "title": "Teddy Joins the Line", "place": "clinic", "who": 6,
+    "line": ["Please bring a bottle of orange juice and a banana for my break.", "1x Orange juice · 1x Banana"],
     "basket": {"juice": 1, "banana": 1}, "spot": "front",
-    "drop": ["Please leave it in front of the flowers.", "请把它放在花的前面。"],
-    "ask": ["Would Ruby like to sit down while she waits?", "露比想坐下来等吗？"],
-    "say": ["Is there room", "for her bear", "on the chair?"], "zh": "椅子上还能坐下她的小熊吗？",
-    "thanks": ["Of course! Teddy can sit right next to her.", "当然！小熊可以挨着她坐。"]
+    "drop": ["Please leave it in front of the flowers.", "In front of flowers"],
+    "ask": ["Would Ruby like to sit down while she waits?", "Ruby · sit · waits"],
+    "say": ["Is there room", "for her bear", "on the chair?"], "zh": "Room · bear · chair",
+    "thanks": ["Of course! Teddy can sit right next to her.", "Course · teddy · next"]
   },
   "bakery_dough": {
-    "title": "面团变小兔", "place": "bakery", "who": 5,
-    "line": ["I need a carton of milk and two bananas for my banana bread.", "做香蕉面包需要一盒牛奶和两根香蕉。"],
+    "title": "A Bunny Bun", "place": "bakery", "who": 5,
+    "line": ["I need a carton of milk and two bananas for my banana bread.", "1x Milk · 2x Banana"],
     "basket": {"milk": 1, "banana": 2}, "spot": "left",
-    "drop": ["Set it down to the left of the flowers.", "放在花的左边。"],
-    "ask": ["What shape should we make with this dough?", "这块面团要捏成什么形状呢？"],
-    "say": ["Let's make", "a bunny", "with long ears."], "zh": "我们来捏一只长耳朵兔子吧。",
-    "thanks": ["I'll use a raisin for its nose!", "我用一颗葡萄干当它的鼻子！"]
+    "drop": ["Set it down to the left of the flowers.", "Left of flowers"],
+    "ask": ["What shape should we make with this dough?", "Shape · dough"],
+    "say": ["Let's make", "a bunny", "with long ears."], "zh": "Bunny · long · ears",
+    "thanks": ["I'll use a raisin for its nose!", "Use · raisin · nose"]
   },
   "market_race": {
-    "title": "终点线的约定", "place": "market", "who": 18,
-    "line": ["Two apples and a bottle of orange juice for the fun run, please.", "亲子跑要两个苹果和一瓶橙汁。"],
+    "title": "Meet at the Finish", "place": "market", "who": 18,
+    "line": ["Two apples and a bottle of orange juice for the fun run, please.", "2x Apple · 1x Orange juice"],
     "basket": {"apple": 2, "juice": 1}, "spot": "between",
-    "drop": ["Leave it in the gap between the flowers and the books.", "请放在花和书之间的空隙里。"],
-    "ask": ["Where will you cheer for Ruby?", "你会在哪儿给露比加油？"],
-    "say": ["I'll cheer", "for her", "at the", "finish line."], "zh": "我会在终点线给她加油。",
-    "thanks": ["She'll spot you in that yellow jacket.", "你穿着那件黄外套，她一眼就能认出你。"]
+    "drop": ["Leave it in the gap between the flowers and the books.", "Between flowers and books"],
+    "ask": ["Where will you cheer for Ruby?", "Cheer · ruby"],
+    "say": ["I'll cheer", "for her", "at the", "finish line."], "zh": "Cheer · finish · line",
+    "thanks": ["She'll spot you in that yellow jacket.", "She'll · spot · jacket"]
   },
   "museum_shells": {
-    "title": "贝壳里的海浪", "place": "museum", "who": 17,
-    "line": ["An apple, a cupcake and a carton of milk for the shell exhibit, please.", "贝壳展这边要一个苹果、一个纸杯蛋糕和一盒牛奶。"],
+    "title": "Waves in a Shell", "place": "museum", "who": 17,
+    "line": ["An apple, a cupcake and a carton of milk for the shell exhibit, please.", "1x Apple · 1x Cupcake · 1x Milk"],
     "basket": {"apple": 1, "cake": 1, "milk": 1}, "spot": "front",
-    "drop": ["The bag can go in front of the flowers.", "袋子放在花的前面就行。"],
-    "ask": ["Can Ruby hear anything in this shell?", "露比能听到贝壳里有什么声音吗？"],
-    "say": ["She says", "it sounds like", "the ocean."], "zh": "她说听起来像海浪声。",
-    "thanks": ["I used to listen for waves as a kid, too.", "我小时候也爱这样听海浪声。"]
+    "drop": ["The bag can go in front of the flowers.", "In front of flowers"],
+    "ask": ["Can Ruby hear anything in this shell?", "Ruby · hear · shell"],
+    "say": ["She says", "it sounds like", "the ocean."], "zh": "Says · sounds · ocean",
+    "thanks": ["I used to listen for waves as a kid, too.", "Used · listen · too"]
   },
   "cafe_song": {
-    "title": "唱给妹妹的歌", "place": "cafe", "who": 19,
-    "line": ["Two cupcakes and a banana for our rehearsal, please.", "排练时吃的，来两个纸杯蛋糕和一根香蕉。"],
+    "title": "A Song for Sis", "place": "cafe", "who": 19,
+    "line": ["Two cupcakes and a banana for our rehearsal, please.", "2x Cupcake · 1x Banana"],
     "basket": {"cake": 2, "banana": 1}, "spot": "between",
-    "drop": ["Could it go between the flowers and the books?", "放在花和书之间可以吗？"],
-    "ask": ["What song should I sing to my baby sister?", "该给我家小妹妹唱什么歌呢？"],
-    "say": ["How about", "a lullaby", "to help her", "fall asleep?"], "zh": "唱首摇篮曲哄她睡觉怎么样？",
-    "thanks": ["I know just the tune. I'll sing it softly.", "我正好会一首。我会轻轻地唱。"]
+    "drop": ["Could it go between the flowers and the books?", "Between flowers and books"],
+    "ask": ["What song should I sing to my baby sister?", "Song · sing · sister"],
+    "say": ["How about", "a lullaby", "to help her", "fall asleep?"], "zh": "Lullaby · help · asleep",
+    "thanks": ["I know just the tune. I'll sing it softly.", "Know · tune · softly"]
   },
   "florist_sketch": {
-    "title": "花瓣调色盘", "place": "florist", "who": 20,
-    "line": ["Could you bring a bottle of orange juice, a cupcake and an apple?", "能送一瓶橙汁、一个纸杯蛋糕和一个苹果吗？"],
+    "title": "Petal Palette", "place": "florist", "who": 20,
+    "line": ["Could you bring a bottle of orange juice, a cupcake and an apple?", "1x Orange juice · 1x Cupcake · 1x Apple"],
     "basket": {"juice": 1, "cake": 1, "apple": 1}, "spot": "left",
-    "drop": ["Leave the bag to the left of the flowers.", "把袋子放在花的左侧。"],
-    "ask": ["How can I make pink for these petals?", "这些花瓣的粉色该怎么调？"],
-    "say": ["Try mixing", "a bit of red", "with some white."], "zh": "试着在白色里加一点红色。",
-    "thanks": ["That's the exact shade I was looking for!", "正是我想要的颜色！"]
+    "drop": ["Leave the bag to the left of the flowers.", "Left of flowers"],
+    "ask": ["How can I make pink for these petals?", "Pink · these · petals"],
+    "say": ["Try mixing", "a bit of red", "with some white."], "zh": "Try · mixing · white",
+    "thanks": ["That's the exact shade I was looking for!", "That's · exact · looking"]
   },
   "inn_train": {
-    "title": "赶早班车", "place": "inn", "who": 15,
-    "line": ["We're catching a train. A loaf of bread and two cartons of milk, please.", "我们要赶火车。请送一条面包和两盒牛奶。"],
+    "title": "The Early Bus", "place": "inn", "who": 15,
+    "line": ["We're catching a train. A loaf of bread and two cartons of milk, please.", "1x Bread · 2x Milk"],
     "basket": {"bread": 1, "milk": 2}, "spot": "right",
-    "drop": ["To the right of the books, please.", "请放在书的右边。"],
-    "ask": ["How do you keep Ruby busy on long trips?", "路途很长时，你让露比玩什么？"],
-    "say": ["We take turns", "spotting animals", "out the window."], "zh": "我们轮流找窗外的动物。",
-    "thanks": ["I'll try that with my kids on the train!", "我在火车上也和孩子们试试！"]
+    "drop": ["To the right of the books, please.", "Right of books"],
+    "ask": ["How do you keep Ruby busy on long trips?", "Keep · ruby · trips"],
+    "say": ["We take turns", "spotting animals", "out the window."], "zh": "Turns · spotting · window",
+    "thanks": ["I'll try that with my kids on the train!", "Try · kids · train"]
   },
   "school_readers": {
-    "title": "书签藏在哪", "place": "school", "who": 7,
-    "line": ["Please bring two apples and two bananas for our reading buddies.", "请给结对阅读的伙伴送两个苹果和两根香蕉。"],
+    "title": "Where's My Bookmark?", "place": "school", "who": 7,
+    "line": ["Please bring two apples and two bananas for our reading buddies.", "2x Apple · 2x Banana"],
     "basket": {"apple": 2, "banana": 2}, "spot": "behind",
-    "drop": ["There's space behind the books for the bag.", "书后面有空位，可以放袋子。"],
-    "ask": ["How can we remember where we stopped reading?", "怎么记住我们读到哪儿了呢？"],
-    "say": ["Let's mark", "the page", "with a ribbon."], "zh": "用一根丝带夹住这一页吧。",
-    "thanks": ["I have a spare ribbon in my craft box!", "我的手工盒里正好有根多余的丝带！"]
+    "drop": ["There's space behind the books for the bag.", "Behind books"],
+    "ask": ["How can we remember where we stopped reading?", "Remember · stopped · reading"],
+    "say": ["Let's mark", "the page", "with a ribbon."], "zh": "Mark · page · ribbon",
+    "thanks": ["I have a spare ribbon in my craft box!", "Spare · ribbon · box"]
   },
   "library_puppet": {
-    "title": "纸袋小剧场", "place": "library", "who": 10,
-    "line": ["Two cupcakes and an apple. Actually, make that two apples.", "两个纸杯蛋糕和一个苹果。等等，苹果改成两个。"],
+    "title": "Paper Bag Theater", "place": "library", "who": 10,
+    "line": ["Two cupcakes and an apple. Actually, make that two apples.", "2x Cupcake · 2x Apple"],
     "basket": {"cake": 2, "apple": 2}, "spot": "behind",
-    "drop": ["Please leave the bag behind the books.", "请把袋子藏在书后面。"],
-    "ask": ["What could we make with the empty paper bag?", "用这个空纸袋能做什么呢？"],
-    "say": ["We could", "turn it into", "a hand puppet."], "zh": "我们可以把它做成手偶。",
-    "thanks": ["Perfect! Our story needs a talking fox.", "好极了！故事里正缺一只会说话的狐狸。"]
+    "drop": ["Please leave the bag behind the books.", "Behind books"],
+    "ask": ["What could we make with the empty paper bag?", "Empty · paper · bag"],
+    "say": ["We could", "turn it into", "a hand puppet."], "zh": "Turn · into · puppet",
+    "thanks": ["Perfect! Our story needs a talking fox.", "Perfect · story · fox"]
   },
   "home_picnic": {
-    "title": "客厅里的野餐", "place": "home", "who": 2,
-    "line": ["A loaf of bread and two bananas. Wait, swap one banana for an apple.", "一条面包和两根香蕉。等等，一根香蕉换成一个苹果。"],
+    "title": "Living Room Picnic", "place": "home", "who": 2,
+    "line": ["A loaf of bread and two bananas. Wait, swap one banana for an apple.", "1x Bread · 1x Banana · 1x Apple"],
     "basket": {"bread": 1, "banana": 1, "apple": 1}, "spot": "front",
-    "drop": ["Place it in the space in front of the flowers.", "请放在花前面的空位。"],
-    "ask": ["What if it rains on our picnic day?", "要是野餐那天下雨怎么办？"],
-    "say": ["We could have", "a picnic", "on the rug", "at home."], "zh": "可以在家里的地毯上野餐。",
-    "thanks": ["I'll turn the sofa into a tent!", "那我把沙发搭成帐篷！"]
+    "drop": ["Place it in the space in front of the flowers.", "In front of flowers"],
+    "ask": ["What if it rains on our picnic day?", "Rains · picnic · day"],
+    "say": ["We could have", "a picnic", "on the rug", "at home."], "zh": "Picnic · rug · home",
+    "thanks": ["I'll turn the sofa into a tent!", "Turn · sofa · tent"]
   },
   "post_parcel": {
-    "title": "不能压的包裹", "place": "post", "who": 13,
-    "line": ["Two bananas and milk. Sorry, two bottles of orange juice instead of milk.", "两根香蕉和牛奶。抱歉，牛奶换成两瓶橙汁。"],
+    "title": "Handle With Care", "place": "post", "who": 13,
+    "line": ["Two bananas and milk. Sorry, two bottles of orange juice instead of milk.", "2x Banana · 2x Orange juice"],
     "basket": {"banana": 2, "juice": 2}, "spot": "between",
-    "drop": ["Place it between the books and the flowers.", "放在书和花之间的空位里。"],
-    "ask": ["How can we keep this parcel from getting crushed?", "怎么才能不让这个包裹被压坏呢？"],
-    "say": ["Keep it", "on top of", "the other boxes."], "zh": "把它放在其他箱子上面。",
-    "thanks": ["Good call. There's a model plane inside!", "好主意。里面装的是架模型飞机！"]
+    "drop": ["Place it between the books and the flowers.", "Between flowers and books"],
+    "ask": ["How can we keep this parcel from getting crushed?", "Keep · parcel · crushed"],
+    "say": ["Keep it", "on top of", "the other boxes."], "zh": "Keep · top · boxes",
+    "thanks": ["Good call. There's a model plane inside!", "Good · call · inside"]
   },
   "diner_pancakes": {
-    "title": "松饼上的耳朵", "place": "diner", "who": 12,
-    "line": ["A carton of milk and an apple. Actually, two bananas instead of the apple.", "一盒牛奶和一个苹果。苹果改成两根香蕉吧。"],
+    "title": "Pancake Ears", "place": "diner", "who": 12,
+    "line": ["A carton of milk and an apple. Actually, two bananas instead of the apple.", "1x Milk · 2x Banana"],
     "basket": {"milk": 1, "banana": 2}, "spot": "right",
-    "drop": ["Leave it on the right side of the books.", "请放在书的右侧。"],
-    "ask": ["Any ideas for the ears on our bear pancakes?", "小熊松饼的耳朵用什么做好呢？"],
-    "say": ["Two slices", "of banana", "would work", "really well."], "zh": "用两片香蕉就很合适。",
-    "thanks": ["They look so cute! I'll save one for Ruby.", "真可爱！我给露比留一个。"]
+    "drop": ["Leave it on the right side of the books.", "Right of books"],
+    "ask": ["Any ideas for the ears on our bear pancakes?", "Any · ideas · pancakes"],
+    "say": ["Two slices", "of banana", "would work", "really well."], "zh": "Slices · banana · well",
+    "thanks": ["They look so cute! I'll save one for Ruby.", "Look · cute · ruby"]
   },
   "bakery_twins": {
-    "title": "双胞胎的生日", "place": "bakery", "who": 5,
-    "line": ["It's the twins' birthday. A cupcake and a carton of milk for each of them!", "双胞胎过生日。每人一个纸杯蛋糕和一盒牛奶！"],
+    "title": "The Twins' Birthday", "place": "bakery", "who": 5,
+    "line": ["It's the twins' birthday. A cupcake and a carton of milk for each of them!", "2x Cupcake · 2x Milk"],
     "basket": {"cake": 2, "milk": 2}, "spot": "left",
-    "drop": ["A little to the left of the flowers, please.", "请放在花的左边一点。"],
-    "ask": ["How will the twins know whose box is whose?", "双胞胎怎么分清哪个盒子是自己的？"],
-    "say": ["Let's write", "their names", "on the lids."], "zh": "把他们的名字写在盒盖上吧。",
-    "thanks": ["I'll let them each pick a pen color.", "我让他们各自挑一种笔的颜色。"]
+    "drop": ["A little to the left of the flowers, please.", "Left of flowers"],
+    "ask": ["How will the twins know whose box is whose?", "Twins · know · box"],
+    "say": ["Let's write", "their names", "on the lids."], "zh": "Write · their · lids",
+    "thanks": ["I'll let them each pick a pen color.", "Let · them · color"]
   },
   "garage_ride": {
-    "title": "出发前的检查", "place": "garage", "who": 8,
-    "line": ["An apple and a banana for each of my two riders, please.", "请给两名骑手各送一个苹果和一根香蕉。"],
+    "title": "One Last Check", "place": "garage", "who": 8,
+    "line": ["An apple and a banana for each of my two riders, please.", "2x Apple · 2x Banana"],
     "basket": {"apple": 2, "banana": 2}, "spot": "front",
-    "drop": ["In front of the flowers would be great.", "放在花前面就好。"],
-    "ask": ["What does Ruby do before she gets on her bike?", "露比骑上车之前会做什么？"],
-    "say": ["She puts on", "her helmet", "and checks", "the straps."], "zh": "她会戴好头盔，检查带子。",
-    "thanks": ["She's ready to lead the family ride!", "这次全家骑行可以让她领队了！"]
+    "drop": ["In front of the flowers would be great.", "In front of flowers"],
+    "ask": ["What does Ruby do before she gets on her bike?", "Does · ruby · bike"],
+    "say": ["She puts on", "her helmet", "and checks", "the straps."], "zh": "Puts · helmet · straps",
+    "thanks": ["She's ready to lead the family ride!", "She's · ready · ride"]
   },
   "bank_gift": {
-    "title": "给爸爸的惊喜", "place": "bank", "who": 9,
-    "line": ["Bring two cupcakes and a bottle of orange juice. Make that two bottles.", "送两个纸杯蛋糕和一瓶橙汁。橙汁改成两瓶。"],
+    "title": "A Surprise for Dad", "place": "bank", "who": 9,
+    "line": ["Bring two cupcakes and a bottle of orange juice. Make that two bottles.", "2x Cupcake · 2x Orange juice"],
     "basket": {"cake": 2, "juice": 2}, "spot": "behind",
-    "drop": ["Hide it behind the books, please. It's a surprise!", "请藏在书后，这是个惊喜！"],
-    "ask": ["Can you keep this a secret from Dad?", "你能先瞒着爸爸吗？"],
-    "say": ["I won't", "say a word", "until he", "opens the bag."], "zh": "他打开袋子前，我一个字也不说。",
-    "thanks": ["He has no idea we remembered his birthday!", "他还不知道我们记得他的生日呢！"]
+    "drop": ["Hide it behind the books, please. It's a surprise!", "Behind books"],
+    "ask": ["Can you keep this a secret from Dad?", "Keep · secret"],
+    "say": ["I won't", "say a word", "until he", "opens the bag."], "zh": "Won't · say · bag",
+    "thanks": ["He has no idea we remembered his birthday!", "No · idea · birthday"]
   },
   "clinic_puzzle": {
-    "title": "拼图的最后一块", "place": "clinic", "who": 6,
-    "line": ["One apple and two cartons of milk. Could I get one more apple, too?", "一个苹果和两盒牛奶。可以再加一个苹果吗？"],
+    "title": "The Last Piece", "place": "clinic", "who": 6,
+    "line": ["One apple and two cartons of milk. Could I get one more apple, too?", "2x Apple · 2x Milk"],
     "basket": {"apple": 2, "milk": 2}, "spot": "left",
-    "drop": ["There's room to the left of the flowers.", "花的左边还有空位。"],
-    "ask": ["Where did Ruby find the missing puzzle piece?", "露比在哪儿找到了丢的那块拼图？"],
-    "say": ["It was hiding", "under a cushion", "on the sofa."], "zh": "它藏在沙发的靠垫下面。",
-    "thanks": ["That last piece gives the elephant a tail!", "最后这块给大象添上了尾巴！"]
+    "drop": ["There's room to the left of the flowers.", "Left of flowers"],
+    "ask": ["Where did Ruby find the missing puzzle piece?", "Ruby · find · piece"],
+    "say": ["It was hiding", "under a cushion", "on the sofa."], "zh": "Hiding · under · sofa",
+    "thanks": ["That last piece gives the elephant a tail!", "Last · piece · tail"]
   },
   "school_trip": {
-    "title": "郊游的搭档", "place": "school", "who": 7,
-    "line": ["Two bottles of orange juice and two apples. Swap one apple for a banana.", "两瓶橙汁和两个苹果。其中一个苹果换成一根香蕉。"],
+    "title": "Field Trip Buddies", "place": "school", "who": 7,
+    "line": ["Two bottles of orange juice and two apples. Swap one apple for a banana.", "2x Orange juice · 1x Apple · 1x Banana"],
     "basket": {"juice": 2, "apple": 1, "banana": 1}, "spot": "between",
-    "drop": ["Set it halfway between the flowers and the books.", "放在花和书的正中间。"],
-    "ask": ["Who will Ruby sit with on the school bus?", "露比在校车上要跟谁坐？"],
-    "say": ["She wants", "to sit beside", "the new girl."], "zh": "她想坐在新来的女孩旁边。",
-    "thanks": ["I'll save them two seats together.", "我给她们留两个挨着的座位。"]
+    "drop": ["Set it halfway between the flowers and the books.", "Between flowers and books"],
+    "ask": ["Who will Ruby sit with on the school bus?", "Who · ruby · bus"],
+    "say": ["She wants", "to sit beside", "the new girl."], "zh": "Wants · sit · girl",
+    "thanks": ["I'll save them two seats together.", "Save · them · together"]
   },
   "cafe_thanks": {
-    "title": "收摊后的点心", "place": "cafe", "who": 1,
-    "line": ["A cupcake each for you and Ruby, plus two bottles of orange juice!", "给你和露比每人一个纸杯蛋糕，另加两瓶橙汁！"],
+    "title": "An After-work Snack", "place": "cafe", "who": 1,
+    "line": ["A cupcake each for you and Ruby, plus two bottles of orange juice!", "2x Cupcake · 2x Orange juice"],
     "basket": {"cake": 2, "juice": 2}, "spot": "right",
-    "drop": ["Set your bag down to the right of the books.", "把你们的袋子放在书的右边。"],
-    "ask": ["What was Ruby's favorite part of the day?", "露比今天最喜欢哪个环节？"],
-    "say": ["She loved", "bringing snacks", "and making", "friends."], "zh": "她最喜欢送点心、结交新朋友。",
-    "thanks": ["Then here's to our favorite delivery team!", "那就为我们最爱的外送搭档干杯！"]
+    "drop": ["Set your bag down to the right of the books.", "Right of books"],
+    "ask": ["What was Ruby's favorite part of the day?", "Ruby's · favorite · day"],
+    "say": ["She loved", "bringing snacks", "and making", "friends."], "zh": "Loved · bringing · friends",
+    "thanks": ["Then here's to our favorite delivery team!", "Favorite · delivery · team"]
   }
 }

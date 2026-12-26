@@ -21,8 +21,8 @@ func round_trip(value):return JSON.parse_string(JSON.stringify(value))
 func calendar():
  var sim=Life.new(false)
  var sky=Weather.new()
- check(Book.entries.size()==20 and Weather.SEASONS==["春","夏","秋","冬"],"content")
- check(Weather.FESTIVALS==["春日花节","夏夜灯会","秋收节","冬日星光节"],"holiday themes")
+ check(Book.entries.size()==20 and Weather.SEASONS==["Spring","Summer","Fall","Winter"],"content")
+ check(Weather.FESTIVALS==["Flower Festival","Lantern Night","Harvest Festival","Starlight Festival"],"holiday themes")
  check(Book.today(sim.s,1)==START and Book.record(sim.s).is_empty(),"first visit without a seed")
  sim.extension_state("seasons").seed=2147483647
  var stored=round_trip(sim.s)
@@ -53,9 +53,9 @@ func calendar():
   if holiday:
    check(id==FESTIVALS[season] and act.kind=="festival","weekend takes priority "+label)
   elif weekday==2:
-   check(id==WET[season] and act.kind=="wet" and weather==("小雪" if season==3 else "小雨"),"rain or snow "+label)
+   check(id==WET[season] and act.kind=="wet" and weather==("Light snow" if season==3 else "Light rain"),"rain or snow "+label)
   else:
-   check(act.kind=="daily" and weather not in ["小雨","小雪"],"weekday "+label)
+   check(act.kind=="daily" and weather not in ["Light rain","Light snow"],"weekday "+label)
   week[id]=true
   if weekday==6:
    check(week.size()==5 and Book.events(season).size()==5,"all five encounters "+label)
@@ -65,12 +65,12 @@ func calendar():
  check(Weather.forecast(1)!=Weather.forecast(29),"next year's weather")
  for day in [3,10,17,24,27]:
   sim.s.day=day
-  var rain="小雪" if day>=22 else "小雨"
-  for pair in [[719,rain],[720,"多云"],[959,"多云"],[960,rain],[1139,rain],[1140,"微风"]]:
+  var rain="Light snow" if day>=22 else "Light rain"
+  for pair in [[719,rain],[720,"Cloudy"],[959,"Cloudy"],[960,rain],[1139,rain],[1140,"Breezy"]]:
    sim.s.time=pair[0]
    check(sky.weather(sim.s)==pair[1] and sim.weather()==pair[1],"passing shower "+str(day)+" "+str(pair))
- check(Weather.at_time(1,810)=="微风" and Weather.at_time(1,975)=="晴朗","afternoon breeze")
- check(Weather.at_time(4,899)=="多云" and Weather.at_time(4,900)=="晴朗","cloud break")
+ check(Weather.at_time(1,810)=="Breezy" and Weather.at_time(1,975)=="Clear","afternoon breeze")
+ check(Weather.at_time(4,899)=="Cloudy" and Weather.at_time(4,900)=="Clear","cloud break")
  var before=sim.s.duplicate(true)
  sky.preview=true
  for i in 4:
@@ -79,9 +79,9 @@ func calendar():
   sky.wet=true
   sky.holiday=i%2==0
   check(sky.current_season(sim.s)==i and sky.current_time(sim.s)==Weather.TIMES[i],"preview season and time")
-  check(sky.weather(sim.s)==("小雪" if i==3 else "小雨") and sky.festival(sim.s)==sky.holiday,"preview weather and festival")
+  check(sky.weather(sim.s)==("Light snow" if i==3 else "Light rain") and sky.festival(sim.s)==sky.holiday,"preview weather and festival")
   sky.wet=false
-  check(sky.weather(sim.s)=="晴朗","preview clear")
+  check(sky.weather(sim.s)=="Clear","preview clear")
  sky.preview=false
  check(sim.s==before and sky.current_time(sim.s)==before.time and sky.current_season(sim.s)==3 and sky.festival(sim.s),"preview restores game")
  check(sky.weather(sim.s)==sim.weather(),"live weather")

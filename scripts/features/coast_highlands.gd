@@ -65,9 +65,9 @@ func contains(p):
  return false
 
 func label(p):
- if p.distance_squared_to(SUMMIT)<100.:return "云顶峰"
- if CLEARING.has_point(p):return "太阳金字塔"
- return "松岚山脉"
+ if p.distance_squared_to(SUMMIT)<100.:return "Cloud Peak"
+ if CLEARING.has_point(p):return "Sun Pyramid"
+ return "Pine Ridge"
 
 # The same diagonal as the indexed terrain. Interpolate within the two
 # triangles instead of smoothing across a ridge or a turn in the trail.

@@ -25,6 +25,14 @@ func click(h,x,y):
  h.event("down",Vector2(x,y))
  h.event("up",Vector2(x,y))
 
+# Check the actual English font at a readable size, with the same word
+# boundaries as in the postcard and the smaller in-world story panel.
+func fits(value,width,wrap_size=0):
+ var rows=Page.A.caption_lines(value,Desk.FONT,width,wrap_size) if wrap_size else [value]
+ for row in rows:
+  if row.strip_edges()=="" or Desk.FONT.get_string_size(row,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x>width:return false
+ return true
+
 func contents():
  var sim=fresh()
  check(sim.valid(sim.s) and not sim.s.extensions.has("lights"),"old solo unchanged")
@@ -36,10 +44,12 @@ func contents():
   if next[1] not in sites:sites.append(next[1])
   var row=Words.ROWS[i]
   check(row.size()==7 and row[3]!=row[4] and row[5]!=row[6],"two original branches")
-  for n in 7:check(row[n].length() in range(1,[9,23,29,11,11,28,28][n]),"fits card")
+  for n in 7:
+   var caption=row[n]+("  ·  Selected" if n in [3,4] else "")
+   check(fits(caption,[310,372,270,311,311,270,270][n],18 if n in [2,5,6] else 0),"fits card "+caption)
   sim.sleep_at(3)
  check(sites.size()==25 and who.size()==19 and not who.has(16),"rotate invitations")
- for id in Walk.IDS:check(Words.NOTES[id].length() in range(1,23),"personal message")
+ for id in Walk.IDS:check(fits(Words.NOTES[id],204,17),"personal message "+Words.NOTES[id])
  check(Page.Guide.NAMES.size()==25 and Page.Places.DESTINATIONS==[17,16,1,14,9,2],"existing map IDs")
  check(not sim.s.extensions.has("lights"),"viewing time never enrolls player")
 
@@ -143,7 +153,7 @@ func memories():
  var name=Words.ROWS[15][0]
  check(Walk.begin(sim,1,15,""),"visit with Mia")
  var reward=Walk.finish(sim,15,0,"",name)
- check(reward.contains("烹饪 +2") and Life.Daily.points(sim.s,"cooking")==2,"actual mood bonus")
+ check(reward.contains("Cooking +2") and Life.Daily.points(sim.s,"cooking")==2,"actual mood bonus")
  sim.sleep_at(3)
  var chum=Walk.invitation(sim.s)[0]
  sim.rent()
@@ -152,7 +162,7 @@ func memories():
  check(Walk.begin(sim,2,15,""),"revisit with Arthur")
  sim.reward(2,100)
  reward=Walk.finish(sim,15,1,"",name)
- check(reward.contains("好感 +0"),"actual capped bond")
+ check(reward.contains("Bond +0"),"actual capped bond")
  var h=Desk.new()
  h.open(sim,"walk",Page)
  h.game.album(h)

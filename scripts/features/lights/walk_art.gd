@@ -61,16 +61,24 @@ static func cover(h,tex,rect):
  var visible=rect.size/maxf(rect.size.x/size.x,rect.size.y/size.y)
  h.ui.draw_texture_rect_region(tex,rect,Rect2((size-visible)*.5,visible))
 
+# Use a break between words near the middle of a two-line English caption.
+static func caption_lines(txt,font,width,size):
+ if font.get_string_size(txt,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x<=width:return [txt]
+ var mid=txt.length()/2
+ var before=txt.rfind(" ",mid)
+ var after=txt.find(" ",mid)
+ var cut=before if after<0 or (before>=0 and mid-before<=after-mid) else after
+ if cut<=0:return [txt]
+ return [txt.left(cut).strip_edges(),txt.substr(cut+1).strip_edges()]
+
 static func lines(h,txt,x,y,maxchars=14,size=20,color="193d49"):
- var cut=mini(txt.length(),maxchars)
- if cut<txt.length():
-  for i in range(cut-1,maxi(txt.length()-maxchars-2,3),-1):
-   if txt[i] in "，。！？、」：":
-    cut=i+1
-    break
-  while cut>2 and txt[cut] in "，。！？、」：":cut-=1
- if cut==txt.length():
-  h.text(txt,x,y,size,color,maxchars*size)
+ var width=maxchars*size
+ var parts=caption_lines(txt,h.FONT,width,size)
+ if parts.size()==1:
+  h.text(txt,x,y,size,color,width)
   return
- h.text(txt.left(cut),x,y-15,size,color,maxchars*size)
- h.text(txt.substr(cut),x,y+15,size,color,maxchars*size)
+ var need=maxf(h.FONT.get_string_size(parts[0],HORIZONTAL_ALIGNMENT_LEFT,-1,size).x,h.FONT.get_string_size(parts[1],HORIZONTAL_ALIGNMENT_LEFT,-1,size).x)
+ var font_size=clampi(floori(size*width/maxf(1.,need)),10,size)
+ var pad=font_size*.66
+ h.text(parts[0],x,y-pad,font_size,color,width)
+ h.text(parts[1],x,y+pad,font_size,color,width)

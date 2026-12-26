@@ -86,7 +86,7 @@ static func face(g,t,x,y,w,h,lit=false):
   g.txt(R.SUITS[suit],cx,cy+h*.212,int(h*.41),[RUBY,BLUE,JADE][suit],1,w-1)
  elif suit==0:
   g.txt(R.NUM[n-1],cx,cy-15,26,INK,1,w-4)
-  g.txt("万",cx,cy+13,29,RUBY,1,w-4)
+  g.txt("C",cx,cy+13,29,RUBY,1,w-4)
  else:
   g.txt(str(n),x+10,y+10,14,JADE if suit==2 else BLUE,1,15)
   g.txt(R.SUITS[suit],x+w-11,y+10,13,JADE if suit==2 else BLUE,1,16)

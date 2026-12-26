@@ -41,16 +41,16 @@ static func draw(g,h,catalog,prefix):
   h.dot(x+184,y+161,5,"154753")
   if row.rounds>0:
    stamps+=1
-   h.text("★  最高 %d"%row.best,cx,y+175,15,item[2],162)
-  else:h.text("去玩  →",cx,y+175,15,item[2])
+   h.text("★  Best %d"%row.best,cx,y+175,15,item[2],162)
+  else:h.text("Play  →",cx,y+175,15,item[2])
   g.hit(g.rect(x,y,184,192),prefix+"play:"+id)
   index+=1
- h.text("海湾游乐节",125,47,32,"fff1c8")
- h.btn(265,24,173,45,"我的收藏柜","b3ecd9")
+ h.text("Bay Festival",125,47,32,"fff1c8")
+ h.btn(265,24,173,45,"My collection","b3ecd9")
  g.hit(g.rect(265,24,173,45),prefix+"cabinet")
- h.text("已完成  %d / 10"%stamps,631,47,18,GOLD)
+ h.text("Cleared  %d / 10"%stamps,631,47,18,GOLD)
  for i in 10:h.dot(716+i*12,48,4,GOLD if i<stamps else "497582")
- h.btn(856,24,124,45,"回街上","fff1d4",INK)
+ h.btn(856,24,124,45,"To the street","fff1d4",INK)
  g.hit(g.rect(856,24,124,45),prefix+"back")
 
 static func icon(h,id,x,y):

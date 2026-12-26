@@ -4,9 +4,9 @@ const Floor=preload("res://scripts/features/visit_floor.gd")
 const PAGE="screen/visit"
 const C=PAGE+"/"
 const JOBS={
- "library":["developer","应聘程序员","开发班","terminal"],
- "inn":["hotel","应聘前台","前台班","briefcase"],
- "station":["taxi","应聘司机","出车班","cab"]
+ "library":["developer","Developer interview","Developer shift","terminal"],
+ "inn":["hotel","Front desk interview","Front desk shift","briefcase"],
+ "station":["taxi","Driver interview","Taxi shift","cab"]
 }
 var plans:Dictionary
 var floor_plan
@@ -97,7 +97,7 @@ func walk(g,index):
   return
  g.walk_to(p)
  if g.path.is_empty():
-  g.notice("这里过不去，换个方向试试")
+  g.notice("Blocked. Try another direction.")
   return
  dest=index
 
@@ -211,7 +211,7 @@ func camera(g,fade):
   yaw=clampf(-middle.x*.052,-.32,.32)
   # Tip over the next row of flowers or booth backs when viewing the rear wall.
   angle=floor_plan.detail_angle(focus,yaw)
-  # Leave the lower quarter of the image free for the bilingual caption.
+  # Leave the lower quarter of the image free for the caption and hint.
   radius=clampf(maxf(h*2.18+box.size.y*.61,box.size.x*.97+box.size.y*.66),4.5,10.6)
   center.y-=radius*.071
  elif g.page==PAGE:
@@ -228,29 +228,29 @@ func camera(g,fade):
 func hud(g):
  var l=g.margin
  g.quiet.clock_button(g,"phone")
- g.button(l+128,16,84,46,"更多","site_more" if g.page=="site" else "visit_more",g.PAPER,"",16)
- g.button(l+222,16,160,46,g.Life.ZH[g.room]+"导览","visit_map",g.CREAM,"compass",16)
- g.button(l+392,16,145,46,"找 "+g.Life.PEOPLE[g.room+1],"visit_chat",g.MINT,"chat",16)
+ g.button(l+128,16,84,46,"More","site_more" if g.page=="site" else "visit_more",g.PAPER,"",16)
+ g.button(l+222,16,160,46,g.Life.ZH[g.room]+" Tour","visit_map",g.CREAM,"compass",16)
+ g.button(l+392,16,145,46,"Find "+g.Life.PEOPLE[g.room+1],"visit_chat",g.MINT,"chat",16)
  var job=JOBS.get(g.venues.key_at(g.room))
  if job!=null:
   var hired=g.s.extensions.get("careers",{}).has(job[0])
   g.button(l+547,16,131,46,job[2] if hired else job[1],"visit_job",g.GOLD,job[3],16)
- g.button(g.view.x-l-87,16,87,46,"出门","leave",g.PAPER,"",16)
+ g.button(g.view.x-l-87,16,87,46,"Leave","leave",g.PAPER,"",16)
  g.quiet.stick(g)
  var i=floor_plan.nearest(g.pos)
- if dest>=0:g.quiet.action_button(g,"停止前往"+floor_plan.stops[dest].zh,"visit_stop","compass")
- elif g.pos.distance_to(Floor.DOOR)<1.12:g.quiet.action_button(g,"回到海岸大道","leave","compass")
- elif i>=0:g.quiet.action_button(g,"近看"+floor_plan.stops[i].zh,"visit_use","compass")
+ if dest>=0:g.quiet.action_button(g,"Stop · "+floor_plan.stops[dest].zh,"visit_stop","compass")
+ elif g.pos.distance_to(Floor.DOOR)<1.12:g.quiet.action_button(g,"Coast Avenue","leave","compass")
+ elif i>=0:g.quiet.action_button(g,"Inspect "+floor_plan.stops[i].zh,"visit_use","compass")
  elif g.page=="site":
   var first=g.choices_for(g.site)[0]
   g.quiet.action_button(g,first[0],first[1],"moon" if first[1]=="sleep" else "chat")
- else:g.quiet.action_button(g,"参观这里","visit_map","compass")
+ else:g.quiet.action_button(g,"Look around","visit_map","compass")
 
 func draw(g):
  if not active():return
  var stops=floor_plan.stops
  if focus<0:
-  g.panel(850,430,g.Life.ZH[g.room]+"  /  "+g.Life.EN[g.room],"compass")
+  g.panel(850,430,g.Life.EN[g.room]+"  ·  Tour","compass")
   for i in stops.size():
    var item=stops[i]
    var x=22+409*(i%2)
@@ -260,28 +260,28 @@ func draw(g):
    g.card(box,Color("e6f2e9") if seen else Color("f7ead3"),15,1)
    g.ui.draw_circle(g.origin+Vector2(x+35,y+35),20,g.TEAL if seen else g.GOLD,true,-1,true)
    g.txt("%02d"%(i+1),x+35,y+34,16,g.WHITE if seen else g.INK,1,34)
-   g.txt(item.zh,x+69,y+22,19,g.INK,0,262)
-   g.txt(item.en,x+69,y+47,16,g.SLATE,0,262)
-   if item.get("activity")=="midnight":g.txt("午夜末班车",x+325,y+34,16,g.TEAL,2,115)
+   g.txt(item.en,x+69,y+22,19,g.INK,0,136 if item.get("activity")=="midnight" else 262)
+   g.txt("Visited" if seen else "Explore",x+69,y+47,15,g.SLATE,0,136)
+   if item.get("activity")=="midnight":g.txt("The Midnight Train",x+325,y+34,16,g.TEAL,2,115)
    g.txt("→",x+360,y+34,22,g.TEAL,1,33)
    g.hit(box,C+"go:"+str(i))
-  g.txt("选一处带路，或在店里点地面走动、点物品近看",24,409,16,g.SLATE)
-  g.txt("已参观  %d / %d"%[floor_plan.seen.size(),stops.size()],823,409,16,g.TEAL,2,225)
+  g.txt("Pick a stop, tap the floor to walk or tap an item for a closer look.",24,409,16,g.SLATE)
+  g.txt("Visited  %d / %d"%[floor_plan.seen.size(),stops.size()],823,409,16,g.TEAL,2,225)
   return
  var item=stops[focus]
  var x=g.margin
  var y=g.view.y-118
  g.card(g.rect(x,16,345,47),Color("163c3bea"),23,2)
- g.txt(item.zh+"   /   "+item.en,x+172,39,18,g.PAPER,1,310)
+ g.txt(item.en,x+172,39,18,g.PAPER,1,310)
  if at_game_table(g):
-  g.button(g.view.x-x-304,16,172,46,"坐下玩一局",C+"games",g.GOLD,"chat",17)
+  g.button(g.view.x-x-304,16,172,46,"Sit and play",C+"games",g.GOLD,"chat",17)
  elif at_train(g):
-  g.button(g.view.x-x-304,16,172,46,"午夜末班车",C+"midnight",g.GOLD,"play_train",17)
- g.button(g.view.x-x-120,16,120,46,"继续逛",C+"resume",g.PAPER,"",17)
+  g.button(g.view.x-x-304,16,172,46,"The Midnight Train",C+"midnight",g.GOLD,"play_train",17)
+ g.button(g.view.x-x-120,16,120,46,"Keep exploring",C+"resume",g.PAPER,"",17)
  var w=g.view.x-x*2
  g.card(g.rect(x,y,w,100),Color("fffaf0f7"),21,3)
  g.button(x+13,y+23,58,54,"",C+"listen",g.MINT,"sound")
  g.txt(item.line,x+86,y+32,20,g.INK,0,w-354)
  g.txt(item.cn,x+86,y+65,17,g.SLATE,0,w-354)
- g.button(x+w-247,y+24,103,52,"导览",C+"guide",g.PAPER,"compass",17)
- g.button(x+w-132,y+24,118,52,"下一处",C+"next",g.GOLD,"",17)
+ g.button(x+w-247,y+24,103,52,"Tour",C+"guide",g.PAPER,"compass",17)
+ g.button(x+w-132,y+24,118,52,"Next stop",C+"next",g.GOLD,"",17)

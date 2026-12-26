@@ -34,7 +34,7 @@ func register(v):
 
 func open(g):
  if not book.load_catalog():
-  g.notice("词库未能加载，请检查游戏资源")
+  g.notice("Word list unavailable. Check game files.")
   return
  book.sync(g.sim)
  home(g)

@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Pack=preload("res://scripts/features/stall_packing.gd")
-const REQUEST={"who":1,"line":["I'd like two apples and a banana, please.","请给我两个苹果和一根香蕉。"],"basket":{"apple":2,"banana":1}}
+const REQUEST={"who":1,"line":["I'd like two apples and a banana, please.","2x Apple · 1x Banana"],"basket":{"apple":2,"banana":1}}
 const SUPPLIES={"apple":2,"banana":4,"bread":2,"milk":5,"juice":2,"cake":1}
 var g
 var packing
@@ -141,7 +141,7 @@ func run():
  check(g.page==Pack.PAGE and not packing.clean,"empty is not a sale")
  g.back()
  check(replies.back()==[false,false],"cancel")
- var big={"who":16,"line":["Can I get a loaf of bread, some milk, a bottle of juice and a cupcake?","我想要一条面包、一盒牛奶、一瓶果汁和一个纸杯蛋糕。"],"basket":{"bread":1,"milk":1,"juice":1,"cake":1}}
+ var big={"who":16,"line":["Can I get a loaf of bread, some milk, a bottle of juice and a cupcake?","1x Bread · 1x Milk · 1x Orange juice · 1x Cupcake"],"basket":{"bread":1,"milk":1,"juice":1,"cake":1}}
  packing.start(g,big,big.basket,finished)
  g.activate(Pack.CMD+"add:apple")
  check(packing.bag.is_empty(),"unknown stock is zero")

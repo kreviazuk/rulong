@@ -58,9 +58,31 @@ func verify():
  check(ids.size() == stock.get_child_count(), "batch count")
  for sign in ["Mural","Header","EntranceMat"]:
   var panel = scene.get_node(sign)
-  var mat = panel.mesh.material
+  var letters = panel.get_node("Name")
+  check(letters.mesh.text == "DONKI" and letters.layers == panel.layers, sign+" name")
+  var extent = letters.mesh.get_aabb().size * letters.scale
+  check(extent.x < panel.mesh.size.x and extent.y < panel.mesh.size.y, sign+" bounds")
+ var wall = scene.get_node("Mural")
+ check(wall.get_node("Slogan").mesh.text=="DAILY DEALS","English banner")
+ for side in ["Left","Right"]:
+  var print_panel = wall.get_node(side)
+  var mat = print_panel.material_override
   var ratio = mat.albedo_texture.get_size().aspect() * mat.uv1_scale.x / mat.uv1_scale.y
-  check(abs(panel.mesh.size.aspect()-ratio) < .001, sign)
+  check(abs(print_panel.mesh.size.aspect()-ratio) < .001, side+" illustration aspect")
+  check(mat.uv1_scale.x==.25 and mat.uv1_offset.x==(0. if side=="Left" else .75),side+" artwork only")
+ if "--visual" in OS.get_cmdline_user_args():
+  var cam=Camera3D.new()
+  root.add_child(cam)
+  cam.fov=44
+  cam.position=Vector3(0,3.8,-3.15)
+  cam.make_current()
+  var sun=DirectionalLight3D.new()
+  root.add_child(sun)
+  sun.rotation_degrees=Vector3(-35,-35,0)
+  for i in 3:await process_frame
+  RenderingServer.force_draw()
+  var picture=root.get_texture().get_image()
+  check(picture.save_png("user://shop_sign.png")==OK,"visual capture")
  print("Donki: ",ids.size()," models, ",boxes.size()," placements, ",triangles," product triangles, ",failures," failures")
  scene.free()
  quit(1 if failures else 0)

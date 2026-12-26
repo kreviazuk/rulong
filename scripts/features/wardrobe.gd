@@ -273,13 +273,13 @@ func _room(b):
  b.add_child(panel)
 
 func paint(g):
- g.panel(926,466,"我的衣帽间" if from_daily else "Alex 的衣帽间","stand")
+ g.panel(926,466,"My Wardrobe" if from_daily else "Alex's Wardrobe","stand")
  g.card(g.rect(18,70,368,377),g.PAPER,16,2)
  g.ui.draw_texture_rect(viewport.get_texture(),g.rect(26,78,352,361),false)
- g.button(309,12,112,46,"向左转",C+"left",g.PAPER,"",16)
- g.button(431,12,112,46,"向右转",C+"right",g.PAPER,"",16)
- g.button(553,12,156,46,"停下来" if walking else "走几步",C+"walk",g.MINT,"",16)
- g.button(719,12,125,46,"初始造型",C+"reset",g.PALE,"",16)
+ g.button(309,12,112,46,"Turn left",C+"left",g.PAPER,"",16)
+ g.button(431,12,112,46,"Turn right",C+"right",g.PAPER,"",16)
+ g.button(553,12,156,46,"Stop" if walking else "Walk",C+"walk",g.MINT,"",16)
+ g.button(719,12,125,46,"Original look",C+"reset",g.PALE,"",16)
  for k in Style.LABELS.size():
   var y=77+k*77
   var items=Style.CHOICES[k]
@@ -298,5 +298,5 @@ func paint(g):
     pad=10
    g.txt(items[i],x+w*.5+pad,y+38,16,g.WHITE if on else g.INK,1,w-11.-2.*pad)
    g.hit(box,C+"choose:%d:%d"%[k,i])
- g.button(404,390,184,57,"放弃修改","back",g.PAPER,"",18)
- g.button(601,390,304,57,"穿上这套",C+"save",g.GOLD,"",20)
+ g.button(404,390,184,57,"Discard","back",g.PAPER,"",18)
+ g.button(601,390,304,57,"Wear this",C+"save",g.GOLD,"",20)

@@ -1,82 +1,82 @@
 [
- {"id": "deli", "en": "DELI", "zh": "日式熟食", "items": [
-  {"id": "dk_onigiri", "en": "Rice ball", "zh": "鲑鱼饭团", "price": 2, "unit": "each", "energy": 12},
-  {"id": "dk_bento", "en": "Bento box", "zh": "日式便当", "price": 7, "unit": "box", "energy": 25},
-  {"id": "dk_sushi", "en": "Sushi rolls", "zh": "寿司卷", "price": 5, "unit": "pack", "energy": 18},
-  {"id": "dk_tamago", "en": "Rolled omelet", "zh": "厚蛋烧", "price": 3, "unit": "pack", "energy": 10},
-  {"id": "dk_takoyaki", "en": "Octopus balls", "zh": "章鱼烧", "price": 4, "unit": "pack", "energy": 16},
-  {"id": "dk_katsu", "en": "Pork cutlet", "zh": "炸猪排", "price": 5, "unit": "pack", "energy": 17},
-  {"id": "dk_yakitori", "en": "Chicken skewers", "zh": "烤鸡肉串", "price": 4, "unit": "pack", "energy": 15},
-  {"id": "dk_sando", "en": "Egg sandwich", "zh": "鸡蛋三明治", "price": 3, "unit": "pack", "energy": 14}
+ {"id": "deli", "en": "DELI", "zh": "DELI", "items": [
+  {"id": "dk_onigiri", "en": "Rice ball", "zh": "Rice ball", "price": 2, "unit": "each", "energy": 12},
+  {"id": "dk_bento", "en": "Bento box", "zh": "Bento box", "price": 7, "unit": "box", "energy": 25},
+  {"id": "dk_sushi", "en": "Sushi rolls", "zh": "Sushi rolls", "price": 5, "unit": "pack", "energy": 18},
+  {"id": "dk_tamago", "en": "Rolled omelet", "zh": "Rolled omelet", "price": 3, "unit": "pack", "energy": 10},
+  {"id": "dk_takoyaki", "en": "Octopus balls", "zh": "Octopus balls", "price": 4, "unit": "pack", "energy": 16},
+  {"id": "dk_katsu", "en": "Pork cutlet", "zh": "Pork cutlet", "price": 5, "unit": "pack", "energy": 17},
+  {"id": "dk_yakitori", "en": "Chicken skewers", "zh": "Chicken skewers", "price": 4, "unit": "pack", "energy": 15},
+  {"id": "dk_sando", "en": "Egg sandwich", "zh": "Egg sandwich", "price": 3, "unit": "pack", "energy": 14}
  ]},
- {"id": "sweets", "en": "SWEETS", "zh": "日式零食甜点", "items": [
-  {"id": "dk_mochi", "en": "Strawberry mochi", "zh": "草莓大福", "price": 3, "unit": "pair", "energy": 10},
-  {"id": "dk_dango", "en": "Dango", "zh": "三色团子", "price": 2, "unit": "stick", "energy": 9},
-  {"id": "dk_dorayaki", "en": "Dorayaki", "zh": "铜锣烧", "price": 3, "unit": "each", "energy": 12},
-  {"id": "dk_taiyaki", "en": "Fish-shaped cake", "zh": "鲷鱼烧", "price": 3, "unit": "each", "energy": 11},
-  {"id": "dk_matcha", "en": "Matcha wafers", "zh": "抹茶威化", "price": 4, "unit": "box", "energy": 10},
-  {"id": "dk_senbei", "en": "Rice crackers", "zh": "酱油仙贝", "price": 3, "unit": "bag", "energy": 8},
-  {"id": "dk_pudding", "en": "Custard pudding", "zh": "焦糖布丁", "price": 2, "unit": "cup", "energy": 9},
-  {"id": "dk_castella", "en": "Castella cake", "zh": "长崎蛋糕", "price": 4, "unit": "pack", "energy": 12}
+ {"id": "sweets", "en": "SWEETS", "zh": "SWEETS", "items": [
+  {"id": "dk_mochi", "en": "Strawberry mochi", "zh": "Strawberry mochi", "price": 3, "unit": "pair", "energy": 10},
+  {"id": "dk_dango", "en": "Dango", "zh": "Dango", "price": 2, "unit": "stick", "energy": 9},
+  {"id": "dk_dorayaki", "en": "Dorayaki", "zh": "Dorayaki", "price": 3, "unit": "each", "energy": 12},
+  {"id": "dk_taiyaki", "en": "Fish-shaped cake", "zh": "Fish-shaped cake", "price": 3, "unit": "each", "energy": 11},
+  {"id": "dk_matcha", "en": "Matcha wafers", "zh": "Matcha wafers", "price": 4, "unit": "box", "energy": 10},
+  {"id": "dk_senbei", "en": "Rice crackers", "zh": "Rice crackers", "price": 3, "unit": "bag", "energy": 8},
+  {"id": "dk_pudding", "en": "Custard pudding", "zh": "Custard pudding", "price": 2, "unit": "cup", "energy": 9},
+  {"id": "dk_castella", "en": "Castella cake", "zh": "Castella cake", "price": 4, "unit": "pack", "energy": 12}
  ]},
- {"id": "drinks", "en": "DRINKS", "zh": "日式饮料", "items": [
-  {"id": "dk_ramune", "en": "Marble soda", "zh": "波子汽水", "price": 3, "unit": "bottle", "energy": 6},
-  {"id": "dk_sencha", "en": "Green tea", "zh": "煎茶", "price": 2, "unit": "bottle", "energy": 5},
-  {"id": "dk_melon", "en": "Melon soda", "zh": "蜜瓜汽水", "price": 2, "unit": "can", "energy": 7},
-  {"id": "dk_yuzu", "en": "Yuzu drink", "zh": "柚子饮料", "price": 3, "unit": "bottle", "energy": 6},
-  {"id": "dk_latte", "en": "Matcha latte", "zh": "抹茶拿铁", "price": 4, "unit": "cup", "energy": 10},
-  {"id": "dk_mugi", "en": "Barley tea", "zh": "麦茶", "price": 2, "unit": "bottle", "energy": 5},
-  {"id": "dk_peach", "en": "Peach nectar", "zh": "白桃果汁", "price": 3, "unit": "can", "energy": 7},
-  {"id": "dk_soy", "en": "Soy milk", "zh": "豆乳", "price": 2, "unit": "carton", "energy": 8}
+ {"id": "drinks", "en": "DRINKS", "zh": "DRINKS", "items": [
+  {"id": "dk_ramune", "en": "Marble soda", "zh": "Marble soda", "price": 3, "unit": "bottle", "energy": 6},
+  {"id": "dk_sencha", "en": "Green tea", "zh": "Green tea", "price": 2, "unit": "bottle", "energy": 5},
+  {"id": "dk_melon", "en": "Melon soda", "zh": "Melon soda", "price": 2, "unit": "can", "energy": 7},
+  {"id": "dk_yuzu", "en": "Yuzu drink", "zh": "Yuzu drink", "price": 3, "unit": "bottle", "energy": 6},
+  {"id": "dk_latte", "en": "Matcha latte", "zh": "Matcha latte", "price": 4, "unit": "cup", "energy": 10},
+  {"id": "dk_mugi", "en": "Barley tea", "zh": "Barley tea", "price": 2, "unit": "bottle", "energy": 5},
+  {"id": "dk_peach", "en": "Peach nectar", "zh": "Peach nectar", "price": 3, "unit": "can", "energy": 7},
+  {"id": "dk_soy", "en": "Soy milk", "zh": "Soy milk", "price": 2, "unit": "carton", "energy": 8}
  ]},
- {"id": "noodles", "en": "NOODLES", "zh": "方便速食", "items": [
-  {"id": "dk_ramen", "en": "Miso ramen", "zh": "味噌拉面", "price": 3, "unit": "cup", "energy": 15},
-  {"id": "dk_udon", "en": "Instant udon", "zh": "速食乌冬面", "price": 4, "unit": "bowl", "energy": 16},
-  {"id": "dk_soba", "en": "Buckwheat noodles", "zh": "荞麦面", "price": 4, "unit": "pack", "energy": 15},
-  {"id": "dk_yakisoba", "en": "Fried noodles", "zh": "日式炒面", "price": 4, "unit": "box", "energy": 17},
-  {"id": "dk_curry", "en": "Curry rice", "zh": "咖喱饭", "price": 5, "unit": "box", "energy": 21},
-  {"id": "dk_miso", "en": "Miso soup", "zh": "即食味噌汤", "price": 2, "unit": "cup", "energy": 7},
-  {"id": "dk_risotto", "en": "Rice porridge", "zh": "即食米粥", "price": 3, "unit": "pouch", "energy": 11},
-  {"id": "dk_tantan", "en": "Spicy ramen", "zh": "担担拉面", "price": 3, "unit": "bag", "energy": 16}
+ {"id": "noodles", "en": "NOODLES", "zh": "NOODLES", "items": [
+  {"id": "dk_ramen", "en": "Miso ramen", "zh": "Miso ramen", "price": 3, "unit": "cup", "energy": 15},
+  {"id": "dk_udon", "en": "Instant udon", "zh": "Instant udon", "price": 4, "unit": "bowl", "energy": 16},
+  {"id": "dk_soba", "en": "Buckwheat noodles", "zh": "Buckwheat noodles", "price": 4, "unit": "pack", "energy": 15},
+  {"id": "dk_yakisoba", "en": "Fried noodles", "zh": "Fried noodles", "price": 4, "unit": "box", "energy": 17},
+  {"id": "dk_curry", "en": "Curry rice", "zh": "Curry rice", "price": 5, "unit": "box", "energy": 21},
+  {"id": "dk_miso", "en": "Miso soup", "zh": "Miso soup", "price": 2, "unit": "cup", "energy": 7},
+  {"id": "dk_risotto", "en": "Rice porridge", "zh": "Rice porridge", "price": 3, "unit": "pouch", "energy": 11},
+  {"id": "dk_tantan", "en": "Spicy ramen", "zh": "Spicy ramen", "price": 3, "unit": "bag", "energy": 16}
  ]},
- {"id": "beauty", "en": "BEAUTY", "zh": "美妆护肤", "items": [
-  {"id": "dk_mask", "en": "Sheet mask", "zh": "贴片面膜", "price": 3, "unit": "pack", "energy": 0},
-  {"id": "dk_lip", "en": "Lipstick", "zh": "口红", "price": 9, "unit": "each", "energy": 0},
-  {"id": "dk_compact", "en": "Face powder", "zh": "蜜粉饼", "price": 12, "unit": "each", "energy": 0},
-  {"id": "dk_blush", "en": "Blush palette", "zh": "腮红盘", "price": 8, "unit": "each", "energy": 0},
-  {"id": "dk_serum", "en": "Face serum", "zh": "面部精华", "price": 15, "unit": "bottle", "energy": 0},
-  {"id": "dk_nails", "en": "Nail polish", "zh": "指甲油", "price": 5, "unit": "bottle", "energy": 0},
-  {"id": "dk_cream", "en": "Hand cream", "zh": "护手霜", "price": 6, "unit": "tube", "energy": 0},
-  {"id": "dk_brush", "en": "Makeup brush", "zh": "化妆刷", "price": 7, "unit": "each", "energy": 0}
+ {"id": "beauty", "en": "BEAUTY", "zh": "BEAUTY", "items": [
+  {"id": "dk_mask", "en": "Sheet mask", "zh": "Sheet mask", "price": 3, "unit": "pack", "energy": 0},
+  {"id": "dk_lip", "en": "Lipstick", "zh": "Lipstick", "price": 9, "unit": "each", "energy": 0},
+  {"id": "dk_compact", "en": "Face powder", "zh": "Face powder", "price": 12, "unit": "each", "energy": 0},
+  {"id": "dk_blush", "en": "Blush palette", "zh": "Blush palette", "price": 8, "unit": "each", "energy": 0},
+  {"id": "dk_serum", "en": "Face serum", "zh": "Face serum", "price": 15, "unit": "bottle", "energy": 0},
+  {"id": "dk_nails", "en": "Nail polish", "zh": "Nail polish", "price": 5, "unit": "bottle", "energy": 0},
+  {"id": "dk_cream", "en": "Hand cream", "zh": "Hand cream", "price": 6, "unit": "tube", "energy": 0},
+  {"id": "dk_brush", "en": "Makeup brush", "zh": "Makeup brush", "price": 7, "unit": "each", "energy": 0}
  ]},
- {"id": "tech", "en": "TECH", "zh": "数码小电器", "items": [
-  {"id": "dk_camera", "en": "Instant camera", "zh": "拍立得相机", "price": 65, "unit": "each", "energy": 0},
-  {"id": "dk_headphones", "en": "Headphones", "zh": "头戴耳机", "price": 29, "unit": "pair", "energy": 0},
-  {"id": "dk_bank", "en": "Power bank", "zh": "充电宝", "price": 19, "unit": "each", "energy": 0},
-  {"id": "dk_fan", "en": "Handheld fan", "zh": "手持风扇", "price": 9, "unit": "each", "energy": 0},
-  {"id": "dk_speaker", "en": "Mini speaker", "zh": "迷你音箱", "price": 18, "unit": "each", "energy": 0},
-  {"id": "dk_clock", "en": "Alarm clock", "zh": "电子闹钟", "price": 12, "unit": "each", "energy": 0},
-  {"id": "dk_dryer", "en": "Hair dryer", "zh": "吹风机", "price": 24, "unit": "each", "energy": 0},
-  {"id": "dk_plug", "en": "USB charger", "zh": "充电器", "price": 10, "unit": "each", "energy": 0}
+ {"id": "tech", "en": "TECH", "zh": "TECH", "items": [
+  {"id": "dk_camera", "en": "Instant camera", "zh": "Instant camera", "price": 65, "unit": "each", "energy": 0},
+  {"id": "dk_headphones", "en": "Headphones", "zh": "Headphones", "price": 29, "unit": "pair", "energy": 0},
+  {"id": "dk_bank", "en": "Power bank", "zh": "Power bank", "price": 19, "unit": "each", "energy": 0},
+  {"id": "dk_fan", "en": "Handheld fan", "zh": "Handheld fan", "price": 9, "unit": "each", "energy": 0},
+  {"id": "dk_speaker", "en": "Mini speaker", "zh": "Mini speaker", "price": 18, "unit": "each", "energy": 0},
+  {"id": "dk_clock", "en": "Alarm clock", "zh": "Alarm clock", "price": 12, "unit": "each", "energy": 0},
+  {"id": "dk_dryer", "en": "Hair dryer", "zh": "Hair dryer", "price": 24, "unit": "each", "energy": 0},
+  {"id": "dk_plug", "en": "USB charger", "zh": "USB charger", "price": 10, "unit": "each", "energy": 0}
  ]},
- {"id": "toys", "en": "TOYS", "zh": "玩具潮玩", "items": [
-  {"id": "dk_cat", "en": "Lucky cat", "zh": "招财猫", "price": 8, "unit": "each", "energy": 0},
-  {"id": "dk_daruma", "en": "Daruma doll", "zh": "达摩不倒翁", "price": 6, "unit": "each", "energy": 0},
-  {"id": "dk_robot", "en": "Toy robot", "zh": "玩具机器人", "price": 10, "unit": "each", "energy": 0},
-  {"id": "dk_bear", "en": "Teddy bear", "zh": "泰迪熊", "price": 9, "unit": "each", "energy": 0},
-  {"id": "dk_kendama", "en": "Kendama", "zh": "剑玉", "price": 5, "unit": "each", "energy": 0},
-  {"id": "dk_train", "en": "Toy train", "zh": "玩具火车", "price": 8, "unit": "each", "energy": 0},
-  {"id": "dk_duck", "en": "Rubber duck", "zh": "小黄鸭", "price": 3, "unit": "each", "energy": 0},
-  {"id": "dk_capsule", "en": "Capsule toy", "zh": "扭蛋", "price": 2, "unit": "each", "energy": 0}
+ {"id": "toys", "en": "TOYS", "zh": "TOYS", "items": [
+  {"id": "dk_cat", "en": "Lucky cat", "zh": "Lucky cat", "price": 8, "unit": "each", "energy": 0},
+  {"id": "dk_daruma", "en": "Daruma doll", "zh": "Daruma doll", "price": 6, "unit": "each", "energy": 0},
+  {"id": "dk_robot", "en": "Toy robot", "zh": "Toy robot", "price": 10, "unit": "each", "energy": 0},
+  {"id": "dk_bear", "en": "Teddy bear", "zh": "Teddy bear", "price": 9, "unit": "each", "energy": 0},
+  {"id": "dk_kendama", "en": "Kendama", "zh": "Kendama", "price": 5, "unit": "each", "energy": 0},
+  {"id": "dk_train", "en": "Toy train", "zh": "Toy train", "price": 8, "unit": "each", "energy": 0},
+  {"id": "dk_duck", "en": "Rubber duck", "zh": "Rubber duck", "price": 3, "unit": "each", "energy": 0},
+  {"id": "dk_capsule", "en": "Capsule toy", "zh": "Capsule toy", "price": 2, "unit": "each", "energy": 0}
  ]},
- {"id": "travel", "en": "TRAVEL", "zh": "旅行杂货", "items": [
-  {"id": "dk_case", "en": "Suitcase", "zh": "拉杆箱", "price": 39, "unit": "each", "energy": 0},
-  {"id": "dk_pillow", "en": "Neck pillow", "zh": "颈枕", "price": 11, "unit": "each", "energy": 0},
-  {"id": "dk_umbrella", "en": "Umbrella", "zh": "折叠伞", "price": 8, "unit": "each", "energy": 0},
-  {"id": "dk_flask", "en": "Travel flask", "zh": "保温杯", "price": 12, "unit": "each", "energy": 0},
-  {"id": "dk_backpack", "en": "Backpack", "zh": "双肩背包", "price": 21, "unit": "each", "energy": 0},
-  {"id": "dk_sleep", "en": "Sleep mask", "zh": "睡眠眼罩", "price": 4, "unit": "each", "energy": 0},
-  {"id": "dk_folding_fan", "en": "Folding fan", "zh": "折扇", "price": 6, "unit": "each", "energy": 0},
-  {"id": "dk_tag", "en": "Luggage tag", "zh": "行李牌", "price": 3, "unit": "each", "energy": 0}
+ {"id": "travel", "en": "TRAVEL", "zh": "TRAVEL", "items": [
+  {"id": "dk_case", "en": "Suitcase", "zh": "Suitcase", "price": 39, "unit": "each", "energy": 0},
+  {"id": "dk_pillow", "en": "Neck pillow", "zh": "Neck pillow", "price": 11, "unit": "each", "energy": 0},
+  {"id": "dk_umbrella", "en": "Umbrella", "zh": "Umbrella", "price": 8, "unit": "each", "energy": 0},
+  {"id": "dk_flask", "en": "Travel flask", "zh": "Travel flask", "price": 12, "unit": "each", "energy": 0},
+  {"id": "dk_backpack", "en": "Backpack", "zh": "Backpack", "price": 21, "unit": "each", "energy": 0},
+  {"id": "dk_sleep", "en": "Sleep mask", "zh": "Sleep mask", "price": 4, "unit": "each", "energy": 0},
+  {"id": "dk_folding_fan", "en": "Folding fan", "zh": "Folding fan", "price": 6, "unit": "each", "energy": 0},
+  {"id": "dk_tag", "en": "Luggage tag", "zh": "Luggage tag", "price": 3, "unit": "each", "energy": 0}
  ]}
 ]

@@ -44,35 +44,35 @@ func explore(g,h):
    else:g.ui.draw_circle(dest,6.,ACCENT,true,-1,true)
    g.hit(Rect2(dest-Vector2(25,25),Vector2(50,50)),C+"act:"+str(i))
  if h.selected>=0:
-  bar.pill(g,g.view.x*.5-108,g.view.y-78,216,"前往 · "+h.Book.ACTS[h.selected].label+"   ×","stop")
+  bar.pill(g,g.view.x*.5-108,g.view.y-78,216,"Go to · "+h.Book.ACTS[h.selected].label+"   ×","stop")
  elif not h.paths[0].is_empty():
   var marker=h.stage.screen(g,h.stage.view_at(h.paths[0][-1]))
   g.ui.draw_arc(marker,11.,0.,TAU,28,g.PAPER,2.,true)
- var text=g.sim.time_label() if h.preview<0 else ["白天","落日","夜晚"][h.preview]
+ var text=g.sim.time_label() if h.preview<0 else ["Daytime","Sunset","Night"][h.preview]
  bar.pill(g,l,16,112,text,"time",["sun","sun","moon"][h.stage.hours])
- bar.pill(g,r-104,16,104,"出门","back","compass")
- bar.pill(g,r-205,16,92,"看风景","view")
+ bar.pill(g,r-104,16,104,"Go out","back","compass")
+ bar.pill(g,r-205,16,92,"View","view")
  if h.stage.furniture==null:
-  bar.pill(g,r-170,g.view.y-72,170,"家庭时光   %d/%d"%[count,h.SPOTS.size()],"list","ruby",true)
+  bar.pill(g,r-170,g.view.y-72,170,"Family Time   %d/%d"%[count,h.SPOTS.size()],"list","ruby",true)
  else:
-  bar.pill(g,r-154,g.view.y-72,154,"试摆家具" if h.editor.trial else "布置家具","furnish","house",true)
+  bar.pill(g,r-154,g.view.y-72,154,"Try layout" if h.editor.trial else "Decorate","furnish","house",true)
   bar.pill(g,r-359,16,145,"Room English","words","stories")
   if h.editor.trial:
    g.card(g.rect(l+123,16,193,44),DEEP,22,0)
-   g.txt("样板间  ·  入住后可保存",l+219,38,15,g.WHITE,1,177)
+   g.txt("Showroom  ·  Move in to save",l+219,38,15,g.WHITE,1,177)
   else:
    if h.pulse_id!="" and h.pulse_until>g.time:feedback(g,h)
-   bar.pill(g,l+121,16,127,"我的生活","daily","house")
-   bar.pill(g,l+257,16,126,"房屋改造","design","house")
+   bar.pill(g,l+121,16,127,"My Life","daily","house")
+   bar.pill(g,l+257,16,126,"Remodel","design","house")
    if g.s.extensions.has("festival"):
-    bar.pill(g,l,69,126,"收藏柜","cabinet","parcel")
+    bar.pill(g,l,69,126,"Collection","cabinet","parcel")
    if h.stage.guest_id>0:
-    bar.pill(g,l+392,16,172,"和 "+g.Life.PEOPLE[h.stage.guest_id]+" 聊聊","guest","chat")
+    bar.pill(g,l+392,16,172,"Talk to "+g.Life.PEOPLE[h.stage.guest_id],"guest","chat")
    if h.paths[0].is_empty():
     var id=h.nearby()
     if id!="":bar.pill(g,r-388,g.view.y-72,225,h.living.label(id),"use")
     if h.by_fridge():bar.pill(g,r-530,g.view.y-72,133,"Open fridge","fridge","grocery")
-    elif id=="bed":bar.pill(g,r-530,g.view.y-72,133,"睡到明早","sleep","moon")
+    elif id=="bed":bar.pill(g,r-530,g.view.y-72,133,"Sleep till morning","sleep","moon")
  g.quiet.stick(g)
 
 func feedback(g,h):
@@ -102,9 +102,9 @@ func tasks(g,h):
  g.ui.draw_rect(Rect2(Vector2.ZERO,g.view),Color("11282650"))
  g.origin=Vector2((g.view.x-688)*.5,(g.view.y-384)*.5).round()
  g.card(g.rect(0,0,688,384),PAPER,24,5,Color.WHITE,2)
- g.txt("温馨的家",27,38,25,g.INK)
+ g.txt("Home Sweet Home",27,38,25,g.INK)
  g.txt("Home, Sweet Home",154,40,16,LEAF)
- g.txt("第 %d 天   ·   %d / 6"%( [int(g.s.day),h.Book.total(g.s)] ),598,38,16,g.SLATE,2,168)
+ g.txt("Day %d   ·   %d / 6"%( [int(g.s.day),h.Book.total(g.s)] ),598,38,16,g.SLATE,2,168)
  g.close_btn(628,16,C+"back")
  for i in h.SPOTS.size():
   var data=h.Book.ACTS[i]
@@ -118,7 +118,7 @@ func tasks(g,h):
   g.txt(data.name,x+103,y+100,14,LEAF,1,188)
   if done:g.txt("✓",x+179,y+21,21,LEAF,1,30)
   g.hit(panel,C+"act:"+str(i))
- g.txt("选一件事，和 Ruby 一起走过去。完成后可以再次练习。",344,351,16,g.SLATE,1,635)
+ g.txt("Pick an activity and walk there with Ruby. Replay it anytime.",344,351,16,g.SLATE,1,635)
 
 func conversation(g,h):
  var line=h.Book.row(g.s,h.selected)
@@ -126,9 +126,9 @@ func conversation(g,h):
  var tale=h.mode=="story"
  var data=h.TALE[h.page] if tale else []
  var top=h.Book.ACTS[h.selected].label
- var title="Alex  ·  "+top if ask else ("Ruby  ·  "+("今天已完成" if h.fresh else "温习完成"))
- if h.wrong>=0 and ask:title="再听一次，换个回答"
- if tale:title=data[0]+"  ·  海湾里的小鲸鱼  "+str(h.page+1)+" / "+str(h.TALE.size())
+ var title="Alex  ·  "+top if ask else ("Ruby  ·  "+("Done today" if h.fresh else "Practice complete"))
+ if h.wrong>=0 and ask:title="Listen again and try another answer."
+ if tale:title=data[0]+"  ·  A Little Whale in the Bay  "+str(h.page+1)+" / "+str(h.TALE.size())
  var english=data[1] if tale else line[0 if ask else 2]
  var cn=data[2] if tale else line[1 if ask else 3]
  var w=minf(g.view.x-g.margin*2,890. if ask else 730.)
@@ -137,7 +137,7 @@ func conversation(g,h):
  g.origin=Vector2((g.view.x-w)*.5,g.view.y-tall-14.).round()
  g.card(g.rect(0,0,w,tall),DEEP,22,4,BORDER)
  g.txt(title,24,26,16,g.GOLD,0,w-246)
- bar.pill(g,w-177,8,113,"再听听","listen","sound")
+ bar.pill(g,w-177,8,113,"Replay audio","listen","sound")
  g.close_btn(w-55,8,C+"back")
  g.txt(english,23,61,21,g.WHITE,0,w-50)
  if g.s.cn:g.txt(cn,24,88,16,g.MINT,0,w-50)
@@ -145,15 +145,15 @@ func conversation(g,h):
   var column=(w-48.)/3.
   for j in 3:bar.option(g,line[h.options[j]],14+j*(column+10),tall-78,column,h.wrong==j,j)
  elif tale:
-  g.button(w-171,tall-51,151,40,"下一页" if h.page<3 else "读完了",C+"next",g.GOLD,"",16)
+  g.button(w-171,tall-51,151,40,"Next page" if h.page<3 else "Finish",C+"next",g.GOLD,"",16)
  elif h.selected==3:
-  g.button(w-329,tall-51,142,40,"继续走走",C+"back",g.MINT,"",16)
-  g.button(w-176,tall-51,155,40,"读小鲸鱼的故事",C+"read",g.GOLD,"",16)
+  g.button(w-329,tall-51,142,40,"Keep walking",C+"back",g.MINT,"",16)
+  g.button(w-176,tall-51,155,40,"Read the whale story",C+"read",g.GOLD,"",16)
  else:
   var all_done=h.Book.total(g.s)==h.SPOTS.size()
-  g.txt("今天的六件事都完成了！" if all_done else "今日家庭时光   %d / 6"%h.Book.total(g.s),23,tall-31,15,g.PAPER)
-  g.button(w-307,tall-51,134,40,"家庭时光",C+"list",g.MINT,"",16)
-  g.button(w-163,tall-51,142,40,"继续走走",C+"back",g.GOLD,"",16)
+  g.txt("All six activities done today!" if all_done else "Family Time   %d / 6"%h.Book.total(g.s),23,tall-31,15,g.PAPER)
+  g.button(w-307,tall-51,134,40,"Family Time",C+"list",g.MINT,"",16)
+  g.button(w-163,tall-51,142,40,"Keep walking",C+"back",g.GOLD,"",16)
 
 func place(g,h):
  var row=h.SPOTS[h.selected]
@@ -163,7 +163,7 @@ func place(g,h):
  g.card(box,DEEP,21,4,BORDER)
  g.txt(row[3],l+24,37 if g.s.cn else 48,19,g.WHITE,0,410)
  if g.s.cn:g.txt(row[4],l+24,62,15,g.MINT,0,410)
- bar.pill(g,l+w-186,25,117,"再听听","listen","sound")
+ bar.pill(g,l+w-186,25,117,"Replay audio","listen","sound")
  g.close_btn(l+w-56,25,C+"back")
  var p=h.start(g)
  var q=h.target(g)
@@ -181,4 +181,4 @@ func place(g,h):
  g.ui.draw_circle(cursor,39.,g.PAPER,true,-1,true)
  Token.draw(g,h.selected,cursor,56.)
  g.card(g.rect(p.x-126,g.view.y-34,252,29),DEEP,14,0)
- g.txt("再试一次，放到金色圆圈里" if h.slip>0 else "拖动物品，或轻点金色圆圈",p.x,g.view.y-20,14,g.PAPER,1,234)
+ g.txt("Try again. Aim for the gold circle." if h.slip>0 else "Drag the item or tap the gold circle.",p.x,g.view.y-20,14,g.PAPER,1,234)

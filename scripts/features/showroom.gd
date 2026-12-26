@@ -9,24 +9,25 @@ const DARK=Color("113f46")
 const MIST=Color("def4ef")
 # The keys are model IDs, also used by the parking and driving modules.
 var catalog={
- "auto1":{"en":"Mint Coast","zh":"薄荷海岸","price":320,"saving":50,"color":"4cbba6","mileage":"61,200",
-  "report":["It has new tires and a few scratches.","刚换了轮胎，车身有几处划痕。"],
-  "offer":["Could you lower the price a little?","您能把价格稍微降一点吗？"]},
- "auto0":{"en":"Golden Cab","zh":"金色旧时光","price":460,"saving":70,"color":"f5ad32","mileage":"92,500",
-  "report":["This former taxi has a rebuilt engine.","这辆退役出租车的发动机翻修过。"],
-  "offer":["Could you take a bit off for the mileage?","看在里程这么高的份上，能便宜点吗？"]},
- "auto2":{"en":"Coral Sprint","zh":"珊瑚快车","price":640,"saving":90,"color":"e85a46","mileage":"24,800",
-  "report":["The brakes were replaced last month.","上个月刚换了刹车。"],
-  "offer":["Is there any room to negotiate?","价格还有商量的余地吗？"]},
- "auto3":{"en":"Blue Horizon","zh":"蔚蓝天际","price":880,"saving":120,"color":"6ba3e0","mileage":"8,600",
-  "report":["It's had one owner and no accidents.","只有一任车主，没有发生过事故。"],
-  "offer":["Is that the best price you can offer?","这是您能给出的最优惠价格吗？"]}
+ "auto1":{"en":"Mint Coast","zh":"Mint Coast","price":320,"saving":50,"color":"4cbba6","mileage":"61,200",
+  "report":["It has new tires and a few scratches.","New tires, a few scratches."],
+  "offer":["Could you lower the price a little?","Ask for a lower price."]},
+ "auto0":{"en":"Golden Cab","zh":"Golden Days","price":460,"saving":70,"color":"f5ad32","mileage":"92,500",
+  "report":["This former taxi has a rebuilt engine.","Former taxi, rebuilt engine."],
+  "offer":["Could you take a bit off for the mileage?","Haggle over mileage."]},
+ "auto2":{"en":"Coral Sprint","zh":"Coral Express","price":640,"saving":90,"color":"e85a46","mileage":"24,800",
+  "report":["The brakes were replaced last month.","Brakes replaced last month."],
+  "offer":["Is there any room to negotiate?","Ask if price is flexible."]},
+ "auto3":{"en":"Blue Horizon","zh":"Blue Horizon","price":880,"saving":120,"color":"6ba3e0","mileage":"8,600",
+  "report":["It's had one owner and no accidents.","One owner, no accidents."],
+  "offer":["Is that the best price you can offer?","Ask for best price."]}
 }
 var model="auto1"
 var stage=""
 var answer=-1
 var choices=[]
 var feedback=""
+var deal_accepted=false
 var round_id=0
 var quote=0
 var previous_camera
@@ -91,6 +92,7 @@ func close(g):
 
 func _show(g,next):
  stage=next
+ deal_accepted=false
  feedback=""
  drag=-1
  g.focus=-1
@@ -112,11 +114,11 @@ func _choose(g,key):
 func _round(g,step):
  round_id=step
  if step==0:
-  choices=[catalog[model].offer,["The price is fine as it is.","这个价格就可以。"],["Can I take it for a test drive?","我能试驾一下吗？"]]
+  choices=[catalog[model].offer,["The price is fine as it is.","Accept the price."],["Can I take it for a test drive?","Request a test drive."]]
  else:
   var amount=price(g,model)-catalog[model].saving
-  choices=[["Could we settle on $%d?"%amount,"我们能定在 %d 美元吗？"%amount],
-   ["I can pay $%d more."%amount,"我可以再多付 %d 美元。"%amount],["I'd rather rent a car.","我更想租辆车。"]]
+  choices=[["Could we settle on $%d?"%amount,"Offer $%d."%amount],
+   ["I can pay $%d more."%amount,"Add $%d."%amount],["I'd rather rent a car.","Prefer to rent."]]
  answer=randi_range(0,2)
  var right=choices.pop_front()
  choices.insert(answer,right)
@@ -127,7 +129,7 @@ func _pick(g,index):
  var s=_state(g)
  if model in s.owned or model in s.haggled:return
  if index!=answer:
-  feedback="试着请 Hugo 降价。" if round_id==0 else "试着报出你想付的总价。"
+  feedback="Ask Hugo for a discount." if round_id==0 else "Offer your target total."
   return
  if round_id==0:
   _round(g,1)
@@ -137,7 +139,8 @@ func _pick(g,index):
  g.sim.event("I negotiated a lower price for the "+catalog[model].en+".")
  g.sim.save()
  _show(g,"browse")
- feedback="议价成功，已永久省下 $%d。"%catalog[model].saving
+ deal_accepted=true
+ feedback="Deal! Permanent savings $%d."%catalog[model].saving
  g.venues.emit_event(g,"car_negotiated",{"model":model,"price":price(g,model),"saving":catalog[model].saving})
 
 func _purchase(g):
@@ -148,7 +151,7 @@ func _purchase(g):
   return
  if g.s.cash<quote or not g.sim.pay(quote):
   _show(g,"browse")
-  feedback="现金还差 $%d，稍后可以再来。"%maxi(0,quote-g.s.cash)
+  feedback="Short $%d. Come back later."%maxi(0,quote-g.s.cash)
   return
  s.owned.append(model)
  s.active=model
@@ -166,20 +169,20 @@ func _pickup(g):
  s.parked=GARAGE
  g.sim.save()
  _show(g,"browse")
- feedback="已选用这辆车，停在海湾车行。"
+ feedback="Car selected. Parked at Auto Garage."
  g.venues.emit_event(g,"car_selected",{"model":model})
 
 func _line(g):
  var info=catalog[model]
  match stage:
   "bargain":
-   if round_id==0:return ["The asking price is $%d."%info.price,"这辆车的标价是 %d 美元。"%info.price]
-   return ["What price did you have in mind?","你心里的价位是多少？"]
-  "checkout":return ["Shall we make it official?","要正式成交吗？"]
-  "receipt":return ["Here are your keys. Drive safely!","给你车钥匙，路上小心！"]
-  "pickup":return ["I'll bring it around for you.","我帮你把车开过来。"]
- if not feedback.is_empty() and model in _state(g).haggled and model not in _state(g).owned and feedback.begins_with("议价"):
-  return ["All right, $%d it is!"%price(g,model),"好，那就 %d 美元！"%price(g,model)]
+   if round_id==0:return ["The asking price is $%d."%info.price,"List price · $%d."%info.price]
+   return ["What price did you have in mind?","Name your price."]
+  "checkout":return ["Shall we make it official?","Ready to buy?"]
+  "receipt":return ["Here are your keys. Drive safely!","Keys handed over. Drive safely!"]
+  "pickup":return ["I'll bring it around for you.","I'll bring it around."]
+ if deal_accepted and model in _state(g).haggled and model not in _state(g).owned:
+  return ["All right, $%d it is!"%price(g,model),"Deal at $%d!"%price(g,model)]
  return info.report
 
 func command(g,op):
@@ -202,7 +205,7 @@ func command(g,op):
   "buy":
    if stage!="browse" or model in s.owned:return
    quote=price(g,model)
-   if g.s.cash<quote:feedback="还差 $%d，攒够现金后再来吧。"%(quote-g.s.cash)
+   if g.s.cash<quote:feedback="Short $%d. Save up and return."%(quote-g.s.cash)
    else:_show(g,"checkout")
   "confirm":_purchase(g)
   "pickup":
@@ -379,7 +382,7 @@ func _show_floor(g,state):
  g.origin=Vector2.ZERO
  g.card(g.rect(left,17,232,63),DARK,16,4)
  g.pic("keyring",left+33,48,41)
- g.txt("海湾车行",left+64,37,21,CREAM)
+ g.txt("Auto Garage",left+64,37,21,CREAM)
  g.txt("MAPLE MOTORS",left+64,62,14,g.GOLD)
  g.card(g.rect(left+width-137,21,137,50),CREAM,15,3)
  g.pic("cash",left+width-111,46,30)
@@ -387,7 +390,7 @@ func _show_floor(g,state):
  g.button(left,bottom-133,72,47,"←",CMD+"rotate:-1",g.NAVY,"",23)
  g.button(left+width-72,bottom-133,72,47,"→",CMD+"rotate:1",g.NAVY,"",23)
  g.card(g.rect(cx-91,bottom-125,166,34),Color(.04,.19,.22,.78),15,0)
- g.txt("左右拖动查看车身",cx-8,bottom-109,15,g.WHITE,1)
+ g.txt("Drag sideways to rotate",cx-8,bottom-109,15,g.WHITE,1)
  if stage!="browse":
   g.card(g.rect(left,bottom-69,width,69),CREAM,15,2)
   _miniature(g,left+41,bottom-36,catalog[model].color)
@@ -402,7 +405,7 @@ func _show_floor(g,state):
   var w=cell-8
   g.button(x,bottom-73,w,73,"",CMD+"choose:"+key,g.GOLD if key==model else g.PAPER)
   _miniature(g,x+w*.5,bottom-51,info.color)
-  g.txt("已拥有" if key in state.owned else "$%d"%price(g,key),x+w*.5,bottom-18,17,DARK,1,w-12)
+  g.txt("Owned" if key in state.owned else "$%d"%price(g,key),x+w*.5,bottom-18,17,DARK,1,w-12)
   i+=1
 
 func _speaker(g):
@@ -418,36 +421,36 @@ func _deal(g):
   var y=231+56*i
   g.button(15,y,306,49,choices[i][0],CMD+"pick:"+str(i),g.PAPER,"",16)
   g.button(329,y,52,49,"",CMD+"preview:"+str(i),g.PAPER,"sound")
- var tip="试着礼貌地还价。" if round_id==0 else "提议以 $%d 成交。"%(catalog[model].price-catalog[model].saving)
+ var tip="Make a polite offer." if round_id==0 else "Offer $%d."%(catalog[model].price-catalog[model].saving)
  g.txt(tip if feedback.is_empty() else feedback,18,427,15,g.TEAL if feedback.is_empty() else g.CORAL,0,237)
- g.button(270,402,111,45,"取消",CMD+"cancel",g.PALE,"",16)
+ g.button(270,402,111,45,"Cancel",CMD+"cancel",g.PALE,"",16)
 
 func _browse(g,state,info):
  var old=model in state.owned
  var deal=model in state.haggled
  var live=state.active==model
- var tag="已拥有" if old else ("已议价" if deal else "可议价")
- g.txt("行驶里程",20,246,15,g.SLATE)
+ var tag="Owned" if old else ("Deal saved" if deal else "Negotiable")
+ g.txt("Mileage",20,246,15,g.SLATE)
  g.txt(info.mileage+" km",372,246,18,DARK,2)
- g.txt("Hugo 好感",20,280,15,g.SLATE)
+ g.txt("Hugo bond",20,280,15,g.SLATE)
  g.txt(str(g.sim.greet(HUGO)),372,280,18,DARK,2)
  if feedback!="":
-  g.txt(feedback,20,317,16,g.TEAL if old or feedback.begins_with("议价") else g.CORAL,0,351)
+  g.txt(feedback,20,317,16,g.TEAL if old or deal_accepted else g.CORAL,0,351)
  elif old:
-  g.txt("正在使用  ·  "+g.Life.ZH[int(state.parked)] if live and int(state.parked) in range(g.Life.ZH.size()) else "已收藏  ·  可以在车行提车",20,317,17,g.TEAL,0,351)
- elif deal:g.txt("已保留报价   ·   原价 $%d"%info.price,20,317,16,g.TEAL)
- else:g.txt("用英语和 Hugo 还价，最多省下 $%d。"%info.saving,20,317,16,g.TEAL)
+  g.txt("In use  ·  "+g.Life.ZH[int(state.parked)] if live and int(state.parked) in range(g.Life.ZH.size()) else "Owned  ·  Ready for pickup",20,317,17,g.TEAL,0,351)
+ elif deal:g.txt("Offer saved   ·   Was $%d"%info.price,20,317,16,g.TEAL)
+ else:g.txt("Negotiate with Hugo to save up to $%d."%info.saving,20,317,16,g.TEAL)
  if old:
   g.card(g.rect(15,344,366,47),MIST,14,0)
-  g.txt("我的收藏   ·   %d / %d"%[state.owned.size(),catalog.size()],198,367,17,g.TEAL,1)
-  if live and int(state.parked)==GARAGE:g.button(15,400,366,50,"返回我的车辆",CMD+"done",g.GOLD,"keyring")
-  else:g.button(15,400,366,50,"在车行提车" if live else "换成这辆车",CMD+"pickup",g.GOLD,"keyring")
+  g.txt("Collection   ·   %d / %d"%[state.owned.size(),catalog.size()],198,367,17,g.TEAL,1)
+  if live and int(state.parked)==GARAGE:g.button(15,400,366,50,"My cars",CMD+"done",g.GOLD,"keyring")
+  else:g.button(15,400,366,50,"Pick up at garage" if live else "Switch to this car",CMD+"pickup",g.GOLD,"keyring")
  else:
   if deal:
    g.card(g.rect(15,344,366,47),MIST,13,0)
-   g.txt("永久优惠   ·   已减 $%d"%info.saving,198,367,17,g.TEAL,1)
-  else:g.button(15,344,366,47,"用英语议价",CMD+"bargain",g.TEAL,"chat")
-  g.button(15,400,366,50,"购买  ·  $%d"%price(g,model),CMD+"buy",g.GOLD,"keyring")
+   g.txt("Permanent deal   ·   Save $%d"%info.saving,198,367,17,g.TEAL,1)
+  else:g.button(15,344,366,47,"Negotiate",CMD+"bargain",g.TEAL,"chat")
+  g.button(15,400,366,50,"Buy  ·  $%d"%price(g,model),CMD+"buy",g.GOLD,"keyring")
  return tag
 
 func _confirmation(g,state):
@@ -455,19 +458,19 @@ func _confirmation(g,state):
  var purchased=stage=="receipt"
  var total=0 if pickup else quote
  g.card(g.rect(15,234,366,101),g.PAPER,15,1)
- g.txt("已提车" if purchased else ("确认提车" if pickup else "确认购买"),32,255,19,DARK)
- g.txt("本次支付",32,286,16,g.SLATE)
+ g.txt("Picked up" if purchased else ("Confirm pickup" if pickup else "Confirm purchase"),32,255,19,DARK)
+ g.txt("Payment",32,286,16,g.SLATE)
  g.txt("$%d"%total,362,286,19,DARK,2)
- g.txt("现金余额",32,316,16,g.SLATE)
+ g.txt("Cash left",32,316,16,g.SLATE)
  g.txt("$%d"%(g.s.cash if purchased else g.s.cash-total),362,316,19,g.TEAL,2)
  # Keep the affirmative action away from the original tap to avoid double-click purchases.
  if purchased:
-  g.txt("已收藏 %d 辆  ·  Hugo 好感 +3"%state.owned.size(),32,364,16,g.TEAL,0,330)
-  g.button(15,396,133,54,"继续看车",CMD+"cancel",g.PAPER)
-  g.button(157,396,224,54,"返回我的车辆",CMD+"done",g.GOLD,"keyring")
+  g.txt("Cars owned %d  ·  Hugo bond +3"%state.owned.size(),32,364,16,g.TEAL,0,330)
+  g.button(15,396,133,54,"Keep looking",CMD+"cancel",g.PAPER)
+  g.button(157,396,224,54,"My cars",CMD+"done",g.GOLD,"keyring")
  else:
-  g.button(15,345,366,48,"确认提车" if pickup else "确认支付 $%d"%quote,CMD+("switch" if pickup else "confirm"),g.GOLD,"keyring")
-  g.button(15,404,366,46,"取消",CMD+"cancel",g.PAPER)
+  g.button(15,345,366,48,"Confirm pickup" if pickup else "Pay $%d"%quote,CMD+("switch" if pickup else "confirm"),g.GOLD,"keyring")
+  g.button(15,404,366,46,"Cancel",CMD+"cancel",g.PAPER)
 
 func paint(g):
  if stage=="":return
@@ -477,16 +480,16 @@ func paint(g):
  g.origin=Vector2(_panel_left(g),round((g.view.y-466)*.5))
  g.card(g.rect(0,0,396,466),CREAM,21,7,g.PAPER,2)
  g.close_btn(339,14)
- g.txt(info.zh,20,28,23,DARK,0,303)
- g.txt(info.en,20,55,16,g.SLATE,0,303)
+ g.txt(info.en,20,28,23,DARK,0,303)
+ g.txt("Auto Garage",20,55,16,g.SLATE,0,303)
  g.card(g.rect(15,77,366,46),DARK,14,1)
  var tag=""
  if stage=="bargain":
-  tag="英语议价   ·   %d / 2"%(round_id+1)
+  tag="Haggling   ·   %d / 2"%(round_id+1)
   _deal(g)
  elif stage=="browse":tag=_browse(g,s,info)
  else:
-  tag="我的车辆" if stage in ["pickup","receipt"] else "购车报价"
+  tag="My cars" if stage in ["pickup","receipt"] else "Quote"
   _confirmation(g,s)
  g.txt(tag,31,99,16,g.CREAM)
  g.txt("$%d"%price(g,model),362,98,24,g.GOLD,2,128)

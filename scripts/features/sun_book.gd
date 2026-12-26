@@ -6,13 +6,13 @@ const KEY="sun"
 const EMPTY={"stage":0,"left":0,"right":0,"choice":-1,"day":0}
 const PLACES=[0,20]
 const LINES=[
- ["Look east from the red flag.","站在红旗下，向东看。"],
- ["I can see the golden tip!","我看到金色的塔尖了！"],
- ["The old post office is open!","旧邮局的门开了！"],
- ["I'll mail it back to the cafe.","我把它寄回咖啡馆吧。"],
- ["I'll leave it for the next hiker.","我把它留给下一位登山客吧。"],
- ["Your photo's up on our cafe wall!","你的照片挂上我们咖啡馆的墙啦！"],
- ["I found your card just as the sun came up!","太阳刚升起，我就发现了你的明信片！"]]
+ ["Look east from the red flag.","Face east at the red flag."],
+ ["I can see the golden tip!","There's the golden tip!"],
+ ["The old post office is open!","The old post office is open!"],
+ ["I'll mail it back to the cafe.","I'll send it to the café."],
+ ["I'll leave it for the next hiker.","I'll leave it for another hiker."],
+ ["Your photo's up on our cafe wall!","Your photo is up in the café!"],
+ ["I found your card just as the sun came up!","I found your card at sunrise!"]]
 const EXPRESSIONS=["east","tip","open","mail","leave","wall","sunrise"]
 const JOURNAL=[
  "Mia found a torn postcard in an old coffee tin. It said to look east from the red flag.",

@@ -164,7 +164,7 @@ func _booth(s,plaza):
   _rod(Vector3(1.67,2.81,.105),point,.012,MILK)
   beads._piece(point,Vector3(.51,.626,.51),COLORS[i])
  var fascia=_batch(s,booth,boxes,boxes.cube)
- boxes._words(s,fascia,"单词游乐场",Vector3(0,3.415,.97),3.39,.56)
+ boxes._words(s,fascia,"Word Park",Vector3(0,3.415,.97),3.39,.56)
  boxes._words(s,fascia,"W O R D   P A R K",Vector3(0,.622,1.25),2.245,.303,0.,GOLD)
  boxes._words(s,fascia,"OPEN",Vector3(0,1.66,1.236),.769,.236)
  _finish(s,booth)

@@ -6,10 +6,10 @@ const Support=preload("res://scripts/features/developer_support.gd")
 const Desk=preload("res://scripts/features/developer_ui.gd")
 const SIGNS=["<","<=",">=",">"]
 const BRIEF=[
- ["Could you look into this?","能帮我查一下吗？","I'll reproduce the issue first.","I'll mark it as fixed now.","I've already released a fix."],
- ["Can you check the exact cutoff?","能检查一下临界值吗？","I'll test the limit and the values on either side.","I'll skip the edge cases.","I'll delete the test results."],
- ["How will you keep this from happening again?","怎么防止这个问题再次发生？","I'll add a test for this case.","I'll hide the error message.","I'll keep the old rule."],
- ["Can you take this ticket before our next release?","下次发布前你能接下这张工单吗？","Yes, I'll pick it up today.","No, I'm off all week.","I've already closed it."]]
+ ["Could you look into this?","Check this?","I'll reproduce the issue first.","I'll mark it as fixed now.","I've already released a fix."],
+ ["Can you check the exact cutoff?","Test the cutoff?","I'll test the limit and the values on either side.","I'll skip the edge cases.","I'll delete the test results."],
+ ["How will you keep this from happening again?","Prevent a repeat?","I'll add a test for this case.","I'll hide the error message.","I'll keep the old rule."],
+ ["Can you take this ticket before our next release?","Take this ticket before release?","Yes, I'll pick it up today.","No, I'm off all week.","I've already closed it."]]
 var tickets=Support.Book.Lines.tickets
 var ticket
 var stage=""
@@ -102,7 +102,7 @@ func run_tests():
  if not passed:
   clean=false
   if coach!=null:coach.record("edit")
- feedback="全通过！可以提交修改了。" if passed else "看看哪行的结果不同，再改一下条件。"
+ feedback="Passed! Submit the fix." if passed else "Find the mismatched row and adjust the rule."
 func expected(x):return eval_rule(x,ticket.op,ticket.value)
 func actual(x):return eval_rule(x,SIGNS[op],choices[limit])
 
@@ -150,7 +150,7 @@ func command(g,cmd):
    if answers[n]!=2:
     clean=false
     if coach!=null:coach.record("brief")
-    feedback="回想一下工单要求，再试一次。"
+    feedback="Check the ticket and try again."
     return
    if clean:score+=1
    stage="read"
@@ -175,7 +175,7 @@ func command(g,cmd):
      coach.open(g,self,"review")
      return
     stage="report"
-    prompt=["What changed in this update?","这次更新改了什么？",ticket.done,ticket.wrong,"I haven't made any changes yet."]
+    prompt=["What changed in this update?","What's changed?",ticket.done,ticket.wrong,"I haven't made any changes yet."]
     dialogue(g)
 func draw(g):
  if stage=="assessment":
@@ -184,12 +184,12 @@ func draw(g):
  if coach!=null and (coach.checking_help or stage in ["change","review","report"]):
   coach.draw(g,self)
   return
- var heading="开发组   /   #"+str(101+index)+"   "+ticket.title
+ var heading="Dev team   /   #"+str(101+index)+"   "+ticket.title
  if coach!=null:
   heading=("#%d   "%(101+index))+ticket.title
   heading+=("   3/5" if stage=="edit" else "   1/5")
  g.panel(846,462,heading,"terminal")
- g.button(590,12,108,46,"中文 "+("开" if translated else "关"),CMD+"cn",g.PAPER,"",16)
+ g.button(590,12,108,46,"Hints "+("on" if translated else "off"),CMD+"cn",g.PAPER,"",16)
  g.button(712,12,54,46,"",CMD+"listen",g.MINT,"sound")
  if stage=="edit":
   draw_editor(g)
@@ -202,12 +202,12 @@ func draw(g):
  if translated:g.txt((ticket.cn if tried else ticket.issue)+"  "+prompt[1],41,205,16,g.CREAM,0,750)
  if stage=="read":
   g.txt(prompt[2],423,279,23,g.TEAL,1,789)
-  g.txt("点喇叭跟读你的回复",423,324,16,g.SLATE,1)
-  var action="查看 Rosa 的新要求" if coach!=null else ("查看工资单" if tried else "打开工单，修正判断条件")
+  g.txt("Tap the speaker to practice",423,324,16,g.SLATE,1)
+  var action="Rosa's update" if coach!=null else ("View pay" if tried else "Open ticket and fix the rule")
   g.button(22,369,802,65,action,CMD+"next",g.GOLD)
  else:
   for i in 3:g.button(21,241+i*61,804,53,prompt[answers[i]],CMD+"answer:"+str(i),g.PAPER,"",19)
-  g.txt(feedback if feedback!="" else "选择你要发给 "+lead+" 的回复",423,436,16,g.CORAL if feedback!="" else g.TEAL,1)
+  g.txt(feedback if feedback!="" else "Reply to "+lead+"…",423,436,16,g.CORAL if feedback!="" else g.TEAL,1)
 func draw_editor(g):
  if coach!=null:coach.editor_header(g,self)
  g.card(g.rect(20,71,806,74),g.NAVY,14,0)
@@ -215,11 +215,11 @@ func draw_editor(g):
  if translated:g.txt(ticket.cn,42,126,16,g.MINT)
  g.card(g.rect(21,159,389,214),g.PAPER,17,1)
  g.txt(ticket.metric+"  "+SIGNS[op]+"  "+ticket.unit+str(choices[limit]),42,188,24,g.TEAL,0,337)
- g.txt("满足条件后执行    "+ticket.out,42,220,16,g.SLATE,0,338)
+ g.txt("If true    "+ticket.out,42,220,16,g.SLATE,0,338)
  for i in 4:g.button(36+i*91,246,83,49,SIGNS[i],CMD+"op:"+str(i),g.GOLD if op==i else g.PALE,"",21)
  for i in 3:g.button(36+i*121,307,113,48,ticket.unit+str(choices[i]),CMD+"limit:"+str(i),g.MINT if limit==i else g.PALE)
  g.card(g.rect(424,159,401,214),g.PAPER,17,1)
- for i in 3:g.txt([ticket.metric,"目标","运行结果"][i],497+129*i,184,16,g.SLATE,1,114)
+ for i in 3:g.txt([ticket.metric,"Target","Result"][i],497+129*i,184,16,g.SLATE,1,114)
  for j in rows.size():
   var x=rows[j]
   var y=201+(152.0/rows.size())*(j+.5)
@@ -228,9 +228,9 @@ func draw_editor(g):
   g.txt(ticket.unit+number,497,y,18,g.INK,1)
   g.txt("YES" if expected(x) else "NO",626,y,16,g.TEAL,1)
   g.txt(("YES" if actual(x) else "NO") if tried else "—",755,y,17,g.TEAL if good or not tried else g.CORAL,1)
- var message=feedback if feedback!="" else "修改左侧符号或数值，让每一行符合目标。"
+ var message=feedback if feedback!="" else "Change the operator or value to match every row."
  if coach!=null and coach.help[1] and not passed:
-  message="Rosa    试试 "+ticket.metric+" "+ticket.op+" "+ticket.unit+str(int(ticket.value))+"，再运行测试。"
+  message="Rosa    Try "+ticket.metric+" "+ticket.op+" "+ticket.unit+str(int(ticket.value))+", then test."
  g.txt(message,26,412,16,g.TEAL if passed or feedback=="" else g.CORAL,0,513)
- var action="发给 Rosa 评审" if coach!=null else "提交并回复"
- g.button(564,386,260,54,action if passed else "运行测试",CMD+"run",g.TEAL if passed else g.GOLD)
+ var action="Send for review" if coach!=null else "Submit & reply"
+ g.button(564,386,260,54,action if passed else "Run tests",CMD+"run",g.TEAL if passed else g.GOLD)

@@ -54,12 +54,12 @@ func draw(h,g):
    h.oval(p.x,p.y+44,15,5,"fff5dcd1")
  for j in 3:
   button(h,2+j*66,0,61,37,P.FLOORS[j],"floor",j,GOLD if j==g.level else IVORY,16)
- button(h,201,0,80,37,"全景" if g.stage.zoomed else "近看","focus",null,SKY,16)
+ button(h,201,0,80,37,"Wide" if g.stage.zoomed else "Follow","focus",null,SKY,16)
  var event=B.Visits.notice(h.s)
- button(h,287,0,128,37,event if event!="" else "拜访街坊","visit",-1,GOLD if event!="" else MINT,16)
- button(h,422,0,90,37,"家里事","go","log",IVORY,16)
- button(h,519,0,89,37,"平面图","plan",null,MINT,16)
- if w.plan.owned:button(h,615,0,93,37,"布置","go","edit",GOLD,16)
+ button(h,287,0,128,37,event if event!="" else "Visit neighbors","visit",-1,GOLD if event!="" else MINT,16)
+ button(h,422,0,90,37,"Journal","go","log",IVORY,16)
+ button(h,519,0,89,37,"Floor plan","plan",null,MINT,16)
+ if w.plan.owned:button(h,615,0,93,37,"Decor","go","edit",GOLD,16)
  var idx=0
  var width=mini(126,451/w.members.size())
  for who in w.members:
@@ -70,17 +70,17 @@ func draw(h,g):
   portrait(h,person,x+20,426,34)
   h.text(person.name,x+width*.5+15,418,16,INK,width-42)
   var actor=d.actors[who]
-  var caption="自主" if actor.free else "空闲"
+  var caption="Auto" if actor.free else "Idle"
   if not actor.queue.is_empty():caption=A.info(actor.queue[0][1])[1]
   h.text(caption,x+width*.5+15,437,13,SEA,width-40)
   hot.append([Rect2(x,405,width-4,43),"select",who])
   idx+=1
  if w.plan.owned:
-  for n in 4:button(h,455+64*n,405,60,40,["暂停","1 倍","2 倍","4 倍"][n],"speed",B.SPEED[n],GOLD if int(d.speed)==B.SPEED[n] else IVORY,16)
- if g.mode=="paint" and g.brush>0:badge(h,"点地板摆放  ·  "+P.STUFF[g.brush])
- elif g.mode=="move":badge(h,"点空地移动  ·  "+P.STUFF[w.plan.cells[g.moving][1]])
- elif g.mode=="edit":badge(h,"点家具旋转、搬动或升级")
- elif g.priority:badge(h,"插队中  ·  点家具优先安排")
+  for n in 4:button(h,455+64*n,405,60,40,["Pause","1×","2×","4×"][n],"speed",B.SPEED[n],GOLD if int(d.speed)==B.SPEED[n] else IVORY,16)
+ if g.mode=="paint" and g.brush>0:badge(h,"Tap floor to place  ·  "+P.STUFF[g.brush])
+ elif g.mode=="move":badge(h,"Tap a spot to move  ·  "+P.STUFF[w.plan.cells[g.moving][1]])
+ elif g.mode=="edit":badge(h,"Tap furniture to turn, move or upgrade")
+ elif g.priority:badge(h,"Tap furniture to put an action first")
 
  h.box(720,1,275,447,IVORY,19)
  match g.mode:
@@ -100,51 +100,51 @@ func badge(h,text):
 func welcome(h,g):
  var p=g.world.plan
  var info=P.SITES[p.style]
- h.text("海边的新家",857,39,24,INK)
+ h.text("Your seaside home",857,39,24,INK,244)
  h.oval(856,124,88,54,"c8e6d7")
  Art.tree(h,800,138,.98)
  Art.thing(h,2,872,136)
  h.face(0,864,102,80)
- label(h,info[0]+"  ·  三层",201,INK,22)
- label(h,"入住后，家人会在这里生活",237,SEA)
- label(h,"海景公寓和原租约都会保留",262,SEA)
- row(h,297,"购地入住   $%d"%info[1],"buy",null,GOLD,54)
- row(h,367,"换地皮或设计户型","plan",null,MINT,52)
+ label(h,info[0]+"  ·  Three floors",201,INK,22)
+ label(h,"Move in and watch your family settle in",237,SEA)
+ label(h,"Your apartment and lease stay yours",262,SEA)
+ row(h,297,"Move in   $%d"%info[1],"buy",null,GOLD,54)
+ row(h,367,"Change lot or layout","plan",null,MINT,52)
 
 func home(h,g,r,k):
  var person=g.world.members[k]
  var mood=B.mood(h.s,r,k)
  var stats=B.needs(h.s,r,k)
  portrait(h,person,769,45,67)
- h.text(person.name+"  ·  %d 岁"%person.age,888,27,20,INK,172)
+ h.text(person.name+"  ·  Age %d"%person.age,888,27,20,INK,172)
  h.text(A.NATURE[r.trait]+"   /   "+A.MOODS[mood],888,56,17,SEA,169)
  hot.append([Rect2(734,8,244,71),"go","profile"])
  for idx in 6:
   var y=94+idx*21
-  h.text(B.Daily.LABELS[idx],759,y,15,INK)
-  h.box(787,y-4,152,9,"e9dfcb",4)
-  h.box(787,y-4,1.52*stats[idx],9,"d66349" if stats[idx]<25 else BARS[idx],4)
+  h.text(B.Daily.LABELS[idx],762,y,15,INK,69)
+  h.box(803,y-4,136,9,"e9dfcb",4)
+  h.box(803,y-4,1.36*stats[idx],9,"d66349" if stats[idx]<25 else BARS[idx],4)
   h.text(stats[idx],960,y,14,INK)
- var title="点家具安排活动"
+ var title="Tap furniture for actions"
  if not r.queue.is_empty():
   var task=r.queue[0]
-  title=A.info(task[1])[1]+"   ·   "+("走近中" if r.progress==0 else "还需 %d 分"%maxi(1,A.cost(task[1],int(r.trait))-r.progress))
+  title=A.info(task[1])[1]+"   ·   "+("Walking" if r.progress==0 else "%d min left"%maxi(1,A.cost(task[1],int(r.trait))-r.progress))
  label(h,title,227,SEA,17)
- half(h,249,true,"安排  %d / 6"%r.queue.size(),"go","queue",GOLD)
- half(h,249,false,"自主  "+("开" if r.free else "关"),"auto",null,SEA if r.free else MINT)
- half(h,299,true,"性格与心愿","go","profile")
- half(h,299,false,"亲友往来","visit",0,SKY)
- half(h,349,true,"宠物","go","pet",MILK)
- half(h,349,false,"菜园","go","garden",MILK)
- half(h,399,true,"家人互动","go","family",SKY)
- half(h,399,false,"过夜","go","sleep",GOLD)
+ half(h,249,true,"Queue  %d / 6"%r.queue.size(),"go","queue",GOLD)
+ half(h,249,false,"Auto  "+("On" if r.free else "Off"),"auto",null,SEA if r.free else MINT)
+ half(h,299,true,"Traits & wishes","go","profile")
+ half(h,299,false,"Friends","visit",0,SKY)
+ half(h,349,true,"Pets","go","pet",MILK)
+ half(h,349,false,"Garden","go","garden",MILK)
+ half(h,399,true,"Family","go","family",SKY)
+ half(h,399,false,"Sleep","go","sleep",GOLD)
 
 func queue(h,g,r):
- header(h,g.world.members[h.data.selected].name+" 的安排")
+ header(h,g.world.members[h.data.selected].name+" · Queue")
  if r.queue.is_empty():
-  label(h,"今天想做些什么？",141,SEA,20)
-  label(h,"点家具安排，点空地走过去",189)
-  label(h,"可以连续排六件事",221)
+  label(h,"What's the plan today?",141,SEA,20)
+  label(h,"Tap an item to use it or a tile to walk",189)
+  label(h,"Queue up to six tasks",221)
  for i in r.queue.size():
   var y=70+i*48
   var j=r.queue[i]
@@ -152,11 +152,11 @@ func queue(h,g,r):
   h.box(734,y,147,41,MILK,10)
   h.box(734,y+35,147*minf(progress,1.),6,SEA,3)
   h.text("%d  %s"%[i+1,A.info(j[1])[1]],807,y+19,15,INK,140)
-  if i:button(h,886,y,43,40,"上移","up",i,MINT,14)
-  button(h,934,y,44,40,"取消","cancel",i,CLAY,14)
- half(h,364,true,"下一项插队","first",null,GOLD)
- half(h,364,false,"清空","clear",null,MILK)
- label(h,"关掉面板仍会继续，离家暂停",429,SEA,14)
+  if i:button(h,886,y,43,40,"Up","up",i,MINT,14)
+  button(h,934,y,44,40,"Cancel","cancel",i,CLAY,14)
+ half(h,364,true,"Put next task first","first",null,GOLD)
+ half(h,364,false,"Clear","clear",null,MILK)
+ label(h,"Runs while closed. Pauses when out.",429,SEA,14)
 
 func actions(h,g,r):
  var i=g.pick
@@ -164,8 +164,8 @@ func actions(h,g,r):
  header(h,P.STUFF[id]+"  ·  "+P.FLOORS[i/54])
  var quality=int(h.data.quality.get(str(i),0))
  var tag=g.world.wear(i)
- var info=["普通","舒适","精品"][quality]+"    食材 %d"%h.s.meals
- if tag:info+="    耐久 %d/4"%(4-g.world.plan.wear[tag])
+ var info=["Basic","Cozy","Deluxe"][quality]+"    Food %d"%h.s.meals
+ if tag:info+="    Wear %d/4"%(4-g.world.plan.wear[tag])
  label(h,info,84,SEA)
  var y=108
  var options=A.available(id)
@@ -179,57 +179,57 @@ func actions(h,g,r):
  for op in options:
   var a=A.info(op)
   var name=a[1]
-  if op=="18" and g.world.plan.water>g.world.plan.harvest and h.s.day>g.world.plan.water:name="收获水果"
+  if op=="18" and g.world.plan.water>g.world.plan.harvest and h.s.day>g.world.plan.water:name="Pick fruit"
   var reason=g.world.reason(h,h.data.selected,[i,op,""],not g.priority)
-  row(h,y,name+"   ·   %d 分"%A.cost(op,int(r.trait)),"queue",op,MILK if reason!="" else (GOLD if y==108 else MINT))
+  row(h,y,name+"   ·   %d min"%A.cost(op,int(r.trait)),"queue",op,MILK if reason!="" else (GOLD if y==108 else MINT))
   y+=52
- if id in [7,25,32]:row(h,y,"独自挑战翻翻乐","pairs","",SKY)
- if id in [17,18]:row(h,y,"看看菜园","go","garden",SKY)
- if id in [22,30]:row(h,y,"看看宠物","go","pet",SKY)
- if id in [1,29]:row(h,y,"睡到明早","go","sleep",SKY)
- if id in [3,6,31] and h.s.meals<1 and id!=6:row(h,y,"去冰箱补货","find",[6,14],SKY)
- half(h,391,true,"安排  %d / 6"%r.queue.size(),"go","queue",MILK)
- half(h,391,false,"布置","go","rotate",SKY)
+ if id in [7,25,32]:row(h,y,"Match pairs solo","pairs","",SKY)
+ if id in [17,18]:row(h,y,"See garden","go","garden",SKY)
+ if id in [22,30]:row(h,y,"See pets","go","pet",SKY)
+ if id in [1,29]:row(h,y,"Sleep overnight","go","sleep",SKY)
+ if id in [3,6,31] and h.s.meals<1 and id!=6:row(h,y,"Get food at fridge","find",[6,14],SKY)
+ half(h,391,true,"Queue  %d / 6"%r.queue.size(),"go","queue",MILK)
+ half(h,391,false,"Decor","go","rotate",SKY)
 
 
 func family(h,g):
  var k=h.data.selected
  var people=g.world.members
  if g.partner==k or not people.has(g.partner):
-  header(h,"和谁一起玩")
+  header(h,"Pick a playmate")
   var y=79
   for who in people:
    if who==k:continue
-   row(h,y,people[who].name+"   ·   %d 岁"%people[who].age,"mate",who)
+   row(h,y,people[who].name+"   ·   Age %d"%people[who].age,"mate",who)
    y+=51
   if people.size()==1:
-   label(h,"一个人住，也可以约朋友",112)
-   row(h,158,"邀请街坊来家里","visit",0,GOLD)
-  else:row(h,y,"约一位朋友","visit",0,GOLD)
-  row(h,362,"独自挑战翻翻乐","pairs","",SKY)
+   label(h,"Living solo? Invite a friend.",112)
+   row(h,158,"Invite a neighbor","visit",0,GOLD)
+  else:row(h,y,"Call a friend","visit",0,GOLD)
+  row(h,362,"Match pairs solo","pairs","",SKY)
   return
  var other=people[g.partner]
  header(h,other.name+"  ·  "+A.MOODS[B.mood(h.s,h.data.actors[g.partner],g.partner)])
  var relative=people[k] if other.id==0 else other
  var value=B.Kids.bond(h.s,relative.name) if relative.id==16 else h.sim.greet(relative.id)
- label(h,"亲密 %d    /    %d 岁"%( [value,other.age] ),87,SEA)
+ label(h,"Bond %d    /    Age %d"%( [value,other.age] ),87,SEA)
  var y=108
  for op in A.FRIEND:
   if op=="feedbaby" and other.age>=3:continue
   if A.info(op)[7]>people[k].age:continue
   row(h,y,A.info(op)[1],"friend",op,GOLD if op=="hug" else MINT,39)
   y+=47
- if other.age>=3 and people[k].age>=3:row(h,343,"一起玩翻翻乐","pairs",g.partner,GOLD)
- half(h,398,true,"切换到对方","switch",null,SKY)
- if other.id>0 and other.id!=16:half(h,398,false,"一起探险","games",other.id,GOLD)
- else:half(h,398,false,"一起玩桌游","find",[25,7,11,32],GOLD)
+ if other.age>=3 and people[k].age>=3:row(h,343,"Play matching pairs","pairs",g.partner,GOLD)
+ half(h,398,true,"Switch to them","switch",null,SKY)
+ if other.id>0 and other.id!=16:half(h,398,false,"Explore together","games",other.id,GOLD)
+ else:half(h,398,false,"Board game","find",[25,7,11,32],GOLD)
 
 func edit(h,g):
  var d=h.data
  if g.mode=="move":
-  header(h,"移动家具")
-  label(h,"点新的位置即可放下",129,SEA)
-  row(h,334,"先不搬了","back")
+  header(h,"Move furniture")
+  label(h,"Tap a new spot to place it",129,SEA)
+  row(h,334,"Cancel move","back")
  elif g.mode=="rotate":
   var cell=g.world.plan.cells[g.pick]
   var item=int(cell[1])
@@ -237,52 +237,53 @@ func edit(h,g):
   header(h,P.STUFF[item] if item else P.TILES[cell[0]])
   var y=78
   if item:
-   half(h,y,true,"旋转 90°","turn",null,GOLD)
-   half(h,y,false,"移动","move")
+   half(h,y,true,"Turn 90°","turn",null,GOLD)
+   half(h,y,false,"Move","move")
    y+=53
    var q=int(d.quality.get(key,0))
-   if q<2:row(h,y,"升级舒适度   $%d"%(15*(q+1)),"upgrade",null,MINT)
-   else:label(h,"精品家具  ·  最高舒适度",y+20,SEA)
+   if q<2:row(h,y,"More comfort   $%d"%(15*(q+1)),"upgrade",null,MINT)
+   else:label(h,"Deluxe  ·  Max comfort",y+20,SEA)
    y+=54
-   row(h,y,"收起家具","erase",null,CLAY)
+   row(h,y,"Put away","erase",null,CLAY)
    y+=54
   if item in [1,29] or cell[2]==2 or cell[3]==2:
    var person=d.locks.get(key,"")
    var who=g.world.members[d.selected].name
-   var title="分床给 " if item in [1,29] else "仅允许通行  ·  "
-   row(h,y,"取消专用" if person==d.selected else title+who,"lock",null,SKY)
-   if person!="":label(h,"专用  ·  "+B.roster(h.sim,true)[person].name,y+67,SEA)
-  row(h,361,"其他布置","go","edit",GOLD)
+   var title="Assign to " if item in [1,29] else "Only admit  ·  "
+   row(h,y,"Clear access rule" if person==d.selected else title+who,"lock",null,SKY)
+   if person!="":label(h,"Reserved  ·  "+B.roster(h.sim,true)[person].name,y+67,SEA)
+  row(h,361,"More decor","go","edit",GOLD)
  elif g.mode=="paint":
-  header(h,["起居","兴趣","花园","家用"][g.page]+"家具")
+  header(h,["Living","Leisure","Garden","Home"][g.page]+" furniture")
   for j in 8:
    var id=1+g.page*8+j
    var x=736+j%2*124
    var y=75+j/2*70
    button(h,x,y,117,62,"","brush",id,GOLD if g.brush==id else MILK)
    Art.thing(h,id,x+30,y+31)
-   h.text(P.STUFF[id],x+86,y+31,16,INK,56)
-  for j in 4:button(h,737+j*61,366,55,48,["起居","兴趣","花园","家用"][j],"page",j,SEA if g.page==j else MINT,16)
+   var names=P.STUFF[id].split(" ")
+   for n in names.size():h.text(names[n],x+85,y+31+(n*2+1-names.size())*9,15,INK,58)
+  for j in 4:button(h,737+j*61,366,55,48,["Living","Leisure","Garden","Home"][j],"page",j,SEA if g.page==j else MINT,16)
  else:
-  header(h,"布置你的家")
-  label(h,"选中床可分配给当前成员",91,SEA)
-  row(h,119,"添置家具  ·  32 款","go","paint",GOLD,51)
-  row(h,184,"换配色  ·  "+W.COLORS[d.theme],"theme")
-  row(h,238,"画墙、门窗和地板","plan",null,SKY)
-  row(h,292,"撤销摆放","undo",null,MILK)
-  row(h,368,"布置好了","back",null,SEA)
+  header(h,"Decorate")
+  label(h,"Pick a bed to assign to this person",91,SEA)
+  row(h,119,"Add furniture  ·  32 choices","go","paint",GOLD,51)
+  row(h,184,"Palette  ·  "+W.COLORS[d.theme],"theme")
+  row(h,238,"Draw walls, doors and floors","plan",null,SKY)
+  row(h,292,"Undo placement","undo",null,MILK)
+  row(h,368,"Done","back",null,SEA)
 
 func profile(h,g,r):
  var name=g.world.members[h.data.selected].name
  if g.mode=="confirm":
-  header(h,"确认卖房")
-  label(h,"卖出可收回 $%d"%g.sale_value(),113,INK,22)
-  label(h,"保留户型图、宠物和家庭进度",171,SEA)
-  label(h,"清空作物、升级和待办安排",209)
-  row(h,278,"继续住在这里","back",null,GOLD)
-  row(h,340,"确认卖出住宅","sell",null,CLAY)
+  header(h,"Sell home?")
+  label(h,"Get $%d for your home"%g.sale_value(),113,INK,22)
+  label(h,"Keep layout, pets and family progress",171,SEA)
+  label(h,"Lose crops, upgrades and queues",209)
+  row(h,278,"Stay here","back",null,GOLD)
+  row(h,340,"Confirm sale","sell",null,CLAY)
  elif g.mode=="trait":
-  header(h,"生活习惯")
+  header(h,"Traits")
   for i in 10:
    var x=737+i%2*123
    var y=80+i/2*67
@@ -290,63 +291,63 @@ func profile(h,g,r):
    h.text(A.NATURE[i],x+59,y+17,17,INK)
    h.text(A.BONUS[i],x+59,y+41,13,SEA,109)
  elif g.mode=="goal":
-  header(h,"选择心愿")
+  header(h,"Pick a wish")
   for i in 6:
    var y=72+i*60
    var done=int(r.badges)&(1<<i)
    button(h,737,y,240,53,"","goal",i,GOLD if r.goal==i else MILK)
-   h.text(A.GOALS[i]+"  "+("★" if done else "%d / 5"%r.counts[i]),856,y+15,17,INK)
-   h.text(A.HINTS[i],856,y+37,14,SEA)
+   h.text(A.GOALS[i]+"  "+("★" if done else "%d / 5"%r.counts[i]),856,y+15,17,INK,225)
+   h.text(A.HINTS[i],856,y+37,14,SEA,225)
  else:
-  header(h,name+" 的心愿")
+  header(h,name+" · Wish")
   var goal=int(r.goal)
   label(h,A.GOALS[goal]+"   %d / 5"%r.counts[goal],100,SEA,21)
   for i in 5:h.dot(787+i*35,135,9,GOLD if i<r.counts[goal] else "e5dcc6")
   label(h,A.HINTS[goal],166,INK)
-  label(h,"每项首次完成得 $30",192,SEA,14)
-  row(h,220,"更换心愿","go","goal",GOLD)
-  row(h,275,"生活习惯  ·  "+A.NATURE[r.trait],"go","trait")
+  label(h,"Earn $30 for each new wish",192,SEA,14)
+  row(h,220,"Change wish","go","goal",GOLD)
+  row(h,275,"Trait  ·  "+A.NATURE[r.trait],"go","trait")
   label(h,A.BONUS[r.trait],343,SEA)
-  row(h,374,"查看出售估价","go","confirm",MILK)
+  row(h,374,"Get sale estimate","go","confirm",MILK)
 
 func extras(h,g):
  var d=h.data
  if g.mode=="pet":
   var kind=B.pet(h.s,d)
-  header(h,"家有萌宠")
+  header(h,"Family pets")
   Art.thing(h,30 if kind==1 else 22,856,118)
   if kind==0:
-   label(h,"领养一只小伙伴",175,INK,20)
-   row(h,225,"领养小猫  ·  奶泡","adopt",true,GOLD)
-   row(h,284,"领养小狗  ·  栗子","adopt",false,MINT)
-   label(h,"原来养的小狗也会来新家",377,SEA)
+   label(h,"Adopt a new friend",175,INK,20)
+   row(h,225,"Adopt Froth the cat","adopt",true,GOLD)
+   row(h,284,"Adopt Chestnut the dog","adopt",false,MINT)
+   label(h,"Your dog can move in too",377,SEA)
   else:
    var dog=B.dog(h.s)
-   var name="奶泡" if kind==1 else ["栗子","奶油"][dog.id]
-   label(h,name+"   亲密 %d"%(d.bond if kind==1 else dog.bond),180,INK,21)
-   label(h,"添粮、梳毛和练习握手",224,SEA)
-   row(h,267,"去和它玩","find",[22,30],GOLD)
-   row(h,323,"布置宠物角","go","paint",SKY)
-   if d.cat and not dog.is_empty():row(h,380,"换小狗来玩" if kind==1 else "换奶泡来玩","pet_swap",null,MILK)
-   elif kind==2:label(h,"在「兴趣爱好」还可以遛狗",404,SEA)
+   var name="Froth" if kind==1 else ["Chestnut","Cream"][dog.id]
+   label(h,name+"   Bond %d"%(d.bond if kind==1 else dog.bond),180,INK,21)
+   label(h,"Feed, brush or teach a trick",224,SEA)
+   row(h,267,"Play together","find",[22,30],GOLD)
+   row(h,323,"Add a pet corner","go","paint",SKY)
+   if d.cat and not dog.is_empty():row(h,380,"Play with dog" if kind==1 else "Play with Froth","pet_swap",null,MILK)
+   elif kind==2:label(h,"Walk your dog from Hobbies",404,SEA)
  elif g.mode=="garden":
-  header(h,"小菜园")
+  header(h,"Veggie patch")
   Art.tree(h,856,136,1.26)
-  label(h,W.CROPS[d.crop]+"    "+["等播种","需要浇水","生长中","可以收获"][B.plants(h.s,d)],190,INK,20)
-  label(h,"浇水后 %d 天  ·  食材 %d 或 $%d"%[d.crop+1,W.DELIVERY[d.crop],W.VALUE[d.crop]],230,SEA)
-  if d.plant==0:row(h,264,"换种子","crop",null,MINT)
-  row(h,323,"去花圃或果树","find",[17,18],GOLD)
-  label(h,"三层花圃共用一块菜地",402,SEA)
+  label(h,W.CROPS[d.crop]+"    "+["Ready to plant","Needs water","Growing","Ready to pick"][B.plants(h.s,d)],190,INK,20)
+  label(h,"%d days after watering  ·  %d food or $%d"%[d.crop+1,W.DELIVERY[d.crop],W.VALUE[d.crop]],230,SEA)
+  if d.plant==0:row(h,264,"Change seeds","crop",null,MINT)
+  row(h,323,"Find a flower bed or tree","find",[17,18],GOLD)
+  label(h,"All floors share one plot",402,SEA)
  elif g.mode=="sleep":
-  header(h,"结束这一天")
+  header(h,"End the day")
   h.face(0,857,132,84)
-  label(h,"睡到明早 08:00",201,INK,22)
-  label(h,"家人一起休息，清空今天的安排",239,SEA,15)
-  row(h,292,"继续今天","back")
-  row(h,356,"晚安，枫叶湾","sleep",null,GOLD,52)
+  label(h,"Sleep until 08:00",201,INK,22)
+  label(h,"Everyone rests and clears their queue",239,SEA,15)
+  row(h,292,"Keep playing","back")
+  row(h,356,"Good night, Maple Bay","sleep",null,GOLD,52)
  else:
-  header(h,"家里事  ·  %d 件作品"%d.works)
-  if d.log.is_empty():label(h,"第一段家庭回忆等你留下",187,SEA)
+  header(h,"Journal  ·  %d works"%d.works)
+  if d.log.is_empty():label(h,"Start making family memories",187,SEA)
   for i in 6:
    if g.page*6+i>=d.log.size():break
    var t=d.log[g.page*6+i]
@@ -355,5 +356,5 @@ func extras(h,g):
    h.box(733,y,249,48,MILK,10)
    h.text(t.left(split),857,y+13,13,SEA)
    h.text(t.substr(split+3),857,y+33,16,INK,235)
-  if g.page>0:half(h,390,true,"上页","page",g.page-1)
-  if g.page*6+6<d.log.size():half(h,390,false,"下页","page",g.page+1)
+  if g.page>0:half(h,390,true,"Prev","page",g.page-1)
+  if g.page*6+6<d.log.size():half(h,390,false,"Next","page",g.page+1)

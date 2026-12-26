@@ -72,12 +72,12 @@ func back(g):
 func info(g):
  var s=g.s
  match index:
-  0:return "已赠公寓家具"
-  1:return "收成  %d 篮"%Book.basket(s)
-  2:return "小狗  ·  %s"%Book.PETS[Book.pet(s)] if Book.pet(s)>=0 else "免费过夜"
-  3:return "今日  %d / %d 单"%[Book.served(s),Book.capacity(s)]
-  6:return "贝壳  %d / 6"%mini(6,Book.shells(s))
- return "永久通行"
+  0:return "Apartment furniture added"
+  1:return "Harvest  %d baskets"%Book.basket(s)
+  2:return "Puppy  ·  %s"%Book.PETS[Book.pet(s)] if Book.pet(s)>=0 else "Free night"
+  3:return "Today  %d / %d orders"%[Book.served(s),Book.capacity(s)]
+  6:return "Shells  %d / 6"%mini(6,Book.shells(s))
+ return "Lifetime pass"
 func line(g):
  var s=g.s
  if index<0:return []
@@ -86,26 +86,26 @@ func line(g):
  match index:
   0:
    var where=["on the left","in the middle","on the right"][slot]
-   return ["What shall we put "+where+"?","想在"+Book.AREA[slot]+"摆什么？点位置，再选家具。"]
+   return ["What shall we put "+where+"?","Decorate "+Book.AREA[slot]+"? Pick a spot, then furniture."]
   1:
    match Book.phase(s,slot):
-    0:return ["What shall we grow here?","这里种点什么？每次劳作用时 5 分钟。"]
-    1:return ["The soil is dry. Let's water the seedlings.","土有点干，一起给幼苗浇浇水吧。"]
-    2:return ["They'll be ready to pick tomorrow.","明天就能采摘，其他地块也可以种。"]
-    3:return ["Our "+Book.SEEDS[int(Book.plot(s,slot).crop)][0].to_lower()+" are ripe. Let's pick them!","果蔬成熟啦！收完可以卖掉，也可以给餐厅加菜。"]
+    0:return ["What shall we grow here?","Grow · here"]
+    1:return ["The soil is dry. Let's water the seedlings.","Soil · dry · seedlings"]
+    2:return ["They'll be ready to pick tomorrow.","They'll · ready · tomorrow"]
+    3:return ["Our "+Book.SEEDS[int(Book.plot(s,slot).crop)][0].to_lower()+" are ripe. Let's pick them!","Harvest ready! Sell it or use it at the diner."]
   2:
-   if Book.pet(s)<0:return ["Can we take a puppy home?","我们能收养一只小狗吗？"]
+   if Book.pet(s)<0:return ["Can we take a puppy home?","Puppy · home"]
    if not Book.cared(s):return Book.CARE[Book.needs(s)]
-   return ["Can we play with "+Book.PETS[Book.pet(s)]+" again?","今天照顾过小狗了，还可以陪他自由玩耍。"]
+   return ["Can we play with "+Book.PETS[Book.pet(s)]+" again?","Puppy cared for. Play anytime today."]
   3:
-   if Book.served(s)>=Book.capacity(s):return ["We're all done for today.","今天的客人都吃好了，明天再来。"]
+   if Book.served(s)>=Book.capacity(s):return ["We're all done for today.","Done · today"]
    var order=Book.request(s)
-   var note="  ·  自带一篮 +$6" if Book.basket(s) else ""
-   return [order[0],order[1]+"    15 分钟"+note]
-  4:return ["Let's explore the new district.","去商业街逛一逛。"]
-  5:return ["Our flight is ready to board.","我们的航班可以登机了。"]
+   var note="  ·  Homegrown basket +$6" if Book.basket(s) else ""
+   return [order[0],order[1]+"    15 min"+note]
+  4:return ["Let's explore the new district.","Explore · new · district"]
+  5:return ["Our flight is ready to board.","Flight · ready · board"]
   6:
-   if Book.finds(s)>=3:return ["Let's come back when the tide goes out tomorrow.","明天退潮时我们再来吧。"]
+   if Book.finds(s)>=3:return ["Let's come back when the tide goes out tomorrow.","Back · tide · tomorrow"]
    return Book.clue(s)
  return []
 func say(g):
@@ -117,10 +117,10 @@ func feedback(g,row,motion="",dish=-1):
  say(g)
 func have_time(g,cost):
  if Book.enough(g.sim,cost):return true
- g.notice("太晚了，明天再来吧。")
+ g.notice("Too late. Try tomorrow.")
  return false
 func mistake(g):
- g.notice("再听一遍，换一个试试。")
+ g.notice("Listen and try another.")
  say(g)
 func command(g,op):
  if op=="show" and hide:
@@ -159,15 +159,15 @@ func command(g,op):
    if cmd=="item" and Book.furnish(g.sim,slot,i):
     var name=Book.Plan.FURNITURE[Book.furnishing(g.s,slot)]
     var where=["on the left","in the middle","on the right"][slot]
-    feedback(g,["Let's put the "+name[0].to_lower()+" "+where+".","把"+name[1]+"放在"+Book.AREA[slot]+"吧。"])
-   elif op=="theme" and Book.repaint(g.sim):feedback(g,["I love these colors!","我喜欢这套配色！"])
+    feedback(g,["Let's put the "+name[0].to_lower()+" "+where+".","Put "+name[1]+" on the "+Book.AREA[slot]+"."])
+   elif op=="theme" and Book.repaint(g.sim):feedback(g,["I love these colors!","I love these colors!"])
   1:work(g,cmd,i)
   2:
    if op=="sleep":
     modal="sleep"
     g.display(PAGE)
    elif cmd=="adopt" and Book.adopt(g.sim,i):
-    feedback(g,["Welcome home, "+Book.PETS[i]+"!","欢迎回家！点喇叭可以再听一遍。"],"adopt")
+    feedback(g,["Welcome home, "+Book.PETS[i]+"!","Welcome home! Tap the speaker to replay."],"adopt")
     speech=[]
    elif cmd=="care" and i in [0,1,2] and Book.pet(g.s)>=0:
     var new_task=not Book.cared(g.s)
@@ -176,9 +176,9 @@ func command(g,op):
      if not Book.care(g.sim,i):
       mistake(g)
       return
-    var responses=[["He ate it all up!","他全吃完啦！"],["Good boy! Bring it back!","真乖！把球叼回来！"],["His fur is so soft now.","他的毛现在真软。"]]
+    var responses=[["He ate it all up!","He ate it all up!"],["Good boy! Bring it back!","Good · boy · back"],["His fur is so soft now.","Fur · soft"]]
     var pair=responses[i]
-    pair[1]+="   ·   已陪伴 %d 天"%Book.read(g.s).bond
+    pair[1]+="   ·   %d days together"%Book.read(g.s).bond
     feedback(g,pair,["feed","fetch","brush"][i])
   3:restaurant(g,cmd,i)
   4,5:
@@ -193,7 +193,7 @@ func command(g,op):
      return
     mode="found"
     var title=Book.SHELLS[(Book.shells(g.s)-1)%6]
-    feedback(g,["What a beautiful shell!","找到了"+title+"！今天捡到 %d / 3 枚。"%Book.finds(g.s)],"find")
+    feedback(g,["What a beautiful shell!","Found "+title+"! %d / 3 today."%Book.finds(g.s)],"find")
    elif op=="next" and mode=="found":
     mode=""
     speech=[]
@@ -206,25 +206,25 @@ func confirm(g):
   g.lighting()
   speech=[]
   rebuild(g)
-  g.notice("早安！今天是第 %d 天。"%g.s.day)
+  g.notice("Good morning! Day %d."%g.s.day)
  elif index==3 and choice=="hire":
   if Book.hire(g.sim):
    rebuild(g)
-   g.notice("帮手到岗了，今天可以接 4 单。")
+   g.notice("Your helper is here! Take four orders today.")
   else:
    g.display(PAGE)
-   g.notice("现金不足，还不能聘帮手。")
+   g.notice("Not enough cash to hire help.")
 func work(g,cmd,i):
  if cmd not in ["sow","water","pick","sell"] or not have_time(g,5):return
  if not Book.garden(g.sim,slot,cmd,i):return
  speech=[]
  if cmd=="sell":
-  feedback(g,["We sold a basket of fresh produce.","卖掉一篮新鲜果蔬，收入 $5。"])
+  feedback(g,["We sold a basket of fresh produce.","Sold · basket · produce"])
  else:
   rebuild(g,"harvest" if cmd=="pick" else cmd)
   if cmd=="pick":
    g.speak("That's a whole basket!")
-   g.notice("收获一篮，可以卖出或自动给餐厅加菜。")
+   g.notice("One basket! Sell it or use it at the diner.")
   else:say(g)
 func restaurant(g,cmd,i):
  if cmd=="hire" and not Book.staff(g.s):
@@ -245,4 +245,4 @@ func restaurant(g,cmd,i):
   return
  mode="served"
  g.venues.emit_event(g,"estate_served",{"dish":i,"cash":amount,"served":Book.served(g.s)})
- feedback(g,[Book.RESPONSES[i],"送上"+Book.DISHES[i][1]+"，本单收入 $%d。"%amount],"serve",i)
+ feedback(g,[Book.RESPONSES[i],"Served "+Book.DISHES[i][1]+". Earned $%d."%amount],"serve",i)

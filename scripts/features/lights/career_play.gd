@@ -3,8 +3,8 @@ extends RefCounted
 # Optional field assignments share the normal job's daily limit and promotion.
 const Art=preload("res://scripts/features/lights/family_art.gd")
 const JOBS=[0,7,19]
-const TITLES=["海盐面包房","毕业照相馆","赛车修理站"]
-const GUIDE=["看准金色刻度出炉，越靠近中线越好","拖动白框对准三名毕业生，再点快门","把齿轮放到对应的轴上，再试车"]
+const TITLES=["Sea Salt Bakery","Graduation Studio","Racing Garage"]
+const GUIDE=["Remove at the center of the gold zone","Drag the frame over all three graduates and shoot","Fit the gears to their shafts, then test the car"]
 const OVEN=[.58,.74,.42]
 const SIZES=[12,18,24]
 const PAINT=["e89c57","61b098","5896bf"]
@@ -51,7 +51,7 @@ func swap(i):
  arr[i]=arr[selected]
  arr[selected]=old
  selected=-1
- message="对好齿数，试试能不能发动"
+ message="Match the teeth and try the engine"
 
 func input(kind_input,p):
  if done:return
@@ -66,23 +66,23 @@ func input(kind_input,p):
    0:
     var gap=absf(heat()-OVEN[round_index])
     var n=2 if gap<=.055 else (1 if gap<=.14 else 0)
-    message=["再调整一下火候","松软可口！","金黄酥脆！"][n]
+    message=["Adjust the heat","Soft and fluffy!","Golden and crisp!"][n]
     quality+=n
    1:
     var offset=aim.distance_to(focus)
     if offset>46:
      wrong+=1
-     message="镜头偏了，让三个人都入框"
+     message="Frame all three graduates"
      return
     quality+=2 if offset<22 else 1
-    message="抓到笑脸了！换个角度再来"
+    message="Great smiles! Try another angle."
     aim=Vector2(161,219)
     elapsed+=1.23
     tick(0.)
    2:
     if arr!=[0,1,2]:
      wrong+=1
-     message="还没咬合，看看轴上的齿数"
+     message="Not meshing. Check the tooth counts."
      return
     quality=6
     done=true
@@ -120,10 +120,10 @@ func draw(h):
  h.box(655,85,329,344,Art.SHELL,20)
  h.text(TITLES[kind],819,123,25,Art.GREEN)
  h.text(GUIDE[kind],819,172,17,Art.WATER,297)
- var label="已完成  %d / 3"%round_index if kind<2 else "选中两个齿轮可交换"
+ var label="Done  %d / 3"%round_index if kind<2 else "Pick two gears to swap"
  h.text(label,819,214,19,Art.WOOD)
- h.text(message if message else "操作出色，额外奖金最高 12",819,268,17,Art.CORAL,293)
- h.btn(683,319,275,73,["出炉","拍照","试车"][kind],Art.GOLD)
+ h.text(message if message else "Great work earns up to $12 extra",819,268,17,Art.CORAL,293)
+ h.btn(683,319,275,73,["Take out","Shoot","Test drive"][kind],Art.GOLD)
  match kind:
   0:_bakery(h)
   1:_photo(h)
@@ -152,8 +152,8 @@ func _bakery(h):
  h.box(goal-73,364,146,23,Art.GOLD,6)
  h.box(goal-27,364,54,23,"6aba91",6)
  h.box(56+530*a,350,13,50,Art.SHELL,6)
- h.text("低温",91,411,15,Art.SHELL)
- h.text("高温",557,411,15,Art.SHELL)
+ h.text("Low",91,411,15,Art.SHELL)
+ h.text("High",557,411,15,Art.SHELL)
 
 func _photo(h):
  h.box(34,100,590,249,"9edbd7",13)
@@ -173,10 +173,10 @@ func _photo(h):
    var a=aim+Vector2(98*dx,63*dy)
    h.line(a.x,a.y,a.x-dx*28,a.y,Art.GOLD if ok else Art.SHELL,5)
    h.line(a.x,a.y,a.x,a.y-dy*25,Art.GOLD if ok else Art.SHELL,5)
- h.text("金框出现时按快门",330,386,20,Art.SHELL)
+ h.text("Shoot when the frame turns gold",330,386,20,Art.SHELL)
 
 func _garage(h):
- h.text("复古赛车   ·   齿轮箱",329,128,24,Art.GOLD)
+ h.text("Vintage racer   ·   Gearbox",329,128,24,Art.GOLD)
  h.box(69,182,523,146,"152f39",17)
  h.box(87,230,481,46,"637781",14)
  for i in 3:
@@ -184,7 +184,7 @@ func _garage(h):
   h.dot(center.x,center.y,33,"142c35")
   h.dot(center.x,center.y,13,"abaeab")
   if selected!=i:_gear(h,center,arr[i],false)
-  h.text("%d 齿"%SIZES[i],center.x,366,19,Art.GOLD)
+  h.text("%d teeth"%SIZES[i],center.x,366,19,Art.GOLD)
  if selected>=0:_gear(h,pointer,arr[selected],true)
 
 func _gear(h,p,i,picked):

@@ -1,6 +1,6 @@
 extends RefCounted
 
-const STAMPS=["咖啡之约","牵手散步","数着脚步","一起唱歌","歪歪的心","两个笑脸"]
+const STAMPS=["Coffee Date","Hand in Hand","Counting Steps","A Duet","Crooked Hearts","Two Smiles"]
 const RED=Color("bb503c")
 const BLUE=Color("156361")
 
@@ -14,14 +14,14 @@ static func draw(g,x,y,branch:int,detail:int,day:int):
  for j in 11:g.ui.draw_line(p+Vector2(300,15+j*10),p+Vector2(300,20+j*10),Color("bf8c53"),2.)
  g.card(g.rect(x+13,y+12,274,27),BLUE,5,0)
  g.txt("MAPLE BAY",x+23,y+25,15,g.CREAM)
- g.txt("纪念车票",x+276,y+25,15,g.CREAM,2)
- g.txt("海滨车站",x+18,y+65,21)
- g.txt("花艺小铺",x+280,y+65,21,g.INK,2)
+ g.txt("Souvenir Ticket",x+276,y+25,15,g.CREAM,2)
+ g.txt("Station",x+18,y+65,21,g.INK,0,91)
+ g.txt("Florist",x+280,y+65,21,g.INK,2,87)
  g.ui.draw_line(p+Vector2(117,66),p+Vector2(179,66),BLUE,2.,true)
  g.ui.draw_circle(p+Vector2(117,66),4.,BLUE,true,-1,true)
  g.ui.draw_polyline(PackedVector2Array([p+Vector2(171,60),p+Vector2(180,66),p+Vector2(171,72)]),BLUE,2.,true)
  g.ui.draw_line(p+Vector2(17,90),p+Vector2(282,90),Color("dba357"),1.)
- g.txt("第 %d 天"%day,x+18,y+110,16,BLUE,0,120)
+ g.txt("Day %d"%day,x+18,y+110,16,BLUE,0,120)
  g.txt("Alex   +   Ben",x+280,y+110,16,RED,2)
  _seal(g.ui,p+Vector2(350,53),motif)
  g.txt(STAMPS[motif],x+350,y+108,16,RED,1,90)

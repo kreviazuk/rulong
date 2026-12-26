@@ -5,12 +5,12 @@ const STATION=14
 const KINDS=["change","via","train"]
 const Lines=preload("res://scripts/features/taxi_lines.gd")
 const Learning=preload("res://scripts/features/learning_book.gd")
-const LABELS={"change":"临时改道","via":"途中加站","train":"赶火车"}
-const FIXES={"request":"目的地重选","update":"途中重答","late":"多走路段","reply":"下车重答"}
+const LABELS={"change":"Reroute","via":"Extra stop","train":"Catch train"}
+const FIXES={"request":"Route retry","update":"Reply retry","late":"Detour","reply":"Drop-off retry"}
 const TIPS={
- "change":["Confirm the new destination and skip the original stop.","确认新目的地，原来的站就不用去了。"],
- "via":["Stop along the way, then continue to the original destination.","先到加站点停靠，再送到原定终点。"],
- "train":["Take a direct route. Don't promise an arrival time.","选直接的路线，不承诺一定能赶上。"]
+ "change":["Confirm the new destination and skip the original stop.","Confirm the new stop. Skip the old one."],
+ "via":["Stop along the way, then continue to the original destination.","Add a stop before the original destination."],
+ "train":["Take a direct route. Don't promise an arrival time.","Choose a direct route without promising arrival."]
 }
 
 static func read(s):
@@ -67,14 +67,14 @@ static func valid(s,levels):
  return r.passes<r.shifts
 
 static func followup(t):
- var alt={"change":["I'll confirm where they want to go now.","我会确认现在要去哪里。"],
-  "via":["I'll check which stop comes first.","我会确认先去哪个地点。"],
-  "train":["I'll check the route before moving off.","我会先查好路线再出发。"]}
- var prompts={"change":["The passenger changed plans. What should we confirm?","乘客改了主意，需要确认什么？"],
-  "via":["How do we handle an extra stop?","乘客想中途加一站，怎么处理？"],
-  "train":["What if the passenger is running late for a train?","乘客赶火车时，你会怎么做？"]}
+ var alt={"change":["I'll confirm where they want to go now.","Confirm the new destination."],
+  "via":["I'll check which stop comes first.","Check the first stop."],
+  "train":["I'll check the route before moving off.","Check the route first."]}
+ var prompts={"change":["The passenger changed plans. What should we confirm?","Change of plan. What should you confirm?"],
+  "via":["How do we handle an extra stop?","How do you add a stop?"],
+  "train":["What if the passenger is running late for a train?","How do you handle a tight train connection?"]}
  return {"ask":prompts[t.kind],"options":[Lines.CASES[t.kind][t.variant].answers[0],alt[t.kind]],
-  "feedback":[["That's a clear reply. Let's use it next time.","说得很清楚，下次就这样回应吧。"],TIPS[t.kind]]}
+  "feedback":[["That's a clear reply. Let's use it next time.","Clear answer! Use that next time."],TIPS[t.kind]]}
 
 static func finish(sim,pay,trips,exam):
  var old=read(sim.s)

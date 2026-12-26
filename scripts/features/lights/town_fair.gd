@@ -1,15 +1,15 @@
 extends RefCounted
 
 const RULES=[
- ["花雨接力","按住并拖动竹篮，接住飘落的花朵","金花分高，别接到松果"],
- ["灯笼成双","翻开花灯，找到六对相同图案","先看两秒，再凭记忆配对"],
- ["抢收南瓜","点金色的成熟南瓜，不要摘青瓜","变熟后只停留片刻，看看谁手快"],
- ["雪人叠叠乐","等雪球滑到中线，点一下让它落地","偏得太远会摔碎，叠好三层得分"]]
+ ["Petal Relay","Drag your basket to catch falling petals","Gold scores more. Avoid pine cones."],
+ ["Twin Lanterns","Flip lanterns to match six pairs","Study for two seconds, then match from memory"],
+ ["Pumpkin Rush","Tap golden pumpkins. Leave green ones.","Ripe for a moment. Be quick!"],
+ ["Snowman Stack","Tap to drop a snowball at the center","Stack three to score. Off-center balls break."]]
 const PAPER="fff8e4"
 const INK="143644"
 const GOLD="ffcf52"
 const TINT=["ee95af","ee7352","fda72b","7cdeef"]
-const SYMBOLS=["月","船","风","花","星","雪"]
+const SYMBOLS=["Moon","Boat","Wind","Rose","Star","Snow"]
 const PAIRS=["fc8167","ffd47c","87ded4","e89fbd","f9bbac","b3c7ee"]
 var season=0
 var day=0
@@ -77,7 +77,7 @@ func tick(dt):
     if item[1]>=337 and absf(item[0]-basket)<83:
      var add=13 if item[3]==0 else (-7 if item[3]==2 else 8)
      score=clampi(score+add,0,100)
-     _note("+%d"%add if add>0 else "松果 -7")
+     _note("+%d"%add if add>0 else "Pine cone -7")
      objects.remove_at(j)
     elif item[1]>364:objects.remove_at(j)
   1:
@@ -123,7 +123,7 @@ func input(kind,p):
      found.append(i)
      first=-1
      score=roundi(found.size()*100./12.)
-     _note("配对成功！")
+     _note("Match!")
     else:
      second=i
      flip=.52
@@ -133,23 +133,23 @@ func input(kind,p):
     if crop(i).distance_to(p)>73. or crops[i]<0:continue
     if crops[i]>=1.8:
      score=mini(100,score+10)
-     _note("收获 +10")
+     _note("Picked +10")
     else:
-     _note("还没熟！ -3")
+     _note("Unripe! -3")
      score=maxi(0,score-3)
     crops[i]=-rng.randf_range(.3,1.7)
     break
   3:
    if drop>0. or snow.size()>=3:return
    if absf(x-target)>66:
-    _note("雪球摔碎了，再试一次")
+    _note("Snowball broke. Try again.")
     return
    var reward=34-floori(absf(x-target)*.31)
    score=mini(100,score+reward)
    snow.append(x)
    target=x
    drop=.47
-   _note("放稳了   +%d"%reward)
+   _note("Landed   +%d"%reward)
  if score>=100 and season!=3:finished=true
 
 func _petal(h,item):
@@ -196,7 +196,7 @@ func _summer(h):
   h.oval(p.x,p.y,44,37,PAIRS[z] if faceup else "e76142")
   h.oval(p.x,p.y,29,37,"ffcf836b")
   for sign_ in [-1,1]:h.box(p.x-20,p.y+sign_*34-4,40,8,"884643",3)
-  h.text(SYMBOLS[z] if faceup else "？",p.x,p.y,28,INK if faceup else PAPER)
+  h.text(SYMBOLS[z] if faceup else "?",p.x,p.y,28,INK if faceup else PAPER)
   if i in found:h.text("✓",p.x+66,p.y,21,GOLD)
 
 func _autumn(h):
@@ -252,8 +252,8 @@ func draw(h):
  h.text(RULES[season][0],124,27,22,PAPER)
  h.box(260,19,420,17,"366672",8)
  h.box(260,19,420*minf(seconds/duration,1.),17,TINT[season],8)
- h.text("剩余 %d 秒"%ceili(seconds),757,27,18,PAPER)
- h.text("%d 分"%score,898,27,22,GOLD)
+ h.text("%d sec left"%ceili(seconds),757,27,18,PAPER)
+ h.text("%d pts"%score,898,27,22,GOLD)
  h.box(0,400,1000,50,INK)
- var hint="记住花灯的位置！" if season==1 and elapsed<2. else RULES[season][1]
+ var hint="Remember the lanterns!" if season==1 and elapsed<2. else RULES[season][1]
  h.text(toast if left>0 else hint,500,425,19,GOLD if left>0 else PAPER)

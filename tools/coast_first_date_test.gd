@@ -68,7 +68,7 @@ func warm_up():
  if not await tap(H+"first_date"):return false
  before=g.s.duplicate(true)
  if not await actions([Q+"cn",Q+"preview:1",Q+"cn",Q+"preview:0",Q+"listen"]):return false
- check(g.s==before and date.mode=="ready","bilingual previews are read-only")
+ check(g.s==before and date.mode=="ready","hint previews are read-only")
  await shot("ask")
  if not await tap(Q+"send"):return false
  g.activate(Q+"book")
@@ -145,14 +145,14 @@ func picture():
  await shot("decide")
  if not await tap(Q+"send"):return false
  if not check(date.mode=="dating" and g.s.extensions.life_path.partner=="dating","explicit mutual relationship"):return false
- check(f.Social.relation(g,LILY-1)=="恋爱中" and f.Social.relation(g,2)!="恋爱中" and f.Social.relation(g,15)=="家人","only the partner gets a dating label")
+ check(f.Social.relation(g,LILY-1)=="Dating" and f.Social.relation(g,2)!="Dating" and f.Social.relation(g,15)=="Family","only the partner gets a dating label")
  check("Lily and I started dating." in g.s.today,"diary remembers the decision")
  await shot("dating")
  if not await actions([Q+"end",Q+"back",Q+"done"]):return false
  next_day()
  await restart()
  if not check(DateBook.phase(g.s,LILY)=="dating","restore dating status"):return false
- check(f.Social.relation(g,LILY-1)=="恋爱中" and "Lily and I started dating." in g.s.diary.back().lines,"restore partner label and diary")
+ check(f.Social.relation(g,LILY-1)=="Dating" and "Lily and I started dating." in g.s.diary.back().lines,"restore partner label and diary")
  # Godot reads nested JSON numbers as floats. Check all three values.
  var saved_photo=DateBook.memory(g.s,LILY)
  for field in ["day","choice","frame"]:
@@ -170,7 +170,7 @@ func stay_friends():
  await shot("confirm")
  if not await tap(Q+"confirm"):return false
  check(g.s.extensions.life_path.partner=="single" and DateBook.phase(g.s,LILY)=="friends" and g.sim.greet(LILY)==points,"back to friends")
- check(f.Social.relation(g,LILY-1)=="朋友" and "Lily and I decided to go back to being friends." in g.s.today,"return to friend label and update diary")
+ check(f.Social.relation(g,LILY-1)=="Friends" and "Lily and I decided to go back to being friends." in g.s.today,"return to friend label and update diary")
  check(Story.record(g.s,LILY)==gift and not DateBook.memory(g.s,LILY).is_empty(),"gifts and photo kept")
  if not await actions([Q+"memory",Q+"back","back","back"]):return false
  if not await unlock(3):return false

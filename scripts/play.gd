@@ -3,15 +3,15 @@ extends "res://scripts/interface.gd"
 const StoreHours=preload("res://scripts/features/coast_night.gd")
 var applicant="barista"
 const HAGGLE=[
- ["It's eighty dollars a week, including utilities.","每周八十美元，水电费包含在内。","想问房租能便宜一点吗。","Would you be willing to lower the rent?","Can I have a glass of water?","Do you take credit cards?"],
- ["I can do seventy if you pay a week in advance.","如果预付一周，可以算七十。","确认押金也是七十美元吗。","Is the deposit seventy dollars too?","Is the bus stop nearby?","Can I keep a cat?"],
- ["The deposit is still eighty. Is that okay?","押金还是八十美元，可以吗？","同意这个价格，想先看一下房间。","That works. Could I see the room first?","Sorry, that's too expensive.","Is there a cheaper bus?"]]
+ ["It's eighty dollars a week, including utilities.","Eighty · dollars · utilities","Ask for a lower rent.","Would you be willing to lower the rent?","Can I have a glass of water?","Do you take credit cards?"],
+ ["I can do seventy if you pay a week in advance.","Seventy · pay · advance","Check if the deposit is also $70.","Is the deposit seventy dollars too?","Is the bus stop nearby?","Can I keep a cat?"],
+ ["The deposit is still eighty. Is that okay?","Deposit · still · okay","Agree and ask to see the room first.","That works. Could I see the room first?","Sorry, that's too expensive.","Is there a cheaper bus?"]]
 const INTRO=[
  "Welcome to Maple Café!","Make yourself at home.","Fresh produce, right this way!","A good night's sleep awaits.","The bread just came out of the oven.","Take a moment to rest.","Welcome to our little school.","Ready for a ride?","How can I help you today?","Find a story you love.","Pick a bunch for a friend.","What would you like for dinner?","Would you like to deliver a parcel?","Come take a look around.","Where are you headed?"]
-const INTRO_CN=["欢迎来到枫叶咖啡馆！","别拘束，就像在自己家一样。","新鲜果蔬，这边请！","今晚好好睡一觉吧。","面包刚出炉。","先休息一会儿吧。","欢迎来到我们的小学校。","准备好骑车了吗？","今天有什么能帮你的？","找个你喜欢的故事吧。","给朋友挑束花吧。","晚饭想吃点什么？","要帮忙送件包裹吗？","进来逛逛吧。","你要去哪儿？"]
+const INTRO_CN=["Welcome to Maple Café!","Make yourself at home.","Fresh produce this way!","Sleep well tonight.","Fresh from the oven.","Take a short rest.","Welcome to our school.","Ready for a ride?","How can I help today?","Find a story you love.","Pick flowers for a friend.","What's for dinner?","Need to send a parcel?","Come on in.","Where are you headed?"]
 const RECIPE=[
  ["small","large"],["hot","iced"],["dairy milk","oat milk"],["no sugar","one sugar"]]
-const RECIPE_CN=[["小杯","大杯"],["热饮","冰饮"],["牛奶","燕麦奶"],["无糖","一份糖"]]
+const RECIPE_CN=[["Small","Large"],["Hot","Iced"],["Milk","Oat milk"],["No sugar","One sugar"]]
 var conversation=0
 var dialogue_index=0
 var exchange=[]
@@ -69,7 +69,7 @@ func choices_for(i):
  if closed!="":
   entries=entries.filter(func(row):return not row[1].begins_with("buy:"))
   for row in entries:
-   if row[1] in ["ext/"+Life.KEY[i]+"/counter","ext/"+Life.KEY[i]+"/first_order"]:row[0]="英语购物练习  ·  已打烊"
+   if row[1] in ["ext/"+Life.KEY[i]+"/counter","ext/"+Life.KEY[i]+"/first_order"]:row[0]="Shopping practice  ·  Closed"
  elif venues.learning!=null and venues.learning.Progress.due(s)==i and s.route!=i:
   action="ext/"+Life.KEY[i]+"/counter"
  elif entries[0][1]=="book" and i==6:action="talk"
@@ -90,16 +90,16 @@ func greeting():
  if closed!="":return ["We’re closed, but we can still chat.",closed]
  var line=venues.greeting(self,site)
  if not line.is_empty():return line
- if sim.tasks.stage(site)>0:return ["Ready to finish that favor?","还记得上次的小任务吗？"]
- if sim.tasks.count_for(site)>0 and sim.tasks.cleared(site)>=sim.tasks.count_for(site):return ["Thanks for all your help, Alex!","你帮了我不少忙，谢谢！"]
+ if sim.tasks.stage(site)>0:return ["Ready to finish that favor?","Ready · finish · favor"]
+ if sim.tasks.count_for(site)>0 and sim.tasks.cleared(site)>=sim.tasks.count_for(site):return ["Thanks for all your help, Alex!","Help · alex"]
  if site==0 and s.employed:
-  if s.shift>=2:return ["Great work! See you tomorrow.","今天辛苦了，明天见！"]
-  if s.shift==1:return ["Can you cover another shift?","还能再帮忙上一班吗？"]
-  return ["Good to see you, Alex. Ready to work?","见到你真好，准备上班了吗？"]
- if site==1 and sim.housed():return ["Welcome back! How was your day?","回来啦，今天过得怎么样？"]
- if site==1 and s.deal:return ["As we agreed, seventy a week.","说好的，房租每周七十美元。"]
- if s.route==site:return ["Is that parcel for me?","那件包裹是给我的吗？"]
- if sim.greet(site+1)>=8:return ["Hey, Alex! Nice to see you again.","嗨，Alex！很高兴又见到你。"]
+  if s.shift>=2:return ["Great work! See you tomorrow.","Great · work · tomorrow"]
+  if s.shift==1:return ["Can you cover another shift?","Cover · another · shift"]
+  return ["Good to see you, Alex. Ready to work?","Good · see · work"]
+ if site==1 and sim.housed():return ["Welcome back! How was your day?","Welcome · back · day"]
+ if site==1 and s.deal:return ["As we agreed, seventy a week.","Agreed · seventy · week"]
+ if s.route==site:return ["Is that parcel for me?","Parcel"]
+ if sim.greet(site+1)>=8:return ["Hey, Alex! Nice to see you again.","Hey · alex · again"]
  return [INTRO[site],INTRO_CN[site]]
 func draw_site():
  if not sim.has_child():
@@ -120,31 +120,31 @@ func draw_site():
  card(rect(0,0,369,h),CREAM,23,6,WHITE,2)
  txt(Life.ZH[site],20,33,23)
  close_btn(311,12,"site_more" if s.compact else "close")
- txt(Life.PEOPLE[site+1]+"    ·    好感 "+str(sim.greet(site+1)),21,64,15,TEAL)
+ txt(Life.PEOPLE[site+1]+"    ·    Friendship "+str(sim.greet(site+1)),21,64,15,TEAL)
  card(rect(16,86,337,86),PAPER,13,1)
  var lines=greeting()
  txt(lines[0],29,110,18,INK,0,266)
  txt(lines[1] if s.cn else "English only",29,145,15,SLATE,0,270)
  button(300,104,44,45,"","intro",GOLD,"sound")
- var info="$"+str(s.cash)+"     体力 "+str(s.energy)+"     "+sim.time_label()
- if site==8:info="钱包 $"+str(s.cash)+"     存款 $"+str(s.bank)
- if site==1 and sim.housed():info=sim.lease_label()+"   ·   快捷食材 "+str(s.meals)+" 份"
+ var info="$"+str(s.cash)+"     Energy "+str(s.energy)+"     "+sim.time_label()
+ if site==8:info="Cash $"+str(s.cash)+"     Savings $"+str(s.bank)
+ if site==1 and sim.housed():info=sim.lease_label()+"   ·   Meal kits "+str(s.meals)+" kits"
  txt(info,184,193,15,SLATE,1,326)
  for j in entries.size():button(16,214+j*51,337,44,entries[j][0],entries[j][1],GOLD if j==0 else (MINT if entries[j][1]=="talk" else PAPER),"",17)
  if count>1:draw_page_buttons(16,418,337,"page_site",site_page,count)
  origin=Vector2.ZERO
  venues.people.site_buttons(self)
- var tag="实景任务"
+ var tag="Errands"
  var detail=""
  var kind=venues.kind(site)
  if kind=="market":
-  tag="推车购物"
-  detail="清单  ·  "+sim.tasks.menu()[1]
+  tag="Shop with a cart"
+  detail="List  ·  "+sim.tasks.menu()[1]
  elif kind=="kitchen":
-  tag="共享厨房"
-  detail=("和 Ruby 做" if sim.has_child() else "准备做")+sim.tasks.menu()[1]
+  tag="Shared kitchen"
+  detail=("Cook with Ruby · " if sim.has_child() else "Making ")+sim.tasks.menu()[1]
  else:
-  tag="实景任务    "+str(sim.tasks.cleared(site))+" / "+str(sim.tasks.count_for(site))
+  tag="Errand    "+str(sim.tasks.cleared(site))+" / "+str(sim.tasks.count_for(site))
   detail=sim.tasks.job(site).title
  card(rect(margin,view.y-163,274,80),TEAL,18,4,CREAM,2)
  pic("compass",margin+32,view.y-123,39)
@@ -152,26 +152,26 @@ func draw_site():
  txt(detail,margin+61,view.y-108,16,GOLD,0,188)
  txt("→",margin+250,view.y-123,20,CREAM,1)
  hit(rect(margin,view.y-163,274,80),"mission")
- button(margin,view.y-71,130,52,"出门","leave",PAPER,"house")
- button(margin+144,view.y-71,130,52,"逛逛","close",PAPER,"compass")
+ button(margin,view.y-71,130,52,"Leave","leave",PAPER,"house")
+ button(margin+144,view.y-71,130,52,"Explore","close",PAPER,"compass")
 func draw_result():
- panel(632,305,Life.EN[site] if room>=0 else "枫叶湾","cash")
+ panel(632,305,Life.EN[site] if room>=0 else "Maple Bay","cash")
  card(rect(23,81,586,110),PAPER,13,1)
  txt(feedback,316,118,22,INK,1,548)
- txt("钱包 $"+str(s.cash)+"     体力 "+str(s.energy)+"     "+sim.time_label(),316,160,17,TEAL,1)
- button(22,220,278,59,"继续","resultback",TEAL)
- button(312,220,297,59,"去下个地点","go:"+str(sim.quest()[0]),GOLD,"map")
+ txt("Cash $"+str(s.cash)+"     Energy "+str(s.energy)+"     "+sim.time_label(),316,160,17,TEAL,1)
+ button(22,220,278,59,"Continue","resultback",TEAL)
+ button(312,220,297,59,"Next place","go:"+str(sim.quest()[0]),GOLD,"map")
 func draw_sleep():
- var title="第 "+str(s.day)+" 天   ·   晚安"
+ var title="Day "+str(s.day)+"   ·   Good night"
  panel(612,313,title,"moon")
- txt("结束今天的生活，明早 08:00 醒来？",306,108,21,INK,1)
- txt("今天赚到 $"+str(s.pay)+"     ·     已学 "+str(venues.learning.count_all(s))+" 句",306,151,17,TEAL,1)
- var cost="住宿免费"
- if site==1:cost="在自己的公寓里入睡"
- elif s.day>3:cost="今晚收取 $24 住宿费" if s.cash>=24 else "余额不足，店主为你提供一晚应急床位"
+ txt("End the day and wake up at 08:00?",306,108,21,INK,1)
+ txt("Earned $"+str(s.pay)+"     ·     Learned "+str(venues.learning.count_all(s))+" phrases",306,151,17,TEAL,1)
+ var cost="Free stay"
+ if site==1:cost="Sleep in your apartment"
+ elif s.day>3:cost="Tonight's stay costs $24" if s.cash>=24 else "The innkeeper has a spare bed for you tonight."
  txt(cost,306,190,16,SLATE,1)
- button(23,232,251,56,"再逛一会儿","site")
- button(287,232,302,56,"睡觉，保存日记","restnight",TEAL,"moon")
+ button(23,232,251,56,"Stay up","site")
+ button(287,232,302,56,"Sleep & save","restnight",TEAL,"moon")
 
 func begin_exchange(kind,scene=0,num=0,return_to="site",actor=-1,pair=false,job="barista"):
  if (scene==15 or pair or actor==16) and not sim.has_child():return
@@ -194,7 +194,7 @@ func set_row():
   var a=rows[dialogue_index]
   var b=rows[(dialogue_index+13)%rows.size()]
   var c=rows[(dialogue_index+31)%rows.size()]
-  exchange=["Your turn to ask!","家长先说一句英语，再把屏幕交给孩子。",a[1],a[0],b[0],c[0]]
+  exchange=["Your turn to ask!","Your turn to ask!",a[1],a[0],b[0],c[0]]
  answer_ok=false
  wrong=-1
  hidden=s.recall
@@ -223,7 +223,7 @@ func next_row():
  dialogue_index+=1
  if sequence=="practice":
   if dialogue_index%5==0:
-   reward_toast("这组对话已完成，可以在表达手册中回听。",talk_origin)
+   reward_toast("Conversation complete. Listen again in your phrasebook.",talk_origin)
   else:
    parent_mode=together
    set_row()
@@ -231,50 +231,50 @@ func next_row():
  elif sequence=="haggle" and dialogue_index<HAGGLE.size():set_row()
  elif sequence=="hire":
   if not sim.hire(applicant):
-   reward_toast("面试复习完成！本次练习不消耗游戏时间。",talk_origin)
+   reward_toast("Interview review complete. No game time used.",talk_origin)
    return
   venues.emit_event(self,"hired",{"job":applicant})
-  reward_toast("面试通过！"+sim.careers.jobs[applicant].title+"每班 $"+str(sim.careers.base(applicant))+" 起，全对再得 $9。",talk_origin)
+  reward_toast("You got the job!"+sim.careers.jobs[applicant].title+"From $"+str(sim.careers.base(applicant))+" per shift. Earn $9 extra for a perfect shift.",talk_origin)
  else:
   s.deal=true
   s.rate=70
   sim.reward(2,3)
   sim.event("I negotiated a lower rent.")
-  reward_toast("房东同意每周收 $70，首次入住另付 $80 押金。")
+  reward_toast("Rent is $70 a week, plus an $80 deposit when you move in.")
 func draw_talk():
  var scripted=sequence in ["hire","haggle"]
- var title=sim.careers.jobs[applicant].title+"面试" if sequence=="hire" else ("公寓议价" if sequence=="haggle" else ("亲子接话" if conversation==15 else Life.ZH[conversation]+"  ·  英语交流"))
- if together:title="轮到家长提问" if parent_mode else "轮到孩子接话"
+ var title=sim.careers.jobs[applicant].title+" interview" if sequence=="hire" else ("Negotiate rent" if sequence=="haggle" else ("Family chat" if conversation==15 else Life.ZH[conversation]+"  ·  Conversation"))
+ if together:title="Parent asks" if parent_mode else "Child replies"
  var size=sim.careers.jobs[applicant].interview.size() if sequence=="hire" else (HAGGLE.size() if scripted else sim.talks[conversation].size())
  if s.compact or not sim.has_child():
   quiet.talk(self,title,size)
   return
  panel(796,449,title+"     "+str(dialogue_index+1)+" / "+str(size),"chat")
- if sequence=="practice":button(349,13,130,44,"自由对话","chat_here",MINT,"chat",16)
- button(489,13,119,43,"中文 "+("开" if s.cn else "关"),"cn",PAPER,"",16)
- if not answer_ok:button(616,13,111,43,"先自答" if not hidden else "看选项","hide",GOLD,"",16)
+ if sequence=="practice":button(349,13,130,44,"Free chat","chat_here",MINT,"chat",16)
+ button(489,13,119,43,"Hints "+("On" if s.cn else "Off"),"cn",PAPER,"",16)
+ if not answer_ok:button(616,13,111,43,"Try first" if not hidden else "Choices","hide",GOLD,"",16)
  card(rect(22,79,752,95),PAPER,15,2)
  txt(exchange[0],42,108 if s.cn else 125,23,INK,0,655)
  if s.cn:txt(exchange[1],42,148,17,SLATE,0,652)
  button(703,100,53,49,"","listen",MINT,"sound")
- txt("你想问" if parent_mode else "你的意思",28,205,16,TEAL)
+ txt("Ask about" if parent_mode else "Your idea",28,205,16,TEAL)
  txt(exchange[2],111,205,19,INK,0,656)
  if answer_ok:
   card(rect(22,238,752,96),MINT,16,2)
   txt(exchange[3],41,271,23,INK,0,645)
-  txt("请把这句话读给孩子听，再换孩子来答。" if parent_mode else "跟读这句话，试试换成你自己的回答。",41,309,15,TEAL)
+  txt("Read this to your child, then let them answer." if parent_mode else "Repeat the line, then try your own reply.",41,309,15,TEAL)
   button(703,261,53,49,"","repeat",PAPER,"sound")
-  button(23,363,750,60,"换孩子接话" if parent_mode else ("返回复习记录" if sequence=="review" else "继续"),"next",TEAL,"",20)
+  button(23,363,750,60,"Child's turn" if parent_mode else ("Back to review" if sequence=="review" else "Continue"),"next",TEAL,"",20)
  elif hidden:
-  txt("先自己说一遍，再对照选项。",397,287,22,TEAL,1)
-  button(24,355,748,61,"显示英文选项","hide",TEAL)
+  txt("Say it first, then check the options.",397,287,22,TEAL,1)
+  button(24,355,748,61,"Show choices","hide",TEAL)
  else:
   for j in 3:
    var y=233+j*61
    button(22,y,752,54,"","answer:"+str(j),Color("ffd3c0") if wrong==j else PAPER)
    txt(["A","B","C"][j],49,y+26,18,TEAL,1)
    txt(exchange[options[j]],74,y+26,20,INK,0,678)
-  txt("意思不太对，再试一次" if wrong>=0 else ("先想想你会怎么说，再选一句" if scripted or parent_mode else "答对自动记入表达手册"),398,428,15,CORAL if wrong>=0 else SLATE,1)
+  txt("Not quite. Try again." if wrong>=0 else ("Think of your reply, then choose a line." if scripted or parent_mode else "Correct answers go in your phrasebook."),398,428,15,CORAL if wrong>=0 else SLATE,1)
 func open_book(mode=0,retain=false):
  book_mode=mode
  if not retain:
@@ -287,14 +287,14 @@ func open_book(mode=0,retain=false):
  open("book")
 func draw_book():
  var total=500 if sim.has_child() else 450
- panel(798,446,"表达手册   ·   %d / %d"%[s.book.size(),total],"book")
- button(303,13,126,44,"英语足迹","learning",MINT,"book",16)
- button(439,13,124,43,"已掌握","learned",TEAL if book_mode==0 else PAPER)
- button(575,13,151,43,"易错句   "+str(s.bad.size()),"mistakes",GOLD if book_mode==1 else PAPER)
+ panel(798,446,"Phrasebook   ·   %d / %d"%[s.book.size(),total],"book")
+ button(303,13,126,44,"Language Log","learning",MINT,"book",16)
+ button(439,13,124,43,"Learned","learned",TEAL if book_mode==0 else PAPER)
+ button(575,13,151,43,"Review   "+str(s.bad.size()),"mistakes",GOLD if book_mode==1 else PAPER)
  if records_list.is_empty():
   pic("book",399,166,77)
-  txt("到镇上和居民聊几句吧" if book_mode==0 else "暂时没有错句",399,244,23,INK,1)
-  txt("每个地点有 30 句场景对话，学校和公寓还有亲子问答。" if sim.has_child() else "小镇有 15 个地点，每个地点可以练习 30 句场景对话。",399,295,17,SLATE,1)
+  txt("Chat with someone in town." if book_mode==0 else "No mistakes yet",399,244,23,INK,1)
+  txt("30 conversations per venue, plus family practice at home and school." if sim.has_child() else "Practice 30 conversations at each of 15 places.",399,295,17,SLATE,1)
  for j in 5:
   var n=j+page_number*5
   if n>=records_list.size():break
@@ -303,12 +303,12 @@ func draw_book():
   var row=sim.talks[id][int(digits[1])]
   var y=75+j*61
   button(20,y,757,56,"","review:"+str(n),PAPER)
-  txt(Life.ZH[id] if id<15 else "亲子接话",33,y+28,15,TEAL,0,97)
+  txt(Life.ZH[id] if id<15 else "Family chat",33,y+28,15,TEAL,0,97)
   txt(row[3],143,y+17,17,INK,0,549)
   txt(row[2],143,y+41,14,SLATE,0,549)
   button(716,y+5,46,44,"","read:"+str(n),MINT,"sound")
- button(23,386,157,45,"上一页","turn:-1")
- button(616,386,157,45,"下一页","turn:1")
+ button(23,386,157,45,"Previous","turn:-1")
+ button(616,386,157,45,"Next","turn:1")
  txt(str(page_number+1)+" / "+str(maxi(1,ceili(records_list.size()/5.0))),398,408,17,INK,1)
 
 func settle_shift(key,correct,total,before_save:Callable=Callable()):
@@ -332,7 +332,7 @@ func next_drink():
  if recipe==last:recipe[0]=1-recipe[0]
  check_result=false
  order_en=["I'd like a ","Can I get a ","I'll have a "][batch_index]+RECIPE[0][recipe[0]]+" "+RECIPE[1][recipe[1]]+" latte with "+RECIPE[2][recipe[2]]+", "+RECIPE[3][recipe[3]]+"."
- order_cn="来一杯"+RECIPE_CN[0][recipe[0]]+RECIPE_CN[1][recipe[1]]+"拿铁，"+RECIPE_CN[2][recipe[2]]+"，"+RECIPE_CN[3][recipe[3]]+"。"
+ order_cn="One "+RECIPE_CN[0][recipe[0]]+" "+RECIPE_CN[1][recipe[1]]+" latte, "+RECIPE_CN[2][recipe[2]]+", "+RECIPE_CN[3][recipe[3]]+"."
  hint=false
  open("shift")
 func serve():
@@ -341,27 +341,27 @@ func serve():
   if batch_index>=3:
    var pay=settle_shift("barista",count_correct,3)
    wage=pay.get("wage",0)
-   var msg="做对 "+str(count_correct)+" 杯，收入 $"+str(wage)
-   msg+="   ·   晋升为"+sim.careers.promoted("barista") if pay.get("promoted",false) else "   ·   职业积分 "+str(sim.careers.record("barista").points)
-   if sim.is_solo() and pay.get("promoted",false) and pay.level==1:msg+="，可选晋升方向"
+   var msg="Made "+str(count_correct)+" drinks. Earned $"+str(wage)
+   msg+="   ·   Promoted to "+sim.careers.promoted("barista") if pay.get("promoted",false) else "   ·   Career points "+str(sim.careers.record("barista").points)
+   if sim.is_solo() and pay.get("promoted",false) and pay.level==1:msg+=". Choose a promotion."
    reward_toast(msg)
   else:next_drink()
- elif -1 in mix:notice("还有配方没有选择")
+ elif -1 in mix:notice("Finish choosing a recipe first.")
  else:
   was_correct=mix==recipe
   if was_correct:count_correct+=1
   check_result=true
 func draw_shift():
- panel(798,447,"咖啡师    ·   第 "+str(batch_index+1)+" / 3 杯","cup")
- txt("预计工资  $"+str(sim.careers.base("barista")+count_correct*3),717,34,17,TEAL,2)
+ panel(798,447,"Barista    ·    Cup "+str(batch_index+1)+" / 3","cup")
+ txt("Est. pay  $"+str(sim.careers.base("barista")+count_correct*3),717,34,17,TEAL,2)
  card(rect(19,76,760,98),PAPER,13,1)
  txt(order_en,37,105,21,INK,0,644)
- txt(order_cn if hint or check_result else "根据顾客的订单选择配方",37,146,17,SLATE,0,617)
+ txt(order_cn if hint or check_result else "Match the customer's order",37,146,17,SLATE,0,617)
  button(706,97,56,54,"","order",GOLD,"sound")
  draw_drink()
  for i in 4:
   var y=183+i*53
-  txt(["杯型","温度","奶类","糖量"][i],288,y+21,17,SLATE)
+  txt(["Size","Temp","Milk","Sugar"][i],288,y+21,17,SLATE)
   for j in 2:
    var fill=MINT if mix[i]==j else PAPER
    if check_result:fill=GOLD if recipe[i]==j else (Color("ffc1a8") if mix[i]==j else PAPER)
@@ -371,9 +371,9 @@ func draw_shift():
    txt(RECIPE[i][j],x+195,y+21,15,TEAL,2,104)
    if mix[i]==j:card(rect(x+4,y+10,4,24),TEAL,2,0)
  if check_result:
-  txt("做对了，获得 $3 小费" if was_correct else "金色为正确配方",142,404,17,TEAL if was_correct else CORAL,1)
- else:button(22,383,238,46,"隐藏提示" if hint else "查看中文提示","hint",PAPER,"",17)
- button(283,395,491,40,("领取工资" if batch_index==2 else "下一位顾客") if check_result else "完成这杯拿铁","serve",TEAL,"cup",18)
+  txt("Perfect! $3 tip" if was_correct else "Gold shows the right recipe.",142,404,17,TEAL if was_correct else CORAL,1)
+ else:button(22,383,238,46,"Hide hint" if hint else "Show hint","hint",PAPER,"",17)
+ button(283,395,491,40,("Collect pay" if batch_index==2 else "Next guest") if check_result else "Make latte","serve",TEAL,"cup",18)
 func bean_oval(p,rx,ry,c):
  var points=PackedVector2Array()
  for k in 36:points.append(p+Vector2(cos(k*TAU/36)*rx,sin(k*TAU/36)*ry))

@@ -8,12 +8,12 @@ const KEY="picnic"
 const LETTER=Events.BIRTHDAY_PICNIC
 const MINUTES=Events.ROWS[LETTER][7]
 const COST=[0,5,8]
-const GIFTS=["手写卡片","向日葵","草莓蛋糕"]
+const GIFTS=["Handwritten card","Sunflowers","Strawberry cake"]
 const REPLIES={
- "yes":["I'd love to! See you at the park.","好呀，公园见。"],
- "tomorrow":["Could we meet tomorrow instead?","我们改到明天见好吗？"],
- "no":["I can't make it, but happy birthday!","我去不了，祝你生日快乐！"]}
-const WISH=["Make a wish and blow out the candles!","许个愿，吹蜡烛吧！"]
+ "yes":["I'd love to! See you at the park.","Love · see · park"],
+ "tomorrow":["Could we meet tomorrow instead?","Meet · tomorrow · instead"],
+ "no":["I can't make it, but happy birthday!","Can't · happy · birthday"]}
+const WISH=["Make a wish and blow out the candles!","Wish · blow · candles"]
 
 static func read(s):return s.get("extensions",{}).get(KEY,{})
 
@@ -47,12 +47,12 @@ static func _plan(name,tomorrow):
 static func reply(sim,op):
  var s=sim.s
  var p=current(s)
- if op not in REPLIES or p.get("state") not in ["open","booked"]:return "无法安排"
+ if op not in REPLIES or p.get("state") not in ["open","booked"]:return "Unavailable"
  var when=int(s.day)+int(op=="tomorrow")
  var name=sim.PEOPLE[p.who]
  if p.state=="booked":
-  if when>p.sent+1:return "不能再改约了"
-  if op!="no" and p.day==when:return "已经约好这天了"
+  if when>p.sent+1:return "Can't reschedule again."
+  if op!="no" and p.day==when:return "Already booked for that day."
   if p.sent==s.day:s.today.erase(_plan(name,p.day>s.day))
  # A postponed party must never answer the following day's unrelated mail.
  if p.sent==s.day:
@@ -75,7 +75,7 @@ static func reply(sim,op):
  return ""
 
 static func gift(sim,index):
- if current(sim.s).get("state")!="booked" or not Learning.integer(index,0,COST.size()-1):return "无法安排"
+ if current(sim.s).get("state")!="booked" or not Learning.integer(index,0,COST.size()-1):return "Unavailable"
  var p=read(sim.s)
  if p.gift!=index:
   p.gift=int(index)
@@ -87,11 +87,11 @@ static func gift(sim,index):
 static func check_in(sim):
  var s=sim.s
  var p=current(s)
- if p.get("state")!="booked":return "先答应邀请吧"
- if p.day>s.day:return "野餐约在明天"
- if p.gift<0:return "请先准备礼物"
- if s.time+MINUTES>=1440:return "今天时间不够了"
- if s.cash<COST[p.gift]:return "现金不足，换张免费卡片吧"
+ if p.get("state")!="booked":return "Accept the invitation first."
+ if p.day>s.day:return "Picnic tomorrow"
+ if p.gift<0:return "Choose a gift first."
+ if s.time+MINUTES>=1440:return "Not enough time today."
+ if s.cash<COST[p.gift]:return "Short on cash. Try the free card."
  return ""
 
 static func finish(sim):
@@ -109,7 +109,7 @@ static func finish(sim):
  Learning.lock_in(sim,"picnic-wish",WISH[0],WISH[1])
  var name=sim.PEOPLE[who]
  sim.s.today.erase(_plan(name,false))
- sim.event("%s · 生日野餐   送上%s，一起吹了蜡烛。"%[name,GIFTS[index]])
+ sim.event("%s · Birthday picnic. Gave a %s and blew out the candles."%[name,GIFTS[index]])
  sim.save()
  return ""
 

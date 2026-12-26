@@ -20,9 +20,9 @@ EPISODE_FIELDS = {"title", "tag", "ask", "say", "meaning", "reply", "tomorrow", 
 
 
 def pair(value, where):
-    require(isinstance(value, list) and len(value) == 2, where, "expected [English, Chinese]")
+    require(isinstance(value, list) and len(value) == 2, where, "expected [English, hint]")
     line(value[0], where + "[0]", 72)
-    line(value[1], where + "[1]", 32, chinese=True)
+    line(value[1], where + "[1]", 32)
 
 
 def check_entry(entry, required, where, earlier_episodes):
@@ -63,7 +63,7 @@ def verify(years):
     for age in sorted(years, key=int):
         year = years[age]
         fields(year, {"title", "opening", "wishes", "episodes"}, age)
-        line(year["title"], age + ".title", 10, chinese=True)
+        line(year["title"], age + ".title", 32)
         pair(year["opening"], age + ".opening")
         text = [year["title"], *year["opening"]]
         for key in ("wishes", "episodes"):
@@ -78,7 +78,7 @@ def verify(years):
             require(tag not in tags, where, "wishes must offer different interests")
             tags.add(tag)
             line(wish["en"], where + ".en", 58)
-            line(wish["zh"], where + ".zh", 32, chinese=True)
+            line(wish["zh"], where + ".zh", 32)
             text.extend([wish["en"], wish["zh"]])
             wishes += 1
         for i, episode in enumerate(year["episodes"]):
@@ -86,12 +86,12 @@ def verify(years):
             text.extend(check_entry(episode, EPISODE_FIELDS, where, earlier_episodes))
             require(episode["tag"] == year["wishes"][i]["tag"], where,
                     f"interest must match wishes[{i}]")
-            line(episode["title"], where + ".title", 10, chinese=True)
+            line(episode["title"], where + ".title", 32)
             pair(episode["ask"], where + ".ask")
-            require(episode["ask"][0].endswith("?") and episode["ask"][1].endswith("？"),
-                    where, "expected a question in both languages")
+            require(episode["ask"][0].endswith("?"),
+                    where, "expected a question")
             sentence = check_tiles(episode["say"], int(age), where + ".say")
-            line(episode["meaning"], where + ".meaning", 32, chinese=True)
+            line(episode["meaning"], where + ".meaning", 32)
             pair(episode["tomorrow"], where + ".tomorrow")
             text.extend([episode["title"], *episode["ask"], sentence, episode["meaning"],
                          *episode["tomorrow"]])

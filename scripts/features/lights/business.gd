@@ -8,46 +8,46 @@ const Weather=preload("res://scripts/features/climate.gd")
 const Craft=preload("res://scripts/features/lights/career_play.gd")
 const Flats=preload("res://scripts/features/lights/career_flats.gd")
 const UI=preload("res://scripts/features/lights/business_ui.gd")
-const GROUPS=["美味与手艺","艺术与舞台","探索与运动","创意与服务"]
-const LEVEL=["学徒","熟手","领班","大师"]
+const GROUPS=["Food & crafts","Arts & stage","Sports & travel","Ideas & service"]
+const LEVEL=["Trainee","Skilled","Lead","Master"]
 const STEPS=[0,2,5,9]
 const JOBS=[
- ["面包师",0,"海盐面包","和面","发酵","烘烤"],
- ["甜品师",0,"草莓蛋糕","烤蛋糕胚","抹奶油","装饰草莓"],
- ["茶艺师",0,"明前春茶","温杯","冲泡","分茶"],
- ["海鲜主厨",0,"鲜虾手卷","煮虾","卷海苔","装盘"],
- ["调饮师",0,"桃子冰沙","洗桃去核","加冰搅打","封杯"],
- ["陶艺师",2,"釉彩小碗","揉泥","拉坯","上釉烧制"],
- ["插画师",2,"灯塔海报","画草图","勾线","上色"],
- ["摄影师",2,"毕业合照","排队形","按快门","洗印照片"],
- ["服装设计师",2,"演出礼服","量尺寸","裁布","缝合"],
- ["街头歌手",1,"码头演出","调音","开唱","谢幕"],
- ["乐队鼓手",1,"夏夜摇滚","架鼓","起拍","演奏尾声"],
- ["舞台导演",1,"人偶剧","选演员","排练","公演"],
- ["帆船教练",3,"初次出航","穿救生衣","解缆","扬帆"],
- ["游泳教练",3,"泳池训练","热身","水中练习","拉伸放松"],
- ["自行车手",3,"环岛计时","穿戴护具","出发","冲线"],
- ["花园管家",3,"移栽小树","挖坑","栽树","浇透水"],
- ["海岛向导",3,"日出之旅","集合点名","带队登顶","返程"],
- ["宠物美容师",3,"小狗洗护","洗毛","吹干","梳毛"],
- ["游戏设计师",4,"拼图游戏","设计关卡","试玩","上线"],
- ["机械师",4,"复古赛车","排查故障","更换零件","试车"],
- ["机器人教练",4,"校园竞赛","组装","编程","上场"],
- ["见习侦探",4,"失踪的邮包","查看现场","比对证词","归还邮包"],
- ["小学老师",2,"美术课","备课","授课","点评作品"],
- ["电台主持人",1,"午夜点歌","准备歌单","直播","录音归档"]]
+ ["Baker",0,"Sea salt bread","Knead","Let rise","Bake"],
+ ["Pastry chef",0,"Strawberry cake","Bake layers","Spread cream","Add berries"],
+ ["Tea master",0,"Early spring tea","Warm cups","Brew","Pour"],
+ ["Seafood chef",0,"Shrimp rolls","Cook shrimp","Roll in nori","Plate"],
+ ["Barista",0,"Peach slush","Pit peaches","Blend with ice","Seal cup"],
+ ["Potter",2,"Glazed bowl","Knead clay","Shape bowl","Glaze and fire"],
+ ["Illustrator",2,"Lighthouse poster","Sketch","Outline","Color"],
+ ["Photographer",2,"Class photo","Line up","Shoot","Print"],
+ ["Fashion designer",2,"Stage dress","Measure","Cut fabric","Sew"],
+ ["Busker",1,"Pier concert","Tune up","Sing","Take a bow"],
+ ["Drummer",1,"Summer rock","Set up","Count in","Play outro"],
+ ["Director",1,"Puppet show","Cast","Rehearse","Perform"],
+ ["Sailing coach",3,"First voyage","Life jackets","Cast off","Set sail"],
+ ["Swim coach",3,"Pool training","Warm up","Swim drills","Stretch"],
+ ["Cyclist",3,"Island time trial","Gear up","Start","Finish"],
+ ["Gardener",3,"Plant a tree","Dig","Plant","Soak roots"],
+ ["Island guide",3,"Sunrise tour","Roll call","Lead hike","Head back"],
+ ["Pet groomer",3,"Puppy spa","Shampoo","Blow dry","Brush"],
+ ["Game designer",4,"Puzzle game","Design levels","Playtest","Launch"],
+ ["Mechanic",4,"Vintage racer","Diagnose","Swap parts","Test drive"],
+ ["Robotics coach",4,"School contest","Assemble","Program","Compete"],
+ ["Junior detective",4,"Lost parcel","Inspect site","Check stories","Return parcel"],
+ ["Teacher",2,"Art class","Prepare","Teach","Give feedback"],
+ ["Radio host",1,"Midnight requests","Make playlist","Go live","Archive"]]
 # shop, product, founding cost, wholesale, base price, employee specialty
 const SHOPS=[
- ["咖啡馆","手冲咖啡",125,5,11,1],["便利店","午餐便当",145,7,14,3],
- ["甜品餐厅","奶油蛋糕",150,8,16,5],["花店","花束",95,4,10,11],
- ["宠物店","宠物零食",105,5,12,4],["游戏厅","游玩券",210,3,12,14],
- ["四驱车行","赛车套件",250,14,27,8],["古董店","复古摆件",230,12,24,13],
- ["水族馆","参观票",275,6,17,17],["海滨旅店","客房礼包",320,15,30,15]]
+ ["Café","Pour-over",125,5,11,1],["Corner shop","Lunch box",145,7,14,3],
+ ["Dessert shop","Cream cake",150,8,16,5],["Florist","Bouquet",95,4,10,11],
+ ["Pet shop","Pet treats",105,5,12,4],["Arcade","Game pass",210,3,12,14],
+ ["Mini 4WD shop","Car kit",250,14,27,8],["Antiques","Figurine",230,12,24,13],
+ ["Aquarium","Entry ticket",275,6,17,17],["Seaside inn","Room kit",320,15,30,15]]
 # A matching career rank increases the number of customers served per shift.
 const SPECIALIST=[4,0,1,15,17,18,19,5,13,16]
 const STAFF=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,18,19,20]
-const BAR=["兼职体验","开店选址","店铺管理","出租房"]
-const TOOLS=["进货","定价","雇员","广告","装修","扩建"]
+const BAR=["Part-time jobs","Pick a shop","My shops","Rentals"]
+const TOOLS=["Restock","Pricing","Staff","Ads","Decor","Expand"]
 const FEES=[0,85,175]
 const LIMIT=99999999
 var mode="jobs"
@@ -117,9 +117,9 @@ func wage(h):
  return 26+rank_of(h,job)*12+2*Book.level(h.s,Book.SKILLS[JOBS[job][1]])
 
 func blocked(h):
- if h.data.last==h.s.day:return "今天已经做过兼职了，明天再来"
- if h.s.time+75>1439:return "快午夜了，改天再来"
- if h.s.energy<9:return "精力不足，先去休息"
+ if h.data.last==h.s.day:return "You've worked a shift today. Try tomorrow."
+ if h.s.time+75>1439:return "Almost midnight. Come back tomorrow."
+ if h.s.energy<9:return "Low energy. Rest first."
  return ""
 
 func begin_shift(h,field=false):
@@ -146,10 +146,10 @@ func task(h,choice):
  if choice!=progress:
   if choice>progress:
    slips=mini(slips+1,3)
-   message="别急，先"+JOBS[job][3+progress]
+   message="First, "+JOBS[job][3+progress].to_lower()
   return
  progress+=1
- message="做得好，继续下一步"
+ message="Nice! On to the next step."
  if progress<3:return
  _complete(h,-slips*3)
 
@@ -166,9 +166,9 @@ func _complete(h,extra):
  h.s.cash+=reward
  h.s.pay+=reward
  Book.benefit(h.sim,{"social":6,"fun":4},Book.SKILLS[JOBS[job][1]])
- var suffix="  ·  晋升"+LEVEL[rank_of(h,job)] if rank_of(h,job)>was else ""
- if mode=="craft":suffix+="  ·  含实操奖金 %d"%extra
- message="完成%s，工资 +%d%s"%[JOBS[job][2],reward,suffix]
+ var suffix="  ·  Promoted to "+LEVEL[rank_of(h,job)] if rank_of(h,job)>was else ""
+ if mode=="craft":suffix+="  ·  Bonus $%d included"%extra
+ message="Finished %s. Pay +$%d%s"%[JOBS[job][2],reward,suffix]
  h.sim.event(JOBS[job][0]+"  ·  "+message)
  mode="result"
  h.save()
@@ -186,16 +186,16 @@ func select_shop(h,i):
 func launch(h):
  var cost=SHOPS[shop][2]
  if not current(h).is_empty():return
- if h.s.energy<2:return h.toast("精力不足，先休息一下")
+ if h.s.energy<2:return h.toast("Rest to regain energy")
  if h.s.time+30>1439:
-  h.toast("明天再来开张吧")
+  h.toast("Open tomorrow")
   return
  if not h.sim.pay(cost):
-  h.toast("现金不足，先接一份兼职吧")
+  h.toast("Low on cash? Try a part-time job.")
   return
  h.data.stores[str(shop)]={"day":0,"start":int(h.s.day),"tier":0,"stock":8,"price":0,"staff":0,"ad":false,"style":0,"sold":0,"profit":0}
  h.sim.advance(30,2)
- h.sim.event("我的"+SHOPS[shop][0]+"开张了")
+ h.sim.event("My "+SHOPS[shop][0]+" is open!")
  select_shop(h,shop)
  h.save()
 
@@ -237,16 +237,16 @@ func serve(h):
  var a=current(h)
  var sale=forecast(h)
  if a.day==h.s.day:
-  h.toast("今天已打烊，明天再营业")
+  h.toast("Closed for today. Try tomorrow.")
   return
  if sale.sold==0:
-  h.toast("货架空了，先去进货")
+  h.toast("Empty shelves. Restock first.")
   return
  if h.s.time+sale.minutes>1439 or h.s.energy<sale.drain:
-  h.toast("今天累了，休息好再开门")
+  h.toast("Too tired. Rest before opening.")
   return
  if h.s.cash+sale.revenue<sale.salary:
-  h.toast("收入不够发工资，请先补货")
+  h.toast("Sales won't cover wages. Restock first.")
   return
  if sale.margin<0 and tool!=6:
   tool=6
@@ -254,7 +254,7 @@ func serve(h):
  _settle(h.sim,a,sale,shop)
  h.sim.advance(sale.minutes,sale.drain)
  Book.benefit(h.sim,{"social":11,"fun":5})
- message="售出 %d 份，收入 %d，工资 %d，本班利润 %d"%[sale.sold,sale.revenue,sale.salary,sale.margin]
+ message="Sold %d for $%d. Wages $%d. Profit $%d."%[sale.sold,sale.revenue,sale.salary,sale.margin]
  tool=-1
  h.save()
 
@@ -268,7 +268,7 @@ static func _settle(sim,a,sale,idx):
  a.stock-=sale.sold
  a.ad=false
  if staff:sim.reward(staff,1)
- sim.event(SHOPS[idx][0]+"售出 %d 份"%sale.sold)
+ sim.event(SHOPS[idx][0]+" sold %d"%sale.sold)
 
 # Settle each delegated shop on the new morning. Use the same stock,
 # ad, payroll, rank, and profit calculation as an attended shift.
@@ -283,12 +283,12 @@ static func overnight(sim):
   var idx=int(key)
   var sale=estimate(desk,store,idx)
   if sale.margin<4 or not sale.sold:
-   sim.event(SHOPS[idx][0]+"的店员暂停营业，记得检查库存和售价")
+   sim.event(SHOPS[idx][0]+" paused sales. Check stock and prices.")
    continue
   sale.salary+=4
   sale.margin-=4
   _settle(sim,store,sale,idx)
-  sim.event(SHOPS[idx][0]+"由店员代管，扣除工资和代管费后利润 %d"%sale.margin)
+  sim.event(SHOPS[idx][0]+" staff earned $%d after wages and fees."%sale.margin)
 
 func change(h,i):
  var a=current(h)
@@ -297,29 +297,29 @@ func change(h,i):
   0:
    var amount=[1,5,10][i]
    if a.stock+amount>20+10*a.tier:
-    h.toast("仓库放不下，试试少进一些")
+    h.toast("Not enough space. Order less.")
     return
    cost=amount*SHOPS[shop][3]
-   if not h.sim.pay(cost):return h.toast("进货款不足")
+   if not h.sim.pay(cost):return h.toast("Can't afford supplies")
    a.stock+=amount
   1:a.price=i-2
   2:
    var staff=0 if i==0 else STAFF[i-1]
-   if assigned(h,staff):return h.toast("已经在你的其他店铺当班")
+   if assigned(h,staff):return h.toast("Already working at another shop")
    if a.staff!=staff:a.erase("delegate")
    a.staff=staff
   3:
-   if a.ad:return h.toast("本期广告已投放")
-   if not h.sim.pay(12):return h.toast("广告费不足")
+   if a.ad:return h.toast("Ad already running")
+   if not h.sim.pay(12):return h.toast("Can't afford an ad")
    a.ad=true
   4:
    if a.style==i:return
-   if not h.sim.pay(15):return h.toast("装修费不足")
+   if not h.sim.pay(15):return h.toast("Can't afford decor")
    a.style=i
   5:
    var tier=int(a.tier)
-   if tier>=2 or a.sold<[10,30][tier]:return h.toast("先积攒更多销量")
-   if not h.sim.pay(FEES[tier+1]):return h.toast("扩建资金不足")
+   if tier>=2 or a.sold<[10,30][tier]:return h.toast("Sell more first")
+   if not h.sim.pay(FEES[tier+1]):return h.toast("Can't afford to expand")
    a.tier+=1
   6:
    serve(h)
@@ -346,7 +346,7 @@ func input(h,kind,p):
   return
  for i in BAR.size():
   if Rect2(15+i*162,12,151,48).has_point(p):
-   if i==2 and h.data.stores.is_empty():return h.toast("先在开店选址里挑一家店")
+   if i==2 and h.data.stores.is_empty():return h.toast("Choose a shop first")
    if i==2 and current(h).is_empty():shop=int(h.data.stores.keys()[0])
    flats.ask=""
    mode=["jobs","shops","manage","rentals"][i]
@@ -385,9 +385,9 @@ func input(h,kind,p):
      return
    if Rect2(402,333,280,65).has_point(p):
     var a=current(h)
-    if not a.staff:return h.toast("先雇一位店员，就可以托管")
+    if not a.staff:return h.toast("Hire someone to run the shop first")
     a.delegate=not a.get("delegate",false)
-    message="明早自动营业，另付 4 元。缺货或预计亏损会暂停" if a.delegate else "已关闭托管，改为亲自营业"
+    message="Staff open tomorrow for $4 extra. No stock or losses? They pause." if a.delegate else "You run the shop again"
     h.save()
    if Rect2(702,333,275,72).has_point(p):serve(h)
 

@@ -107,10 +107,10 @@ func quote(sim,id):
  return {"id":id,"take":take,"buy":buy,"gifts":gifts,"spent":ledger.total(buy,true),
   "cost":cost,"price":ledger.total(basket),"revision":int(s.revision)}
 func reason(sim,plan):
- if plan.is_empty():return "请重新核对订单。"
- if plan.spent>sim.s.cash:return "还差 $%d，去银行取些现金吧。"%(plan.spent-sim.s.cash)
- if int(sim.s.time)+MINUTES>1439:return "今天太晚了，明天再来打包吧。"
- if sim.s.energy<ENERGY:return "体力不足，先吃点东西或休息吧。"
+ if plan.is_empty():return "Check the order again."
+ if plan.spent>sim.s.cash:return "Short $%d. Visit the bank."%(plan.spent-sim.s.cash)
+ if int(sim.s.time)+MINUTES>1439:return "Too late. Come back tomorrow."
+ if sim.s.energy<ENERGY:return "Low energy. Eat or rest first."
  return ""
 func start(sim,plan):
  if plan.is_empty() or plan!=quote(sim,plan.id) or reason(sim,plan)!="":return false

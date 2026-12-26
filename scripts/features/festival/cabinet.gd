@@ -18,7 +18,7 @@ static func cup(h,x,y,earned):
  h.box(x-26,y+36,52,10,shade,5)
  h.box(x-30,y-28,60,51,gold,21)
  h.box(x-33,y-31,66,10,gold,4)
- h.text("★" if earned else "？",x,y-4,23,shade)
+ h.text("★" if earned else "?",x,y-4,23,shade)
 
 static func draw(g,h,prefix,home):
  var garage=Catalog.read(g.s,"mini").data
@@ -28,22 +28,22 @@ static func draw(g,h,prefix,home):
  h.box(0,0,1000,500,"794b3b")
  for i in 26:h.line(i*40,0,i*40,500,"6b4235",3)
  h.box(0,0,1000,72,"322b36")
- h.text("我的收藏柜",125,35,27,PAPER)
- h.text("海湾游乐节   ·   奖杯、赛车与街市纪念品",520,36,19,"f3c88a")
- h.btn(831,12,152,48,"回到公寓" if home else "回游乐节",PAPER)
+ h.text("My collection",125,35,27,PAPER)
+ h.text("Bay Festival   ·   Trophies, racers & souvenirs",520,36,19,"f3c88a")
+ h.btn(831,12,152,48,"Apartment" if home else "Festival",PAPER)
  g.hit(g.rect(831,12,152,48),prefix+"back")
  h.box(19,92,599,211,"493438",14)
  h.box(19,317,599,166,"493438",14)
- h.text("四驱车工坊",120,120,20,GOLD)
+ h.text("Mini 4WD garage",120,120,20,GOLD)
  Mini.Art.new().car(h,Vector2(123,201),-.38,4.3,Mini.PAINT[int(garage.get("paint",0))])
- h.text("当前车身  ·  齿轮 %d"%garage.get("gears",0),122,273,16,PAPER)
+ h.text("Current body  ·  Gears %d"%garage.get("gears",0),122,273,16,PAPER)
  for i in 3:
   var x=292+i*125
   cup(h,x,176,cups&(1<<i))
   var record=int(garage.get("time"+str(i),0))
   h.text(Mini.NAMES[i],x,249,18,PAPER)
-  h.text("%.2f 秒"%(record*.01) if record>0 else "等你参赛",x,276,15,"ddb995")
- h.text("夜市纪念品",121,349,19,GOLD)
+  h.text("%.2f s"%(record*.01) if record>0 else "Race to enter",x,276,15,"ddb995")
+ h.text("Night market prizes",121,349,19,GOLD)
  for i in 9:
   var owned=gifts&(1<<i)
   var x=123+(i%3)*196
@@ -57,7 +57,7 @@ static func draw(g,h,prefix,home):
   if fish[i]<1:continue
   total+=1
   Ocean.animal(h,i,696+(i%3)*106+10*sin(i+h.time),196+(i/3)*78+5*cos(h.time+i),.97,1 if i%2 else -1,false)
- h.text("私人水族馆   %d / 8"%total,808,135,21,"dcfdf7")
- if total==0:h.text("到白沙滩赶海，带回第一位伙伴",808,248,17,"c7fafa")
- h.btn(660,407,297,57,"照看水族馆",GOLD)
+ h.text("My aquarium   %d / 8"%total,808,135,21,"dcfdf7")
+ if total==0:h.text("Find your first friend at White Beach",808,248,17,"c7fafa")
+ h.btn(660,407,297,57,"Visit aquarium",GOLD)
  g.hit(g.rect(660,407,297,57),prefix+"tank")

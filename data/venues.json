@@ -14,11 +14,11 @@
     "kind": "market",
     "actions": [
       [
-        "两份快捷食材  $12",
+        "2 meal kits  $12",
         "buy:0"
       ],
       [
-        "买一条面包  $5",
+        "Buy bread  $5",
         "buy:1"
       ]
     ]
@@ -28,7 +28,7 @@
     "kind": "errand",
     "actions": [
       [
-        "歇一会儿  +20",
+        "Rest  +20",
         "rest"
       ]
     ]
@@ -38,11 +38,11 @@
     "kind": "errand",
     "actions": [
       [
-        "买一条面包  $5",
+        "Buy bread  $5",
         "buy:1"
       ],
       [
-        "买三条面包  $12",
+        "3 loaves  $12",
         "buy:2"
       ]
     ]
@@ -52,7 +52,7 @@
     "kind": "errand",
     "actions": [
       [
-        "在休息区小憩  +25",
+        "Lounge break  +25",
         "rest"
       ]
     ]
@@ -62,15 +62,15 @@
     "kind": "errand",
     "actions": [
       [
-        "亲子接话  ·  50 组",
+        "Family talk  ·  50 sets",
         "family"
       ],
       [
-        "亲子轮流说  ·  家长先问",
+        "Take turns  ·  Parent asks",
         "duo"
       ],
       [
-        "查看表达手册",
+        "Phrasebook",
         "book"
       ]
     ]
@@ -85,11 +85,11 @@
     "kind": "errand",
     "actions": [
       [
-        "存入 $50",
+        "Deposit $50",
         "deposit"
       ],
       [
-        "取出 $50",
+        "Withdraw $50",
         "withdraw"
       ]
     ]
@@ -99,11 +99,11 @@
     "kind": "errand",
     "actions": [
       [
-        "翻阅学习记录",
+        "Study log",
         "book"
       ],
       [
-        "复习易错句",
+        "Review mistakes",
         "mistakes"
       ]
     ]
@@ -113,7 +113,7 @@
     "kind": "errand",
     "actions": [
       [
-        "买一束花  $8",
+        "Buy flowers  $8",
         "buy:4"
       ]
     ]
@@ -123,7 +123,7 @@
     "kind": "errand",
     "actions": [
       [
-        "吃套餐  +45 体力  $16",
+        "Meal  +45 energy  $16",
         "buy:5"
       ]
     ]
@@ -143,7 +143,7 @@
     "kind": "errand",
     "actions": [
       [
-        "乘公交车  ·  $3",
+        "Ride the bus  ·  $3",
         "ride"
       ]
     ]

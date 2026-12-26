@@ -2,7 +2,7 @@ extends RefCounted
 
 # The rooms stay connected. Puzzle progress survives backtracking, even mid-haunting.
 const Art=preload("res://scripts/features/festival/hide_art.gd")
-const ROOMS=["月光门厅","摇摆钟楼","旧烛台","回声阁楼"]
+const ROOMS=["Moonlit Hall","Clock Tower","Old Candles","Echo Loft"]
 const GLOW=["ffd88b","98f6dc","ffaeac"]
 const GOLD="ffd68c"
 const PALE="fff5d2"
@@ -73,20 +73,20 @@ func _enter(i):
 func _release():
  found[room-1]=true
  count+=1
- _note("找到了！小幽灵跟着你回到门厅",2.)
+ _note("Found one! It followed you to the hall.",2.)
 
 func _win(h):
  var medal=1 if courage==3 else (2 if helped else 4)
  h.data.medals=int(h.data.get("medals",0))|medal
- var ending="守夜人" if medal==1 else ("并肩作战" if medal==2 else "孤胆探险家")
- h.finish(900+courage*150+maxi(0,400-int(elapsed)*5),"%s · 三只小幽灵终于团聚了！"%ending)
+ var ending="Night watch" if medal==1 else ("Team effort" if medal==2 else "Solo explorer")
+ h.finish(900+courage*150+maxi(0,400-int(elapsed)*5),"%s · All three ghosts are together again!"%ending)
 
 func _scare(h):
  courage-=1
  hurt=.65
  wait=rng.randf_range(5.,8.)
- _note("被吓了一跳！下次点掉黑影")
- if courage==0:h.finish(count*260,"胆量用完了，和%s一起撤退！"%Art.PEOPLE[friend])
+ _note("Boo! Tap the shadow next time.")
+ if courage==0:h.finish(count*260,"Out of courage! Retreat with %s."%Art.PEOPLE[friend])
 
 func tick(h,dt):
  notice_time-=dt
@@ -112,15 +112,15 @@ func _gong():
  if absf(sin(angle))<.43:
   ticks+=1
   angle=PI/2
-  _note("月光亮了！",.6)
+  _note("Moonlight!",.6)
   if ticks==3:_release()
- else:_note("等钟摆移到金色月环里",.8)
+ else:_note("Wait for the pendulum to enter the gold ring",.8)
 
 func _echo(i):
  if i!=sequence[matched]:
   matched=0
   replay=4.7
-  _note("再看一遍亮起的顺序",1.)
+  _note("Watch the lights again",1.)
   return
  matched+=1
  if matched==sequence.size():_release()
@@ -140,14 +140,14 @@ func input(h,kind,p):
   courage=mini(courage+1,3)
   haunt=0.
   wait=6.
-  _note("%s点亮了护身灯！"%Art.PEOPLE[friend])
+  _note("%s lit a lantern!"%Art.PEOPLE[friend])
   return
  if haunt>0.:
   if p.distance_to(shade)<=86:
    haunt=0.
    banished+=1
    wait=rng.randf_range(4.8,7.2)
-   _note("赶走黑影了！",.88)
+   _note("Shadow gone!",.88)
   return
  if HOME.has_point(p):
   _enter(0)
@@ -243,7 +243,7 @@ func _door(h):
  if count==3:
   h.dot(500,201,101,"f7c881")
   h.box(399,200,202,142,"ffde99")
-  h.btn(401,213,198,58,"推开月光门","763f54","fff9da",21)
+  h.btn(401,213,198,58,"Open moon gate","763f54","fff9da",21)
  else:
   for i in 9:h.box(403+i*23,188,3,150,"35223d")
   h.dot(500,170,46,"26192f")
@@ -283,7 +283,7 @@ func _clock(h):
  h.dot(x,y,23,"643549")
  h.dot(x,y,20,"ffebaf" if absf(v)<.43 else "d78c4e")
  h.dot(x-4,y-5,8,"fff5c9")
- h.btn(379,281,242,62,"敲钟   %d / 3"%ticks)
+ h.btn(379,281,242,62,"Ring bell   %d / 3"%ticks)
 
 func _flames(h):
  h.box(190,314,620,21,"613849",4)
@@ -304,7 +304,7 @@ func _flames(h):
   else:
    for j in 4:h.dot(x+sin(i+j+h.time)*6,190-j*11,5+j,"aba0bb48")
   h.line(x-18,237,x-18,280,"fff4da52",5)
- h.text("每次同时切换自己和左右两支",500,102,19,GOLD)
+ h.text("Each tap toggles a light and its neighbors",500,102,19,GOLD)
 
 func _echoes(h):
  var light=-1
@@ -321,8 +321,8 @@ func _echoes(h):
   if lit:h.dot(x,205,66,"ffffcc28")
   h.text(str(i+1),x,204,43,"77465b" if lit else col)
  for i in 5:h.dot(412+i*44,106,9,GOLD if matched>i else "1b1731")
- if replay>0.:h.text("看亮灯顺序",500,328,19,GOLD)
- else:h.btn(419,302,162,50,"重新演示","704559",PALE)
+ if replay>0.:h.text("Watch the lights",500,328,19,GOLD)
+ else:h.btn(419,302,162,50,"Replay","704559",PALE)
 
 func _shadow(h):
  h.box(0,0,1000,373,"090c20ae")
@@ -342,36 +342,36 @@ func _shadow(h):
 
 func draw(h):
  _wall(h)
- var tip="找齐三只小幽灵，回到月光门"
+ var tip="Find three ghosts and return to the moon gate"
  if room==0:
   _door(h)
-  if count==3:tip="它们到家了！点月光门送它们回去"
+  if count==3:tip="They're home! Tap the moon gate to see them off."
   for i in 3:
-   h.btn(DOORS[i].position.x,384,284,54,ROOMS[i+1]+(" · 已找到" if found[i] else ""),"9be7d4" if found[i] else GOLD)
+   h.btn(DOORS[i].position.x,384,284,54,ROOMS[i+1]+(" · Found" if found[i] else ""),"9be7d4" if found[i] else GOLD)
  else:
   if found[room-1]:
    _spirit(h,500,196,room-1,2.45)
-   tip="小幽灵得救了，回门厅吧"
+   tip="Ghost rescued! Head back to the hall."
   else:
    match room:
     1:
      _clock(h)
-     tip="等钟摆进入金色月环，敲钟三次"
+     tip="Ring the bell three times inside the gold ring"
     2:
      _flames(h)
-     tip="点烛台，让五盏灯同时亮起"
+     tip="Tap the candles to light all five at once"
     3:
      _echoes(h)
-     tip="记住亮灯的顺序，再依次点亮"
+     tip="Watch the lights, then repeat the pattern"
   if haunt>0.:
    _shadow(h)
-   tip="快点黑影！赶走它，别被吓到！"
-  h.btn(15,384,154,54,"回门厅","64435a",PALE)
-  h.btn(834,384,151,54,"护身灯 × %d"%charms,GOLD if charms else "938196")
-  h.text("%s同行  ·  护身灯补一点胆量或赶走黑影"%Art.PEOPLE[friend],500,410,18,PALE,630)
+   tip="Quick! Tap the shadow before it scares you!"
+  h.btn(15,384,154,54,"Hall","64435a",PALE)
+  h.btn(834,384,151,54,"Lantern × %d"%charms,GOLD if charms else "938196")
+  h.text("With %s  ·  Use a lantern to gain courage or banish a shadow"%Art.PEOPLE[friend],500,410,18,PALE,630)
  if hurt>0.:h.box(0,0,1000,450,Color(1.,.17,.31,hurt*.45))
  h.box(13,9,974,48,"171329f0",16)
  h.text(ROOMS[room]+"   %d / 3"%count,130,32,19,GOLD)
  h.text(notice if notice_time>0. and haunt<=0 else tip,508,32,20,PALE,535)
- h.text("胆量",824,32,18,PALE)
+ h.text("Courage",824,32,18,PALE)
  for i in 3:h.dot(870+i*35,32,11,"ff897a" if courage>i else "56354c")

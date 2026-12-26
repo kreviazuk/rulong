@@ -95,7 +95,7 @@ func reservation(code,target):
   if code=="extend":check(a.source==target and f.can_edit_nights(),"same room, including trainee extension")
   else:
    check(room.bed==(1 if code=="twin" else 0) and old.bed!=room.bed,"switch bed type")
-   if f.level==3:check("cheapest" in f.line and "最便宜" in f.translation,"price constraint disclosed before confirmation")
+   if f.level==3:check("cheapest" in f.line and "cheapest" in f.translation.to_lower(),"price constraint disclosed before confirmation")
  else:
   check(f.selected==-1 and source.occupied and old.number!=room.number,"old room unavailable")
   check(old.bed==room.bed and old.rate==room.rate,"same type and rate")
@@ -157,7 +157,7 @@ func register_guest(code,repair):
  if f.guest==2:
   check(str(old.number) in f.translation,"old room shown on exchange")
   var vacated=f.rooms[f.coach.source]
-  check(not vacated.occupied and vacated.hold==("待清扫" if code=="noise" else "待维修"),"old room held for housekeeping or repair")
+  check(not vacated.occupied and vacated.hold==("Clean" if code=="noise" else "Repair"),"old room held for housekeeping or repair")
  return true
 
 func play(rank,cases,round_index):

@@ -13,11 +13,11 @@ const ITEMS={
  "classroom":["pencil","book","bag","apple","ball","teddy","milk"],
  "lounge":["book","teddy","ball","apple","milk","shoes","hat"]}
 const NAMES={
- "socks":["a pair of red socks","一双红袜子"],"shoes":["a pair of shoes","一双鞋"],
- "teddy":["a teddy bear","一只玩具熊"],"bag":["a backpack","一个书包"],
- "pencil":["a pencil","一支铅笔"],"book":["a book","一本书"],
- "hat":["a yellow hat","一顶黄帽子"],"apple":["an apple","一个苹果"],
- "milk":["a carton of milk","一盒牛奶"],"ball":["a soccer ball","一个足球"]}
+ "socks":["a pair of red socks","red socks"],"shoes":["a pair of shoes","a pair of shoes"],
+ "teddy":["a teddy bear","a teddy bear"],"bag":["a backpack","a school bag"],
+ "pencil":["a pencil","a pencil"],"book":["a book","a book"],
+ "hat":["a yellow hat","a yellow cap"],"apple":["an apple","an apple"],
+ "milk":["a carton of milk","a milk carton"],"ball":["a soccer ball","a soccer ball"]}
 const TOP=86.
 const BOTTOM=74.
 const PITCH=.343
@@ -118,7 +118,7 @@ func _listen(g,pair):
  g.say_english(pair[0])
 
 func _picked():
- return ["I found "+NAMES[selected][0]+".","我找到了"+NAMES[selected][1]+"。"]
+ return ["I found "+NAMES[selected][0]+".","I have "+NAMES[selected][1]+"."]
 
 func command(g,op):
  if g.page!=PAGE or not is_instance_valid(viewport):return
@@ -744,7 +744,7 @@ func _header(g):
  if g.s.get("compact",true):
   _speech(g,row.ask,7,right-inset-266,"listen")
   for i in 3:
-   g.button(right-254+i*67,12,61,46,["中英","英文","只听"][i],CMD+MODES[i],g.TEAL if mode==MODES[i] else g.PAPER,"",16)
+   g.button(right-254+i*67,12,61,46,["Hints","Text","Audio"][i],CMD+MODES[i],g.TEAL if mode==MODES[i] else g.PAPER,"",16)
   g.close_btn(right-43,14)
   return
  var w=right-inset-297
@@ -756,11 +756,11 @@ func _header(g):
   for i in 17:
    var h=5.+(19. if clock-spoken_at<3. else 7.)*absf(sin(clock*7.+i*.67))
    g.card(g.rect(mid-116+i*6,42-h*.5,3,h),g.GOLD,2,0)
-  g.txt("听听 Ruby 在找什么",mid,42,18,g.PAPER)
+  g.txt("Listen to what Ruby needs.",mid,42,18,g.PAPER)
  else:
   g.txt(row.ask[0],inset+76,28 if mode=="cn" else 42,21,g.PAPER,0,w-93)
   if mode=="cn":g.txt(row.ask[1],inset+76,56,16,g.MINT,0,w-93)
- for i in 3:g.button(right-284+i*78,17,71,50,["中英","英文","只听"][i],CMD+MODES[i],g.TEAL if mode==MODES[i] else g.PAPER,"",17)
+ for i in 3:g.button(right-284+i*78,17,71,50,["Hints","Text","Audio"][i],CMD+MODES[i],g.TEAL if mode==MODES[i] else g.PAPER,"",17)
  g.close_btn(right-43,21)
 
 func _speech(g,pair,y,limit,op):
@@ -783,10 +783,10 @@ func _footer(g):
    _speech(g,row.hint if tip or error=="wrong" else _picked(),y,x-inset-10,"repeat")
   elif error=="empty":
    g.card(g.rect(x-168,y+5,158,46),g.NAVY,15,1)
-   g.txt("先选一件物品吧。",x-86,y+28,16,g.PAPER,1)
-  g.button(x,y+5,76,46,"提示",CMD+"hint",g.PAPER)
-  if selected!="":g.button(x+85,y+5,76,46,"放回",CMD+"undo",g.MINT)
-  g.button(right-160,y+5,160,46,"交给 Ruby",CMD+"submit",g.GOLD,"chat",17)
+   g.txt("Choose something first.",x-86,y+28,16,g.PAPER,1)
+  g.button(x,y+5,76,46,"Hint",CMD+"hint",g.PAPER)
+  if selected!="":g.button(x+85,y+5,76,46,"Put back",CMD+"undo",g.MINT)
+  g.button(right-160,y+5,160,46,"Give to Ruby",CMD+"submit",g.GOLD,"chat",17)
   return
  var y=view.y-BOTTOM
  var x=view.x-inset-397
@@ -797,12 +797,12 @@ func _footer(g):
   if mode!="audio":
    g.txt(pair[0],inset+63,y+(23 if mode=="cn" else 36),18,g.INK,0,x-inset-76)
    if mode=="cn":g.txt(pair[1],inset+63,y+50,16,g.CORAL if error=="wrong" else g.TEAL,0,x-inset-76)
-  else:g.txt("点喇叭再听一次。",inset+63,y+36,17,g.TEAL)
+  else:g.txt("Tap the speaker to replay.",inset+63,y+36,17,g.TEAL)
  else:
-  g.txt("先选一件物品吧。" if error=="empty" else "帮 Ruby 找东西。点选物品，再交给她。",inset+3,y+36,17,g.SLATE,0,x-inset-14)
- g.button(x,y+11,98,51,"提示",CMD+"hint",g.PAPER)
- g.button(x+107,y+11,100,51,"放回",CMD+"undo",g.MINT if selected!="" else g.PALE)
- g.button(x+216,y+10,181,53,"交给 Ruby",CMD+"submit",g.GOLD,"chat",18)
+  g.txt("Choose something first." if error=="empty" else "Find Ruby's item. Tap it, then give it to her.",inset+3,y+36,17,g.SLATE,0,x-inset-14)
+ g.button(x,y+11,98,51,"Hint",CMD+"hint",g.PAPER)
+ g.button(x+107,y+11,100,51,"Put back",CMD+"undo",g.MINT if selected!="" else g.PALE)
+ g.button(x+216,y+10,181,53,"Give to Ruby",CMD+"submit",g.GOLD,"chat",18)
 
 func _marker(g,item,color):
  var area=bounds[item].grow(1.8*sin(clock*4.))

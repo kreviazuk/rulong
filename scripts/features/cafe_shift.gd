@@ -20,36 +20,36 @@ const ROSE=Color("ffded3")
 const CASES=[
  [
   {"guest":"Sam","en":"A latte and a blueberry muffin, please. Can I get them to go?",
-   "zh":"一杯拿铁和一个蓝莓松饼，可以打包吗？","goal":[0,7],
-   "say":[["Of course. I'll pack them for you.","当然，我给您打包。"],["I'll bring them to your table.","我送去您的桌上。"],["Just the muffin, then?","那只要松饼吗？"]]},
+   "zh":"Latte and muffin to go.","goal":[0,7],
+   "say":[["Of course. I'll pack them for you.","Pack both."],["I'll bring them to your table.","Serve at table."],["Just the muffin, then?","Muffin only?"]]},
   {"guest":"Lena","en":"Tea and a slice of strawberry cake, please. Could we have two forks?",
-   "zh":"一杯茶和一块草莓蛋糕，能给我们两把叉子吗？","goal":[5,8],
-   "say":[["Sure, I'll get you two forks.","好的，我拿两把叉子来。"],["Two slices of cake, coming up.","两块蛋糕，马上好。"],["One fork and two teas, right?","一把叉子、两杯茶，对吗？"]]},
+   "zh":"Tea and cake. Two forks.","goal":[5,8],
+   "say":[["Sure, I'll get you two forks.","Bring two forks."],["Two slices of cake, coming up.","Bring two cakes."],["One fork and two teas, right?","One fork, two teas?"]]},
   {"guest":"Dev","en":"A cold brew and a croissant, please. I'll have them here.",
-   "zh":"一杯冷萃和一个牛角包，在店里吃。","goal":[6,9],
-   "say":[["Great. I'll bring them to your table.","好，我给您送到桌上。"],["I'll wrap everything to go.","我会全部打包。"],["Would you like another cold brew instead of food?","把点心换成另一杯冷萃吗？"]]}
+   "zh":"Cold brew and croissant for here.","goal":[6,9],
+   "say":[["Great. I'll bring them to your table.","Serve at table."],["I'll wrap everything to go.","Pack both."],["Would you like another cold brew instead of food?","Swap snack for cold brew?"]]}
  ],
  [
   {"guest":"Kim","en":"Actually, could I switch my coffee to a mocha? I'll keep the cookie.",
-   "zh":"能把咖啡换成摩卡吗？曲奇照旧。","goal":[2,10],"tray":[4,10],
-   "say":[["A mocha instead of coffee. Got it.","咖啡换摩卡，明白了。"],["Just coffee and a cookie, then.","那就咖啡和曲奇。"],["Sure. I'll take the cookie off.","好，我把曲奇去掉。"]]},
+   "zh":"Change coffee to mocha. Keep cookie.","goal":[2,10],"tray":[4,10],
+   "say":[["A mocha instead of coffee. Got it.","Swap coffee for mocha."],["Just coffee and a cookie, then.","Coffee and cookie."],["Sure. I'll take the cookie off.","Remove cookie."]]},
   {"guest":"Robin","en":"On second thought, a cinnamon roll instead of the croissant. Same tea, please.",
-   "zh":"想了想，牛角包换肉桂卷吧。茶不变。","goal":[5,11],"tray":[5,9],
-   "say":[["I'll swap the pastry and keep the tea.","我给您换点心，茶不变。"],["Two pastries and no tea, right?","两份点心，不要茶，对吗？"],["Of course. I'll swap the tea for coffee.","好的，茶换成咖啡。"]]},
+   "zh":"Cinnamon roll instead. Keep tea.","goal":[5,11],"tray":[5,9],
+   "say":[["I'll swap the pastry and keep the tea.","Swap snack only."],["Two pastries and no tea, right?","Two snacks, no tea?"],["Of course. I'll swap the tea for coffee.","Coffee instead of tea."]]},
   {"guest":"Ava","en":"Make that a cappuccino, not a latte. I'd still like the strawberry cake.",
-   "zh":"拿铁改成卡布奇诺。草莓蛋糕还要。","goal":[1,8],"tray":[0,8],
-   "say":[["One cappuccino. The cake stays.","一杯卡布奇诺，蛋糕照旧。"],["A latte without the cake, then.","那就一杯拿铁，不要蛋糕。"],["A cappuccino and a latte, right?","一杯卡布奇诺和一杯拿铁，对吧？"]]}
+   "zh":"Cappuccino instead. Keep cake.","goal":[1,8],"tray":[0,8],
+   "say":[["One cappuccino. The cake stays.","Cappuccino and cake."],["A latte without the cake, then.","Latte only."],["A cappuccino and a latte, right?","Cappuccino and latte?"]]}
  ],
  [
   {"guest":"Iris","en":"Excuse me, my Americano came without the blueberry muffin I ordered.",
-   "zh":"打扰了，我只拿到了美式，还少一个蓝莓松饼。","goal":[3,7],"tray":[3,-1],
-   "say":[["Sorry about that. I'll get your muffin now.","抱歉，我这就给您补上松饼。"],["I'll make you a second Americano.","我再给您做一杯美式。"],["Would you like to pay for another muffin?","想再买一份松饼吗？"]]},
+   "zh":"Americano received. Muffin missing.","goal":[3,7],"tray":[3,-1],
+   "say":[["Sorry about that. I'll get your muffin now.","Bring muffin."],["I'll make you a second Americano.","Make another Americano."],["Would you like to pay for another muffin?","Sell another muffin?"]]},
   {"guest":"Jules","en":"This is a latte. I ordered a cold brew. The cinnamon roll is right.",
-   "zh":"这是拿铁，我点的是冷萃。肉桂卷没错。","goal":[6,11],"tray":[0,11],
-   "say":[["My mistake. Let me replace the drink.","是我弄错了，我给您换饮料。"],["Let me replace the cinnamon roll.","我给您换一份肉桂卷。"],["Here's another latte for you.","再给您一杯拿铁。"]]},
+   "zh":"Wanted cold brew. Roll correct.","goal":[6,11],"tray":[0,11],
+   "say":[["My mistake. Let me replace the drink.","Replace drink."],["Let me replace the cinnamon roll.","Replace roll."],["Here's another latte for you.","Another latte."]]},
   {"guest":"Max","en":"Sorry, I got cake instead of a croissant. The cappuccino is lovely.",
-   "zh":"不好意思，我点的牛角包拿成了蛋糕。卡布奇诺很好喝。","goal":[1,9],"tray":[1,8],
-   "say":[["I'm sorry. I'll bring the croissant right over.","抱歉，马上给您送牛角包。"],["I'll take the cappuccino back.","我把卡布奇诺收回去。"],["So you'd like a second slice?","您还想再要一块蛋糕吗？"]]}
+   "zh":"Cake instead of croissant. Drink fine.","goal":[1,9],"tray":[1,8],
+   "say":[["I'm sorry. I'll bring the croissant right over.","Bring croissant."],["I'll take the cappuccino back.","Take cappuccino back."],["So you'd like a second slice?","More cake?"]]}
  ]
 ]
 
@@ -79,7 +79,7 @@ func register(v):
  v.cafe_shift=self
  v.add_screen(ID,paint,close,command)
  v.add_screen("cafe_journal",draw_journal,close_journal,journal_command)
- v.add_action("cafe","service_shift","店员接待  ·  3 位顾客",start,eligible)
+ v.add_action("cafe","service_shift","Serve 3 guests",start,eligible)
 
 func eligible(g):
  return g.room==0 and g.s.employed
@@ -87,10 +87,10 @@ func eligible(g):
 func start(g):
  if g.page==PAGE:return
  if g.room!=0:
-  g.notice("到咖啡馆柜台才能接待顾客。")
+  g.notice("Go to the café counter first.")
   return
  if not g.s.employed:
-  g.notice("先找 Mia 参加咖啡师面试。")
+  g.notice("Ask Mia for a barista interview.")
   return
  var reason=g.sim.careers.blocked()
  if reason!="":
@@ -218,7 +218,7 @@ func close(g):
 func _answer(g,index):
  if index!=0:
   issue="reply"
-  warning=["再听一下，顾客还有一个小要求。","听听顾客想改什么、保留什么。","先听清顾客拿错了什么或少了什么。"][number]
+  warning=["Listen again for a special request.","Check what changes and what stays.","Listen for the missing or wrong item."][number]
   return
  step="tray"
  warning=""
@@ -228,13 +228,13 @@ func _answer(g,index):
 func _serve(g):
  if special!=null and not special.check_tray(self):return
  if -1 in tray:
-  warning="先选齐一杯饮品和一份点心。"
+  warning="Choose a drink and a snack."
   return
  if tray!=row.goal:
   issue="both" if issue in ["reply","both"] else "tray"
-  warning="再核对一下饮品和点心。"
-  if tray[0]==row.goal[0]:warning="饮品没错，再确认一下点心。"
-  elif tray[1]==row.goal[1]:warning="点心没错，再确认一下饮品。"
+  warning="Check both items again."
+  if tray[0]==row.goal[0]:warning="Right drink. Check the snack."
+  elif tray[1]==row.goal[1]:warning="Right snack. Check the drink."
   return
  handled.append({"guest":row.guest,"tray":tray.duplicate(),"issue":issue})
  if special!=null:handled.back().special=special.index
@@ -254,7 +254,7 @@ func _serve(g):
  receipt=g.settle_shift("barista",correct,TOTAL,on_pay)
  if receipt.is_empty():
   close(g)
-  g.notice("班次未能结算，请核对上班条件。")
+  g.notice("Couldn't finish the shift. Check the requirements.")
   return
  if receipt.get("coaching",{}).get("fresh",false) or receipt.get("special",{}).get("fresh",false):g.venues.estate.sync(g)
  g.display(PAGE)
@@ -292,27 +292,27 @@ func paint(g):
  if step in ["practice","ready"]:
   CoachingUI.practice(g,self)
   return
- g.panel(926,466,"店员接待","cup")
+ g.panel(926,466,"Counter shift","cup")
  if step=="paid":
   _slip(g)
   return
- var title="第 %d / 3 位    ·    "%(number+1)+TITLES[number]
- if special!=null:title="第 1 / 3 位    ·    今日特饮"
- if trained==number:title+="   ★ 班前练过"
+ var title="Guest %d / 3    ·    "%(number+1)+TITLES[number]
+ if special!=null:title="Guest 1 / 3    ·    Daily special"
+ if trained==number:title+="   ★ Practiced"
  g.txt(title,219,34,18,g.TEAL,0,346)
- g.button(577,12,134,45,"收起中文" if cn else "看中文",CMD+"cn",g.MINT,"",16)
- g.button(721,12,123,45,"听点单" if special!=null else "再听",CMD+"listen",g.GOLD,"sound",17)
+ g.button(577,12,134,45,"Hide hints" if cn else "Hints",CMD+"cn",g.MINT,"",16)
+ g.button(721,12,123,45,"Listen" if special!=null else "Replay",CMD+"listen",g.GOLD,"sound",17)
  g.card(g.rect(20,67,317,379),g.PAPER,17,2)
  g.card(g.rect(28,75,301,202),g.NAVY,14,0)
  var badge=g.rect(40,81,60,60)
  g.card(badge,[MILK,g.MINT,ROSE][number],13,0)
  if is_instance_valid(portrait):g.ui.draw_texture_rect(portrait.get_texture(),badge,false)
  g.txt(row.guest,114,111,22,g.GOLD)
- g.txt("顾客  0%d"%(number+1),306,111,15,g.MINT,2)
+ g.txt("Guest  0%d"%(number+1),306,111,15,g.MINT,2)
  g.ui.draw_multiline_string(g.FONT,g.origin+Vector2(46,163),row.en,HORIZONTAL_ALIGNMENT_LEFT,267,prompt_size,-1,g.WHITE)
  if cn:g.txt(row.zh,178,255,15,g.MINT,1,274)
- g.txt("当前托盘",39,305,17,g.INK)
- g.txt("小费  $%d"%(correct*3),316,305,16,g.TEAL,2)
+ g.txt("Tray",39,305,17,g.INK)
+ g.txt("Tips  $%d"%(correct*3),316,305,16,g.TEAL,2)
  for i in 2:
   var x=36+i*145
   var id=tray[i]
@@ -320,7 +320,7 @@ func paint(g):
   if i==0 and special!=null and step!="reply":
    special.preview(g,self,x+69,366)
   elif id<0:
-   g.txt("饮品" if i==0 else "点心",x+69,383,17,BROWN,1)
+   g.txt("Drinks" if i==0 else "Snacks",x+69,383,17,BROWN,1)
   else:
    Menu.draw(g,id,x+29,327,80,80)
    g.txt(Menu.ITEMS[id].zh if cn else Menu.ITEMS[id].en,x+69,418,15,BROWN,1,129)
@@ -331,7 +331,7 @@ func paint(g):
  else:_success(g)
 
 func _replies(g):
- g.txt("先回应顾客，再准备托盘",358,92,20,g.INK)
+ g.txt("Reply first, then prepare the tray",358,92,20,g.INK)
  for i in 3:
   var y=120+i*87
   var option=row.say[choices[i]]
@@ -342,10 +342,10 @@ func _replies(g):
   g.txt(option[0],419,y+(24 if cn else 38),18,g.INK,0,467)
   if cn:g.txt(option[1],419,y+54,16,g.SLATE,0,467)
   g.hit(box,CMD+"say:"+str(i))
- g.txt(warning if warning!="" else "每单首次处理正确可得 $3 小费。中途退出不结算。",358,416,16,g.CORAL if warning!="" else g.SLATE,0,543)
+ g.txt(warning if warning!="" else "Earn $3 for each perfect order. Finish the shift to get paid.",358,416,16,g.CORAL if warning!="" else g.SLATE,0,543)
 
 func _selection(g):
- g.txt("点图换餐品    ·    饮品与点心各一份",360,87,17,g.INK)
+ g.txt("Tap to swap    ·    One drink and one snack",360,87,17,g.INK)
  for i in 6:
   var id=goods[i]
   var chosen=tray[i/3]==id
@@ -360,19 +360,19 @@ func _selection(g):
    g.ui.draw_circle(g.origin+Vector2(x+152,y+23),13.,g.TEAL,true,-1.,true)
    g.txt("✓",x+152,y+23,16,g.WHITE,1)
   g.hit(box,CMD+"item:"+str(i))
- g.txt(warning if warning!="" else "核对左边的托盘，再交给顾客。",357,414,16,g.CORAL if warning!="" else g.SLATE,0,319)
- g.button(682,385,221,60,"交给 "+row.guest,CMD+"serve",g.TEAL,"",18)
+ g.txt(warning if warning!="" else "Check the tray before serving.",357,414,16,g.CORAL if warning!="" else g.SLATE,0,319)
+ g.button(682,385,221,60,"Serve "+row.guest,CMD+"serve",g.TEAL,"",18)
 
 func _success(g):
  g.card(g.rect(354,67,551,379),MILK,18,1)
  g.txt("That's perfect. Thank you!",630,138,25,BROWN,1,515)
- g.txt("一次就做对了，收到 $3 小费。" if issue=="" else "已经帮顾客处理好了，下一单再接再厉。",630,195,18,g.TEAL,1,516)
+ g.txt("Perfect! $3 tip." if issue=="" else "Order fixed. On to the next one!",630,195,18,g.TEAL,1,516)
  g.card(g.rect(381,239,496,70),g.PAPER,12,1)
  g.txt(row.say[0][0],629,274,19,g.INK,1,475)
- g.button(380,353,498,64,"接待下一位",CMD+"next",g.TEAL)
+ g.button(380,353,498,64,"Next guest",CMD+"next",g.TEAL)
 
 func _slip(g):
- g.txt("本班完成    ·    3 小时    ·    体力 −18",835,34,17,g.TEAL,2,448)
+ g.txt("Shift done    ·    3 hours    ·    Energy −18",835,34,17,g.TEAL,2,448)
  for i in TOTAL:
   var record=handled[i]
   var y=69+100*i
@@ -380,34 +380,34 @@ func _slip(g):
   var drink=Menu.ITEMS[record.tray[0]].zh
   if record.has("special"):
    var lab=SpecialOrder.Lab
-   drink="特饮   "+lab.TITLES[record.special]
+   drink="Special   "+lab.TITLES[record.special]
    lab.sample(g,76,y+46,.46,record.special)
   else:Menu.draw(g,record.tray[0],38,y+8,76,76)
   Menu.draw(g,record.tray[1],119,y+8,76,76)
   g.txt(record.guest,217,y+28,20,g.INK)
   g.txt(drink+"  ·  "+Menu.ITEMS[record.tray[1]].zh,217,y+65,16,g.SLATE,0,313)
-  var result={"":"小费 +$3","reply":"改了回应","tray":"重新配餐","both":"回应和配餐已修正"}
+  var result={"":"Tip +$3","reply":"New reply","tray":"Tray fixed","both":"Reply and tray fixed"}
   g.txt(result[record.issue],542,y+29,16,g.TEAL if record.issue=="" else BROWN,2,175)
  g.card(g.rect(580,69,324,292),g.NAVY,16,2)
- g.txt("工资已到账",742,105,20,g.MINT,1)
+ g.txt("Paid",742,105,20,g.MINT,1)
  g.txt("$%d"%receipt.wage,742,162,43,g.GOLD,1)
- g.txt("底薪 $%d   +   小费 $%d"%[receipt.wage-receipt.bonus,receipt.bonus],742,214,18,g.WHITE,1)
- g.txt("首次处理正确   %d / 3"%correct,742,260,17,g.MINT,1)
- var note="晋升为"+g.sim.careers.promoted("barista") if receipt.promoted else "职业积分  %d"%int(g.sim.careers.record("barista").points)
+ g.txt("Base $%d   +   Tips $%d"%[receipt.wage-receipt.bonus,receipt.bonus],742,214,18,g.WHITE,1)
+ g.txt("First try   %d / 3"%correct,742,260,17,g.MINT,1)
+ var note="Promoted to "+g.sim.careers.promoted("barista") if receipt.promoted else "Career points  %d"%int(g.sim.careers.record("barista").points)
  g.txt(note,742,300,19,g.GOLD,1,291)
  if receipt.has("coaching"):
   var pace=CoachingUI.progress(g)
   if receipt.has("special"):
-   pace="特饮今日已售 %d 杯"%SpecialOrder.Special.sold(g.s)
-   if receipt.special.fresh:pace+="   ·   试喝表达 +1"
-  if receipt.promoted and receipt.level==1:pace="下次可自选班前练习"
+   pace="Specials sold today %d"%SpecialOrder.Special.sold(g.s)
+   if receipt.special.fresh:pace+="   ·   Tasting phrase +1"
+  if receipt.promoted and receipt.level==1:pace="Choose a warm-up next shift"
   g.txt(pace,742,334,15,g.WHITE,1,292)
-  g.button(21,382,212,63,"Mia 的交班本",CMD+"journal",g.MINT,"book",17)
+  g.button(21,382,212,63,"Mia's shift log",CMD+"journal",g.MINT,"book",17)
   if receipt.promoted and receipt.level==1:
-   g.button(256,382,404,63,"选晋升方向    ·    研发或管理",CMD+"paths",g.GOLD,"cup",18)
+   g.button(256,382,404,63,"Career path    ·    Design or management",CMD+"paths",g.GOLD,"cup",18)
   else:g.txt(CoachingUI.result(g,self),249,413,16,g.TEAL,0,421)
-  g.button(684,382,220,63,"下班",CMD+"done",g.TEAL)
- else:g.button(21,382,883,63,"下班",CMD+"done",g.TEAL)
+  g.button(684,382,220,63,"Clock out",CMD+"done",g.TEAL)
+ else:g.button(21,382,883,63,"Clock out",CMD+"done",g.TEAL)
 
 func journal(g):
  var r=Coach.read(g.s)

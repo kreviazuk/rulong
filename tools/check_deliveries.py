@@ -9,43 +9,43 @@ import sys
 import zipfile
 
 if __package__:
-    from .check_stall import CUE, LEDGER, UNITS, text
+    from .check_stall import CUE, LEDGER, UNITS, check_products, text
     from .check_stories import check_reply, constant, fields, identifier, line, require, unique_object
 else:
-    from check_stall import CUE, LEDGER, UNITS, text
+    from check_stall import CUE, LEDGER, UNITS, check_products, text
     from check_stories import check_reply, constant, fields, identifier, line, require, unique_object
 
 PATH = Path(__file__).resolve().parents[1] / "data/deliveries.json"
 FIELDS = set("title place who line basket spot drop ask say zh thanks".split())
-LIMITS = {"line": (79, 32), "drop": (54, 23), "ask": (54, 23), "thanks": (54, 23)}
+LIMITS = {"line": (79, 48), "drop": (54, 32), "ask": (54, 32), "thanks": (54, 32)}
 # From the player's viewpoint the flowers sit on the left, the books on the right.
 SPOTS = {
-    "left": (r"left (?:side )?of the flowers", r"花.*左"),
-    "right": (r"right (?:side )?of the books", r"书.*右"),
-    "front": (r"in front of the flowers", r"花.*前"),
-    "behind": (r"behind the books", r"书.*后"),
-    "between": (r"between the (?:flowers and the books|books and the flowers)", r"(?:花.*书|书.*花).*间"),
+    "left": (r"left (?:side )?of the flowers", r"left of flowers"),
+    "right": (r"right (?:side )?of the books", r"right of books"),
+    "front": (r"in front of the flowers", r"in front of flowers"),
+    "behind": (r"behind the books", r"behind books"),
+    "between": (r"between the (?:flowers and the books|books and the flowers)", r"between flowers and books"),
 }
 
 
 def dialogue(row, key):
-    line(row["title"], key + ".title", 8, chinese=True)
-    for name, (en_len, zh_len) in LIMITS.items():
+    line(row["title"], key + ".title", 32)
+    for name, (en_len, hint_len) in LIMITS.items():
         pair = row[name]
         path = f"{key}.{name}"
-        require(isinstance(pair, list) and len(pair) == 2, path, "expected [English, Chinese]")
+        require(isinstance(pair, list) and len(pair) == 2, path, "expected [English, hint]")
         text(pair[0], path + "[0]", en_len)
-        text(pair[1], path + "[1]", zh_len, chinese=True)
+        text(pair[1], path + "[1]", hint_len)
     require(row["ask"][0].endswith("?"), key + ".ask", "expected a question")
     check_reply(row["say"], key + ".say")
     for i, part in enumerate(row["say"]):
         text(part, f"{key}.say[{i}]", 17)
-    text(row["zh"], key + ".zh", 23, chinese=True)
+    text(row["zh"], key + ".zh", 32)
     spot = row["spot"]
     require(isinstance(spot, str) and spot in SPOTS, key + ".spot", f"unknown spot {spot!r}")
-    en, zh = row["drop"]
-    english, chinese = SPOTS[spot]
-    require(re.search(english, en, re.I) and re.search(chinese, zh),
+    en, hint = row["drop"]
+    english, location = SPOTS[spot]
+    require(re.search(english, en, re.I) and hint.casefold() == location,
             key + ".drop", f"check both directions and landmarks for {spot!r}")
 
 
@@ -53,13 +53,8 @@ def basket(row, key, goods):
     items = row["basket"]
     path = key + ".basket"
     require(isinstance(items, dict) and items, path, "expected products and quantities")
-    en, zh = row["line"]
-    for item, count in items.items():
-        require(item in goods, path, f"unknown product {item!r}")
-        require(type(count) is int and count in (1, 2), f"{path}.{item}", "expected one or two units")
-        name, translation = goods[item][:2]
-        require(re.search(rf"\b{re.escape(name)}s?\b", en, re.I) and translation in zh,
-                path, f"check both translations of {item!r}")
+    check_products(row["line"], items, goods, path)
+    en = row["line"][0]
     require(sum(items.values()) <= 4, path, "order exceeds four bag slots")
     if CUE.search(en):
         # Revisions and per-person requests need a human check of the final quantities.

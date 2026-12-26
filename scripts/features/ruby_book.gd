@@ -2,7 +2,7 @@ extends RefCounted
 
 # Keep family history independent of the careers, classroom deck and shopping list.
 const ROOMS=["bedroom","classroom","lounge"]
-const LABELS=["早晨","午后","傍晚"]
+const LABELS=["Morning","Afternoon","Evening"]
 const HOURS=[8,12,18]
 const BRANCHES=["together","solo"]
 const PHASES=["find","say","choose"]

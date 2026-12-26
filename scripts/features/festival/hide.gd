@@ -1,8 +1,8 @@
 extends RefCounted
 
 const Art=preload("res://scripts/features/festival/hide_art.gd")
-const PLACES=["枫叶咖啡馆","枫叶公园","生鲜超市","海滨车站","灯塔岛"]
-const SPOTS=["花丛","木箱","长椅","邮筒","遮阳伞"]
+const PLACES=["Maple Café","Maple Park","Fresh Market","Seaside Station","Lighthouse Island"]
+const SPOTS=["Flowers","Crate","Bench","Mailbox","Parasol"]
 const PEOPLE=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,18,19,20]
 const SWEEPS=10
 var rng=RandomNumberGenerator.new()
@@ -52,15 +52,15 @@ func _warn():
 func _sweep(h):
  if hiding==-1 or (hiding in targets and not disguised):
   hearts-=1
-  hint="被发现啦！换到没有红光的地方"
+  hint="Spotted! Pick a spot outside the red beam."
  else:
-  hint="变身成功，蒙混过关！" if disguised else "躲过去啦！"
+  hint="Perfect disguise!" if disguised else "Safe!"
  passes+=1
  flash=.62
  if passes>=SWEEPS or hearts==0:
   var win=hearts>0
   h.finish((passes-3+hearts)*120+hearts*100+int(mask)*60 if win else (passes-3)*120,
-   "绕镇一圈，谁也认不出你！" if win else "躲过了 %d 次搜查，下次试试变身！"%(passes-3))
+   "A full tour and no one recognized you!" if win else "Dodged %d searches. Try a disguise next time!"%(passes-3))
   return
  disguised=false
  if passes%2==0:
@@ -71,7 +71,7 @@ func _sweep(h):
 func _seek_end(h):
  var win=found.size()==10
  h.finish(found.size()*120+ceili(maxf(0.,remaining))*8 if win else found.size()*120,
-  "十位街坊都找到了，还剩 %d 秒！"%ceili(remaining) if win else "时间到！这次找到了 %d 位街坊"%found.size())
+  "Found all ten with %d seconds left!"%ceili(remaining) if win else "Time's up! You found %d neighbors."%found.size())
 
 func tick(h,dt):
  elapsed+=dt
@@ -92,8 +92,8 @@ func _search(h,i):
  if not before&bit:
   h.data.faces=before|bit
   h.save()
- hint="找到 %s 了！"%Art.PEOPLE[id]
- if area*2 in found and area*2+1 in found:hint+="换个地方继续找吧"
+ hint="Found %s!"%Art.PEOPLE[id]
+ if area*2 in found and area*2+1 in found:hint+="Keep looking nearby"
  flash=1.4
  if found.size()==10:_seek_end(h)
 
@@ -127,7 +127,7 @@ func input(h,kind,p):
    return
  remaining-=2.
  flash=.72
- hint="%s后面没人，扣两秒！"%SPOTS[(j+area)%5]
+ hint="No one behind the %s. Lose 2 seconds!"%SPOTS[(j+area)%5]
  if remaining<=0.:_seek_end(h)
 
 func _cleared(place):
@@ -239,7 +239,7 @@ func _cast(h,j):
  _prop(h,x,prop)
  if mode=="hide" and j==hiding:
   h.box(x-45,342,90,31,"1f5960",13)
-  h.text("变身" if disguised else "你",x,357,17,"fff5d7")
+  h.text("Disguise" if disguised else "You",x,357,17,"fff5d7")
  if front!=-1:
   Art.doll(h,x+36,348,front,1.47,0.,1.)
   h.box(x-54,345,108,29,"23575a",13)
@@ -252,25 +252,25 @@ func draw(h):
  if mode=="pick":
   var total=0
   for j in 19:total+=int(int(h.data.get("faces",0))>>j)&1
-  h.text("五个街区，十位街坊。今天谁来找人？     累计遇见 %d / 19 人"%total,500,32,21,"fff4da")
-  h.btn(180,362,300,67,"找人 · 抓住探头的街坊")
-  h.btn(520,362,300,67,"藏身 · 躲开搜查的红光","2c716c","fff6df")
+  h.text("Five blocks, ten neighbors. Who's it?     Met %d / 19"%total,500,32,21,"fff4da")
+  h.btn(180,362,300,67,"Seek · Spot neighbors peeking out")
+  h.btn(520,362,300,67,"Hide · Dodge the red beam","2c716c","fff6df")
   return
  if mode=="seek":
-  h.text("还剩 %d 秒"%maxi(0,ceili(remaining)),100,32,20,"ffdf80")
-  h.text(hint if flash>0 else "每处藏了两人，点藏身处找人。找错扣两秒",500,32,19,"fff7de")
-  h.text("已找到 %d / 10"%found.size(),884,32,19,"fff0a0")
+  h.text("%d s left"%maxi(0,ceili(remaining)),100,32,20,"ffdf80")
+  h.text(hint if flash>0 else "Two per area. Tap hiding spots. Each miss costs two seconds.",500,32,19,"fff7de")
+  h.text("Found %d / 10"%found.size(),884,32,19,"fff0a0")
   for j in 5:
    var n=int(j*2 in found)+int(j*2+1 in found)
    var bg="ffca52" if area==j else ("91ddb0" if n==2 else "fff6df")
    h.btn(7+j*200,385,186,55,"%s  %d/2"%[PLACES[j],n],bg)
  else:
-  h.text("搜查 %d / 10"%(passes+1),106,32,20,"ffde87")
-  h.text(hint if flash>0 else "%s  ·  点没有红光的藏身处"%PLACES[area],500,32,20,"fff4da")
-  h.text("机会 × %d"%hearts,887,32,19,"ffde87")
+  h.text("Search %d / 10"%(passes+1),106,32,20,"ffde87")
+  h.text(hint if flash>0 else "%s  ·  Tap a spot out of the red beam"%PLACES[area],500,32,20,"fff4da")
+  h.text("Lives × %d"%hearts,887,32,19,"ffde87")
   h.box(14,385,764,54,"163647eb",16)
-  h.text("%.1f 秒"%round_time,82,412,22,"fff4da")
+  h.text("%.1f s"%round_time,82,412,22,"fff4da")
   h.box(152,405,275,14,"112938",7)
   h.box(152,405,275*round_time/(3.1-passes*.14),14,"ffbf4d",7)
-  h.text("藏好再变身，可挡一次搜查",603,412,18,"fff9de")
-  h.btn(798,385,183,54,"变身一次" if mask else "已变身","ffd461" if mask else "b4bdbd")
+  h.text("Hide, then use a disguise to dodge one search",603,412,18,"fff9de")
+  h.btn(798,385,183,54,"Disguise once" if mask else "Disguised","ffd461" if mask else "b4bdbd")

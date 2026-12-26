@@ -1,380 +1,380 @@
 {
   "window_blooms": {
     "season": 0, "kind": "daily", "place": "cafe",
-    "title": "咖啡馆的第一束花", "en": "The First Bouquet",
-    "ask": ["Daddy, can you pass me those flowers for Mia's café?", "爸爸，能把给米娅咖啡馆的那束花递给我吗？"],
+    "title": "The First Bouquet", "en": "The First Bouquet",
+    "ask": ["Daddy, can you pass me those flowers for Mia's café?", "Flowers for Mia"],
     "items": ["prop_flowers", "prop_pencil", "food_apple"],
-    "question": ["Where should we put them?", "咱们把花放在哪儿好呢？"],
+    "question": ["Where should we put them?", "Put · them"],
     "choices": [
       {
-        "en": "By the window, so people outside can see them.", "zh": "放窗边吧，外面的人也能看见。",
-        "reply": ["Look! That little boy is counting the petals through the glass!", "快看！那个小男孩在隔着玻璃数花瓣呢！"],
+        "en": "By the window, so people outside can see them.", "zh": "By · window · them",
+        "reply": ["Look! That little boy is counting the petals through the glass!", "Look · little · glass"],
         "diary": "I helped Ruby put the first spring flowers in Mia's window."
       },
       {
-        "en": "On our table, right between us.", "zh": "就放咱们桌上，摆在我俩中间。",
-        "reply": ["Peekaboo! Can you see me behind the pink one?", "躲猫猫！我躲在粉花后面，你看得见我吗？"],
+        "en": "On our table, right between us.", "zh": "Table · right · between",
+        "reply": ["Peekaboo! Can you see me behind the pink one?", "Peekaboo · see · pink"],
         "diary": "I played peekaboo with Ruby behind a bouquet at the café."
       }
     ]
   },
   "sprout_watch": {
     "season": 0, "kind": "daily", "place": "school",
-    "title": "小豆芽探头了", "en": "A Tiny Sprout",
-    "ask": ["My bean has sprouted! Could I have the bottle of water?", "我的豆子发芽啦！能把那瓶水给我吗？"],
+    "title": "A Tiny Sprout", "en": "A Tiny Sprout",
+    "ask": ["My bean has sprouted! Could I have the bottle of water?", "Water for the sprout"],
     "items": ["food_water", "prop_book", "food_carrot"],
-    "question": ["How can we tell if it's growing?", "怎么才能看出它长高了呢？"],
+    "question": ["How can we tell if it's growing?", "Tell · growing"],
     "choices": [
       {
-        "en": "Let's mark its height on a stick.", "zh": "咱们在小木棍上标出它的高度吧。",
-        "reply": ["Just like the marks on my doorframe!", "就像我门框上量身高的刻度！"],
+        "en": "Let's mark its height on a stick.", "zh": "Mark · height · stick",
+        "reply": ["Just like the marks on my doorframe!", "Marks · doorframe"],
         "diary": "I marked the height of Ruby's bean sprout on a little stick."
       },
       {
-        "en": "Take a picture of it every Friday.", "zh": "每周五都给它拍张照吧。",
-        "reply": ["I'll stand my toy duck next to it in every picture.", "每张照片我都让小鸭子玩偶站在旁边。"],
+        "en": "Take a picture of it every Friday.", "zh": "Picture · every · friday",
+        "reply": ["I'll stand my toy duck next to it in every picture.", "Stand · toy · picture"],
         "diary": "I took the first Friday photo of Ruby's sprout and her toy duck."
       }
     ]
   },
   "bike_bell": {
     "season": 0, "kind": "daily", "place": "garage",
-    "title": "春游前的车铃", "en": "A Wobbly Bell",
-    "ask": ["My bike bell is loose. Can you hand Hugo the wrench?", "我的车铃松了。你能把扳手递给雨果吗？"],
+    "title": "A Wobbly Bell", "en": "A Wobbly Bell",
+    "ask": ["My bike bell is loose. Can you hand Hugo the wrench?", "Wrench for Hugo"],
     "items": ["prop_wrench", "prop_camera", "prop_teddy"],
-    "question": ["It's fixed! Where should we ride first?", "修好啦！咱们先骑去哪儿？"],
+    "question": ["It's fixed! Where should we ride first?", "Fixed · ride · first"],
     "choices": [
       {
-        "en": "Let's take the path along the bay.", "zh": "沿着海湾边的小路骑吧。",
-        "reply": ["I'll count the boats. You count the seagulls!", "我数小船，你数海鸥！"],
+        "en": "Let's take the path along the bay.", "zh": "Path · along · bay",
+        "reply": ["I'll count the boats. You count the seagulls!", "Count · boats · seagulls"],
         "diary": "I spotted seven seagulls on our first bike ride of spring."
       },
       {
-        "en": "How about a lap around the park?", "zh": "绕公园骑一圈怎么样？",
-        "reply": ["Can we stop at the swings on the way back?", "回来时能停下来荡会儿秋千吗？"],
+        "en": "How about a lap around the park?", "zh": "Lap · around · park",
+        "reply": ["Can we stop at the swings on the way back?", "Stop · swings · back"],
         "diary": "I took Ruby to the swings after a ride around the park."
       }
     ]
   },
   "shared_umbrella": {
     "season": 0, "kind": "wet", "place": "bank",
-    "title": "一把伞两双鞋", "en": "One Umbrella for Two",
-    "ask": ["It's raining, Daddy! Did we bring our red umbrella?", "下雨啦，爸爸！咱们带红雨伞了吗？"],
+    "title": "One Umbrella for Two", "en": "One Umbrella for Two",
+    "ask": ["It's raining, Daddy! Did we bring our red umbrella?", "Red umbrella"],
     "items": ["prop_umbrella", "prop_bag", "food_juice"],
-    "question": ["Can we both fit under it?", "咱们俩都能躲进伞底下吗？"],
+    "question": ["Can we both fit under it?", "Both · fit · under"],
     "choices": [
       {
-        "en": "Come closer and tuck your arm through mine.", "zh": "靠近一点，挽住我的胳膊吧。",
-        "reply": ["Now we have four feet and just one hat!", "咱们现在有四只脚，只有一顶帽子！"],
+        "en": "Come closer and tuck your arm through mine.", "zh": "Closer · tuck · mine",
+        "reply": ["Now we have four feet and just one hat!", "Four · feet · hat"],
         "diary": "I walked home from the bank arm in arm with Ruby in the rain."
       },
       {
-        "en": "Hop on my back. I'll hold the umbrella.", "zh": "到我背上来吧，我来撑伞。",
-        "reply": ["Up here I can hear every drop. Tap, tap, tap!", "在上面，每滴雨我都听得见。嗒，嗒，嗒！"],
+        "en": "Hop on my back. I'll hold the umbrella.", "zh": "Hop · back · umbrella",
+        "reply": ["Up here I can hear every drop. Tap, tap, tap!", "Here · hear · tap"],
         "diary": "I gave Ruby a piggyback ride under our red umbrella."
       }
     ]
   },
   "flower_day": {
     "season": 0, "kind": "festival", "place": "florist",
-    "title": "春日花节", "en": "Spring Flower Festival",
-    "ask": ["The flower parade is starting! Quick, where's the camera?", "鲜花巡游要开始啦！快，相机在哪儿？"],
+    "title": "Spring Flower Festival", "en": "Spring Flower Festival",
+    "ask": ["The flower parade is starting! Quick, where's the camera?", "Camera for the parade"],
     "items": ["prop_camera", "food_bread", "prop_parcel"],
-    "question": ["What should I take a picture of first?", "我先拍什么好呢？"],
+    "question": ["What should I take a picture of first?", "Picture · first"],
     "choices": [
       {
-        "en": "Try a close-up of that bee on the daisy.", "zh": "试着给雏菊上的蜜蜂拍张特写。",
-        "reply": ["I can see yellow dust all over its legs!", "我看见它腿上沾满了黄色的花粉！"],
+        "en": "Try a close-up of that bee on the daisy.", "zh": "Try · close-up · daisy",
+        "reply": ["I can see yellow dust all over its legs!", "See · yellow · legs"],
         "diary": "I showed Ruby how to take a close-up of a bee at the flower festival."
       },
       {
-        "en": "Let's use the timer and get in the picture.", "zh": "用定时拍照吧，咱俩一起入镜。",
-        "reply": ["Run, Daddy! Your flower crown is slipping!", "爸爸快跑！你的花环要掉了！"],
+        "en": "Let's use the timer and get in the picture.", "zh": "Use · timer · picture",
+        "reply": ["Run, Daddy! Your flower crown is slipping!", "Run · flower · slipping"],
         "diary": "I wore a crooked flower crown in our festival photo."
       }
     ]
   },
   "beach_bus": {
     "season": 1, "kind": "daily", "place": "station",
-    "title": "开往海滩的巴士", "en": "The Beach Bus",
-    "ask": ["Here comes the beach bus! Can you grab my yellow suitcase?", "去海滩的巴士来啦！能帮我拿上黄色行李箱吗？"],
+    "title": "The Beach Bus", "en": "The Beach Bus",
+    "ask": ["Here comes the beach bus! Can you grab my yellow suitcase?", "Yellow suitcase"],
     "items": ["prop_bag", "prop_umbrella", "prop_parcel"],
-    "question": ["What should we do when we get to the beach?", "到了海滩，咱们做什么呢？"],
+    "question": ["What should we do when we get to the beach?", "Beach"],
     "choices": [
       {
-        "en": "Let's build a castle with a moat.", "zh": "咱们堆一座有护城河的沙堡吧。",
-        "reply": ["And a bridge so the crabs can visit!", "还要架座桥，让螃蟹也能来做客！"],
+        "en": "Let's build a castle with a moat.", "zh": "Build · castle · moat",
+        "reply": ["And a bridge so the crabs can visit!", "Bridge · crabs · visit"],
         "diary": "I helped Ruby build a sandcastle with a little bridge for crabs."
       },
       {
-        "en": "Let's look for shells shaped like fans.", "zh": "咱们去找扇子形状的贝壳吧。",
-        "reply": ["I'll draw them in the sand before the waves come in.", "我要趁海浪没来，把它们画在沙滩上。"],
+        "en": "Let's look for shells shaped like fans.", "zh": "Look · shells · fans",
+        "reply": ["I'll draw them in the sand before the waves come in.", "Draw · them · waves"],
         "diary": "I found a fan-shaped shell and Ruby drew it in the sand."
       }
     ]
   },
   "ice_pops": {
     "season": 1, "kind": "daily", "place": "diner",
-    "title": "藏在冰棒里的夏天", "en": "Orange Ice Pops",
-    "ask": ["Oscar's making ice pops. Can you pass the orange juice?", "奥斯卡在做冰棒。能把橙汁递过来吗？"],
+    "title": "Orange Ice Pops", "en": "Orange Ice Pops",
+    "ask": ["Oscar's making ice pops. Can you pass the orange juice?", "Orange juice for ice pops"],
     "items": ["food_juice", "food_water", "prop_cake"],
-    "question": ["What else could we put in them?", "咱们还能在里面加点儿什么？"],
+    "question": ["What else could we put in them?", "Else · put · them"],
     "choices": [
       {
-        "en": "A few blueberries in each one.", "zh": "每根冰棒里放几颗蓝莓。",
-        "reply": ["They'll look like polka dots when they freeze!", "冻好以后就像一个个小圆点！"],
+        "en": "A few blueberries in each one.", "zh": "Few · blueberries · each",
+        "reply": ["They'll look like polka dots when they freeze!", "They'll · look · freeze"],
         "diary": "I made orange ice pops with Ruby and dotted them with blueberries."
       },
       {
-        "en": "Let's add a layer of yogurt.", "zh": "咱们加一层酸奶吧。",
-        "reply": ["Orange, white, orange! Can we make three stripes?", "橙色、白色、橙色！能做成三道条纹吗？"],
+        "en": "Let's add a layer of yogurt.", "zh": "Add · layer · yogurt",
+        "reply": ["Orange, white, orange! Can we make three stripes?", "Orange · white · stripes"],
         "diary": "I layered yogurt and orange juice to make striped ice pops with Ruby."
       }
     ]
   },
   "teddy_visit": {
     "season": 1, "kind": "daily", "place": "clinic",
-    "title": "小熊陪我等", "en": "A Waiting Room Buddy",
-    "ask": ["It's my summer checkup. Can I hold my teddy bear?", "今天要做暑期体检。我能抱着小熊吗？"],
+    "title": "A Waiting Room Buddy", "en": "A Waiting Room Buddy",
+    "ask": ["It's my summer checkup. Can I hold my teddy bear?", "Teddy bear at the checkup"],
     "items": ["prop_teddy", "prop_camera", "prop_pencil"],
-    "question": ["Teddy's a little nervous. What can I do?", "小熊有点儿紧张。我能做点什么呢？"],
+    "question": ["Teddy's a little nervous. What can I do?", "Teddy's · little · nervous"],
     "choices": [
       {
-        "en": "Give him a squeeze. I'll give you one too.", "zh": "用力抱抱他吧。我也来抱抱你。",
-        "reply": ["He's hugging me back! Can you feel it?", "他也在抱我！你感觉到了吗？"],
+        "en": "Give him a squeeze. I'll give you one too.", "zh": "Give · him · too",
+        "reply": ["He's hugging me back! Can you feel it?", "He's · hugging · feel"],
         "diary": "I gave Ruby and Teddy a big hug in the waiting room."
       },
       {
-        "en": "Tell him about our day at the beach.", "zh": "跟他讲讲咱们在海滩玩儿的那天吧。",
-        "reply": ["Teddy, did you know a crab walked right over my foot?", "小熊，你知道吗？一只螃蟹从我脚背上爬过去了！"],
+        "en": "Tell him about our day at the beach.", "zh": "Tell · him · beach",
+        "reply": ["Teddy, did you know a crab walked right over my foot?", "Teddy · know · foot"],
         "diary": "I listened to Ruby tell Teddy a beach story at the clinic."
       }
     ]
   },
   "rainy_fort": {
     "season": 1, "kind": "wet", "place": "home",
-    "title": "雨天的毯子城堡", "en": "The Blanket Fort",
-    "ask": ["It's pouring! Can you bring a book into our blanket fort?", "雨下得好大！能带本书到毯子城堡里来吗？"],
+    "title": "The Blanket Fort", "en": "The Blanket Fort",
+    "ask": ["It's pouring! Can you bring a book into our blanket fort?", "Book for the fort"],
     "items": ["prop_book", "prop_teddy", "food_apple"],
-    "question": ["Who's going to read the dragon's part?", "谁来读小龙的台词呀？"],
+    "question": ["Who's going to read the dragon's part?", "Who's · going · part"],
     "choices": [
       {
-        "en": "I will. Can you make the sound of thunder?", "zh": "我来吧。你能学打雷的声音吗？",
-        "reply": ["Rumble, rumble! Oops, I think I scared your dragon.", "轰隆隆！哎呀，我好像吓到你的小龙了。"],
+        "en": "I will. Can you make the sound of thunder?", "zh": "Sound · thunder",
+        "reply": ["Rumble, rumble! Oops, I think I scared your dragon.", "Rumble · oops · dragon"],
         "diary": "I played a timid dragon while Ruby made thunder in our blanket fort."
       },
       {
-        "en": "You be the dragon. I'll be the lost knight.", "zh": "你演小龙，我演迷路的骑士。",
-        "reply": ["Come in, Sir Knight! There's room under my wing.", "骑士先生，快进来！我的翅膀下还有空位。"],
+        "en": "You be the dragon. I'll be the lost knight.", "zh": "Dragon · lost · knight",
+        "reply": ["Come in, Sir Knight! There's room under my wing.", "Sir · knight · wing"],
         "diary": "I was a lost knight who found shelter under Ruby's dragon wing."
       }
     ]
   },
   "lantern_night": {
     "season": 1, "kind": "festival", "place": "inn",
-    "title": "夏夜灯会", "en": "Summer Lantern Night",
-    "ask": ["Daddy, may I borrow your pencil to sketch our lantern?", "爸爸，能借你的铅笔画个灯笼草图吗？"],
+    "title": "Summer Lantern Night", "en": "Summer Lantern Night",
+    "ask": ["Daddy, may I borrow your pencil to sketch our lantern?", "Pencil for the lantern"],
     "items": ["prop_pencil", "prop_flowers", "prop_camera"],
-    "question": ["What shape should our lantern be?", "咱们的灯笼做成什么形状好呢？"],
+    "question": ["What shape should our lantern be?", "Shape · lantern"],
     "choices": [
       {
-        "en": "A fish with a long, wavy tail.", "zh": "做条鱼吧，拖着长长的波浪尾巴。",
-        "reply": ["I'll give it shiny scales so it sparkles by the water!", "我要给它画上亮鳞片，让它在水边闪闪发光！"],
+        "en": "A fish with a long, wavy tail.", "zh": "Fish · long · tail",
+        "reply": ["I'll give it shiny scales so it sparkles by the water!", "Give · shiny · water"],
         "diary": "I helped Ruby design a fish lantern with a wavy tail."
       },
       {
-        "en": "How about a little boat with two sails?", "zh": "做一艘有两面帆的小船怎么样？",
-        "reply": ["I'll draw us on deck, waving to the people on shore!", "我要画上站在甲板上的咱俩，向岸边的人挥手！"],
+        "en": "How about a little boat with two sails?", "zh": "Little · boat · sails",
+        "reply": ["I'll draw us on deck, waving to the people on shore!", "Draw · deck · shore"],
         "diary": "I helped Ruby draw the two of us waving from a lantern boat."
       }
     ]
   },
   "leaf_book": {
     "season": 2, "kind": "daily", "place": "library",
-    "title": "枫叶小侦探", "en": "The Leaf Detective",
-    "ask": ["Can you find the book about trees? I found a red leaf!", "你能找到那本讲树的书吗？我捡到一片红叶子！"],
+    "title": "The Leaf Detective", "en": "The Leaf Detective",
+    "ask": ["Can you find the book about trees? I found a red leaf!", "Book about trees"],
     "items": ["prop_book", "food_carrot", "prop_bag"],
-    "question": ["How can we tell which tree it came from?", "怎么知道它是从哪种树上掉下来的？"],
+    "question": ["How can we tell which tree it came from?", "Tell · tree · came"],
     "choices": [
       {
-        "en": "Match its shape to a picture in the book.", "zh": "对照书里的图片，找找形状一样的叶子。",
-        "reply": ["Five pointy tips! It looks just like this maple leaf.", "五个小尖角！跟这片枫叶一模一样。"],
+        "en": "Match its shape to a picture in the book.", "zh": "Match · shape · book",
+        "reply": ["Five pointy tips! It looks just like this maple leaf.", "Five · pointy · leaf"],
         "diary": "I helped Ruby match a red leaf to a picture of a maple leaf."
       },
       {
-        "en": "Let's ask the librarian to show us outside.", "zh": "请图书管理员带咱们去外面认一认吧。",
-        "reply": ["I see a whole tree full of them by the steps!", "台阶旁边有棵树，树上全是这样的叶子！"],
+        "en": "Let's ask the librarian to show us outside.", "zh": "Ask · librarian · outside",
+        "reply": ["I see a whole tree full of them by the steps!", "See · whole · steps"],
         "diary": "I found a red maple by the library steps with Ruby and Rosa."
       }
     ]
   },
   "autumn_mail": {
     "season": 2, "kind": "daily", "place": "post",
-    "title": "寄给奶奶的秋天", "en": "Autumn in a Box",
-    "ask": ["Grandma's scarf is all packed. Where's her parcel?", "给奶奶的围巾打包好啦。她的包裹在哪儿？"],
+    "title": "Autumn in a Box", "en": "Autumn in a Box",
+    "ask": ["Grandma's scarf is all packed. Where's her parcel?", "Grandma's parcel"],
     "items": ["prop_parcel", "food_bread", "prop_umbrella"],
-    "question": ["What should I write on the tag?", "标签上写点儿什么好呢？"],
+    "question": ["What should I write on the tag?", "Write · tag"],
     "choices": [
       {
-        "en": "How about 'A warm hug from Ruby'?", "zh": "写“露比送给您的温暖拥抱”怎么样？",
-        "reply": ["She'll get a hug every time she puts it on!", "每次围上围巾，她就能收到一个拥抱啦！"],
+        "en": "How about 'A warm hug from Ruby'?", "zh": "Warm · hug · ruby",
+        "reply": ["She'll get a hug every time she puts it on!", "She'll · hug · puts"],
         "diary": "I helped Ruby send Grandma a warm hug wrapped up in a scarf."
       },
       {
-        "en": "Ask her to wear it on our next video call.", "zh": "请她下次视频通话时围上它吧。",
-        "reply": ["I'll wear mine too. We'll match!", "我也要围上我的。这样我俩就一样啦！"],
+        "en": "Ask her to wear it on our next video call.", "zh": "Ask · wear · call",
+        "reply": ["I'll wear mine too. We'll match!", "Wear · mine · match"],
         "diary": "I mailed Grandma a scarf to match Ruby's on our next video call."
       }
     ]
   },
   "harvest_loaf": {
     "season": 2, "kind": "daily", "place": "bakery",
-    "title": "出炉的香味", "en": "A Loaf to Share",
-    "ask": ["That smells so good! Could you pass me the loaf of bread?", "好香呀！能把那条面包递给我吗？"],
+    "title": "A Loaf to Share", "en": "A Loaf to Share",
+    "ask": ["That smells so good! Could you pass me the loaf of bread?", "Loaf of bread"],
     "items": ["food_bread", "prop_cake", "food_juice"],
-    "question": ["Who should we share it with?", "咱们把面包分给谁吃呢？"],
+    "question": ["Who should we share it with?", "Who · share"],
     "choices": [
       {
-        "en": "Let's split it with our new neighbors.", "zh": "咱们分一半给新邻居吧。",
-        "reply": ["I'll knock on their door and say, 'Welcome to the bay!'", "我来敲门，跟他们说“欢迎来到枫叶湾”！"],
+        "en": "Let's split it with our new neighbors.", "zh": "Split · new · neighbors",
+        "reply": ["I'll knock on their door and say, 'Welcome to the bay!'", "Knock · their · bay"],
         "diary": "I shared a fresh loaf with our new neighbors and Ruby said hello."
       },
       {
-        "en": "Let's save some for Mia after her shift.", "zh": "给米娅留点儿，等她下班了吃。",
-        "reply": ["She likes the crusty end. I'll save her that piece.", "她喜欢脆脆的面包头。我把那块留给她。"],
+        "en": "Let's save some for Mia after her shift.", "zh": "Save · mia · shift",
+        "reply": ["She likes the crusty end. I'll save her that piece.", "Likes · crusty · piece"],
         "diary": "I saved the crusty end of our loaf for Mia at Ruby's suggestion."
       }
     ]
   },
   "rainy_art": {
     "season": 2, "kind": "wet", "place": "museum",
-    "title": "水洼里的小镇", "en": "The Upside-Down Town",
-    "ask": ["The rain's making little mirrors! Can I have a pencil?", "雨水变成了一面面小镜子！给我支铅笔好吗？"],
+    "title": "The Upside-Down Town", "en": "The Upside-Down Town",
+    "ask": ["The rain's making little mirrors! Can I have a pencil?", "Pencil for drawing"],
     "items": ["prop_pencil", "prop_wrench", "prop_teddy"],
-    "question": ["What should I draw in this puddle?", "这个水洼里画上什么好呢？"],
+    "question": ["What should I draw in this puddle?", "Draw · puddle"],
     "choices": [
       {
-        "en": "Draw the museum upside down.", "zh": "把美术馆倒过来画吧。",
-        "reply": ["The roof goes at the bottom. That's so funny!", "屋顶要画在最下面。真好玩！"],
+        "en": "Draw the museum upside down.", "zh": "Draw · museum · down",
+        "reply": ["The roof goes at the bottom. That's so funny!", "Roof · goes · funny"],
         "diary": "I watched Ruby sketch the museum's reflection in a puddle."
       },
       {
-        "en": "Try drawing rings where the drops land.", "zh": "试试在雨滴落下的地方画圈圈。",
-        "reply": ["A tiny ring, a bigger ring... now they're touching!", "一个小圈，一个大圈……它们碰到一起啦！"],
+        "en": "Try drawing rings where the drops land.", "zh": "Try · drawing · land",
+        "reply": ["A tiny ring, a bigger ring... now they're touching!", "Tiny · ring · touching"],
         "diary": "I drew ripples with Ruby as rain fell outside the museum."
       }
     ]
   },
   "harvest_day": {
     "season": 2, "kind": "festival", "place": "market",
-    "title": "秋收节", "en": "Harvest Festival",
-    "ask": ["It's apple tasting day! Can you pick out the red apple?", "今天可以试吃苹果！能挑出那个红苹果吗？"],
+    "title": "Harvest Festival", "en": "Harvest Festival",
+    "ask": ["It's apple tasting day! Can you pick out the red apple?", "Red apple"],
     "items": ["food_apple", "food_carrot", "food_bread"],
-    "question": ["How should we taste it?", "咱们怎么尝呢？"],
+    "question": ["How should we taste it?", "Taste"],
     "choices": [
       {
-        "en": "Let's bite into a slice and listen.", "zh": "咬一口苹果片，听听声音吧。",
-        "reply": ["Crunch! Did the people at the next stall hear that?", "咔嚓！隔壁摊位的人也听见了吗？"],
+        "en": "Let's bite into a slice and listen.", "zh": "Bite · into · listen",
+        "reply": ["Crunch! Did the people at the next stall hear that?", "Crunch · people · hear"],
         "diary": "I tried a wonderfully crunchy apple with Ruby at the harvest fair."
       },
       {
-        "en": "Let's dip a slice in cinnamon sugar.", "zh": "用一片苹果蘸点儿肉桂糖吧。",
-        "reply": ["It tastes like apple pie without the crust!", "吃起来就像没有派皮的苹果派！"],
+        "en": "Let's dip a slice in cinnamon sugar.", "zh": "Dip · slice · sugar",
+        "reply": ["It tastes like apple pie without the crust!", "Tastes · apple · crust"],
         "diary": "I shared an apple dipped in cinnamon sugar with Ruby at the market."
       }
     ]
   },
   "winter_concert": {
     "season": 3, "kind": "daily", "place": "school",
-    "title": "冬季音乐会", "en": "The Winter Concert",
-    "ask": ["My class is singing soon. Did you bring the camera?", "我们班马上要唱歌了。你带相机了吗？"],
+    "title": "The Winter Concert", "en": "The Winter Concert",
+    "ask": ["My class is singing soon. Did you bring the camera?", "Camera for the concert"],
     "items": ["prop_camera", "prop_book", "food_juice"],
-    "question": ["What if I forget the words?", "要是我忘了歌词怎么办？"],
+    "question": ["What if I forget the words?", "Forget · words"],
     "choices": [
       {
-        "en": "Hum along until the words come back.", "zh": "先跟着哼，想起歌词了再唱。",
-        "reply": ["I can do that. I know the tune by heart!", "这个我会。曲子我记得可熟了！"],
+        "en": "Hum along until the words come back.", "zh": "Hum · along · back",
+        "reply": ["I can do that. I know the tune by heart!", "Know · tune · heart"],
         "diary": "I heard Ruby hum a few notes and then sing the chorus out loud."
       },
       {
-        "en": "Look at me. I'll mouth the words for you.", "zh": "看着我，我用口型给你提词。",
-        "reply": ["I'll look for your bright red scarf in the front row!", "我会在第一排找你的大红围巾！"],
+        "en": "Look at me. I'll mouth the words for you.", "zh": "Look · mouth · words",
+        "reply": ["I'll look for your bright red scarf in the front row!", "Look · bright · row"],
         "diary": "I mouthed the words from the front row at Ruby's winter concert."
       }
     ]
   },
   "bear_bedtime": {
     "season": 3, "kind": "daily", "place": "home",
-    "title": "小熊要冬眠", "en": "A Long Winter Nap",
-    "ask": ["Daddy, could you bring my teddy bear? He's ready for winter.", "爸爸，把我的小熊抱来好吗？他准备好过冬了。"],
+    "title": "A Long Winter Nap", "en": "A Long Winter Nap",
+    "ask": ["Daddy, could you bring my teddy bear? He's ready for winter.", "Teddy bear for winter"],
     "items": ["prop_teddy", "prop_parcel", "prop_flowers"],
-    "question": ["Where can he sleep until spring?", "他可以在哪儿一觉睡到春天呢？"],
+    "question": ["Where can he sleep until spring?", "Sleep · until · spring"],
     "choices": [
       {
-        "en": "Let's make a cave out of pillows.", "zh": "咱们用枕头搭个山洞吧。",
-        "reply": ["I'll leave a little window so he can see the first flower.", "我要留扇小窗，让他看见春天的第一朵花。"],
+        "en": "Let's make a cave out of pillows.", "zh": "Cave · out · pillows",
+        "reply": ["I'll leave a little window so he can see the first flower.", "Leave · little · flower"],
         "diary": "I built a pillow cave with Ruby so Teddy could sleep all winter."
       },
       {
-        "en": "He could curl up at the foot of your bed.", "zh": "他可以蜷在你的床尾。",
-        "reply": ["I'll tuck him in. He always kicks off his blanket.", "我来给他掖好被子。他老爱踢被子。"],
+        "en": "He could curl up at the foot of your bed.", "zh": "Curl · foot · bed",
+        "reply": ["I'll tuck him in. He always kicks off his blanket.", "Tuck · him · blanket"],
         "diary": "I tucked Teddy in at the foot of Ruby's bed for his winter nap."
       }
     ]
   },
   "snowy_cupcake": {
     "season": 3, "kind": "daily", "place": "cafe",
-    "title": "会下雪的纸杯蛋糕", "en": "Snow on a Cupcake",
-    "ask": ["Can you find the cupcake with a cherry on top?", "你能找到顶上有颗樱桃的纸杯蛋糕吗？"],
+    "title": "Snow on a Cupcake", "en": "Snow on a Cupcake",
+    "ask": ["Can you find the cupcake with a cherry on top?", "Cupcake with a cherry"],
     "items": ["prop_cake", "food_apple", "prop_book"],
-    "question": ["What can we use for pretend snow?", "咱们用什么来做假雪呢？"],
+    "question": ["What can we use for pretend snow?", "Use · pretend · snow"],
     "choices": [
       {
-        "en": "Try a sprinkle of powdered sugar.", "zh": "试着撒点儿糖粉。",
-        "reply": ["Oops! Now it's snowing on my sleeves too!", "哎呀！我的袖子上也下雪了！"],
+        "en": "Try a sprinkle of powdered sugar.", "zh": "Try · sprinkle · sugar",
+        "reply": ["Oops! Now it's snowing on my sleeves too!", "Oops · snowing · too"],
         "diary": "I dusted a cupcake with powdered sugar and got some on Ruby's sleeve."
       },
       {
-        "en": "Let's use coconut flakes.", "zh": "咱们用椰蓉吧。",
-        "reply": ["Look, the cherry has a tiny white hat!", "看，樱桃戴上了一顶小白帽！"],
+        "en": "Let's use coconut flakes.", "zh": "Use · coconut · flakes",
+        "reply": ["Look, the cherry has a tiny white hat!", "Look · cherry · hat"],
         "diary": "I helped Ruby give the cherry on our cupcake a little coconut hat."
       }
     ]
   },
   "snowman": {
     "season": 3, "kind": "wet", "place": "inn",
-    "title": "旅舍门口的雪人", "en": "The Inn's Snowman",
-    "ask": ["It's snowing! Can we take a carrot for our snowman's nose?", "下雪啦！能拿根胡萝卜给雪人做鼻子吗？"],
+    "title": "The Inn's Snowman", "en": "The Inn's Snowman",
+    "ask": ["It's snowing! Can we take a carrot for our snowman's nose?", "Carrot for the snowman"],
     "items": ["food_carrot", "food_bread", "prop_pencil"],
-    "question": ["Which way should his nose point?", "他的鼻子该朝哪边呀？"],
+    "question": ["Which way should his nose point?", "Way · nose · point"],
     "choices": [
       {
-        "en": "Toward the door, to welcome the guests.", "zh": "朝着大门，迎接客人。",
-        "reply": ["I'll make him a little sign that says 'Hello!'", "我要给他做块写着“你好”的小牌子！"],
+        "en": "Toward the door, to welcome the guests.", "zh": "Toward · door · guests",
+        "reply": ["I'll make him a little sign that says 'Hello!'", "Him · little · hello"],
         "diary": "I built a snowman with Ruby to greet the guests at the inn."
       },
       {
-        "en": "Up at the sky, to catch snowflakes.", "zh": "朝着天空，接住雪花。",
-        "reply": ["One landed right on the tip! Can you see it?", "有一片刚好落在鼻尖上！你看见了吗？"],
+        "en": "Up at the sky, to catch snowflakes.", "zh": "Sky · catch · snowflakes",
+        "reply": ["One landed right on the tip! Can you see it?", "Landed · right · see"],
         "diary": "I saw a snowflake land on the tip of our snowman's carrot nose."
       }
     ]
   },
   "star_fest": {
     "season": 3, "kind": "festival", "place": "museum",
-    "title": "冬日星光节", "en": "Winter Starlight Festival",
-    "ask": ["We can write a wish on this star. Can I use your pencil?", "这颗星星上能写愿望。我能用你的铅笔吗？"],
+    "title": "Winter Starlight Festival", "en": "Winter Starlight Festival",
+    "ask": ["We can write a wish on this star. Can I use your pencil?", "Pencil for a wish"],
     "items": ["prop_pencil", "prop_teddy", "prop_umbrella"],
-    "question": ["What should we wish for together?", "咱们一起许个什么愿呢？"],
+    "question": ["What should we wish for together?", "Wish · together"],
     "choices": [
       {
-        "en": "A whole day to spend just the two of us.", "zh": "有一整天，只属于咱们两个人。",
-        "reply": ["Even breakfast? I'll put two pancakes on our star!", "连早饭也一起吃吗？我要在星星上画两张松饼！"],
+        "en": "A whole day to spend just the two of us.", "zh": "Whole · day · spend",
+        "reply": ["Even breakfast? I'll put two pancakes on our star!", "Even · breakfast · star"],
         "diary": "I wished for a whole day with Ruby on a little paper star."
       },
       {
-        "en": "A friend for every new kid in town.", "zh": "愿每个刚搬来的小朋友都能交到朋友。",
-        "reply": ["I can start tomorrow. There's a new girl in my class!", "我明天就能开始。班上刚来了一位新同学！"],
+        "en": "A friend for every new kid in town.", "zh": "Friend · every · town",
+        "reply": ["I can start tomorrow. There's a new girl in my class!", "Start · tomorrow · class"],
         "diary": "I made a wish with Ruby for every new child to find a friend."
       }
     ]

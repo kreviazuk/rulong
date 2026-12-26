@@ -150,4 +150,4 @@ static func tank(h,d,decor,bite,shine):
   for j in 13:h.dot(317+posmod(j*89,130),10+(h.time-bite)*(64+j*4),3,"ffde88")
  if h.time-shine<2.:
   for j in 15:h.text("★",75+j*41,145+j%3*20-(h.time-shine)*54,20,"ffdf86")
- h.text("我的海底小屋",104,33,22,"fffadd")
+ h.text("My underwater home",104,33,22,"fffadd")

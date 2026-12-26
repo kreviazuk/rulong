@@ -9,11 +9,11 @@ const Catalog=preload("res://scripts/features/trade_catalog.gd")
 const Menu=preload("res://scripts/features/cafe_items.gd")
 const Words=preload("res://scripts/features/trade_guards.gd")
 const LANDMARKS=["Maple Park","White Sand Beach","Flower Island Park","Lighthouse Island","Bay Airport","Cloud Peak","Sun Pyramid"]
-const AREAS={"海岸大道":"Coast Avenue","商业街":"Shopping Street","枫叶公园":"Maple Park","海滨车站":"the station district",
- "住宅区":"the residential district","白沙滩":"White Sand Beach","橡树北街":"North Oak Street","港湾南街":"South Harbor Street",
- "花屿公园":"Flower Island Park","灯塔岛":"Lighthouse Island","海湾机场":"Bay Airport","松岚山脉":"the mountain trail",
- "云顶峰":"Cloud Peak","太阳金字塔":"Sun Pyramid","松岚大桥":"the mountain bridge","潮汐栈桥":"the boardwalk",
- "枫红大桥":"the garden bridge","晴空大桥":"the airport bridge","海风大桥":"the airport bridge","单词游乐场":"Word Park"}
+const AREAS={"Coast Avenue":"Coast Avenue","Shops":"Shopping Street","Maple Park":"Maple Park","Seaside Station":"the station district",
+ "Homes":"the residential district","White Beach":"White Sand Beach","North Oak St":"North Oak Street","South Harbor St":"South Harbor Street",
+ "Flower Island Park":"Flower Island Park","Lighthouse Island":"Lighthouse Island","Bay Airport":"Bay Airport","Pine Ridge":"the mountain trail",
+ "Cloud Peak":"Cloud Peak","Sun Pyramid":"Sun Pyramid","Pine Ridge Bridge":"the mountain bridge","Tide Pier":"the boardwalk",
+ "Maple Bridge":"the garden bridge","Sky Bridge":"the airport bridge","Sea Breeze Bridge":"the airport bridge","Word Park":"Word Park"}
 const ALIASES={
  0:"cafe|coffee shop",1:"apartment[s]?|my home",2:"market|supermarket|grocery store",3:"inn|hotel|hostel",
  4:"bakery|baker's",5:"clinic",6:"school",7:"garage|bike shop",8:"bank",9:"library",10:"florist|flower shop",
@@ -33,7 +33,7 @@ static func name_en(id:int)->String:
  return Life.EN[id] if id<Guide.PARK else LANDMARKS[id-Guide.PARK]
 
 static func name_zh(id:int)->String:
- if id<0 or id>=Guide.NAMES.size():return "枫叶湾"
+ if id<0 or id>=Guide.NAMES.size():return "Maple Bay"
  return Life.ZH[id] if id<Guide.PARK else Guide.NAMES[id]
 
 static func _read(obj,key):
@@ -107,36 +107,36 @@ static func route(id,places):
  var en=name_en(id)
  var zh=name_zh(id)
  if places.get("here",-1)==id:
-  if places.get("inside",false):return _reply("You're already inside "+en+".","你就在"+zh+"里。")
-  return _reply("You're right at "+en+".","你就在"+zh+"旁边。",id)
+  if places.get("inside",false):return _reply("You're already inside "+en+".","You're at "+zh+".")
+  return _reply("You're right at "+en+".","You're at "+zh+" already.",id)
  var point=places.get("point")
  if point is Vector2 and point.x*goals[id].x<0.:
-  return _reply("Use the crosswalk on Coast Avenue, then follow the route to "+en+".","先走海岸大道的斑马线，再跟着路线去"+zh+"。",id)
+  return _reply("Use the crosswalk on Coast Avenue, then follow the route to "+en+".","Cross Coast Avenue at the crosswalk, then head to "+zh+".",id)
  if id==Guide.DONKI:
-  return _reply("Don Quijote is on Shopping Street, across from the post office.","唐吉诃德在商业街，邮局正对面。",id)
+  return _reply("Don Quijote is on Shopping Street, across from the post office.","Don Quijote is opposite the post office on Shopping Street.",id)
  if id==Guide.ARCADE:
-  return _reply("Maple Arcade is on Shopping Street, just east of the post office.","娱乐中心在商业街，紧挨着邮局东侧。",id)
+  return _reply("Maple Arcade is on Shopping Street, just east of the post office.","The arcade is just east of the post office.",id)
  if id==Guide.WORD_PARK:
-  return _reply("Look for the Ferris wheel on North Oak Street, east of the school.","沿橡树北街从学校往东走，摩天轮下就是单词游乐场。",id)
+  return _reply("Look for the Ferris wheel on North Oak Street, east of the school.","Go east of school along North Oak Street. Look under the Ferris wheel.",id)
  if id>=Guide.FIRST_HIGHLAND:
-  return _reply("Follow the marked mountain trail to "+en+".","沿松岚山路的路标去"+zh+"。",id)
+  return _reply("Follow the marked mountain trail to "+en+".","Follow the Pine Ridge signs to "+zh+".",id)
  if id>=Guide.FIRST_ISLAND:
-  return _reply("Follow the bridges to "+en+".","沿海湾的桥前往"+zh+"。",id)
- if id==Guide.BEACH:return _reply("White Sand Beach is west of Coast Avenue.","白沙滩在海岸大道西侧。",id)
- if id==Guide.PARK:return _reply("Maple Park is east of the market.","枫叶公园在超市东边。",id)
+  return _reply("Follow the bridges to "+en+".","Use the bridges to reach "+zh+".",id)
+ if id==Guide.BEACH:return _reply("White Sand Beach is west of Coast Avenue.","The beach is west of Coast Avenue.",id)
+ if id==Guide.PARK:return _reply("Maple Park is east of the market.","The park is east of the market.",id)
  var zone=districts[id]
- return _reply("Look for "+en+" near "+AREAS.get(zone,"Maple Bay")+".",zh+"在"+zone+"一带。",id)
+ return _reply("Look for "+en+" near "+AREAS.get(zone,"Maple Bay")+".",zh+" is near "+zone+".",id)
 
 static func hours(id,minutes,target):
  if not Hours.HOURS.has(id):
-  if id in [Guide.DONKI,Guide.WORD_PARK,Guide.ARCADE] or id in Catalog.SHOPS:return _reply(name_en(id)+" is open now.",name_zh(id)+"现在营业。",target)
-  return _reply("I don't have opening hours for "+name_en(id)+".","我没有"+name_zh(id)+"的营业时间。",target)
+  if id in [Guide.DONKI,Guide.WORD_PARK,Guide.ARCADE] or id in Catalog.SHOPS:return _reply(name_en(id)+" is open now.",name_zh(id)+" is open now.",target)
+  return _reply("I don't have opening hours for "+name_en(id)+".","No hours available for "+name_zh(id)+".",target)
  var span=Hours.HOURS[id]
  var start=Hours.clock(span[0])
  var end=Hours.clock(span[1])
  var open=Hours.is_open(id,minutes)
  return _reply(name_en(id)+(" is open" if open else " is closed")+" now. Hours are "+start+" to "+end+".",
-  name_zh(id)+("正在营业" if open else "现在打烊了")+"，营业时间 "+start+"–"+end+"。",target)
+  name_zh(id)+(" is open" if open else " is closed")+", hours "+start+"–"+end+".",target)
 
 # Nearby food must be ready to eat. Fresh Market's meal kits require cooking.
 static func _food(places,minutes,budget,drink):
@@ -154,7 +154,7 @@ static func _food(places,minutes,budget,drink):
    cost=q.cost
    food_id=4
    item="a small coffee"
-   cn="小杯咖啡"
+   cn="small coffee"
   elif id==0:
    for i in range(Menu.FIRST_PASTRY,Menu.ITEMS.size()):
     var pastry=Menu.ITEMS[i]
@@ -166,14 +166,14 @@ static func _food(places,minutes,budget,drink):
   else:
    cost=Catalog.quote(id,{"kind":"price","qty":1}).cost
    item="a bread roll" if id==4 else "the dinner special"
-   cn="餐包" if id==4 else "晚餐"
+   cn="roll" if id==4 else "dinner"
   if cost>budget:continue
   var inside=places.get("here",-1)==id and places.get("inside",false)
   var reply=_reply("Try "+item+" at "+name_en(id)+" for $%d."%cost,
-   name_zh(id)+"的"+cn+"只要 $%d。"%cost,-1 if inside else id)
+   name_zh(id)+" offers "+cn+" for $%d."%cost,-1 if inside else id)
   if inside and id==0:reply.merge({"item":food_id,"size_name":"small","iced":false,"qty":1,"target":0},true)
   return reply
- return _reply("I can't find anything open in that budget.","这个预算下，暂时找不到正在营业又合适的店。")
+ return _reply("I can't find anything open in that budget.","No open shop fits that budget right now.")
 
 static func answer(g,text:String,places:Dictionary,budget:int)->Dictionary:
  var t=Words.clean(text.to_lower().replace("é","e"))
@@ -181,10 +181,10 @@ static func answer(g,text:String,places:Dictionary,budget:int)->Dictionary:
   var here=places.get("here",-1)
   if here>=0:
    var inside=places.get("inside",false)
-   return _reply(("You're inside " if inside else "You're at ")+name_en(here)+".","你在"+name_zh(here)+("里。" if inside else "附近。"))
+   return _reply(("You're inside " if inside else "You're at ")+name_en(here)+".",("You're inside " if inside else "You're near ")+name_zh(here)+".")
   var area=places.get("area","")
-  if area in AREAS:return _reply("You're around "+AREAS[area]+".","你在"+area+"一带。")
-  return _reply("I can't see your exact location.","我看不到你的确切位置。")
+  if area in AREAS:return _reply("You're around "+AREAS[area]+".","You're near "+area+".")
+  return _reply("I can't see your exact location.","I can't tell exactly where you are.")
  var directions=_has(t,"where|where's|whereabouts|nearby|near (?:me|here|us)|around here|nearest|closest|anywhere|directions|which way|how (?:do|can|could|would) (?:i|we) (?:get to|walk to|go to|reach)|how to get to|take me to|show me the way|how far|find me")
  var wants_hours=_has(t,"open|opens|opening|closed|closes|closing|hours|what time does .+ close|when does .+ close")
  if not directions and not wants_hours and not _has(t,"is there (?:a|an)"):return {}
@@ -212,5 +212,5 @@ static func answer(g,text:String,places:Dictionary,budget:int)->Dictionary:
   return route(id,places)
  if _has(t,"what's nearby|what is nearby|what's around here|what is around here") and not places.get("nearby",[]).is_empty():
   id=places.nearby[0]
-  return _reply(name_en(id)+" is close by.",name_zh(id)+"就在附近。",id)
+  return _reply(name_en(id)+" is close by.",name_zh(id)+" is nearby.",id)
  return {}

@@ -16,7 +16,7 @@ func portrait(g,f):
  g.ui.draw_texture_rect(f.stage.viewport.get_texture(),g.rect(25,76,302,365),false)
  var age=mini(f.year,Book.age(g.s))
  g.card(g.rect(238,86,80,64),GLASS,15,0)
- g.txt("%d 岁"%age,278,104,19,g.WHITE,1,72)
+ g.txt("Age %d"%age,278,104,19,g.WHITE,1,72)
  g.txt("%d cm"%f.Look.height(age),278,132,16,g.MINT,1,74)
 
 func album(g,f):
@@ -26,20 +26,20 @@ func album(g,f):
  var stars=Book.stars(s)
  var opened=Book.unlocked(s,year)
  var row=f.entry()
- g.panel(926,466,"Ruby 的成长之路","ruby")
+ g.panel(926,466,"Ruby Grows Up","ruby")
  portrait(g,f)
- if not f.memories.is_empty():g.button(483,12,158,46,"昨天的事",C+"echo",g.MINT,"chat",17)
- g.button(653,12,191,46,"成长星  %d   ·   兴趣"%stars,C+"stats",g.GOLD,"play_stars",17)
+ if not f.memories.is_empty():g.button(483,12,158,46,"Yesterday",C+"echo",g.MINT,"chat",17)
+ g.button(653,12,191,46,"Stars  %d   ·   Interests"%stars,C+"stats",g.GOLD,"play_stars",17)
  for i in 9:
   var y=i+4
   var ink=g.TEAL if y==year else (g.PAPER if y<next else g.GOLD if y==next and Book.ready(s) else g.PALE)
-  g.button(350+i*62,69,57,48,"%d岁"%y,C+"year:"+str(y),ink,"",17)
+  g.button(350+i*62,69,57,48,"%d yr"%y,C+"year:"+str(y),ink,"",17)
  g.txt(row.title,354,151,25,g.INK,0,301)
  if opened:
   var day=Book.birthdays(s)[year-4].day
-  g.button(677,129,224,46,"第 %d 天 · 生日回放"%day,C+"memory",g.MINT,"cupcake",16)
+  g.button(677,129,224,46,"Day %d · Replay party"%day,C+"memory",g.MINT,"cupcake",16)
  else:
-  g.txt("%d 岁的生日"%year,894,151,19,g.TEAL,2,200)
+  g.txt("Birthday at %d"%year,894,151,19,g.TEAL,2,200)
  var chosen=Book.wish(s,year)
  for i in 2:
   var ep=row.episodes[i]
@@ -51,45 +51,45 @@ func album(g,f):
   g.txt(Book.TAGS[ep.tag],399,top+34,17,g.WHITE,1)
   g.txt(ep.title,450,top+33,21,g.INK,0,207)
   if opened:
-   var label="独立完成" if record.get("mastered",false) else "再练一次" if not record.is_empty() else "生日心愿" if chosen==i else "一起聊聊"
+   var label="On your own" if record.get("mastered",false) else "Practice again" if not record.is_empty() else "Birthday wish" if chosen==i else "Let's chat"
    g.txt(label,793,top+34,16,g.TEAL,2,130)
    g.card(g.rect(807,top+11,82,46),g.GOLD if chosen==i and record.is_empty() else g.MINT,13,0)
-   g.txt("开始" if record.is_empty() else "重练",848,top+34,17,g.INK,1)
+   g.txt("Start" if record.is_empty() else "Retry",848,top+34,17,g.INK,1)
    g.hit(box,C+"story:"+str(i))
-  else:g.txt("过完生日开启",881,top+34,16,g.SLATE,2,160)
+  else:g.txt("After birthday",881,top+34,16,g.SLATE,2,160)
  var target=next if opened else year
  if target<=12:
   var goal=Book.GOALS[target-4]
-  var label="距离 %d 岁生日还差 %d 颗星"%[target,maxi(0,goal-stars)]
-  if target>next and goal<=stars:label="先陪 Ruby 过 %d 岁生日"%next
-  if target==next and Book.ready(s):label="生日派对已就绪"
+  var label="Age %d needs %d more stars"%[target,maxi(0,goal-stars)]
+  if target>next and goal<=stars:label="Celebrate Ruby turning %d first"%next
+  if target==next and Book.ready(s):label="Party ready"
   g.txt(label,356,359,17,g.TEAL,0,390)
-  g.txt("%d / %d"%[stars,goal] if goal>0 else "无需成长星",899,359,16,g.SLATE,2,132)
+  g.txt("%d / %d"%[stars,goal] if goal>0 else "No stars needed",899,359,16,g.SLATE,2,132)
   g.bar(353,377,547,1. if goal==0 else float(stars)/goal)
  else:
   var best=Book.favorite(s)
-  g.txt("最喜欢"+Book.TAGS[best]+"    ·    已珍藏 %d / 18 段故事"%Book.lessons(s).size(),356,363,18,g.TEAL)
+  g.txt("Favorite · "+Book.TAGS[best]+"    ·    Stories saved %d / 18"%Book.lessons(s).size(),356,363,18,g.TEAL)
  if Book.ready(s):
-  var action="继续 %d 岁的生日派对"%next if not Book.party(s).is_empty() else "陪 Ruby 过 %d 岁生日"%next
-  g.button(350,395,553,51,action+"    ·    20 分钟",C+"begin",g.TEAL,"cupcake",19)
- elif next<=12:g.button(350,395,553,51,"去哪里收集成长星",C+"stats",g.TEAL,"play_stars",18)
- else:g.button(350,395,553,51,"看看这一路的成长",C+"stats",g.TEAL,"book",18)
+  var action="Resume party at age %d"%next if not Book.party(s).is_empty() else "Celebrate Ruby turning %d"%next
+  g.button(350,395,553,51,action+"    ·    20 min",C+"begin",g.TEAL,"cupcake",19)
+ elif next<=12:g.button(350,395,553,51,"Where to earn stars",C+"stats",g.TEAL,"play_stars",18)
+ else:g.button(350,395,553,51,"See how Ruby grew",C+"stats",g.TEAL,"book",18)
 
 func stats(g,_f):
- g.panel(838,452,"成长星与兴趣","play_stars")
+ g.panel(838,452,"Stars & interests","play_stars")
  g.card(g.rect(20,69,385,360),g.PAPER,17,2)
- g.txt("成长星    %d"%Book.stars(g.s),42,101,22,g.TEAL)
+ g.txt("Growth stars    %d"%Book.stars(g.s),42,101,22,g.TEAL)
  var row=0
  var counts=Book.sources(g.s)
  for label in counts:
   g.txt(label,44,143+row*35,17,g.INK)
   g.txt(str(counts[label]),376,143+row*35,18,g.TEAL,2)
   row+=1
- g.txt("每项首次完成得星，重复练习不累加。",43,400,16,g.SLATE,0,347)
+ g.txt("Earn a star once per activity. Practice doesn't add stars.",43,400,16,g.SLATE,0,347)
  g.card(g.rect(421,69,396,360),g.NAVY,17,2)
  var tag=Book.favorite(g.s)
  var scores=Book.interests(g.s)
- g.txt("Ruby 的兴趣" if tag=="" else "Ruby 最喜欢"+Book.TAGS[tag],445,103,22,g.CREAM)
+ g.txt("Ruby's interests" if tag=="" else "Ruby's favorite · "+Book.TAGS[tag],445,103,22,g.CREAM)
  row=0
  for item in scores:
   var y=155+row*49
@@ -97,8 +97,8 @@ func stats(g,_f):
   g.bar(501,y-4,225,float(scores[item])/maxi(6,scores.values().max()),g.GOLD)
   g.txt(str(scores[item]),784,y,19,g.CREAM,2)
   row+=1
- g.txt("生日心愿 +2   ·   首次完成故事 +1",444,362,17,g.GOLD,0,352)
- g.txt("发卡会随最喜欢的兴趣一起变。",444,399,16,g.WHITE,0,352)
+ g.txt("Birthday wish +2   ·   New story +1",444,362,17,g.GOLD,0,352)
+ g.txt("Her hair clip changes with her favorite interest.",444,399,16,g.WHITE,0,352)
 
 func voice(g,f,pair,x,y,w,h,dark=true,cmd="listen"):
  g.card(g.rect(x,y,w,h),GLASS if dark else g.PAPER,16,3)
@@ -106,7 +106,7 @@ func voice(g,f,pair,x,y,w,h,dark=true,cmd="listen"):
  if f.cn:g.txt(pair[1],x+17,y+h-19,16,g.MINT if dark else g.SLATE,0,w-88)
  g.button(x+w-62,y+h*.5-24,50,48,"",C+cmd,g.GOLD if dark else g.MINT,"sound")
 func cn_toggle(g,f,x,y):
- g.button(x,y,94,46,"中文 "+("开" if f.cn else "关"),C+"cn",g.MINT,"",16)
+ g.button(x,y,94,46,"Hints "+("On" if f.cn else "Off"),C+"cn",g.MINT,"",16)
 func party(g,f):
  var mid=g.view.x*.5
  var b=g.view.y
@@ -121,7 +121,7 @@ func party(g,f):
  var x=mid-462
  g.card(g.rect(x,18,145,48),g.GOLD,20,2)
  g.pic("cupcake",x+26,42,35)
- g.txt("Ruby  %d 岁"%f.year,x+90,42,18,g.INK,1,96)
+ g.txt("Ruby  ·  Age %d"%f.year,x+90,42,18,g.INK,1,96)
  voice(g,f,f.speech,x+158,8,591,82)
  cn_toggle(g,f,x+762,19)
  g.close_btn(x+878,21)
@@ -129,9 +129,9 @@ func party(g,f):
   var choice=Book.wish(g.s,f.year)
   var wish=row.wishes[choice]
   voice(g,f,[wish.en,wish.zh],x,b-89,543,80,false,"wish")
-  g.button(x+556,b-89,147,80,"看合照",C+"photo",g.MINT,"",19)
-  g.button(x+715,b-89,209,80,"一起玩 · "+row.episodes[choice].title,C+"story",g.GOLD,"",19)
-  if f.mode=="memory":g.button(x,80,145,45,"生日开场",C+"opening",g.PAPER,"sound",16)
+  g.button(x+556,b-89,147,80,"Photo",C+"photo",g.MINT,"",19)
+  g.button(x+715,b-89,209,80,"Play · "+row.episodes[choice].title,C+"story",g.GOLD,"",19)
+  if f.mode=="memory":g.button(x,80,145,45,"Party starts",C+"opening",g.PAPER,"sound",16)
   return
  var p=Book.party(g.s)
  if p.choice<0:
@@ -156,13 +156,13 @@ func party(g,f):
    var q=image.position+f.stage.candle_pos(i)*image.size
    g.hit(Rect2(q-Vector2(30,33),Vector2(60,86)),C+"light:"+str(i))
   g.card(g.rect(mid-119,b-62,238,46),GLASS,23,2)
-  g.txt("点亮蜡烛     %d / 3"%p.lit,mid,b-39,19,g.CREAM,1)
- else:g.button(mid-125,b-71,250,56,"一起吹蜡烛",C+"blow",g.GOLD,"cupcake",20)
+  g.txt("Light candles     %d / 3"%p.lit,mid,b-39,19,g.CREAM,1)
+ else:g.button(mid-125,b-71,250,56,"Blow out candles",C+"blow",g.GOLD,"cupcake",20)
 
 func story(g,f):
  var ep=f.episode()
- var label="%d 岁   ·   "%f.year+ep.title
- if f.mode=="echo":label="昨天的事    ·    "+ep.title
+ var label="Age %d   ·   "%f.year+ep.title
+ if f.mode=="echo":label="Yesterday    ·    "+ep.title
  g.panel(926,466,label,"ruby")
  cn_toggle(g,f,749,12)
  portrait(g,f)
@@ -170,29 +170,29 @@ func story(g,f):
  if f.mode in ["reply","echo"]:
   voice(g,f,[" ".join(ep.say),ep.meaning],350,179,554,100,false,"answer")
   if f.mode=="echo":
-   g.txt("Ruby 记得你昨天说过的话",627,329,21,g.TEAL,1)
+   g.txt("Ruby remembers what you said yesterday",627,329,21,g.TEAL,1)
    var more=f.echo_index+1<f.memories.size()
-   g.button(350,381,554,62,"再听一件" if more else "回到成长之路",C+"next" if more else "back",g.GOLD,"book")
+   g.button(350,381,554,62,"One more" if more else "Back to growth",C+"next" if more else "back",g.GOLD,"book")
    return
-  var mark="成长星 +1    ·    "+Book.TAGS[ep.tag]+" +1" if f.fresh else "重练完成"
-  g.txt(mark+("    ·    独立答对" if f.clean else ""),627,331,20,g.TEAL,1,524)
-  g.button(350,382,171,62,"再来一次",C+"again",g.PAPER,"",17)
-  g.button(531,382,175,62,"成长之路","back",g.MINT,"book",17)
-  g.button(716,382,188,62,"另一个故事",C+"other",g.GOLD,"",17)
+  var mark="Growth star +1    ·    "+Book.TAGS[ep.tag]+" +1" if f.fresh else "Practice done"
+  g.txt(mark+("    ·    No help" if f.clean else ""),627,331,20,g.TEAL,1,524)
+  g.button(350,382,171,62,"Again",C+"again",g.PAPER,"",17)
+  g.button(531,382,175,62,"Growing up","back",g.MINT,"book",17)
+  g.button(716,382,188,62,"Another story",C+"other",g.GOLD,"",17)
   return
  g.card(g.rect(350,177,554,101),g.PAPER,16,2)
  var complete=f.picked.size()==f.pieces.size()
  if f.cn:g.txt(ep.meaning,366,201,16,g.SLATE,0,445)
  var words=" ".join(f.answer())
- if words.is_empty():words="先想想，你会怎么回答？" if f.hidden else "点选短语，回应 Ruby"
+ if words.is_empty():words="What would you say?" if f.hidden else "Tap phrases to answer Ruby"
  g.venues.people.ruby.ui.lines(g,words,366,239 if f.cn else 225,446,20,g.TEAL if f.picked.is_empty() else g.INK)
- if not f.picked.is_empty():g.button(825,201,66,50,"撤回",C+"undo",g.MINT,"",16)
+ if not f.picked.is_empty():g.button(825,201,66,50,"Undo",C+"undo",g.MINT,"",16)
  if f.hidden:
-  g.button(350,316,554,78,"想好了，看看短语",C+"reveal",g.GOLD,"",19)
+  g.button(350,316,554,78,"Ready for phrases",C+"reveal",g.GOLD,"",19)
   return
  if complete:
-  g.button(350,300,554,56,"听整句，跟着说一遍",C+"answer",g.MINT,"sound",18)
-  g.button(350,373,554,70,"告诉 Ruby",C+"respond",g.TEAL,"chat",21)
+  g.button(350,300,554,56,"Listen, then repeat the sentence",C+"answer",g.MINT,"sound",18)
+  g.button(350,373,554,70,"Tell Ruby",C+"respond",g.TEAL,"chat",21)
   return
  var columns=2 if f.pieces.size()==4 else 3
  var w=564./columns-10.
@@ -205,6 +205,6 @@ func story(g,f):
    var bg=g.GOLD if f.hint and i==f.picked.size() else g.CORAL if i==f.wrong else g.PAPER
    g.button(x,y,w,49,ep.say[i],C+"piece:"+str(i),bg,"",18)
  var status="%d / %d    ·    "%[f.picked.size(),f.pieces.size()]
- status+="换一个短语试试" if f.wrong>=0 else "跟读高亮的短语" if f.hint else "先说一遍，再拼出整句"
+ status+="Try another phrase" if f.wrong>=0 else "Repeat the highlighted phrase" if f.hint else "Say it first, then build the sentence"
  g.txt(status,352,426,16,g.CORAL if f.wrong>=0 else g.TEAL,0,379)
- g.button(756,404,148,44,"给点提示",C+"hint",g.MINT,"sound",16)
+ g.button(756,404,148,44,"Hint",C+"hint",g.MINT,"sound",16)

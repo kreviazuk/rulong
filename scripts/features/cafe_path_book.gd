@@ -4,8 +4,8 @@ const KEY="cafe_paths"
 const Learning=preload("res://scripts/features/learning_book.gd")
 const LifePath=preload("res://scripts/features/life_path.gd")
 const Lines=preload("res://scripts/features/cafe_path_lines.gd")
-const TITLES={"lab":"饮品研发","lead":"门店管理"}
-const STEPS={"lab":["试配新品","听取建议","调整配方"],"lead":["高峰排单","带新人","核对托盘"]}
+const TITLES={"lab":"Drink design","lead":"Management"}
+const STEPS={"lab":["Test a drink","Feedback","Fine-tune"],"lead":["Rush orders","Training","Check tray"]}
 
 static func read(s):return s.get("extensions",{}).get(KEY,{})
 
@@ -61,9 +61,9 @@ static func valid(s):
 
 static func followup(path,index):
  var row=lesson(path,index)
- var alt=["I'll check the recipe before I mix it.","调配前我会核对配方。"] if path=="lab" else ["I'll check the pickup ticket first.","我会先检查取餐单。"]
+ var alt=["I'll check the recipe before I mix it.","I'll check the recipe first."] if path=="lab" else ["I'll check the pickup ticket first.","I'll check the pickup order first."]
  return {"ask":[row.ask,row.cn],"options":[row.answers[0],alt],
-  "feedback":[["That's right. Let's try it again next time.","没错，下次我们再练一遍。"],["Good idea. Then tell me what needs changing.","好主意，然后告诉我要改什么。"]]}
+  "feedback":[["That's right. Let's try it again next time.","Right. Let's practice again next time."],["Good idea. Then tell me what needs changing.","Good. Then tell me what to change."]]}
 
 # Called only by barista payroll. Each path rotates independently of the other
 # and of the older reception journal, even after switching back and forth.

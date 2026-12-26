@@ -1,5 +1,6 @@
 extends "res://scripts/city.gd"
 
+const LegacyEnglish=preload("res://scripts/features/legacy_english.gd")
 const FONT=preload("res://assets/maple.ttf")
 const INK=Color("183a43")
 const NAVY=Color("163f46")
@@ -63,7 +64,7 @@ func card(box,bg,rad=15,drop=3,stroke=null,border=1):
   styles[id]=sb
  ui.draw_style_box(styles[id],box)
 func txt(value,x,y,size=18,col=INK,align=0,width=520):
- var t=str(value)
+ var t=LegacyEnglish.display(value)
  var w=FONT.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
  if w>width:
   size=maxi(10,floori(size*width/w))
@@ -155,31 +156,31 @@ func draw_hud():
  var q=sim.quest()
  var travel=auto_id>=0
  if room<0:
-  var task="前往"+Life.ZH[auto_id] if travel else q[1]
+  var task="Go to "+Life.ZH[auto_id] if travel else q[1]
   card(rect(left,89,221,49),Color("153f47ee"),16,3)
   pic("compass",left+24,113,31)
   txt(task,left+48,112,16,PAPER,0,162)
   hit(rect(left,89,221,49),"stop" if travel else "go:"+str(q[0]))
-  if travel:txt("点任务停止寻路",left+108,156,15,INK,1)
+  if travel:txt("Tap the task to stop",left+108,156,15,INK,1)
   draw_pins()
   for feature in venues.overlays:feature.world_draw(self)
   if not travel:
-   button(left,148,221,48,"Ruby 的购物清单" if not sim.tasks.missing().is_empty() else "和 Ruby 一起做饭","guide",GOLD,"chat",16)
+   button(left,148,221,48,"Ruby's list" if not sim.tasks.missing().is_empty() else "Cook with Ruby","guide",GOLD,"chat",16)
  else:
   card(rect(left,90,210,46),NAVY,15,2)
   txt(Life.EN[room],left+105,112,18,PAPER,1,190)
   var kind=venues.kind(room)
-  button(left,146,210,48,"推车购物" if kind=="market" else ("共享厨房" if kind=="kitchen" else "实景任务"),"mission",GOLD,"compass",17)
-  button(right-134,84,134,47,"出门","leave",PAPER,"house",17)
+  button(left,146,210,48,"Shop with a cart" if kind=="market" else ("Shared kitchen" if kind=="kitchen" else "Errands"),"mission",GOLD,"compass",17)
+  button(right-134,84,134,47,"Leave","leave",PAPER,"house",17)
  if venues.apps.has("jobs"):
-  button(left,205,106,46,"职业","quick:jobs",MINT,"briefcase",17)
+  button(left,205,106,46,"Career","quick:jobs",MINT,"briefcase",17)
  if venues.apps.has("messages"):
-  button(left+115,205,106,46,"消息","quick:messages",PAPER,"envelope",17)
+  button(left+115,205,106,46,"Messages","quick:messages",PAPER,"envelope",17)
   draw_badge("messages",Vector2(left+211,208))
  if venues.apps.has("motors"):
   var y=82 if room<0 else 143
-  button(right-195,y,93,46,"开车" if s.extensions.get("motors",{}).get("active","")!="" else "车行","quick:motors",MINT,"cab",16)
-  button(right-94,y,94,46,"家园","quick:rent",PAPER,"keyring",16)
+  button(right-195,y,93,46,"Drive" if s.extensions.get("motors",{}).get("active","")!="" else "Garage","quick:motors",MINT,"cab",16)
+  button(right-94,y,94,46,"Home","quick:rent",PAPER,"keyring",16)
  joystick()
  var near=nearest()
  var action_at=Vector2(right-61,h-81)
@@ -188,20 +189,20 @@ func draw_hud():
  ui.draw_circle(action_at,53,CREAM,true,-1,true)
  ui.draw_circle(action_at,48,GOLD,true,-1,true)
  pic(("chat" if room>=0 else "house") if near>=0 else "compass",action_at.x,action_at.y-15,39)
- txt(("互动" if room>=0 else "进门") if near>=0 else "寻路",action_at.x,action_at.y+19,20,INK,1)
+ txt(("Interact" if room>=0 else "Enter") if near>=0 else "Directions",action_at.x,action_at.y+19,20,INK,1)
  hit(Rect2(action_at-Vector2.ONE*54,Vector2.ONE*108),id)
  if near>=0:
   var bar_width=235
   var bx=(w-bar_width)*.5
   card(rect(bx,h-65,bar_width,44),Color("173e46e9"),21,3)
-  txt((Life.PEOPLE[room+1]+"   ·   交谈") if room>=0 else Life.ZH[near]+"    ·    "+Life.EN[near],w/2,h-44,16,PAPER,1,211)
+  txt((Life.PEOPLE[room+1]+"   ·   Talk") if room>=0 else Life.EN[near],w/2,h-44,16,PAPER,1,211)
   hit(rect(bx,h-65,bar_width,44),"use")
  if room<0:
   button(right-184,h-75,54,49,"","camera",PAPER,"compass")
-  if s.bike:button(right-209,h-135,80,47,"下车" if cycling() else "骑车","bicycle",PAPER,"",17)
+  if s.bike:button(right-209,h-135,80,47,"Get out" if cycling() else "Ride","bicycle",PAPER,"",17)
   if s.day==1 and not s.employed and time<13 and not s.extensions.get("motors",{}).get("active",""):
    card(rect(w/2-169,h-115,338,35),Color("143843da"),17,1)
-   txt("点建筑前往  ·  上滑抬头  ·  双指缩放",w/2,h-98,15,WHITE,1,316)
+   txt("Tap a building to walk there. Swipe up to look up. Pinch to zoom.",w/2,h-98,15,WHITE,1,316)
 func draw_pins():
  var goal=sim.quest()[0]
  for i in placements.size():
@@ -225,8 +226,8 @@ func draw_pins():
    txt(Life.ZH[i],p.x,p.y-1,15,INK,1,82)
    hit(Rect2(p-Vector2(46,19),Vector2(92,38)),"go:"+str(i))
 func draw_map():
- panel(888,461,"枫叶湾   ·   "+("乘坐公交" if ride else "城镇地图"),"map")
- txt("车费 $3   ·   10 分钟" if ride else "点选目的地，自动步行到门口",805,34,16,TEAL,2,350)
+ panel(888,461,"Maple Bay   ·   "+("Take a bus" if ride else "Town Map"),"map")
+ txt("Fare $3   ·   10 min" if ride else "Pick a destination to walk to the door",805,34,16,TEAL,2,350)
  var q=sim.quest()[0]
  card(rect(17,72,854,316),Color("98d2c1"),17,0)
  for r in 3:
@@ -238,18 +239,18 @@ func draw_map():
    var color=GOLD if active else (MINT if s.visit.has(str(i)) else PAPER)
    button(x,y,155,86,"","bus:"+str(i) if ride else "go:"+str(i),color)
    txt(Life.ZH[i],x+77,y+26,18,INK,1,143)
-   txt(Life.EN[i],x+77,y+54,14,SLATE,1,146)
+   txt(Life.JOB[i],x+77,y+54,14,SLATE,1,146)
    if nearest()==i:
     ui.draw_circle(origin+Vector2(x+13,y+12),7,TEAL)
     ui.draw_circle(origin+Vector2(x+13,y+12),4,PAPER)
  if not ride and venues.apps.has("motors"):
-  txt("金色为今日建议    ·    绿点是你的位置    ·    浅绿色为已到访",36,422,16,SLATE,0,559)
-  button(634,398,235,48,"车辆与导航","motor_map",GOLD,"cab")
- else:txt("金色为今日建议    ·    绿点是你的位置    ·    浅绿色为已到访",444,419,16,SLATE,1,807)
+  txt("Gold = suggested    ·    Green dot = you    ·    Mint = visited",36,422,16,SLATE,0,559)
+  button(634,398,235,48,"Travel & Directions","motor_map",GOLD,"cab")
+ else:txt("Gold = suggested    ·    Green dot = you    ·    Mint = visited",444,419,16,SLATE,1,807)
 func draw_page_buttons(x,y,w,op,index,count):
  var bw=minf((w-94)*.5,170)
- button(x,y,bw,44,"上一页",op+":-1",MINT,"",16)
- button(x+w-bw,y,bw,44,"下一页",op+":1",MINT,"",16)
+ button(x,y,bw,44,"Previous",op+":-1",MINT,"",16)
+ button(x+w-bw,y,bw,44,"Next",op+":1",MINT,"",16)
  txt(str(index+1)+" / "+str(count),x+w*.5,y+22,16,TEAL,1,w-2*bw-10)
 func draw_badge(app_id,p):
  var number=venues.unread(self,app_id)
@@ -264,16 +265,16 @@ func draw_phone():
  if s.compact:
   quiet.phone(self)
   return
- panel(782,468,"我的手机","phone")
- button(154,12,141,46,"亲子小剧场","playhouse",GOLD,"play_meadow",16)
- button(303,12,141,46,"Ruby 的一天","ruby",Color("ffdfbb"),"ruby",16)
+ panel(782,468,"My Phone","phone")
+ button(154,12,141,46,"Family Theater","playhouse",GOLD,"play_meadow",16)
+ button(303,12,141,46,"Ruby's Day","ruby",Color("ffdfbb"),"ruby",16)
  var apps=venues.phone_apps(self)
  var count=maxi(1,ceili(apps.size()/float(PHONE_CAPACITY)))
  phone_page=posmod(phone_page,count)
  var start=phone_page*PHONE_CAPACITY
  var paged=count>1
- button(452,12,124,46,"四季手记","seasons",MINT,"planner",16)
- button(584,12,128,46,"英语足迹","learning",GOLD,"book",16)
+ button(452,12,124,46,"Seasons","seasons",MINT,"planner",16)
+ button(584,12,128,46,"Language Log","learning",GOLD,"book",16)
  var dy=87 if paged else 105
  for j in mini(PHONE_CAPACITY,apps.size()-start):
   var a=apps[start+j]
@@ -286,55 +287,55 @@ func draw_phone():
   txt(a[1],x+70,y+(57 if paged else 72),17,INK,1,128)
   if a[2].begins_with("app/"):draw_badge(a[2].trim_prefix("app/"),Vector2(x+111,y+20))
  if paged:draw_page_buttons(21,335,739,"page_phone",phone_page,count)
- button(21,391,493,56,"今日建议   ·   "+sim.quest()[1],"go:"+str(sim.quest()[0]),TEAL,"compass",18)
- button(524,391,238,56,"小镇任务  "+str(sim.tasks.completed())+" / "+str(sim.tasks.total_jobs()),"logbook",GOLD,"book",17)
+ button(21,391,493,56,"Today   ·   "+sim.quest()[1],"go:"+str(sim.quest()[0]),TEAL,"compass",18)
+ button(524,391,238,56,"Errands  "+str(sim.tasks.completed())+" / "+str(sim.tasks.total_jobs()),"logbook",GOLD,"book",17)
 func draw_bag():
- panel(622,403,"随身物品   ·   $"+str(s.cash),"cash")
+ panel(622,403,"Backpack   ·   $"+str(s.cash),"cash")
  if sim.is_solo():
-  button(252,13,144,45,"超市购物袋","market_bag",MINT,"play_market",16)
-  button(405,13,145,45,"点心袋 ×%d"%Life.CafeItems.total(s),"pastries",CREAM,"cupcake",16)
- else:button(359,13,185,45,"点心袋  ×%d"%Life.CafeItems.total(s),"pastries",CREAM,"cupcake",16)
- var items=["银行存款    $"+str(s.bank),"体力   "+str(s.energy)+" / 100","快捷食材    "+str(s.meals)+" 份","面包    "+str(s.bread)+" 个","鲜花    "+str(s.flowers)+" 束","自行车    "+("已购买" if s.bike else "未购买"),"已接待顾客    "+str(s.orders)+" 人","今日工资    $"+str(s.pay)]
- if s.extensions.has(Life.CafePaths.KEY):items[6]="咖啡馆上班    %d 班"%sim.careers.record("barista").shifts
+  button(252,13,144,45,"Groceries","market_bag",MINT,"play_market",16)
+  button(405,13,145,45,"Snack bag ×%d"%Life.CafeItems.total(s),"pastries",CREAM,"cupcake",16)
+ else:button(359,13,185,45,"Snack bag  ×%d"%Life.CafeItems.total(s),"pastries",CREAM,"cupcake",16)
+ var items=["Savings    $"+str(s.bank),"Energy   "+str(s.energy)+" / 100","Meal kits    "+str(s.meals)+" kits","Bread    "+str(s.bread)+" pcs","Flowers    "+str(s.flowers)+" bunches","Bike    "+("Owned" if s.bike else "Not owned"),"Served    "+str(s.orders)+" guests","Today's pay    $"+str(s.pay)]
+ if s.extensions.has(Life.CafePaths.KEY):items[6]="Café shifts    %d"%sim.careers.record("barista").shifts
  for j in items.size():
   var x=22+j%2*295
   var y=77+j/2*54
   card(rect(x,y,283,47),PAPER,12,0)
   txt(items[j],x+16,y+23,17,INK)
- txt(sim.lease_label() if sim.housed() else "旅舍前三晚免费，第 4 天起每晚 $24",311,313,16,TEAL,1)
- button(23,338,185,46,"吃面包  +15 体力","eat",GOLD)
- button(218,338,212,46,"喝饮料  ×%d  +12 体力"%s.coffee,"sip",MINT,"cup",16)
- button(440,338,160,46,"返回","close",TEAL)
+ txt(sim.lease_label() if sim.housed() else "First three nights free at the inn. Then $24 a night.",311,313,16,TEAL,1)
+ button(23,338,185,46,"Eat bread  +15 energy","eat",GOLD)
+ button(218,338,212,46,"Drink  ×%d  +12 energy"%s.coffee,"sip",MINT,"cup",16)
+ button(440,338,160,46,"Back","close",TEAL)
 func draw_settings():
- panel(716,418,"设置与玩法","compass")
- button(423,12,217,46,("界面   " if sim.has_child() else "任务提示   ")+("简洁" if s.compact else "完整"),"compact",MINT if s.compact else PAPER)
- var guide=["摇杆或点地面移动，点建筑前往。左右转向，上滑抬头，下滑俯视，双指缩放。","进门后点任务，再点场景中的物件。点喇叭听英语，进度自动保存。","点眼睛或按 H 隐藏界面，轻点画面恢复。「更多」里有全部店内活动。" if s.compact else "按 H 隐藏界面，轻点画面恢复。切换简洁界面可收起街道快捷入口。","方向键移动，A / 空格确认，B / Esc 返回，X 地图，Y 手机。","每天可上两班，去公寓做饭或进旅舍睡觉。时间到 23 点后暂停。"]
+ panel(716,418,"Settings & Help","compass")
+ button(423,12,217,46,("Layout   " if sim.has_child() else "Task tips   ")+("Minimal" if s.compact else "Full"),"compact",MINT if s.compact else PAPER)
+ var guide=["Walk with the stick or tap a spot. Swipe to look around and pinch to zoom.","Tap a task, then an object. Tap the speaker for audio. Progress saves automatically.","Tap the eye or press H to hide controls. Tap to restore. Open More for activities." if s.compact else "Press H to hide controls and tap to restore. Minimal hides street shortcuts.","Arrows to move, A / Space to select, B / Esc to go back, X for map, Y for phone.","Work up to two shifts. Cook at home or sleep at the inn. Time stops at 23:00."]
  if not sim.has_child():
-  guide[1]="点左上角的时间打开菜单，查看地图、背包或前往海岸。"
-  guide[2]="进店后点「更多」查看全部活动。按 H 或从菜单的「出行」页进入观景。"
+  guide[1]="Tap the clock for the map, your bag or a trip to the coast."
+  guide[2]="In shops, tap More for activities. Press H or open Travel for a clear view."
  for i in guide.size():txt(guide[i],27,93+i*36,16,SLATE,0,662)
- button(22,275,218,51,"中文提示   "+("开" if s.cn else "关"),"cn",MINT if s.cn else PAPER)
- button(249,275,218,51,"时间流动   "+("开" if s.pace else "关"),"pace",MINT if s.pace else PAPER)
- button(476,275,216,51,"先自答   "+("开" if s.recall else "关"),"recall",MINT if s.recall else PAPER)
- button(22,343,174,53,"衣帽间","wardrobe",GOLD,"ruby" if sim.has_child() else "house",17)
- button(207,343,214,53,"声音 · "+["关闭","自然","自然与音乐"][int(s.soundscape)],"soundscape",MINT,"sound",16)
- button(432,343,260,53,"保存并继续","save",TEAL)
+ button(22,275,218,51,"Hints   "+("On" if s.cn else "Off"),"cn",MINT if s.cn else PAPER)
+ button(249,275,218,51,"Clock   "+("On" if s.pace else "Off"),"pace",MINT if s.pace else PAPER)
+ button(476,275,216,51,"Try first   "+("On" if s.recall else "Off"),"recall",MINT if s.recall else PAPER)
+ button(22,343,174,53,"Wardrobe","wardrobe",GOLD,"ruby" if sim.has_child() else "house",17)
+ button(207,343,214,53,"Sound · "+["Off","Nature","Nature & music"][int(s.soundscape)],"soundscape",MINT,"sound",16)
+ button(432,343,260,53,"Save & continue","save",TEAL)
 func draw_diary():
- panel(720,426,"人生日记","house")
+ panel(720,426,"My Journal","house")
  if sim.has_child():
   var shows=venues.people.playhouse.book.yesterday(sim)
-  button(203,12,189,47,"昨天的演出" if not shows.is_empty() else "亲子小剧场","playhouse",GOLD,"play_meadow",16)
-  button(405,12,229,47,"Ruby 想说的话" if not venues.people.ruby.book.memories(sim).is_empty() else "Ruby 的一天","ruby",Color("ffdfbb"),"ruby",16)
+  button(203,12,189,47,"Yesterday's Show" if not shows.is_empty() else "Family Theater","playhouse",GOLD,"play_meadow",16)
+  button(405,12,229,47,"Ruby's Thoughts" if not venues.people.ruby.book.memories(sim).is_empty() else "Ruby's Day","ruby",Color("ffdfbb"),"ruby",16)
  var count=s.diary.size()
  var live=diary_id==count
  var data={"day":s.day,"lines":s.today,"cash":s.cash,"earned":s.pay} if live else s.diary[diary_id]
  card(rect(22,76,676,258),PAPER,14,1)
  txt("Day "+str(int(data.day))+"     ·     Maple Bay",46,104,23,TEAL)
- txt("当日工资 $%d   ·   钱包 $%d"%[data.earned,data.cash],672,105,15,SLATE,2)
+ txt("Pay $%d   ·   Cash $%d"%[data.earned,data.cash],672,105,15,SLATE,2)
  var lines=data.lines
  if not lines.size():txt("A new day begins by the sea.",47,174,21)
  for j in mini(lines.size(),7):txt(lines[lines.size()-mini(lines.size(),7)+j],46,144+j*26,17,INK,0,626)
- button(22,351,149,53,"前一天","journal:-1")
- txt("今天" if live else str(diary_id+1)+" / "+str(count),360,377,18,TEAL,1)
- button(549,351,149,53,"后一天","journal:1")
+ button(22,351,149,53,"Previous","journal:-1")
+ txt("Today" if live else str(diary_id+1)+" / "+str(count),360,377,18,TEAL,1)
+ button(549,351,149,53,"Next","journal:1")
 func draw_friends():venues.people.directory(self)

@@ -114,9 +114,9 @@ func first(i,miss):
   if not (await taps([C+"pump:"+str(n%3+1),C+"ice:"+str(ice),C+"serve"])):return false
   check(shift.step=="tray" and shift.issue=="both" and shift.warning!="","retry syrup")
   if not (await taps([C+"pump:"+str(n),C+"ice:"+str((ice+1)%3),C+"serve"])):return false
-  check(shift.step=="tray" and "冰" in shift.warning,"retry ice")
+  check(shift.step=="tray" and "ice" in shift.warning,"retry ice")
   if not (await taps([C+"ice:"+str(ice),C+"item:"+str(3+(item+1)%3),C+"serve"])):return false
-  check(shift.step=="tray" and "点心" in shift.warning,"retry pastry")
+  check(shift.step=="tray" and "snack" in shift.warning,"retry pastry")
   if not (await tap(C+"item:"+str(item))):return false
  if not (await taps([C+"pump:"+str(n),C+"ice:"+str(ice)])):return false
  if i==2:await photo("mix_special")

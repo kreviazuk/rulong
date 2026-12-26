@@ -3,11 +3,11 @@ extends RefCounted
 # Each sale settles once at the cash register. Goods in this ledger never use
 # the shopping cart or the family's pantry. Prices are whole game dollars.
 const GOODS={
- "apple":["Apple","苹果",2,5],"banana":["Banana","香蕉",2,4],
- "bread":["Bread","面包",3,7],"milk":["Milk","牛奶",3,6],
- "juice":["Orange juice","橙汁",4,8],"cake":["Cupcake","纸杯蛋糕",4,10]}
-const LEVELS=[["海风手推车",0,0,3],["彩篷小摊",5,25,4],["海岸店亭",18,65,5]]
-const THEMES={"coral":"珊瑚红","mint":"薄荷绿","lemon":"柠檬黄"}
+ "apple":["Apple","Apple",2,5],"banana":["Banana","Banana",2,4],
+ "bread":["Bread","Bread",3,7],"milk":["Milk","Milk",3,6],
+ "juice":["Orange juice","Orange juice",4,8],"cake":["Cupcake","Cupcake",4,10]}
+const LEVELS=[["Bay Cart",0,0,3],["Canopy Stall",5,25,4],["Beach Kiosk",18,65,5]]
+const THEMES={"coral":"Coral red","mint":"Mint green","lemon":"Lemon yellow"}
 const START=["mia_break","ben_toast","lily_sketch"]
 const LIMIT=12
 const HISTORY=7
@@ -77,10 +77,10 @@ func slots(sim):
  var remaining=LAST_ORDER-int(sim.s.time)
  return 0 if remaining<0 else mini(left(sim),1+int(remaining/MINUTES))
 func blocked(sim):
- if not is_open(sim):return "去海滨车站，领取第一批货。"
- if left(sim)==0:return "今天已收摊，睡一觉再来吧。"
- if slots(sim)==0:return "最晚 22:30 接单，休息一晚再来吧。"
- if sim.s.energy<ENERGY:return "体力不足，先吃点东西或休息一下。"
+ if not is_open(sim):return "Collect stock at Seaside Station."
+ if left(sim)==0:return "Closed today. Sleep and return."
+ if slots(sim)==0:return "Last order at 22:30. Try tomorrow."
+ if sim.s.energy<ENERGY:return "Low energy. Eat or rest."
  return ""
 
 # A deterministic forecast. New dishes of the unlocked tier are offered

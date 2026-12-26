@@ -5,13 +5,13 @@ const Stage=preload("res://scripts/features/picnic_stage.gd")
 const UI=preload("res://scripts/features/picnic_ui.gd")
 const PAGE="screen/picnic"
 const INVITE=Book.Events.ROWS[Book.LETTER]
-const LATER=["Tomorrow works! Same spot in the park.","那就明天吧，公园老地方见。"]
-const TODAY=["See you at the park! I'll bring the candles.","公园见！我来带蜡烛。"]
-const PASS=["Thanks! Let's catch up another day.","谢谢你的祝福，我们改天再聚。"]
-const THANKS=[["I love the little note inside your card.","我好喜欢你写在卡片里的话。"],
- ["These will look great by my window!","这束向日葵放在窗边正好！"],
- ["You remembered my favorite cake!","你还记得我最爱的草莓蛋糕！"]]
-const COLORS=[["red","红色"],["blue","蓝色"],["yellow","黄色"]]
+const LATER=["Tomorrow works! Same spot in the park.","Tomorrow · works · park"]
+const TODAY=["See you at the park! I'll bring the candles.","See · park · candles"]
+const PASS=["Thanks! Let's catch up another day.","Catch · another · day"]
+const THANKS=[["I love the little note inside your card.","Love · little · card"],
+ ["These will look great by my window!","These · look · window"],
+ ["You remembered my favorite cake!","Remembered · favorite · cake"]]
+const COLORS=[["red","Red"],["blue","Blue"],["yellow","Yellow"]]
 const ORDERS=[[0,1,2],[1,2,0],[2,0,1],[0,2,1],[1,0,2],[2,1,0]]
 var stage=Stage.new()
 var outside=false
@@ -27,9 +27,9 @@ func register(v):
 
 func summary(g):
  var p=Book.current(g.s)
- if p.get("state")=="open":return g.Life.PEOPLE[p.who]+" 的生日请柬"
+ if p.get("state")=="open":return g.Life.PEOPLE[p.who]+" · Birthday invite"
  if p.get("state")=="booked":
-  return ("明天" if p.day>g.s.day else "今天")+" · 公园野餐 · "+("选礼物" if p.gift<0 else Book.GIFTS[p.gift])
+  return ("Tomorrow" if p.day>g.s.day else "Today")+" · Park picnic · "+("Choose gift" if p.gift<0 else Book.GIFTS[p.gift])
  return ""
 
 func near(g,c):
@@ -74,9 +74,9 @@ func line(g,p):
   "done":return THANKS[p.gift]
   "party":
    var color=COLORS[order[step]]
-   var prompt=[["The %s one first, please!","请先吹%s的蜡烛！"],
-    ["Now the %s one!","现在吹%s的！"],
-    ["The %s one is last!","最后是%s的！"]][step]
+   var prompt=[["The %s one first, please!","Blow out the %s candle first!"],
+    ["Now the %s one!","Now the %s candle!"],
+    ["The %s one is last!","Finish with the %s one!"]][step]
    return [prompt[0]%color[0],prompt[1]%color[1]]
  return []
 

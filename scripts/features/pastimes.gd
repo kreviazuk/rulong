@@ -7,22 +7,22 @@ const UI=preload("res://scripts/features/pastimes_ui.gd")
 const Walk=preload("res://scripts/features/pastimes_walk.gd")
 const KEY="pastimes"
 const PAGE="screen/pastimes"
-const BEACH_ACTION="钓鱼与浮潜"
+const BEACH_ACTION="Fishing & Snorkeling"
 const C=PAGE+"/"
-const FISH=["沙丁鱼","鲷鱼","鲈鱼","金枪鱼"]
-const CROPS=["小萝卜","番茄","南瓜"]
-const DOGS=["栗子","奶油"]
+const FISH=["Sardine","Sea Bream","Sea Bass","Tuna"]
+const CROPS=["Radish","Tomato","Pumpkin"]
+const DOGS=["Chestnut","Cream"]
 const LINES=[
- ["I think I've got a bite!","好像有鱼上钩了！"],
- ["Let's water the seedlings.","我们来给幼苗浇水吧。"],
- ["We can sing by the sea.","我们可以在海边唱歌。"],
- ["My dog loves a long walk.","我家小狗喜欢出门散步，一走就是好久。"]]
+ ["I think I've got a bite!","Think · i've · bite"],
+ ["Let's water the seedlings.","Water · seedlings"],
+ ["We can sing by the sea.","Sing · by · sea"],
+ ["My dog loves a long walk.","Dog · loves · walk"]]
 const KEYS=["fish","garden","song","pet"]
 const VERSES=[
  ["We","can","sing","by","the","sea."],
  ["Sing","it","loud","and","join","me!"],
  ["Find","your","voice","in","the","breeze."]]
-const TRANSLATIONS=["我们可以在海边唱歌。","大声唱吧，跟我一起！","在微风里找到你的声音。"]
+const TRANSLATIONS=["Sing · by · sea","Sing out loud with me!","Find your voice in the breeze."]
 const BEAT=.70
 const DISTANCE=50
 var walk=Walk.new()
@@ -82,7 +82,7 @@ static func valid(s):
 func near(c):
  if not c.active or c.mode!="walk" or not is_instance_valid(c.stage):return ""
  if c.point.distance_squared_to(c.stage.district.BEACH)<12.25:return BEACH_ACTION
- if c.point.distance_squared_to(c.guide.goal(c.stage.district,c.guide.PARK))<9.:return "照看菜园"
+ if c.point.distance_squared_to(c.guide.goal(c.stage.district,c.guide.PARK))<9.:return "Tend garden"
  return ""
 
 func open(g):
@@ -116,11 +116,11 @@ func close(g):
 func location(g,activity):
  var c=g.venues.coast
  if not c.active or c.mode!="walk" or g.room>=0:return false
- return near(c)==(BEACH_ACTION if activity=="fish" else "照看菜园")
+ return near(c)==(BEACH_ACTION if activity=="fish" else "Tend garden")
 
 func available(g,minutes):
  if g.s.time+minutes>1439:
-  g.notice("快到午夜了，明天再继续吧。")
+  g.notice("Nearly midnight. Continue tomorrow.")
   return false
  return true
 
@@ -156,7 +156,7 @@ func command(g,op):
    var c=g.venues.coast
    if c.active and c.mode=="walk":
     c.guide.start(g,c,c.guide.BEACH if mode=="fish" else c.guide.PARK)
-   else:g.notice("先出门，再从街上前往。")
+   else:g.notice("Head outside to start your route.")
   return
  match mode:
   "fish":
@@ -201,7 +201,7 @@ func tick(g,dt):
    r.rounds=r.get("rounds",0)+1
    r.best=maxi(r.get("best",0),hits.size())
    var points=2 if hits.size()==6 else (1 if hits.size()>=3 else 0)
-   note="合拍 %d / 6    ·    "%hits.size()+("音乐练习 +%d"%points if points else "再试一次，跟着金色圆点唱")
+   note="On beat %d / 6    ·    "%hits.size()+("Music practice +%d"%points if points else "Try again. Follow the gold dot as you sing.")
    g.sim.event("I sang along to the beat.")
    finish(g,8,{"fun":5+hits.size()*2},"music" if points else "",maxi(1,points))
 
@@ -211,7 +211,7 @@ func reel(g):
  r.casts=r.get("casts",0)+1
  var early=timer<bite
  if early or timer>bite+.84:
-  note="太早了，等浮标下沉再提竿。" if early else "鱼游走了，下次早点提竿！"
+  note="Too soon! Wait for the float to sink." if early else "It got away! Reel in sooner next time."
   finish(g,10,{"fun":2})
   return
  var delay=timer-bite
@@ -223,7 +223,7 @@ func reel(g):
  fish[id]=maxi(length,fish.get(id,0))
  r.landed=r.get("landed",0)+1
  g.s.meals+=1
- note=("%s  %d 厘米    ·    食材 +1"%[FISH[last],length])+("    ·    新纪录" if record else "")
+ note=("%s  %d cm    ·    Food +1"%[FISH[last],length])+("    ·    New record" if record else "")
  g.sim.event("I caught a fish at White Sand Beach.")
  finish(g,10,{"fun":14},"sport")
 
@@ -239,13 +239,13 @@ func garden(g,op):
   var crop=int(op.right(1))
   var beds=g.sim.extension_state(KEY).get_or_add("plots",{})
   beds[id]={"crop":crop,"day":g.s.day,"water":0,"count":0}
-  note=CROPS[crop]+"种好了，记得浇水。"
+  note=CROPS[crop]+" planted. Remember to water it."
   g.sim.event("I planted seeds in Maple Park.")
   finish(g,5,{"fun":5})
  elif op=="water" and b.count<=b.crop and b.water<g.s.day and available(g,5):
   b.water=g.s.day
   b.count+=1
-  note="浇好水了，明天来看它长大。"
+  note="Watered! Check its growth tomorrow."
   g.sim.event("I watered my vegetable patch.")
   finish(g,5,{"fun":4})
  elif op=="pick" and b.count>b.crop and g.s.day>b.water and available(g,5):
@@ -253,7 +253,7 @@ func garden(g,op):
   r.harvests=r.get("harvests",0)+1
   r.plots.erase(id)
   g.s.meals+=int(b.crop)+1
-  note="收获%s    ·    食材 +%d"%[CROPS[b.crop],b.crop+1]
+  note="Harvested %s    ·    Food +%d"%[CROPS[b.crop],b.crop+1]
   g.sim.event("I picked fresh vegetables for dinner.")
   finish(g,5,{"fun":10},"sport")
 
@@ -263,17 +263,17 @@ func pet(g,op):
   if op=="switch":dog=1-dog
   elif op=="adopt" and available(g,5):
    g.sim.extension_state(KEY).dog={"id":dog,"day":g.s.day,"follow":true,"feed":0,"pat":0,"walk":0,"log":0,"meters":0.,"bond":1}
-   note=DOGS[dog]+"加入了你的家庭。出门走一走吧！"
+   note=DOGS[dog]+" joined your family. Take a walk!"
    g.sim.event("I adopted a puppy.")
    finish(g,5,{"social":12,"fun":8})
  elif op=="follow":
   p.follow=not p.follow
-  note="下次步行会跟着你。" if p.follow else "让小狗在家休息。"
+  note="Your dog will join your next walk." if p.follow else "Your dog will rest at home."
   g.sim.save()
  elif op in ["feed","pat"] and p[op]!=g.s.day and available(g,5):
   p[op]=g.s.day
   p.bond=mini(p.bond+2,100)
-  note=DOGS[p.id]+("吃饱了，尾巴摇个不停！" if op=="feed" else "开心地蹭了蹭你！")
+  note=DOGS[p.id]+(" is full and wagging happily!" if op=="feed" else " nuzzled you!")
   g.sim.event("I fed my puppy." if op=="feed" else "I petted my puppy.")
   finish(g,5,{"social":8,"fun":6})
 
@@ -290,7 +290,7 @@ func log_steps(g,p,step):
  Daily.benefit(g.sim,{"social":12,"fun":8},"sport")
  g.sim.event("I took my dog for a walk.")
  g.sim.save()
- g.notice("散步 50 米完成！小狗亲密度 +4")
+ g.notice("Walked 50 m! Dog bond +4")
 
 func draw(g):
  UI.draw(g,self)

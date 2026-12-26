@@ -32,12 +32,12 @@ func _init(catalog):jobs=catalog
 func register(v):
  for key in jobs:
   var job=jobs[key]
-  v.add_action(job.place,"jobs","职业  ·  "+job.title,open_at.bind(key))
+  v.add_action(job.place,"jobs","Career  ·  "+job.title,open_at.bind(key))
   if SHIFTS.has(key):
    workers[key]=SHIFTS[key].new()
    v.install(workers[key])
  v.add_screen("jobs",draw,close,command)
- v.add_app("jobs","职业中心","briefcase",show)
+ v.add_app("jobs","Career center","briefcase",show)
  v.add_screen("payslip",draw_slip,show_again,slip_command)
  for key in COACHES:
   var ui=COACHES[key]
@@ -107,7 +107,7 @@ func command(g,op):
     arrival_op=op
     g.navigate(place)
    elif not c.hired(selected):
-    if g.sim.late():g.notice("有点晚了，睡醒再来面试吧")
+    if g.sim.late():g.notice("Too late. Come back after sleeping.")
     else:g.begin_exchange("hire",place,0,PAGE,-1,false,selected)
    elif c.blocked()!="":g.notice(c.blocked())
    elif selected=="barista":g.begin_shift()
@@ -125,7 +125,7 @@ func finish(g,correct,total,key,number):
  receipt=g.settle_shift(key,correct,total,hook)
  if receipt.is_empty():
   g.display(PAGE)
-  g.notice("本班未能结算，请检查排班和体力")
+  g.notice("Check your schedule and energy to finish this shift.")
   return
  if receipt.get("coaching",{}).get("fresh",0)>0:g.venues.estate.sync(g)
  g.display("screen/payslip")
@@ -137,20 +137,20 @@ func draw(g):
  var r=c.record(selected)
  var tier=c.level(selected)
  var ready=c.hired(selected)
- g.panel(844,466,"职业中心","briefcase")
- g.txt(g.sim.day_label()+"    "+g.sim.time_label()+"     ·     今日班次 "+str(g.s.shift)+" / 2",757,34,17,g.TEAL,2,397)
+ g.panel(844,466,"Career center","briefcase")
+ g.txt(g.sim.day_label()+"    "+g.sim.time_label()+"     ·     Shifts today "+str(g.s.shift)+" / 2",757,34,17,g.TEAL,2,397)
  for j in mini(5,jobs.size()-offset):
   var k=jobs.keys()[offset+j]
   var y=72+j*72
   var active=k==selected
   g.button(20,y,264,63,"",CMD+"role:"+k,g.TEAL if active else g.PAPER)
   g.pic(jobs[k].icon,51,y+31,38)
-  g.txt(jobs[k].title,81,y+20,18,g.WHITE if active else g.INK)
-  g.txt(jobs[k].en,81,y+44,14,g.CREAM if active else g.SLATE,0,129)
-  g.txt("在职" if c.hired(k) else "招聘",269,y+31,15,g.GOLD if active else g.TEAL,2)
+  g.txt(jobs[k].title,81,y+20,18,g.WHITE if active else g.INK,0,127)
+  g.txt(g.Life.EN[g.Life.KEY.find(jobs[k].place)],81,y+44,14,g.CREAM if active else g.SLATE,0,129)
+  g.txt("Hired" if c.hired(k) else "Hiring",269,y+31,15,g.GOLD if active else g.TEAL,2)
  if jobs.size()>5:
-  g.button(24,425,256,32,"更多职位",CMD+"more",g.MINT,"",14)
- else:g.txt("可兼任多份工作，职级各自保留",152,443,15,g.SLATE,1,261)
+  g.button(24,425,256,32,"More jobs",CMD+"more",g.MINT,"",14)
+ else:g.txt("Keep separate ranks for each job",152,443,15,g.SLATE,1,261)
  g.card(g.rect(302,72,521,280),g.PAPER,18,2)
  g.txt(g.Life.ZH[index]+"   ·   "+g.Life.PEOPLE[index+1],324,103,23,g.INK,0,404)
  g.txt(g.Life.EN[index],325,135,17,g.TEAL)
@@ -159,19 +159,19 @@ func draw(g):
  var coached=ready and COACHES.has(selected) and g.sim.is_solo()
  if barista:
   if g.Life.CafePaths.unlocked(g.sim):
-   g.button(319,146,144,45,"晋升方向",CMD+"paths",g.GOLD,"cup",16)
+   g.button(319,146,144,45,"Career paths",CMD+"paths",g.GOLD,"cup",16)
    var active=g.Life.CafePaths.read(g.s).get("active","")
-   g.txt(g.Life.CafePaths.TITLES.get(active,"可以选方向了"),555,169,16,g.TEAL,1,154)
-  else:g.txt("升为咖啡师后，可选研发或管理。",325,171,16,g.INK,0,313)
+   g.txt(g.Life.CafePaths.TITLES.get(active,"Choose a path"),555,169,16,g.TEAL,1,154)
+  else:g.txt("Baristas can choose design or management.",325,171,16,g.INK,0,313)
   if not g.Life.CafeCoaching.read(g.s).is_empty():
-   g.button(646,146,159,45,"Mia 的交班本",CMD+"journal",g.MINT,"book",15)
+   g.button(646,146,159,45,"Mia's shift log",CMD+"journal",g.MINT,"book",15)
  elif coached:
   g.txt(ServiceUI.target(g,selected),325,171,16,g.INK,0,313)
-  g.button(646,146,159,45,COACHES[selected].WHO+" 的记录",CMD+"journal",g.MINT,"book",16)
+  g.button(646,146,159,45,COACHES[selected].WHO+"'s log",CMD+"journal",g.MINT,"book",16)
  else:g.txt(job.task,325,171,17,g.INK,0,478)
  g.card(g.rect(319,198,486,53),g.NAVY,13,0)
- g.txt("$"+str(c.base(selected))+" 起",337,224,21,g.GOLD)
- g.txt("3 小时   ·   体力 18   ·   全对 +$9",786,224,17,g.CREAM,2,310)
+ g.txt("$"+str(c.base(selected))+" base",337,224,21,g.GOLD)
+ g.txt("3 hours   ·   18 energy   ·   Perfect +$9",786,224,17,g.CREAM,2,310)
  for j in c.LEVELS.size():
   var x=382+j*120
   var done=ready and j<=tier
@@ -179,23 +179,23 @@ func draw(g):
   g.ui.draw_circle(g.origin+Vector2(x,277),10,g.TEAL if done else g.PALE,true,-1,true)
   if done:g.ui.draw_circle(g.origin+Vector2(x,277),5,g.GOLD,true,-1,true)
   g.txt(job.ranks[j],x,304,16,g.TEAL if done else g.SLATE,1,115)
-  g.txt(str(c.LEVELS[j])+" 分",x,330,14,g.SLATE,1,108)
- var action="开始上班" if ready else "参加英语面试"
- if g.room!=index:action="前往"+g.Life.ZH[index]
+  g.txt(str(c.LEVELS[j])+" pts",x,330,14,g.SLATE,1,108)
+ var action="Start work" if ready else "Job interview"
+ if g.room!=index:action="Go to "+g.Life.ZH[index]
  if ready:
-  g.button(303,391,172,55,"重练面试",CMD+"practice",g.PAPER)
+  g.button(303,391,172,55,"Retry interview",CMD+"practice",g.PAPER)
   if barista and g.room==index:
-   g.button(485,391,140,55,"配拿铁",CMD+"go",g.PAPER,"cup")
-   g.button(635,391,187,55,"接待顾客",CMD+"service",g.GOLD,"briefcase")
+   g.button(485,391,140,55,"Make latte",CMD+"go",g.PAPER,"cup")
+   g.button(635,391,187,55,"Serve guests",CMD+"service",g.GOLD,"briefcase")
   elif coached and g.room==index and c.can_assess(g.sim,selected):
-   g.button(485,391,140,55,"普通班",CMD+"go",g.GOLD,"cash")
-   g.button(635,391,187,55,"晋升考核",CMD+"assess",g.TEAL,"briefcase")
+   g.button(485,391,140,55,"Regular shift",CMD+"go",g.GOLD,"cash")
+   g.button(635,391,187,55,"Promotion test",CMD+"assess",g.TEAL,"briefcase")
   else:g.button(485,391,337,55,action,CMD+"go",g.GOLD,"compass")
-  var summary="已上 %d 班   ·   %d 分   ·   每班 1 分，全对得 2 分"%[r.shifts,c.score(selected)]
-  if coached:summary="职业积分 %d   ·   班次 %d   +   满分 %d   +   考核 %d"%[c.score(selected),r.shifts,r.perfect,COACHES[selected].Book.read(g.s).get("passes",0)]
+  var summary="%d shifts   ·   %d pts   ·   1 per shift, 2 if perfect"%[r.shifts,c.score(selected)]
+  if coached:summary="Career pts %d   ·   Shifts %d   +   Perfect %d   +   Tests %d"%[c.score(selected),r.shifts,r.perfect,COACHES[selected].Book.read(g.s).get("passes",0)]
   g.txt(summary,560,371,15,g.TEAL,1,515)
  else:
-  g.txt("先到工作地点，通过英语面试即可入职",560,380,15,g.SLATE,1)
+  g.txt("Visit the workplace and pass the interview.",560,380,15,g.SLATE,1)
   g.button(303,399,519,50,action,CMD+"go",g.GOLD,"compass")
 
 func draw_slip(g):
@@ -206,18 +206,18 @@ func draw_slip(g):
  var key=receipt.job
  var j=jobs[key]
  var r=c.record(key)
- g.panel(654,407,j.title+"   ·   下班啦",j.icon)
+ g.panel(654,407,j.title+"   ·   Clocked out",j.icon)
  g.card(g.rect(22,72,610,135),g.NAVY,17,2)
  g.txt("+$"+str(receipt.wage),56,119,40,g.GOLD)
- g.txt("底薪 $"+str(receipt.wage-receipt.bonus)+"  +  奖金 $"+str(receipt.bonus),56,173,18,g.WHITE)
- g.txt("首次答对 "+str(receipt.correct)+" / "+str(receipt.total),593,115,23,g.CREAM,2)
- g.txt("钱包 $"+str(g.s.cash)+"   ·   "+g.sim.time_label(),593,172,17,g.WHITE,2)
- var up="恭喜晋升为"+c.promoted(key)+"！下次底薪 $"+str(c.base(key)) if receipt.promoted else c.promoted(key)+"   ·   累计 "+str(r.points)+" 分   ·   上班 "+str(r.shifts)+" 次"
+ g.txt("Base $"+str(receipt.wage-receipt.bonus)+"  +  Bonus $"+str(receipt.bonus),56,173,18,g.WHITE)
+ g.txt("First try "+str(receipt.correct)+" / "+str(receipt.total),593,115,23,g.CREAM,2)
+ g.txt("Cash $"+str(g.s.cash)+"   ·   "+g.sim.time_label(),593,172,17,g.WHITE,2)
+ var up="Promoted to "+c.promoted(key)+"! Next base $"+str(c.base(key)) if receipt.promoted else c.promoted(key)+"   ·   Total "+str(r.points)+" pts   ·   Shifts "+str(r.shifts)+" completed"
  g.txt(up,327,239,22,g.TEAL,1,584)
  g.txt(j.diary,307,289,18,g.INK,1,495)
  g.button(563,268,52,44,"","screen/payslip/listen",g.MINT,"sound")
- g.button(24,332,283,53,"职业中心","back",g.PAPER)
- g.button(319,332,311,53,"继续逛逛","screen/payslip/site",g.GOLD,"house")
+ g.button(24,332,283,53,"Career center","back",g.PAPER)
+ g.button(319,332,311,53,"Keep shopping","screen/payslip/site",g.GOLD,"house")
 func slip_command(g,op):
  if op=="listen":
   if receipt.has("coaching"):

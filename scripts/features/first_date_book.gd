@@ -74,11 +74,11 @@ static func wait_until(sim,who):
  return true
 
 static func blocked(s,who):
- if phase(s,who)!="booked":return "还没有约好见面的日子。"
+ if phase(s,who)!="booked":return "No date set yet."
  var day=active(s).day
- if day>s.day:return "约好的是明天，明天下午四点再来吧。"
- if day<s.day or s.time>LAST:return "错过了约会时间，重新约一天吧。"
- if s.time<START:return "下午四点才能在白沙滩见面。"
+ if day>s.day:return "See you tomorrow at 4 pm."
+ if day<s.day or s.time>LAST:return "Missed your date. Pick another day."
+ if s.time<START:return "Meet at White Beach from 4 pm."
  return ""
 
 static func finish(sim,who,choice,at_beach,frame=0):
@@ -128,7 +128,7 @@ static func household(s):
  return s.extensions.get("neighborhood",{}).get("family",{}).get("step","")
 
 static func relationship(s):
- return {"living":"同居中","engaged":"已订婚","married":"已结婚"}.get(household(s),"恋爱中")
+ return {"living":"Living together","engaged":"Engaged","married":"Married"}.get(household(s),"Dating")
 
 # FriendBook and FriendStory already validate the underlying visits and gifts.
 static func _kept(s,key):

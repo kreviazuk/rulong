@@ -58,19 +58,19 @@ static func recast(text:String)->Dictionary:
  if s.begins_with("i very like "):
   var topic=facts(s.replace("i very like ","i like ")).get("like","")
   if topic!="":
-   return {"sentence":"I really like "+topic+".","tip":"表达很喜欢，可以说 really like。","reply":"You really like "+topic+"? What do you love about it?"}
+   return {"sentence":"I really like "+topic+".","tip":"Say “really like” for a strong preference.","reply":"You really like "+topic+"? What do you love about it?"}
  for prefix in ["i'm ","im ","i am "]:
   if not s.begins_with(prefix):continue
   var given=s.trim_prefix(prefix)
   var title=given.trim_prefix("a ").trim_prefix("an ")
   for job in JOBS:
    if title==job.substr(job.find(" ")+1).to_lower() and given!=job.to_lower():
-    return {"sentence":"I'm "+job+".","tip":"介绍职业时，在单数职业名称前加 a 或 an。","reply":"You're "+job+"? How do you like it?"}
+    return {"sentence":"I'm "+job+".","tip":"Use “a” or “an” before a singular job title.","reply":"You're "+job+"? How do you like it?"}
  var a=_past(s)
  if a.is_empty() or a.was_past:return {}
  var phrase=a.past+" "+a.time
  return {"sentence":"I "+phrase+".",
-  "tip":"说过去的事，"+a.base.get_slice(" ",0)+" 要换成 "+a.past.get_slice(" ",0)+"。",
+  "tip":"For the past tense, change "+a.base.get_slice(" ",0)+" to "+a.past.get_slice(" ",0)+".",
   "reply":"Oh, you "+phrase.replace("my bike","your bike")+"? How was it?"}
 
 static func facts(text:String)->Dictionary:

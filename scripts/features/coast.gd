@@ -8,10 +8,10 @@ const PREFS="user://coast-preview.cfg"
 # A stop has an arrival point, walking direction, camera bearing and an existing
 # family dialogue. Additional stops use the same controls and learning ledger.
 const STOPS=[
- ["咖啡馆",Vector2(9.04,0.),0.,-.245,7],
- ["斑马线",Vector2(8.35,-28.55),1.57,1.43,13],
- ["看帆船",Vector2(-8.59,-22.4),1.19,1.29,25],
- ["海岸大道",Vector2(8.84,-46.),0.,.42,29],
+ ["Café",Vector2(9.04,0.),0.,-.245,7],
+ ["Crosswalk",Vector2(8.35,-28.55),1.57,1.43,13],
+ ["Watch sailboats",Vector2(-8.59,-22.4),1.19,1.29,25],
+ ["Coast Avenue",Vector2(8.84,-46.),0.,.42,29],
 ]
 # Existing town decks and rows, in stop order. Reuse each expression's
 # normal review progress whether it was learned on the coast or in town.
@@ -59,7 +59,7 @@ var show_fps=false
 func register(v):
  v.coast=self
  v.add_screen("coast",draw,back,command)
- v.add_action("home","furnish","进入家中  ·  自由布置",enter_home,can_furnish)
+ v.add_action("home","furnish","Go home  ·  Decorate",enter_home,can_furnish)
 
 func can_furnish(g):return g.sim.is_solo() and g.sim.housed()
 
@@ -85,7 +85,7 @@ func _preferences(g,save):
  var file=ConfigFile.new()
  if save:
   file.set_value("video","quality",quality)
-  if file.save(PREFS)!=OK:g.notice("画质已切换，本次设置未能保存")
+  if file.save(PREFS)!=OK:g.notice("Graphics changed but the setting couldn't be saved.")
  elif file.load(PREFS)==OK:
   var stored=file.get_value("video","quality",1)
   if stored is int and stored in [0,1,2]:quality=stored
@@ -190,7 +190,7 @@ func sync_light(g):
  if t<0:
   var mins=g.s.time
   t=2 if mins<360 or mins>=1170 else (1 if mins>=1020 or mins<405 else 0)
- stage.daylight(t,preview==2 or (preview<0 and g.sky.weather(g.s)=="小雨"))
+ stage.daylight(t,preview==2 or (preview<0 and g.sky.weather(g.s)=="Light rain"))
  stage.district.night_lights(stage,g.s.time)
  landmarks.sync(g,self)
  night_walk.active=night_walk.Book.current(g.s.time) if g.sim.is_solo() else -1
@@ -584,7 +584,7 @@ func tick(g,dt):
     _enter(g,guide.arrival)
     return
    guide.clear()
-   g.notice("未到达门口，请重新选择路线")
+   g.notice("Didn't reach the door. Choose your route again.")
   if g.auto_id>=0 and not guide.enter_on_arrival:
    g.auto_id=-1
    g.auto_scene=-1

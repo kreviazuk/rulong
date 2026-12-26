@@ -33,12 +33,12 @@ var evening=preload("res://scripts/features/coast_night_lights.gd").new()
 var buildings=[]
 var addresses={}
 var plots=[]
-var districts=["海岸大道","商业街","枫叶公园","海滨车站","住宅区","白沙滩","橡树北街","港湾南街"]
+var districts=["Coast Avenue","Shops","Maple Park","Seaside Station","Homes","White Beach","North Oak St","South Harbor St"]
 
 func name_at(p):
  if p.x< -9.75:return bay.label(p)
  if p.x<12.:return districts[0]
- if Fair.at_gate(p):return "单词游乐场"
+ if Fair.at_gate(p):return "Word Park"
  if absf(p.x-86.)<16. and absf(p.y+33.)<14.:return districts[2]
  p.y-=Bay.bend(p.x)
  if p.x>=104. and p.y< -33.:return districts[3]
@@ -219,15 +219,10 @@ func house(s,key,p,yaw,scale_by,id=-1):
  var model=s.model(shell,Vector3(p.x,.15,p.y),yaw,scale_by,2,1. if id>=0 else 2.)
  if id==ARCADE:model.name=key
  if id==DONKI:
-  var sign=MeshInstance3D.new()
+  var sign=preload("res://scripts/features/donki_sign.gd").new()
   sign.name="ShopName"
   var panel=QuadMesh.new()
   panel.size=Vector2(5.64,1.88)
-  var print_mat=StandardMaterial3D.new()
-  print_mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-  print_mat.albedo_texture=load("res://assets/venues/donki/posters/mural.png")
-  print_mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-  panel.material=print_mat
   sign.mesh=panel
   sign.layers=model.layers
   sign.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -1,290 +1,290 @@
 {
   "mia_break": {
     "tier": 1, "who": 1,
-    "line": ["Could I have an apple, please?", "请给我一个苹果。"],
+    "line": ["Could I have an apple, please?", "1x Apple"],
     "basket": {"apple": 1},
-    "ask": ["Could you wash it for me?", "能帮我洗一下吗？"],
-    "reply": ["好，我这就冲一下。", "Sure. I'll rinse it now.", "I'll peel a banana for you.", "We open at eight."],
-    "thanks": ["Thanks! Just what I needed on my coffee break.", "谢谢！正好趁休息吃个苹果。"]
+    "ask": ["Could you wash it for me?", "Wash"],
+    "reply": ["Sure · rinse", "Sure. I'll rinse it now.", "I'll peel a banana for you.", "We open at eight."],
+    "thanks": ["Thanks! Just what I needed on my coffee break.", "Needed · coffee · break"]
   },
   "ben_toast": {
     "tier": 1, "who": 15,
-    "line": ["One loaf of bread for my morning toast, please.", "来一条面包，早上烤着吃。"],
+    "line": ["One loaf of bread for my morning toast, please.", "1x Bread"],
     "basket": {"bread": 1},
-    "ask": ["Could you cut it into thin slices?", "能切薄片吗？"],
-    "reply": ["没问题，我切薄点。", "Of course. I'll slice it thinly.", "I'll leave it whole.", "The toaster is by the window."],
-    "thanks": ["Now I can have toast before the first train!", "这下赶头班车前也能吃上烤面包了！"]
+    "ask": ["Could you cut it into thin slices?", "Cut · into · slices"],
+    "reply": ["Course · slice · thinly", "Of course. I'll slice it thinly.", "I'll leave it whole.", "The toaster is by the window."],
+    "thanks": ["Now I can have toast before the first train!", "Toast · before · train"]
   },
   "lily_sketch": {
     "tier": 1, "who": 20,
-    "line": ["A cupcake and a bottle of orange juice, please.", "一个纸杯蛋糕，一瓶橙汁。"],
+    "line": ["A cupcake and a bottle of orange juice, please.", "1x Cupcake · 1x Orange juice"],
     "basket": {"cake": 1, "juice": 1},
-    "ask": ["Could you put the cupcake in a box?", "能把蛋糕装进盒子吗？"],
-    "reply": ["当然，用这个小盒子。", "Sure. This little box will do.", "The juice is in a bottle.", "I'll cut it in half."],
-    "thanks": ["Great! I want to sketch it before I take a bite.", "太好了！我要先画下来再吃。"]
+    "ask": ["Could you put the cupcake in a box?", "Put · cupcake · box"],
+    "reply": ["Sure · little · box", "Sure. This little box will do.", "The juice is in a bottle.", "I'll cut it in half."],
+    "thanks": ["Great! I want to sketch it before I take a bite.", "Great · sketch · bite"]
   },
   "ivy_jog": {
     "tier": 1, "who": 18,
-    "line": ["I'd love a banana after that run.", "跑完步，真想吃根香蕉。"],
+    "line": ["I'd love a banana after that run.", "1x Banana"],
     "basket": {"banana": 1},
-    "ask": ["Is this one ready to eat?", "这根熟了吗？"],
-    "reply": ["熟了，正好吃。", "Yes, it's nice and ripe.", "My run starts at nine.", "I can pack it in paper."],
-    "thanks": ["Mmm, that hit the spot!", "嗯，吃得真舒服！"]
+    "ask": ["Is this one ready to eat?", "Ready · eat"],
+    "reply": ["Yes · nice · ripe", "Yes, it's nice and ripe.", "My run starts at nine.", "I can pack it in paper."],
+    "thanks": ["Mmm, that hit the spot!", "Mmm · hit · spot"]
   },
   "arthur_pancakes": {
     "tier": 1, "who": 2,
-    "line": ["I need a carton of milk for my pancakes.", "来一盒牛奶，我要做松饼。"],
+    "line": ["I need a carton of milk for my pancakes.", "1x Milk"],
     "basket": {"milk": 1},
-    "ask": ["Where can I get some eggs nearby?", "附近哪儿能买到鸡蛋？"],
-    "reply": ["去生鲜超市找凯吧。", "Try Kai at Fresh Market.", "I like mine with butter.", "The milk is in the fridge."],
-    "thanks": ["Thanks! I'll save a pancake for Ruby.", "谢谢！我给露比留一块。"]
+    "ask": ["Where can I get some eggs nearby?", "Eggs · nearby"],
+    "reply": ["Try · kai · market", "Try Kai at Fresh Market.", "I like mine with butter.", "The milk is in the fridge."],
+    "thanks": ["Thanks! I'll save a pancake for Ruby.", "Save · pancake · ruby"]
   },
   "hugo_helpers": {
     "tier": 1, "who": 8,
-    "line": ["Two apples for my little helpers, please.", "给我的小帮手们来两个苹果。"],
+    "line": ["Two apples for my little helpers, please.", "2x Apple"],
     "basket": {"apple": 2},
-    "ask": ["Can you find two about the same size?", "能挑两个差不多大的吗？"],
-    "reply": ["这两个一样大。", "These two are the same size.", "I'll take the biggest one.", "My hands are clean now."],
-    "thanks": ["Good! No arguing over the bigger one today.", "好极了！今天不用争谁吃大的了。"]
+    "ask": ["Can you find two about the same size?", "Find · same · size"],
+    "reply": ["These · same · size", "These two are the same size.", "I'll take the biggest one.", "My hands are clean now."],
+    "thanks": ["Good! No arguing over the bigger one today.", "Good · no · today"]
   },
   "daisy_wish": {
     "tier": 1, "who": 11,
-    "line": ["One cupcake, please. It's my nephew's birthday.", "来个纸杯蛋糕，今天外甥过生日。"],
+    "line": ["One cupcake, please. It's my nephew's birthday.", "1x Cupcake"],
     "basket": {"cake": 1},
-    "ask": ["Do you have a birthday candle?", "有生日蜡烛吗？"],
-    "reply": ["有，这儿有根蓝色的。", "Yes, here's a blue one.", "His birthday is in June.", "We close before dark."],
-    "thanks": ["Blue is his favorite! Time to make a wish.", "他最爱蓝色了！该许愿啦。"]
+    "ask": ["Do you have a birthday candle?", "Birthday · candle"],
+    "reply": ["Yes · blue", "Yes, here's a blue one.", "His birthday is in June.", "We close before dark."],
+    "thanks": ["Blue is his favorite! Time to make a wish.", "Blue · favorite · wish"]
   },
   "frank_deck": {
     "tier": 1, "who": 17,
-    "line": ["May I have a bottle of orange juice for the boat ride?", "来瓶橙汁，带上船喝。"],
+    "line": ["May I have a bottle of orange juice for the boat ride?", "1x Orange juice"],
     "basket": {"juice": 1},
-    "ask": ["Does the cap twist off?", "瓶盖能拧开吗？"],
-    "reply": ["能，往左拧就行。", "Yes, just turn it to the left.", "The boat leaves at noon.", "It's made with oranges."],
-    "thanks": ["Thanks! I can leave my bottle opener at home.", "谢谢！不用带开瓶器了。"]
+    "ask": ["Does the cap twist off?", "Does · cap · off"],
+    "reply": ["Yes · turn · left", "Yes, just turn it to the left.", "The boat leaves at noon.", "It's made with oranges."],
+    "thanks": ["Thanks! I can leave my bottle opener at home.", "Leave · bottle · home"]
   },
   "june_route": {
     "tier": 1, "who": 13,
-    "line": ["A banana and a carton of milk for my lunch break, please.", "午休吃的，来根香蕉和一盒牛奶。"],
+    "line": ["A banana and a carton of milk for my lunch break, please.", "1x Banana · 1x Milk"],
     "basket": {"banana": 1, "milk": 1},
-    "ask": ["Could I get a straw for the milk?", "牛奶能配根吸管吗？"],
-    "reply": ["给您一根纸吸管。", "Here's a paper straw.", "I have a spoon for you.", "The post office is open."],
-    "thanks": ["Perfect. I'll have lunch under the big oak.", "太好了，我去大橡树下吃午饭。"]
+    "ask": ["Could I get a straw for the milk?", "Straw · milk"],
+    "reply": ["Paper · straw", "Here's a paper straw.", "I have a spoon for you.", "The post office is open."],
+    "thanks": ["Perfect. I'll have lunch under the big oak.", "Perfect · lunch · oak"]
   },
   "rosa_bookbag": {
     "tier": 1, "who": 10,
-    "line": ["I'd like an apple and a loaf of bread, please.", "要一个苹果和一条面包。"],
+    "line": ["I'd like an apple and a loaf of bread, please.", "1x Apple · 1x Bread"],
     "basket": {"apple": 1, "bread": 1},
-    "ask": ["Can you put the bread on top of my books?", "能把面包放在书上面吗？"],
-    "reply": ["好，这样就压不扁了。", "Sure. That way it won't get squashed.", "I'll put the books on top.", "You can borrow this book."],
-    "thanks": ["Thanks! My last loaf came home flat as a page.", "谢谢！上次面包到家都压成纸片了。"]
+    "ask": ["Can you put the bread on top of my books?", "Put · bread · books"],
+    "reply": ["Sure · way · squashed", "Sure. That way it won't get squashed.", "I'll put the books on top.", "You can borrow this book."],
+    "thanks": ["Thanks! My last loaf came home flat as a page.", "Last · loaf · page"]
   },
   "kai_smoothie": {
     "tier": 1, "who": 3,
-    "line": ["Two bananas, please. I'm making smoothies.", "来两根香蕉，我要做果昔。"],
+    "line": ["Two bananas, please. I'm making smoothies.", "2x Banana"],
     "basket": {"banana": 2},
-    "ask": ["Which ones are the sweetest?", "哪些最甜呀？"],
-    "reply": ["试试带褐色斑点的。", "Try these with the brown spots.", "I keep the blender at home.", "I'll wrap them separately."],
-    "thanks": ["I can smell how sweet they are already!", "还没吃就闻到甜味了！"]
+    "ask": ["Which ones are the sweetest?", "Ones · sweetest"],
+    "reply": ["Try · these · spots", "Try these with the brown spots.", "I keep the blender at home.", "I'll wrap them separately."],
+    "thanks": ["I can smell how sweet they are already!", "Smell · sweet · already"]
   },
   "emma_readers": {
     "tier": 1, "who": 7,
-    "line": ["Two cupcakes for our two new readers, please!", "两个小朋友学会认字了，来两个纸杯蛋糕！"],
+    "line": ["Two cupcakes for our two new readers, please!", "2x Cupcake"],
     "basket": {"cake": 2},
-    "ask": ["May I have a napkin for each child?", "能给孩子们一人一张餐巾纸吗？"],
-    "reply": ["可以，这里有两张。", "Of course. Here are two napkins.", "The children can share one.", "I love that story, too."],
-    "thanks": ["They read a whole page all by themselves today!", "他们今天自己读完了整整一页！"]
+    "ask": ["May I have a napkin for each child?", "Napkin · each · child"],
+    "reply": ["Course · here · napkins", "Of course. Here are two napkins.", "The children can share one.", "I love that story, too."],
+    "thanks": ["They read a whole page all by themselves today!", "Read · whole · today"]
   },
   "chloe_shift": {
     "tier": 2, "who": 6,
-    "line": ["I'd like an apple, a banana and a bottle of orange juice for my break.", "休息时吃，来个苹果、一根香蕉和一瓶橙汁。"],
+    "line": ["I'd like an apple, a banana and a bottle of orange juice for my break.", "1x Apple · 1x Banana · 1x Orange juice"],
     "basket": {"apple": 1, "banana": 1, "juice": 1},
-    "ask": ["Could you keep the juice cold until noon?", "能把橙汁冷藏到中午吗？"],
-    "reply": ["行，我先放冰箱里。", "Sure. I'll keep it in the fridge.", "I'll put it out in the sun.", "The fruit is ready to eat."],
-    "thanks": ["Lovely! I'll stop by after my morning shift.", "太好了！下早班我就来取。"]
+    "ask": ["Could you keep the juice cold until noon?", "Keep · juice · noon"],
+    "reply": ["Sure · keep · fridge", "Sure. I'll keep it in the fridge.", "I'll put it out in the sun.", "The fruit is ready to eat."],
+    "thanks": ["Lovely! I'll stop by after my morning shift.", "Lovely · stop · shift"]
   },
   "leo_savings": {
     "tier": 2, "who": 9,
-    "line": ["An apple for me and a cupcake for my daughter, please.", "我吃个苹果，给女儿来个纸杯蛋糕。"],
+    "line": ["An apple for me and a cupcake for my daughter, please.", "1x Apple · 1x Cupcake"],
     "basket": {"apple": 1, "cake": 1},
-    "ask": ["Could you write 'Well done!' on her box?", "能在盒子上写“真棒”吗？"],
-    "reply": ["当然，用金色笔写。", "Of course. I'll use my gold pen.", "I'll put your name on it.", "My daughter likes apples."],
-    "thanks": ["She rode her bike without training wheels today!", "她今天会骑不带辅助轮的车了！"]
+    "ask": ["Could you write 'Well done!' on her box?", "Write · well · box"],
+    "reply": ["Course · use · pen", "Of course. I'll use my gold pen.", "I'll put your name on it.", "My daughter likes apples."],
+    "thanks": ["She rode her bike without training wheels today!", "Rode · bike · today"]
   },
   "eli_gallery": {
     "tier": 2, "who": 14,
-    "line": ["Two bottles of orange juice and one loaf of bread for the gallery, please.", "带去美术馆的，两瓶橙汁和一条面包。"],
+    "line": ["Two bottles of orange juice and one loaf of bread for the gallery, please.", "2x Orange juice · 1x Bread"],
     "basket": {"juice": 2, "bread": 1},
-    "ask": ["Could you wrap the loaf in plain paper?", "能用白纸包面包吗？"],
-    "reply": ["好，用这张没图案的白纸。", "Sure. I'll use this plain white sheet.", "We have striped paper cups.", "I'll open both bottles."],
-    "thanks": ["Our artists will draw on the wrapper at lunch.", "午饭时，画家们要在包装纸上作画呢。"]
+    "ask": ["Could you wrap the loaf in plain paper?", "Wrap · loaf · paper"],
+    "reply": ["Sure · use · sheet", "Sure. I'll use this plain white sheet.", "We have striped paper cups.", "I'll open both bottles."],
+    "thanks": ["Our artists will draw on the wrapper at lunch.", "Artists · draw · lunch"]
   },
   "noah_rehearsal": {
     "tier": 2, "who": 19,
-    "line": ["A banana and two cartons of milk for band practice, please.", "乐队排练用，来根香蕉和两盒牛奶。"],
+    "line": ["A banana and two cartons of milk for band practice, please.", "1x Banana · 2x Milk"],
     "basket": {"banana": 1, "milk": 2},
-    "ask": ["May I borrow a pen to label the cartons?", "能借支笔在盒子上写名字吗？"],
-    "reply": ["可以，用完还我就好。", "Sure. Bring it back when you're done.", "I can label the banana.", "Band practice is over."],
-    "thanks": ["No more guessing which one's mine!", "这下不用猜哪盒是我的了！"]
+    "ask": ["May I borrow a pen to label the cartons?", "Borrow · pen · cartons"],
+    "reply": ["Sure · bring · done", "Sure. Bring it back when you're done.", "I can label the banana.", "Band practice is over."],
+    "thanks": ["No more guessing which one's mine!", "No · more · mine"]
   },
   "oscar_bowls": {
     "tier": 2, "who": 12,
-    "line": ["I'm trying a new recipe. I'll take two loaves of bread and an apple.", "我在试新食谱，要两条面包和一个苹果。"],
+    "line": ["I'm trying a new recipe. I'll take two loaves of bread and an apple.", "2x Bread · 1x Apple"],
     "basket": {"bread": 2, "apple": 1},
-    "ask": ["Could you leave both loaves whole?", "两条都能不切吗？"],
-    "reply": ["行，两条都不切。", "Sure. I won't slice either one.", "I'll slice them both.", "I'll cut just the larger loaf."],
-    "thanks": ["Great! I'm making little bowls out of bread.", "太好了！我要用面包做小碗。"]
+    "ask": ["Could you leave both loaves whole?", "Leave · both · whole"],
+    "reply": ["Sure · won't · either", "Sure. I won't slice either one.", "I'll slice them both.", "I'll cut just the larger loaf."],
+    "thanks": ["Great! I'm making little bowls out of bread.", "Great · making · bread"]
   },
   "olivia_twins": {
     "tier": 2, "who": 4,
-    "line": ["Two cupcakes and a carton of milk for the twins at the inn, please.", "给旅舍里的双胞胎来两个纸杯蛋糕和一盒牛奶。"],
+    "line": ["Two cupcakes and a carton of milk for the twins at the inn, please.", "2x Cupcake · 1x Milk"],
     "basket": {"cake": 2, "milk": 1},
-    "ask": ["Could I have two cups so they can share?", "能给两个杯子分着喝吗？"],
-    "reply": ["好，给您两个一样的杯子。", "Sure. Here are two matching cups.", "They can take turns with one.", "The cakes are ready."],
-    "thanks": ["They even like their cups to match!", "他俩连杯子都喜欢用一样的！"]
+    "ask": ["Could I have two cups so they can share?", "Cups · share"],
+    "reply": ["Sure · here · cups", "Sure. Here are two matching cups.", "They can take turns with one.", "The cakes are ready."],
+    "thanks": ["They even like their cups to match!", "Even · their · match"]
   },
   "louis_pie": {
     "tier": 2, "who": 5,
-    "line": ["For today's pie, I'll need two apples and one banana.", "今天做派，要两个苹果和一根香蕉。"],
+    "line": ["For today's pie, I'll need two apples and one banana.", "2x Apple · 1x Banana"],
     "basket": {"apple": 2, "banana": 1},
-    "ask": ["Could you pick apples that are a bit tart?", "能帮我挑稍微酸一点的苹果吗？"],
-    "reply": ["这两个有点酸，正合适。", "These two have a nice tang.", "These are the sweetest ones.", "I can peel the banana."],
-    "thanks": ["That's the flavor I remember from Grandma's pie.", "就是奶奶做的派里那股酸香味。"]
+    "ask": ["Could you pick apples that are a bit tart?", "Pick · apples · tart"],
+    "reply": ["These · nice · tang", "These two have a nice tang.", "These are the sweetest ones.", "I can peel the banana."],
+    "thanks": ["That's the flavor I remember from Grandma's pie.", "That's · flavor · pie"]
   },
   "mia_shade": {
     "tier": 2, "who": 1,
-    "line": ["Another apple for me today, and a bottle of orange juice this time.", "今天还要个苹果，再来瓶橙汁。"],
+    "line": ["Another apple for me today, and a bottle of orange juice this time.", "1x Apple · 1x Orange juice"],
     "basket": {"apple": 1, "juice": 1},
-    "ask": ["Is it okay if I sit in the shade here?", "我能坐这儿乘会儿凉吗？"],
-    "reply": ["当然，靠海的位子还空着。", "Sure. The seat by the sea is free.", "I like my juice cold.", "We close at sunset."],
-    "thanks": ["I can hear the waves over here. How nice!", "这里能听见海浪声，真好！"]
+    "ask": ["Is it okay if I sit in the shade here?", "Okay · sit · here"],
+    "reply": ["Sure · seat · free", "Sure. The seat by the sea is free.", "I like my juice cold.", "We close at sunset."],
+    "thanks": ["I can hear the waves over here. How nice!", "Hear · waves · nice"]
   },
   "ben_platform": {
     "tier": 2, "who": 15,
-    "line": ["A loaf of bread, a banana and a cupcake, please. My train's due soon.", "来一条面包、一根香蕉和一个纸杯蛋糕。车快到了。"],
+    "line": ["A loaf of bread, a banana and a cupcake, please. My train's due soon.", "1x Bread · 1x Banana · 1x Cupcake"],
     "basket": {"bread": 1, "banana": 1, "cake": 1},
-    "ask": ["Can I carry it all in one hand?", "这些能一只手拎吗？"],
-    "reply": ["可以，这个袋子有提手。", "Yes, this bag has handles.", "The train is on time.", "I'll give you three trays."],
-    "thanks": ["That leaves one hand free to wave the flag!", "正好腾出一只手挥旗！"]
+    "ask": ["Can I carry it all in one hand?", "Carry · hand"],
+    "reply": ["Yes · bag · handles", "Yes, this bag has handles.", "The train is on time.", "I'll give you three trays."],
+    "thanks": ["That leaves one hand free to wave the flag!", "Leaves · hand · flag"]
   },
   "lily_paint": {
     "tier": 2, "who": 20,
-    "line": ["I'd like two apples for my painting and a carton of milk for me.", "画画要两个苹果，再来盒牛奶自己喝。"],
+    "line": ["I'd like two apples for my painting and a carton of milk for me.", "2x Apple · 1x Milk"],
     "basket": {"apple": 2, "milk": 1},
-    "ask": ["Can you find one with a leaf still on it?", "能挑一个还带着叶子的吗？"],
-    "reply": ["这个还带着一片小叶子。", "This one still has a little leaf.", "I took all the leaves off.", "My paint is still wet."],
-    "thanks": ["That little green leaf makes the whole picture!", "这一点绿，让整幅画都活了！"]
+    "ask": ["Can you find one with a leaf still on it?", "Find · leaf · still"],
+    "reply": ["Still · little · leaf", "This one still has a little leaf.", "I took all the leaves off.", "My paint is still wet."],
+    "thanks": ["That little green leaf makes the whole picture!", "Little · green · picture"]
   },
   "ivy_finish": {
     "tier": 2, "who": 18,
-    "line": ["Two bottles of orange juice and a banana for the finish line, please.", "带到终点去，两瓶橙汁和一根香蕉。"],
+    "line": ["Two bottles of orange juice and a banana for the finish line, please.", "2x Orange juice · 1x Banana"],
     "basket": {"juice": 2, "banana": 1},
-    "ask": ["Could you loosen both caps a little?", "能把两个瓶盖都拧松点吗？"],
-    "reply": ["好，两个都稍微拧松。", "Sure. I'll loosen them both a bit.", "I'll tighten them as much as I can.", "I can wrap the banana."],
-    "thanks": ["Now even my tired hands can open them!", "这下跑完没力气也能拧开啦！"]
+    "ask": ["Could you loosen both caps a little?", "Loosen · both · little"],
+    "reply": ["Sure · loosen · bit", "Sure. I'll loosen them both a bit.", "I'll tighten them as much as I can.", "I can wrap the banana."],
+    "thanks": ["Now even my tired hands can open them!", "Even · tired · them"]
   },
   "arthur_welcome": {
     "tier": 2, "who": 2,
-    "line": ["A loaf of bread and a carton of milk for my new neighbors, please.", "给新邻居来一条面包和一盒牛奶。"],
+    "line": ["A loaf of bread and a carton of milk for my new neighbors, please.", "1x Bread · 1x Milk"],
     "basket": {"bread": 1, "milk": 1},
-    "ask": ["Can I borrow this basket until tomorrow?", "这个篮子能借到明天吗？"],
-    "reply": ["可以，明天带回来就好。", "Yes, just bring it back tomorrow.", "The basket is made of straw.", "I'll put it in a paper bag."],
-    "thanks": ["I'll bring it back full of herbs from my garden.", "明天我装满自家种的香草再还你。"]
+    "ask": ["Can I borrow this basket until tomorrow?", "Borrow · basket · tomorrow"],
+    "reply": ["Yes · bring · tomorrow", "Yes, just bring it back tomorrow.", "The basket is made of straw.", "I'll put it in a paper bag."],
+    "thanks": ["I'll bring it back full of herbs from my garden.", "Bring · back · garden"]
   },
   "hugo_bikes": {
     "tier": 3, "who": 8,
-    "line": ["Two bananas and milk, please. Actually, swap the milk for a bottle of orange juice.", "两根香蕉和牛奶。牛奶改成一瓶橙汁吧。"],
+    "line": ["Two bananas and milk, please. Actually, swap the milk for a bottle of orange juice.", "2x Banana · 1x Orange juice"],
     "basket": {"banana": 2, "juice": 1},
-    "ask": ["Will the bottle fit in my bike basket?", "瓶子放得进车筐吗？"],
-    "reply": ["能，竖着放就行。", "Yes, if you stand it upright.", "The bananas are ripe.", "I can fix a flat tire."],
-    "thanks": ["Great! Now we're all set for our ride.", "太好了！可以出发骑车啦。"]
+    "ask": ["Will the bottle fit in my bike basket?", "Bottle · fit · basket"],
+    "reply": ["Yes · stand · upright", "Yes, if you stand it upright.", "The bananas are ripe.", "I can fix a flat tire."],
+    "thanks": ["Great! Now we're all set for our ride.", "Great · set · ride"]
   },
   "daisy_picnic": {
     "tier": 3, "who": 11,
-    "line": ["One cupcake, an apple and a carton of milk. Wait, make that two cupcakes.", "一个纸杯蛋糕、一个苹果和一盒牛奶。等等，蛋糕要两个。"],
+    "line": ["One cupcake, an apple and a carton of milk. Wait, make that two cupcakes.", "2x Cupcake · 1x Apple · 1x Milk"],
     "basket": {"cake": 2, "apple": 1, "milk": 1},
-    "ask": ["Could you tie a ribbon around the box?", "能给盒子系条丝带吗？"],
-    "reply": ["好，系个粉色蝴蝶结。", "Sure. I'll tie a pink bow.", "I'll cut the ribbon off.", "Pink flowers bloom in spring."],
-    "thanks": ["That matches the roses in my picnic basket!", "正好配我野餐篮里的玫瑰花！"]
+    "ask": ["Could you tie a ribbon around the box?", "Tie · ribbon · box"],
+    "reply": ["Sure · tie · bow", "Sure. I'll tie a pink bow.", "I'll cut the ribbon off.", "Pink flowers bloom in spring."],
+    "thanks": ["That matches the roses in my picnic basket!", "Matches · roses · basket"]
   },
   "frank_crew": {
     "tier": 3, "who": 17,
-    "line": ["Two apples, a bottle of orange juice and two loaves of bread. Sorry, just one loaf.", "两个苹果、一瓶橙汁和两条面包。抱歉，面包只要一条。"],
+    "line": ["Two apples, a bottle of orange juice and two loaves of bread. Sorry, just one loaf.", "2x Apple · 1x Orange juice · 1x Bread"],
     "basket": {"apple": 2, "juice": 1, "bread": 1},
-    "ask": ["Could you hold my bag until the boat docks?", "船靠岸前，能帮我保管一下袋子吗？"],
-    "reply": ["可以，我放柜台后面。", "Yes, I'll keep it behind the counter.", "The boat is painted blue.", "I'll carry it onto the boat now."],
-    "thanks": ["Thanks! I'll be back when I hear the horn.", "谢谢！听到汽笛声我就回来。"]
+    "ask": ["Could you hold my bag until the boat docks?", "Hold · bag · docks"],
+    "reply": ["Yes · keep · counter", "Yes, I'll keep it behind the counter.", "The boat is painted blue.", "I'll carry it onto the boat now."],
+    "thanks": ["Thanks! I'll be back when I hear the horn.", "Back · hear · horn"]
   },
   "june_gift": {
     "tier": 3, "who": 13,
-    "line": ["Two cartons of milk and two cupcakes. On second thought, just one cupcake.", "两盒牛奶和两个纸杯蛋糕。想了想，蛋糕只要一个。"],
+    "line": ["Two cartons of milk and two cupcakes. On second thought, just one cupcake.", "2x Milk · 1x Cupcake"],
     "basket": {"milk": 2, "cake": 1},
-    "ask": ["Could you slip this note inside the box?", "能把这张纸条放进盒子里吗？"],
-    "reply": ["好，我贴在盒盖里面。", "Sure. I'll tape it inside the lid.", "I'll mail it back to you.", "I'll write on the milk cartons."],
-    "thanks": ["It's a thank-you note for our new mail carrier.", "这是给新邮递员的感谢信。"]
+    "ask": ["Could you slip this note inside the box?", "Slip · note · box"],
+    "reply": ["Sure · tape · lid", "Sure. I'll tape it inside the lid.", "I'll mail it back to you.", "I'll write on the milk cartons."],
+    "thanks": ["It's a thank-you note for our new mail carrier.", "Thank-you · note · carrier"]
   },
   "rosa_hike": {
     "tier": 3, "who": 10,
-    "line": ["One loaf of bread and two apples. Could I swap one apple for a banana?", "一条面包、两个苹果。其中一个苹果换成香蕉吧。"],
+    "line": ["One loaf of bread and two apples. Could I swap one apple for a banana?", "1x Bread · 1x Apple · 1x Banana"],
     "basket": {"bread": 1, "apple": 1, "banana": 1},
-    "ask": ["Can you wrap the fruit separately?", "能把两样水果分开包吗？"],
-    "reply": ["可以，一样一个袋子。", "Yes, one bag for each.", "I'll put them both in the same bag.", "I can slice the loaf."],
-    "thanks": ["One snack for the hilltop, one for the way down!", "山顶吃一个，下山路上再吃一个！"]
+    "ask": ["Can you wrap the fruit separately?", "Wrap · fruit · separately"],
+    "reply": ["Yes · bag · each", "Yes, one bag for each.", "I'll put them both in the same bag.", "I can slice the loaf."],
+    "thanks": ["One snack for the hilltop, one for the way down!", "Snack · hilltop · down"]
   },
   "kai_lunches": {
     "tier": 3, "who": 3,
-    "line": ["I'm packing two lunches. I'd like one apple and one banana in each, please.", "备两份午餐，每份一个苹果、一根香蕉。"],
+    "line": ["I'm packing two lunches. I'd like one apple and one banana in each, please.", "2x Apple · 2x Banana"],
     "basket": {"apple": 2, "banana": 2},
-    "ask": ["Can you mark one bag with a big K?", "能在一个袋子上写个大大的 K 吗？"],
-    "reply": ["行，我写在袋子正面。", "Sure. I'll put a K on the front.", "I'll write it on both bags.", "I'll put all the fruit together."],
-    "thanks": ["Now my sister won't grab my lunch again!", "这下妹妹不会再拿错午餐了！"]
+    "ask": ["Can you mark one bag with a big K?", "Mark · bag · K"],
+    "reply": ["Sure · put · front", "Sure. I'll put a K on the front.", "I'll write it on both bags.", "I'll put all the fruit together."],
+    "thanks": ["Now my sister won't grab my lunch again!", "Sister · won't · again"]
   },
   "emma_winners": {
     "tier": 3, "who": 7,
-    "line": ["We have two winners. Each gets a cupcake and a bottle of orange juice.", "两位小冠军，一人一个纸杯蛋糕和一瓶橙汁。"],
+    "line": ["We have two winners. Each gets a cupcake and a bottle of orange juice.", "2x Cupcake · 2x Orange juice"],
     "basket": {"cake": 2, "juice": 2},
-    "ask": ["Could I have a tray for each winner?", "能给两位冠军一人一个托盘吗？"],
-    "reply": ["可以，这两个托盘给您。", "Of course. Here are two trays.", "I'll put everything on one plate.", "The race starts at noon."],
-    "thanks": ["They crossed the finish line hand in hand!", "他俩是手牵手冲过终点的！"]
+    "ask": ["Could I have a tray for each winner?", "Tray · each · winner"],
+    "reply": ["Course · here · trays", "Of course. Here are two trays.", "I'll put everything on one plate.", "The race starts at noon."],
+    "thanks": ["They crossed the finish line hand in hand!", "Crossed · finish · hand"]
   },
   "chloe_rounds": {
     "tier": 3, "who": 6,
-    "line": ["One apple and two cartons of milk. Swap one for orange juice. Add a loaf of bread.", "一个苹果、两盒牛奶。一盒奶换成一瓶橙汁，再加条面包。"],
+    "line": ["One apple and two cartons of milk. Swap one for orange juice. Add a loaf of bread.", "1x Bread · 1x Milk · 1x Apple · 1x Orange juice"],
     "basket": {"bread": 1, "milk": 1, "apple": 1, "juice": 1},
-    "ask": ["Can you keep the drinks apart from the bread?", "饮料能和面包分开装吗？"],
-    "reply": ["好，饮料另装一袋。", "Sure. I'll bag the drinks separately.", "I'll put the milk on the bread.", "I can pour you a glass."],
-    "thanks": ["Thanks! No soggy sandwiches on my shift.", "谢谢！这下值班时吃的三明治不会湿了。"]
+    "ask": ["Can you keep the drinks apart from the bread?", "Keep · drinks · bread"],
+    "reply": ["Sure · bag · separately", "Sure. I'll bag the drinks separately.", "I'll put the milk on the bread.", "I can pour you a glass."],
+    "thanks": ["Thanks! No soggy sandwiches on my shift.", "No · soggy · shift"]
   },
   "leo_kites": {
     "tier": 3, "who": 9,
-    "line": ["Two bananas and two cupcakes. My son wants an apple instead of one banana.", "两根香蕉、两个纸杯蛋糕。儿子想把一根香蕉换成苹果。"],
+    "line": ["Two bananas and two cupcakes. My son wants an apple instead of one banana.", "1x Banana · 1x Apple · 2x Cupcake"],
     "basket": {"banana": 1, "apple": 1, "cake": 2},
-    "ask": ["Could you weigh down the napkins for me?", "能帮我压住餐巾纸吗？"],
-    "reply": ["好，我用苹果压住。", "Sure. I'll set the apple on them.", "I'll let them blow away.", "I can weigh the bananas."],
-    "thanks": ["Good catch! It's a great day for flying kites.", "压住了！今天的风真适合放风筝。"]
+    "ask": ["Could you weigh down the napkins for me?", "Weigh · down · napkins"],
+    "reply": ["Sure · set · them", "Sure. I'll set the apple on them.", "I'll let them blow away.", "I can weigh the bananas."],
+    "thanks": ["Good catch! It's a great day for flying kites.", "Good · catch · kites"]
   },
   "eli_volunteers": {
     "tier": 3, "who": 14,
-    "line": ["If you have two loaves of bread left, I'll take both, plus two cartons of milk.", "要是还剩两条面包，我都要。再加两盒牛奶。"],
+    "line": ["If you have two loaves of bread left, I'll take both, plus two cartons of milk.", "2x Bread · 2x Milk"],
     "basket": {"bread": 2, "milk": 2},
-    "ask": ["Could you split this into two equal orders?", "能帮我平均分成两份吗？"],
-    "reply": ["好，每份一条面包和一盒奶。", "Sure. One loaf and one carton each.", "Both loaves go in the first bag.", "I can stack the cartons."],
-    "thanks": ["Our two volunteers have been here since dawn.", "两位志愿者天刚亮就来帮忙了。"]
+    "ask": ["Could you split this into two equal orders?", "Split · into · orders"],
+    "reply": ["Sure · loaf · each", "Sure. One loaf and one carton each.", "Both loaves go in the first bag.", "I can stack the cartons."],
+    "thanks": ["Our two volunteers have been here since dawn.", "Volunteers · been · dawn"]
   },
   "noah_encore": {
     "tier": 3, "who": 19,
-    "line": ["Skip the juice today. I'll take two bananas, a carton of milk and a loaf of bread.", "今天不要果汁，来两根香蕉、一盒牛奶和一条面包。"],
+    "line": ["Skip the juice today. I'll take two bananas, a carton of milk and a loaf of bread.", "2x Banana · 1x Bread · 1x Milk"],
     "basket": {"banana": 2, "bread": 1, "milk": 1},
-    "ask": ["May I leave my guitar here while I pack?", "装袋时，吉他能先搁这儿吗？"],
-    "reply": ["可以，靠这张椅子放吧。", "Sure. Lean it against this chair.", "I can play a few chords.", "The bag is too small for a guitar."],
-    "thanks": ["I'll play Ruby's favorite song at the next show!", "下次演出，我要弹露比最爱的那首歌！"]
+    "ask": ["May I leave my guitar here while I pack?", "Leave · guitar · pack"],
+    "reply": ["Sure · lean · chair", "Sure. Lean it against this chair.", "I can play a few chords.", "The bag is too small for a guitar."],
+    "thanks": ["I'll play Ruby's favorite song at the next show!", "Play · ruby's · show"]
   },
   "oscar_sunset": {
     "tier": 3, "who": 12,
-    "line": ["A cupcake, an apple and milk. Actually, a bottle of orange juice instead of milk.", "一个纸杯蛋糕、一个苹果和牛奶。不，牛奶换瓶橙汁。"],
+    "line": ["A cupcake, an apple and milk. Actually, a bottle of orange juice instead of milk.", "1x Cupcake · 1x Apple · 1x Orange juice"],
     "basket": {"cake": 1, "apple": 1, "juice": 1},
-    "ask": ["Is there a good spot to watch the sunset?", "哪儿看日落最合适？"],
-    "reply": ["试试码头尽头的长椅。", "Try the bench at the end of the pier.", "I get up before sunrise.", "The shop faces the street."],
-    "thanks": ["I'll save you a seat when you close up!", "等你们收摊，我给你们留座！"]
+    "ask": ["Is there a good spot to watch the sunset?", "Good · spot · sunset"],
+    "reply": ["Try · bench · pier", "Try the bench at the end of the pier.", "I get up before sunrise.", "The shop faces the street."],
+    "thanks": ["I'll save you a seat when you close up!", "Save · seat · close"]
   }
 }

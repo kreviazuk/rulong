@@ -2,13 +2,13 @@ extends RefCounted
 
 # Store the last three outcomes, never the player's cart or a live till.
 const KEY="cashier_coaching"
-const LABELS={"missing":"漏扫","extra":"多扫","coupon":"漏用券","short":"少找","over":"多找"}
+const LABELS={"missing":"Missed item","extra":"Extra item","coupon":"Missed coupon","short":"Too little","over":"Too much"}
 const TIPS={
- "missing":["Check each item in the basket against the receipt to see what's missing.","对照购物篮逐件查小票，看看少了哪一件。"],
- "extra":["Check each item on the receipt against the basket to spot the extra one.","对照小票逐件查购物篮，找出多扫的商品。"],
- "coupon":["Apply the coupon first. Then subtract the discounted total from the cash received.","先扣优惠券，再用实收减去优惠后的合计。"],
- "short":["Add the change to the total to see how much you're short.","把零钱和应收加起来，看看还差多少。"],
- "over":["Check the change due and put the extra bills back in the drawer.","核实应找金额，再把多出的钞票放回去。"]
+ "missing":["Check each item in the basket against the receipt to see what's missing.","Compare the receipt with the basket for missing items."],
+ "extra":["Check each item on the receipt against the basket to spot the extra one.","Check for extra items on the receipt."],
+ "coupon":["Apply the coupon first. Then subtract the discounted total from the cash received.","Discount first, then subtract the total from payment."],
+ "short":["Add the change to the total to see how much you're short.","Add change to the total. What's missing?"],
+ "over":["Check the change due and put the extra bills back in the drawer.","Check the amount and return extra bills."]
 }
 const QUESTIONS={
  "missing":"One item was missing from the receipt. How can we spot that?",
@@ -62,12 +62,12 @@ static func valid(s,levels):
 static func followup(code):
  var scan=code in ["missing","extra"]
  var coupon=code=="coupon"
- var replies=[["I'll count the change back to the customer.","我会当面数一遍零钱。"],["I'll add the change to the total to check.","我会把零钱和应收相加来核对。"]]
- if scan:replies=[["I'll compare the receipt with the basket.","我会对照小票和购物篮。"],["I'll read the items back before taking payment.","我会在收款前复述商品。"]]
- if coupon:replies=[["I'll apply it before counting the change.","我会先用券再数零钱。"],["I'll check the discount before taking payment.","我会在收款前检查折扣。"]]
- return {"ask":[QUESTIONS[code],"刚才有一笔"+LABELS[code]+"，下次怎样核对？"],
+ var replies=[["I'll count the change back to the customer.","Count change aloud."],["I'll add the change to the total to check.","Add change to the total."]]
+ if scan:replies=[["I'll compare the receipt with the basket.","Compare receipt and basket."],["I'll read the items back before taking payment.","Read back the items."]]
+ if coupon:replies=[["I'll apply it before counting the change.","Apply the coupon before counting."],["I'll check the discount before taking payment.","Check discounts before payment."]]
+ return {"ask":[QUESTIONS[code],"Last issue · "+LABELS[code]+". How will you check next time?"],
   "options":replies,"feedback":[TIPS[code],
-  ["That works. I'll be nearby if you need me.","这个办法不错。需要我帮忙就叫我。"]]}
+  ["That works. I'll be nearby if you need me.","Good idea! Ask if you need help."]]}
 
 # The career board has admitted and paid the shift, but has not computed
 # the new rank or written the save yet. Merit is separate from wage points.

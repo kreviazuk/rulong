@@ -12,7 +12,7 @@ const Catalog=preload("res://scripts/features/trade_catalog.gd")
 const Parser=preload("res://scripts/features/trade_parser.gd")
 const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]
 const SEASONS=["spring","summer","fall","winter"]
-const SKY={"晴朗":"clear","小雨":"raining lightly","多云":"cloudy","微风":"breezy","小雪":"snowing lightly"}
+const SKY={"Clear":"clear","Light rain":"raining lightly","Cloudy":"cloudy","Breezy":"breezy","Light snow":"snowing lightly"}
 const NUMBERS=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"]
 const RULES=" Use only these game facts. Never invent prices, places or completed actions. Mention personal facts only if asked. "
 
@@ -37,7 +37,7 @@ static func budget(text:String,cash:int)->int:
  return maxi(0,mini(cash,cap) if cap>=0 else cash)
 
 static func status(s)->String:
- return "小镇实况 · 周%s %s · %s"%["一二三四五六日"[(int(s.day)-1)%7],Hours.clock(s.time),Climate.at_time(s.day,s.time)]
+ return "Town · %s %s · %s"%[DAYS[(int(s.day)-1)%7].left(3),Hours.clock(s.time),Climate.at_time(s.day,s.time)]
 
 static func _clock(s,t):
  var day=(int(s.day)-1)%7
@@ -45,19 +45,19 @@ static func _clock(s,t):
  var sky=Climate.at_time(s.day,s.time)
  var clock=Hours.clock(s.time)
  if Guard._has(t,"\\b(?:(?:what|how)(?: is|'s) (?:the )?weather|weather(?: today| now)?$|is it (?:raining|snowing|rainy|snowy|cloudy|sunny|windy|clear|wet|breezy)|how(?:'s| is) it outside)\\b") and not Guard._has(t,"\\b(?:tomorrow|yesterday|forecast|later|recommend|suggest)\\b"):
-  return ["It's "+SKY[sky]+" outside right now.","外面现在是"+sky+"。"]
+  return ["It's "+SKY[sky]+" outside right now.","Weather today · "+sky+"."]
  if Guard._has(t,"\\b(?:what time is it|what's the time|what is the time|tell me the time|do you have the time|what day is (?:it|today)|what(?:'s| is) (?:the date|today's date)|what season is it|is it (?:the )?weekend)\\b"):
-  return ["It's %s, %s. It's %s in Maple Bay."%[DAYS[day],clock,SEASONS[season]],"第 %d 天，周%s %s，%s季。"%[s.day,"一二三四五六日"[day],clock,Climate.SEASONS[season]]]
+  return ["It's %s, %s. It's %s in Maple Bay."%[DAYS[day],clock,SEASONS[season]],"Day %d, %s %s, %s."%[s.day,DAYS[day],clock,Climate.SEASONS[season]]]
  return []
 
 static func cafe_opening(g,default_line):
  if g.room!=0:return default_line
  if g.s.employed:
   if g.sim.careers.jobs.barista.diary in g.s.today:
-   return ["Thanks for helping out today! What would you like to drink?","今天辛苦了！你想喝点什么？"]
-  return ["Hey, teammate! What can I make for you?","嗨，搭档！想让我给你做点什么？"]
- if Climate.at_time(g.s.day,g.s.time) in ["小雨","小雪"]:
-  return ["Come in and warm up! Would you like something hot?","进来暖和一下吧！想喝点热的吗？"]
+   return ["Thanks for helping out today! What would you like to drink?","Thanks for your work! What can I get you?"]
+  return ["Hey, teammate! What can I make for you?","Hi, partner! What would you like?"]
+ if Climate.at_time(g.s.day,g.s.time) in ["Light rain","Light snow"]:
+  return ["Come in and warm up! Would you like something hot?","Warm up with a hot drink?"]
  return default_line
 
 static func _shop(g,npc,casual):
@@ -78,8 +78,8 @@ static func _daily_drink(s,t):
   for i in Player.Special.Lab.NAMES.size():
    if words==Player.Special.Lab.NAMES[i].to_lower():requested=i
   if requested<0:return {}
-  if requested!=index:return {"target":-1,"pair":["That drink isn't on today's menu.","今天没有上架这款特饮。"]}
- if index<0:return {"target":-1,"pair":["There's no special on the menu today.","今天还没上架特饮。"]}
+  if requested!=index:return {"target":-1,"pair":["That drink isn't on today's menu.","That special isn't available today."]}
+ if index<0:return {"target":-1,"pair":["There's no special on the menu today.","We haven't put a special on the menu today."]}
  return Player.special_menu(s,index)
 
 static func answer(g,npc:int,text:String,casual=false,previous={})->Dictionary:
@@ -95,7 +95,7 @@ static func answer(g,npc:int,text:String,casual=false,previous={})->Dictionary:
  var stated=_limit(text)
  var limit=mini(g.s.cash,stated if stated>=0 else previous.get("limit",g.s.cash))
  if stated>=0 and Guard._has(t,"^(?:i (?:only )?have|i've (?:only )?got|my budget is|i can (?:only )?spend) (?:only )?(?:[a-z]+|[0-9]+)(?: dollars?| bucks?)?(?: left| to spend)?$"):
-  return {"pair":["Let's stay within $%d. What are you looking for?"%limit,"我们控制在 $%d 以内。你想买什么？"%limit],"limit":limit,"target":-1}
+  return {"pair":["Let's stay within $%d. What are you looking for?"%limit,"Budget $%d. What do you need?"%limit],"limit":limit,"target":-1}
  var shop=_shop(g,npc,casual)
  var target=previous.get("target",-1)
  if g.sim.is_solo() and (shop==2 or previous.has("product") or "supermarket" in t or "fresh market" in t):

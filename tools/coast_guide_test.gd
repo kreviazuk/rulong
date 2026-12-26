@@ -38,9 +38,9 @@ func run():
  routes.sort()
  check(f.guide.NAMES.size()==25 and f.guide.PARK==15 and f.guide.BEACH==16,"seventeen venues and eight outdoor stops")
  check(routes==range(25),"one map shows all twenty-five destinations once")
- check(f.guide.ARCADE==24 and f.guide.NAMES[24]=="娱乐中心","arcade appended after Word Park")
- check(f.guide.NAMES.slice(20,22)==["云顶峰","太阳金字塔"],"mainland destinations follow the islands")
- check(f.guide.DONKI==22 and f.guide.NAMES[22]=="唐吉诃德","new shop follows all previous destinations")
+ check(f.guide.ARCADE==24 and f.guide.NAMES[24]=="Arcade","arcade appended after Word Park")
+ check(f.guide.NAMES.slice(20,22)==["Cloud Peak","Sun Pyramid"],"mainland destinations follow the islands")
+ check(f.guide.DONKI==22 and f.guide.NAMES[22]=="Don Quijote","new shop follows all previous destinations")
  for alias in ["Don Quijote","Donki","the convenience store"]:
   var reply=Places.answer(g,"Where is "+alias+"?",Places.locate(g),0)
   check(reply.get("target",-1)==22 and "post office" in reply.pair[0],"directions to "+alias)

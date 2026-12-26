@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")"
 engine="${GODOT:-$PWD/../WordQuest/.tools/Godot.app/Contents/MacOS/Godot}"
-app="$PWD/dist/枫叶湾.app"
+app="$PWD/dist/Maple Bay.app"
 bin="$app/Contents/MacOS"
 res="$app/Contents/Resources"
 mkdir -p "$bin" "$res" output
@@ -22,19 +22,19 @@ case "$engine" in
   *) echo "Set GODOT to the executable in a macOS Godot.app bundle"; exit 2 ;;
 esac
 cp assets/{Engine-notices,OFL}.txt "$res/"
-cp assets/{ECDICT-LICENSE,Maple-learning-notices,Apache-2.0,llama-license}.txt "$res/"
-/usr/libexec/PlistBuddy -c "Set :NSMicrophoneUsageDescription 点说英语后才会录音，英语识别在本机完成。" "$helper/Godot.app/Contents/Info.plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 点说英语后才会录音，英语识别在本机完成。" "$helper/Godot.app/Contents/Info.plist"
+cp assets/{wordnet-license,ECDICT-LICENSE,Maple-learning-notices,Apache-2.0,llama-license}.txt "$res/"
+/usr/libexec/PlistBuddy -c "Set :NSMicrophoneUsageDescription Tap Speak to record and recognize English on this device." "$helper/Godot.app/Contents/Info.plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string Tap Speak to record and recognize English on this device." "$helper/Godot.app/Contents/Info.plist"
 codesign --force --sign - "$helper/Godot.app"
 clang -arch x86_64 -arch arm64 -Os -o "$bin/MapleBay" tools/launcher.c
 python3 - <<'PY'
 import plistlib
 from PIL import Image
 from pathlib import Path
-p=Path('dist/枫叶湾.app/Contents')
-plist=dict(CFBundleExecutable="MapleBay",CFBundleIdentifier="com.ubes.maplebay",CFBundleName="枫叶湾",
-    CFBundleDisplayName="枫叶湾 · 英语人生",CFBundlePackageType="APPL",CFBundleVersion="17",
+p=Path('dist/Maple Bay.app/Contents')
+plist=dict(CFBundleExecutable="MapleBay",CFBundleIdentifier="com.ubes.maplebay",CFBundleName="Maple Bay",
+    CFBundleDisplayName="Maple Bay",CFBundlePackageType="APPL",CFBundleVersion="17",
     CFBundleShortVersionString="0.16.1",CFBundleIconFile="MapleBay.icns",NSHighResolutionCapable=True,
-    NSMicrophoneUsageDescription="点说英语后才会录音，英语识别在本机完成。",
+    NSMicrophoneUsageDescription="Tap Speak to record and recognize English on this device.",
     NSPrincipalClass="NSApplication",LSApplicationCategoryType="public.app-category.simulation-games")
 (p/'Info.plist').write_bytes(plistlib.dumps(plist))
 Image.open('assets/icon.png').save(p/'Resources/MapleBay.icns')

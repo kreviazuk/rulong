@@ -76,17 +76,17 @@ static func _other(g,shop,t,budget,stock):
  var names=Catalog.MENU[shop]
  if not Hours.is_open(shop,g.s.time):
   var opens=Hours.clock(Hours.HOURS[shop][0])
-  return _reply(shop,"%s is closed now. It opens at %s."%[names[1],opens],"%s现在没营业，%s 开门。"%[names[0],opens])
- if shop==7 and g.s.get("bike",false):return _reply(-1,"You already have a bike. How about a ride?","你已经有自行车了，要去骑一圈吗？")
+  return _reply(shop,"%s is closed now. It opens at %s."%[names[1],opens],"%s is closed until %s."%[names[0],opens])
+ if shop==7 and g.s.get("bike",false):return _reply(-1,"You already have a bike. How about a ride?","You have a bike. Want a ride?")
  var qty=_qty(t) if _has(t,AFFORD) and shop not in [7,11] else 1
  if _has(t,AFFORD) and not _has(t,OPTIONS) and Parser._count_items(t,Parser.SHOPS[shop]).count==0:return {}
  if shop==4 and _has(t,OPTIONS) and budget>=Catalog.quote(4,{"kind":"price","qty":3}).cost and not _has(t,"cheapest"):qty=3
  var q=Catalog.quote(shop,{"kind":"price","qty":qty})
  if not stock.get("known",true):
-  return _reply(shop,"That's not listed at "+names[1]+". "+names[3],names[0]+"的商品表里没有这一款。"+names[2])
+  return _reply(shop,"That's not listed at "+names[1]+". "+names[3],names[0]+" doesn't stock this. "+names[2])
  if q.cost>budget:
-  return _reply(-1,"%s for $%d is $%d over budget."%[q.label,q.cost,q.cost-budget],"%s，超出预算 $%d。"%[q.summary,q.cost-budget])
- return _reply(shop,"%s at %s for $%d."%[q.label,names[1],q.cost],names[0]+"有"+q.summary+"。")
+  return _reply(-1,"%s for $%d is $%d over budget."%[q.label,q.cost,q.cost-budget],"%s is $%d over budget."%[q.summary,q.cost-budget])
+ return _reply(shop,"%s at %s for $%d."%[q.label,names[1],q.cost],names[0]+" has "+q.summary+".")
 
 # Pastries have their own picture menu. Their prices must not be parsed as
 # a cup count or replace a pending counter quote.
@@ -94,12 +94,12 @@ static func _pastry_price(t):
  var id=_named(t,Menu.FIRST_PASTRY,Menu.ITEMS.size())
  if id<0 or _named(t,0,Menu.FIRST_PASTRY)>=0:return {}
  if _has(t,"four|five|six|seven|eight|nine|ten|[4-9]|[0-9]{2,}"):
-  return _reply(0,"The menu shows prices for up to three at a time.","菜单上一次最多能选三份。")
+  return _reply(0,"The menu shows prices for up to three at a time.","Up to three items at a time.")
  var qty=_qty(t)
  var item=Menu.ITEMS[id]
  var cost=item.price*qty
  var label=Catalog._label(qty,item.en) if id!=8 else Catalog._label(qty,"slice")+" of "+item.en
- var reply=_reply(0,label+(" is" if qty==1 else " are")+" $%d."%cost,"%d 份%s，共 $%d。"%[qty,item.zh,cost],id)
+ var reply=_reply(0,label+(" is" if qty==1 else " are")+" $%d."%cost,"%d × %s for $%d."%[qty,item.zh,cost],id)
  reply.qty=qty
  return reply
 
@@ -107,7 +107,7 @@ static func _cafe(g,t,budget,stock):
  var drink=_named(t,0,Menu.FIRST_PASTRY)
  var snack=_named(t,Menu.FIRST_PASTRY,Menu.ITEMS.size())
  if not stock.get("known",true) or _has(t,"macchiato|espresso|frappuccino|smoothie|juice|lemonade|caramel|matcha|vanilla"):
-  return _reply(0,"That's not on the menu. Want to see what Maple Café offers?","菜单上没有这一款。要看看枫叶咖啡馆的菜单吗？")
+  return _reply(0,"That's not on the menu. Want to see what Maple Café offers?","Not available. Check the Maple Café menu?")
  var pairing=_has(t,"with (?:my|this|a|an|the)|goes with|pairs with")
  var want_food=snack>=0 or _has(t,FOOD)
  var want_drink=drink>=0 or _has(t,"drinks?|hot|iced|cold|warm")
@@ -115,13 +115,13 @@ static func _cafe(g,t,budget,stock):
  var combo=not pairing and want_food and want_drink
  var afford=_has(t,AFFORD)
  if afford and not _has(t,OPTIONS) and not want_food and not want_drink:return {}
- var wet=Climate.at_time(g.s.day,g.s.time) in ["小雨","小雪"]
+ var wet=Climate.at_time(g.s.day,g.s.time) in ["Light rain","Light snow"]
  var last=g.s.get("extensions",{}).get("learning",{}).get("people",{}).get("0",{}).get("order","")
  var previous=_named(last,0,Menu.FIRST_PASTRY)
  if drink<0:drink=previous if previous>=0 and not (previous==6 and (wet or _has(t,"hot|warm"))) else 0
  var iced=_has(t,"iced|cold|ice") or (not _has(t,"hot|warm") and not wet and ("iced" in last or Climate.season(g.s.day)==1))
  if drink==6:
-  if _has(t,"hot|warm"):return _reply(0,"Cold brew is iced only. How about a hot latte?","冷萃只做冰饮，想试试热拿铁吗？")
+  if _has(t,"hot|warm"):return _reply(0,"Cold brew is iced only. How about a hot latte?","Cold brew is iced only. Try a hot latte?")
   iced=true
  var small=_drink(drink,"small",iced).cost
  var medium=_drink(drink,"medium",iced).cost
@@ -148,30 +148,30 @@ static func _cafe(g,t,budget,stock):
  var zh=""
  if not dessert:
   en=cup.label.replace("iced cold brew","cold brew")
-  zh=("%d 杯"%qty)+Catalog._SIZES[size][1]+(("" if drink==6 else "冰") if iced else "热")+Menu.ITEMS[drink].zh
+  zh=("%d × "%qty)+Catalog._SIZES[size][1]+((" " if drink==6 else " iced ") if iced else " hot ")+Menu.ITEMS[drink].zh
  if dessert or combo:
   if combo:
    en+=" and a "+food
-   zh+="和一份"+pastry.zh
+   zh+=" and one "+pastry.zh
   else:
    en=Catalog._label(qty,food) if snack!=8 else Catalog._label(qty,"slice")+" of strawberry cake"
-   zh="%d 份%s"%[qty,pastry.zh]
+   zh="%d × %s"%[qty,pastry.zh]
  if price>budget:
-  if dessert and Menu.count(g.s,snack)>0:return _reply(-1,"There's already a "+food+" in your bag.","点心袋里还有"+pastry.zh+"。")
-  if has_cup:return _reply(-1,"You have a drink in your bag already.","背包里还有一杯饮料。")
-  return _reply(0,"%s for $%d is $%d over budget."%[en,price,price-budget],"%s共 $%d，超出预算 $%d。"%[zh,price,price-budget])
+  if dessert and Menu.count(g.s,snack)>0:return _reply(-1,"There's already a "+food+" in your bag.","Your bag still has "+pastry.zh+".")
+  if has_cup:return _reply(-1,"You have a drink in your bag already.","You already have a drink.")
+  return _reply(0,"%s for $%d is $%d over budget."%[en,price,price-budget],"%s costs $%d, which is $%d over your budget."%[zh,price,price-budget])
  var advice="I'd go for " if not afford else "Yes, you can get "
- var lead="我推荐" if not afford else "预算够，能买"
+ var lead="I suggest " if not afford else "You can afford "
  if wet and not iced and not dessert and not afford:
   advice="In this weather, I'd go for "
-  lead="这种天气，我推荐"
+  lead="In this weather, I'd pick "
  if has_cup:
   advice="You already have a drink. How about "
-  lead="你包里有饮料了，试试"
+  lead="You have a drink. Try "
  if not stock.is_empty():
   advice="Yes! "
-  lead="有的，"
- var result=_reply(0,"%s%s for $%d%s"%[advice,en.to_lower(),price,"?" if has_cup else "."],"%s%s，共 $%d。"%[lead,zh,price],snack if dessert else drink)
+  lead="Yes, "
+ var result=_reply(0,"%s%s for $%d%s"%[advice,en.to_lower(),price,"?" if has_cup else "."],"%s%s for $%d."%[lead,zh,price],snack if dessert else drink)
  result.size_name=size
  result.iced=iced
  result.qty=qty

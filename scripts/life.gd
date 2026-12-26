@@ -23,9 +23,9 @@ const LifePath=preload("res://scripts/features/life_path.gd")
 const PATH="user://maple-bay-v1.json"
 const KEY=["cafe","home","market","inn","bakery","clinic","school","garage","bank","library","florist","diner","post","museum","station"]
 const EN=["Maple Café","Bayview Apartments","Fresh Market","Harbor Inn","Honey Bakery","Health Clinic","Oak School","Auto Garage","Bay Bank","Public Library","Flower Shop","Sunset Diner","Post Office","Art Museum","Bay Station"]
-const ZH=["枫叶咖啡馆","海景公寓","生鲜超市","港湾旅舍","蜂蜜面包房","社区诊所","橡树学校","海湾车行","海湾银行","公共图书馆","花艺小铺","日落餐厅","邮局","美术馆","海滨车站"]
+const ZH=EN # Legacy field name used by venue extensions.
 const PEOPLE=["Alex","Mia","Arthur","Kai","Olivia","Louis","Chloe","Emma","Hugo","Leo","Rosa","Daisy","Oscar","June","Eli","Ben","Ruby","Frank","Ivy","Noah","Lily"]
-const JOB=["面试、配咖啡赚工资","租房、做饭、休息","买食材和零食","前三晚住宿免费","买面包补充体力","休息和恢复体力","一起练亲子英语","购买自行车","存款和取款","复习收藏的表达","送花给镇上居民","点餐恢复体力","接取送件委托","看展、练习描述画作","乘车到镇上任一地点"]
+const JOB=["Apply for a job and make coffee","Rent, cook and relax","Shop for food and snacks","First three nights free","Buy bread for energy","Rest and recover","Family conversation practice","Buy a bike","Deposit or withdraw cash","Review saved phrases","Give a neighbor flowers","Order a meal","Run a delivery","Browse art and describe a painting","Ride anywhere in town"]
 const Climate=preload("res://scripts/features/climate.gd")
 const SeasonBook=preload("res://scripts/features/season_book.gd")
 const GrowthBook=preload("res://scripts/features/growth_book.gd")
@@ -58,7 +58,7 @@ const Pastimes=preload("res://scripts/features/pastimes.gd")
 const Estate=preload("res://scripts/features/estate.gd")
 const Journey=preload("res://scripts/features/journey.gd")
 const Wardrobe=preload("res://scripts/features/wardrobe.gd")
-const DAYS=["周一","周二","周三","周四","周五","周六","周日"]
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
 var s={"extensions":{},"day":1,"time":480.0,"cash":500,"bank":0,"energy":92,"meals":0,"bread":0,"coffee":0,"rent":0,"rate":80,"deal":false,"employed":false,"shift":0,"pay":0,"orders":0,"talk":0,"friends":{},"book":{},"bad":[],"met":{},"count":{},"home":[1.8,3.15],"bike":false,"ride_on":true,"route":-1,"posts":0,"today":[],"diary":[],"flowers":0,"visit":{},"cn":true,"compact":true,"recall":false,"pace":true,"goal":0,"done":[],"kid":0,"xp":0,"last_rest":0}
 var local=true
 var saved=true
@@ -242,7 +242,7 @@ func save():
 func time_label():
  var t=int(s.time)
  return "%02d:%02d"%[t/60,t%60]
-func day_label():return "第 %d 天   %s"%[s.day,DAYS[(s.day-1)%7]]
+func day_label():return "Day %d   %s"%[s.day,DAYS[(s.day-1)%7]]
 func weather():return Climate.at_time(s.day,s.time)
 func night():return s.time>=1125
 func late():return s.time>=1380
@@ -253,8 +253,8 @@ const LEASE_EVENT="I rented a seaside apartment."
 func owns_home():return s.extensions.get("residence",{}).get("owned",false)==true
 func housed():return owns_home() or s.rent>=s.day
 func lease_label():
- if owns_home():return "自有住房   ·   免租"
- return "租至第 "+str(s.rent)+" 天" if housed() else "尚未入住"
+ if owns_home():return "Owned   ·   Rent free"
+ return "Paid through day "+str(s.rent) if housed() else "Not rented"
 func apartment_quote():
  var deposit=80 if LEASE_EVENT in s.done else 0
  var unused=floori(float(s.rate)*clampi(s.rent-s.day+1,0,7)/7)
@@ -298,20 +298,20 @@ func pay(cost):
  dirty=true
  return true
 func quest():
- if late() or s.energy<18:return [1 if housed() else 3,"回家休息" if housed() else "找个地方过夜"]
+ if late() or s.energy<18:return [1 if housed() else 3,"Rest at home" if housed() else "Find a bed for tonight"]
  if s.shop_started or s.prep>0:
-  if tasks.missing().is_empty():return [1,"和 Ruby 一起做饭" if has_child() else "去共享厨房做饭"]
-  return [2,"去超市买食材"]
- if s.route>=0:return [s.route,"送件到"+ZH[s.route]]
+  if tasks.missing().is_empty():return [1,"Cook with Ruby" if has_child() else "Cook in the shared kitchen"]
+  return [2,"Buy groceries"]
+ if s.route>=0:return [s.route,"Deliver to "+ZH[s.route]]
  if LifePath.first_day(s):return LifePath.suggestion(self)
  var work=careers.current()
- if not careers.hired(work):return [0,"找 Mia 面试"]
- if not housed() and s.cash>=s.rate+(0 if LEASE_EVENT in s.done else 80):return [1,"看看海景公寓"]
- if careers.blocked()=="":return [KEY.find(careers.jobs[work].place),"去上班 · "+careers.jobs[work].title]
- if housed() and s.meals==0 and s.energy<87 and s.cash>=12:return [2,"采购晚餐食材"]
- if s.meals>0 and housed() and s.energy<87:return [1,"回家做一顿饭"]
- if s.posts==0 and s.time<1200:return [12,"试试邮局的跑腿委托"]
- return [1 if housed() else 3,"结束一天，写下日记"]
+ if not careers.hired(work):return [0,"Interview with Mia"]
+ if not housed() and s.cash>=s.rate+(0 if LEASE_EVENT in s.done else 80):return [1,"Visit Bayview Apartments"]
+ if careers.blocked()=="":return [KEY.find(careers.jobs[work].place),"Go to work · "+careers.jobs[work].title]
+ if housed() and s.meals==0 and s.energy<87 and s.cash>=12:return [2,"Shop for dinner"]
+ if s.meals>0 and housed() and s.energy<87:return [1,"Cook at home"]
+ if s.posts==0 and s.time<1200:return [12,"Try a post office errand"]
+ return [1 if housed() else 3,"End the day and write a journal entry"]
 func reward(n,amount=1):
  s.friends[str(n)]=mini(100,greet(n)+amount)
  s.met[str(n)]=true
@@ -341,15 +341,15 @@ func mistake(scene_id,idx):
  dirty=true
 func rent():
  var deposit=0 if LEASE_EVENT in s.done else 80
- if owns_home():return "这是你的家，不需要再付租金"
- if housed():return "这周的房租已经付清了"
- if not pay(s.rate+deposit):return "余额不足，可以先住旅舍"
+ if owns_home():return "You own this home. No rent due."
+ if housed():return "Rent is paid for this week."
+ if not pay(s.rate+deposit):return "Short on cash? Try the inn."
  s.rent=s.day+6
  reward(2,4)
  advance(35)
  event(LEASE_EVENT)
  save()
- return "已入住海景公寓，房租付至第 "+str(s.rent)+" 天"
+ return "Moved in! Rent paid through day "+str(s.rent)+" "
 func hire(key="barista"):
  return careers.hire(self,key)
 func shift(correct,total):
@@ -362,8 +362,8 @@ func sleep_at(which):
   event("The inn offered me a night in the guest room.")
  var orders=LearningBook.CafeProgress.info(s)
  if orders.today_solo+orders.today_assisted>0:
-  var note="英语点单  ·  独立 %d 次，借助提示 %d 次"%[orders.today_solo,orders.today_assisted]
-  if orders.target>=0 and orders.due<=s.day+1:note+="  ·  明天去"+LearningBook.ZH[orders.target]+"试试"
+  var note="Orders  ·  %d solo, %d with hints"%[orders.today_solo,orders.today_assisted]
+  if orders.target>=0 and orders.due<=s.day+1:note+="  ·  Tomorrow, visit "+LearningBook.ZH[orders.target]
   event(note)
  if s.today.is_empty():event("I spent a quiet day exploring the town.")
  s.diary.append({"day":s.day,"earned":s.pay,"cash":s.cash,"talk":LearningBook.count_all(s),"lines":s.today.duplicate()})

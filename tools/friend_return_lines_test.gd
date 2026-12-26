@@ -9,7 +9,7 @@ const NEXT={
  11:2,12:1,13:0,14:0,15:2,17:0,18:1,19:2,20:2
 }
 const PALETTES=[
- ["white","blue","白","蓝"],["yellow","gold","黄","金"],["pink","red","粉","红"]
+ ["white","blue"],["yellow","gold"],["pink","red"]
 ]
 var checks=0
 var failures=0
@@ -23,20 +23,22 @@ func check(ok,label):
  return ok
 
 func valid(pair,part,label):
- if not check(pair is Array and pair.size()==2,label+" bilingual line"):return false
+ if not check(pair is Array and pair.size()==2,label+" speech and hint"):return false
  for i in 2:
   var text=pair[i]
   if not check(text is String and not text.strip_edges().is_empty(),label+" nonempty"):return false
   var slot=part*2+i
   longest[slot]=maxi(longest[slot],text.length())
-  check(text.length()<=[85,28,78,28][slot],label+" fits speech card")
+  check(text.length()<=[85,85,78,78][slot],label+" fits speech card")
   check(not text.contains("%") and not text.contains("\n") and text==text.strip_edges(),label+" final wording")
  var en=pair[0].to_lower()
  var banned_en=["today","tomorrow","tonight","morning","afternoon","evening","coffee","latte","wine","beer","date night","romantic"]
- var banned_zh=["今天","明天","今晚","早上","中午","下午","晚上","咖啡","拿铁","酒","恋爱","约会"]
- for word in banned_en:check(not en.contains(word),label+" schedule-independent English "+word)
- for word in banned_zh:check(not pair[1].contains(word),label+" schedule-independent Chinese "+word)
- if part==0:check(en.ends_with("?") and pair[1].ends_with("？"),label+" invitation question")
+ for word in banned_en:
+  check(not en.contains(word),label+" schedule-independent speech "+word)
+  check(not pair[1].to_lower().contains(word),label+" schedule-independent hint "+word)
+ for word in pair[1].to_lower().split(" · "):
+  check(not word.is_empty() and en.contains(word),label+" hint matches spoken line")
+ if part==0:check(en.ends_with("?"),label+" invitation question")
  return true
 
 func lily(index,ask,reply):
@@ -44,15 +46,15 @@ func lily(index,ask,reply):
  var palette=PALETTES[index]
  var goal=Cases.get_case(1,index).goal
  var ribbon=Cases.OPTIONS[1][1][goal[1]]
- check(ribbon[0].to_lower().begins_with(palette[1]) and ask[1].contains(ribbon[1]),label+" previous ribbon")
- check(ask[0].contains("my painting") and ask[0].contains("museum") and ask[1].contains("美术馆"),label+" artist's invitation")
+ check(ribbon[0].to_lower().begins_with(palette[1]) and ribbon[1].to_lower().begins_with(palette[1]) and ask[1].to_lower().contains(palette[1]),label+" previous ribbon")
+ check(ask[0].contains("my painting") and ask[0].contains("museum") and ask[1].contains("museum"),label+" artist's invitation")
  for pair in [ask,reply]:
   for i in 2:
-   check(pair[0].contains(palette[i]) and pair[1].contains(palette[i+2]),label+" both colors in both languages")
+   check(pair[0].contains(palette[i]) and pair[1].contains(palette[i]),label+" both colors in speech and hint")
 
 func outings(index):
- var invites=[]
- var thanks=[]
+ var invites=[[],[]]
+ var thanks=[[],[]]
  var general={}
  for who in NEXT:
   var favorite=Lines.favorite(who)
@@ -70,18 +72,18 @@ func outings(index):
    check(Follow.reply(float(who),float(previous),float(index))==reply,label+" stable response")
    var goal=Cases.get_case(previous,index).goal
    var item=Cases.OPTIONS[previous][0][goal[0]]
-   check(ask[0].to_lower().contains(item[0].to_lower()) and ask[1].contains(item[1]),label+" previous object")
+   check(ask[0].to_lower().contains(item[0].to_lower()) and ask[1].to_lower().contains(item[1].to_lower()),label+" previous object")
    if personal:
     for i in 2:
-     check(ask[i] not in invites and reply[i] not in thanks,label+" individual voice")
-     invites.append(ask[i])
-     thanks.append(reply[i])
+     check(ask[i] not in invites[i] and reply[i] not in thanks[i],label+" individual voice")
+     invites[i].append(ask[i])
+     thanks[i].append(reply[i])
     if who==20:lily(index,ask,reply)
    else:
     var key=previous*3+dest
     if general.has(key):check(general[key]==[ask,reply],label+" same shared route")
     else:general[key]=[ask,reply]
- check(invites.size()==38 and thanks.size()==38,"nineteen personal conversations")
+ for i in 2:check(invites[i].size()==19 and thanks[i].size()==19,"nineteen personal conversations")
  check(general.size()==6,"every other route covered")
 
 func invalid():
@@ -99,6 +101,6 @@ func _init():
  check(Lines.FRIENDS.size()==NEXT.size() and NEXT.size()==19,"complete roster")
  for index in 3:outings(index)
  invalid()
- print("Longest invitation and reply (en/zh): ",longest)
+ print("Longest invitation and reply (speech/hint): ",longest)
  print("Friend return lines: ",checks," checks, failures=",failures)
  quit(0 if failures==0 else 1)

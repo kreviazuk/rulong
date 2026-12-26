@@ -4,22 +4,22 @@ const Book=preload("res://scripts/features/learning_book.gd")
 const Social=preload("res://scripts/features/social_chat.gd")
 const JOBS=["an upbeat barista","a welcoming landlord","a cheerful grocer","an observant innkeeper","a patient baker","a clinic receptionist","a thoughtful teacher","a practical mechanic","a helpful bank clerk","a quiet librarian","an enthusiastic florist","a friendly waiter","a precise postal clerk","an imaginative museum guide","a station guide","Alex's curious daughter"]
 const HELLO=[
- ["What can I get for you today?","今天想喝点什么？"],
- ["What would you like in your new home?","你希望新家里有什么？"],
- ["What's on your shopping list?","购物清单上写了什么？"],
- ["How long are you staying with us?","你打算住多久？"],
- ["Fresh rolls are out of the oven! What can I get you?","餐包刚出炉！想要几个？"],
- ["Are you here for an appointment?","你是来赴约的吗？"],
- ["How was your morning at school?","在学校的早晨过得怎么样？"],
- ["Where are you planning to drive?","你打算开车去哪儿？"],
- ["What are you saving up for?","你在攒钱买什么？"],
- ["What kinds of books do you like?","你喜欢哪类书？"],
- ["We have fresh bouquets today. Would you like one?","今天有新鲜花束。想来一束吗？"],
- ["What are you in the mood for today?","今天想吃点什么？"],
- ["Where is this package going?","包裹要寄到哪里？"],
- ["What do you see in this painting?","画里你看到了什么？"],
- ["Where would you like to go?","你想去哪里？"],
- ["Dad, what can we do together today?","爸爸，今天我们可以一起做什么？"]]
+ ["What can I get for you today?","Today"],
+ ["What would you like in your new home?","New · home"],
+ ["What's on your shopping list?","What's · shopping · list"],
+ ["How long are you staying with us?","Long · staying"],
+ ["Fresh rolls are out of the oven! What can I get you?","Fresh · rolls · oven"],
+ ["Are you here for an appointment?","Here · appointment"],
+ ["How was your morning at school?","Morning · school"],
+ ["Where are you planning to drive?","Planning · drive"],
+ ["What are you saving up for?","Saving"],
+ ["What kinds of books do you like?","Kinds · books"],
+ ["We have fresh bouquets today. Would you like one?","Fresh · bouquets · today"],
+ ["What are you in the mood for today?","Mood · today"],
+ ["Where is this package going?","Package · going"],
+ ["What do you see in this painting?","See · painting"],
+ ["Where would you like to go?","Where would you like to go"],
+ ["Dad, what can we do together today?","Together · today"]]
 const SAMPLES=["I'd like a large iced latte with less sugar.","Does the apartment have a balcony?","Could we get two meal kits, please?","Is breakfast included?","I'd like two rolls, please.","Can I make an appointment?","We played a game in class.","I'd like to buy a bike.","I'm saving up for a bicycle.","I love stories about animals.","I'd like some flowers for my daughter.","I'll have the dinner special, please.","Is there a faster way to send it?","I see a boat in the distance.","How do I get to the beach?","Let's build a blanket fort."]
 const MOODS=["I like","I love","My favorite"]
 var npc=0
@@ -121,17 +121,17 @@ func begin(g,id,free=false):
   return
  var m=memory(g)
  line=HELLO[npc]
- if npc==6 and not g.sim.has_child():line=["What would you like to study?","你想学点什么？"]
+ if npc==6 and not g.sim.has_child():line=["What would you like to study?","Study"]
  if npc==0 and m.get("order","")!="":
-  line=["You had a "+m.order+" last time. What would you like today?","还记得上次的饮品吗？今天想喝点什么？"]
+  line=["You had a "+m.order+" last time. What would you like today?","Remember your last drink? What sounds good today?"]
  elif m.get("order","")!="":
-  line=["Back for another "+m.order+"?","还想来一杯上次点的饮料吗？"]
+  line=["Back for another "+m.order+"?","Same drink as last time?"]
  elif m.get("like","")!="":
-  line=["You mentioned "+m.like+". Tell me more!","记得你上次提到这个，再聊聊吧！"]
- elif m.get("name","")!="":line=["Hi, "+m.name+"! "+line[0],"又见面了！"+line[1]]
+  line=["You mentioned "+m.like+". Tell me more!","You mentioned that before. Tell me more!"]
+ elif m.get("name","")!="":line=["Hi, "+m.name+"! "+line[0],"Welcome back!"+line[1]]
  elif npc==0:line=World.cafe_opening(g,line)
  elif npc==2 and g.room==2 and g.venues.market.active():
-  line=["Hi! Looking for anything in particular? I can show you the way.","你好！想找什么？我可以给你带路。"]
+  line=["Hi! Looking for anything in particular? I can show you the way.","Hi · looking · way"]
 
 func change_topic(g):
  world={}
@@ -183,7 +183,7 @@ func revise(g):
  _remember(p)
  help_level=0
  tip=""
- line=[q.label+(" with "+q.sugar if npc==0 else "")+". What would you like to change?",q.summary+"，可以重新说。"]
+ line=[q.label+(" with "+q.sugar if npc==0 else "")+". What would you like to change?",q.summary+". Try saying it again."]
  status=""
  g.speak(line[0])
 
@@ -200,7 +200,7 @@ func respond(g,p,aloud,text=""):
  field=p.get("field","")
  tip=p.get("tip","")
  if npc==4 and p.kind=="buy" and p.qty>1 and text.to_lower().contains("bread") and not text.to_lower().contains("roll"):
-  tip="数餐包用 bread rolls，试试 "+("two" if p.qty==2 else "three")+" bread rolls。"
+  tip="Count bread rolls in the plural. Try "+("two" if p.qty==2 else "three")+" bread rolls."
  help_level=0
  match p.kind:
   "ask":
@@ -210,8 +210,8 @@ func respond(g,p,aloud,text=""):
     var count=int(cafe.draft.qty)
     var label="A "+drink if count==1 else "%s %ss"%[["One","Two","Three"][count-1],drink]
     if count==1 and drink=="americano":label="An americano"
-    line=[label+". What size would you like?","想要多大杯的？"]
-   else:line=["Hot or iced?","要热的还是冰的？"]
+    line=[label+". What size would you like?","What size?"]
+   else:line=["Hot or iced?","Hot or iced?"]
   "chat":
    _clear_order()
    return false
@@ -224,11 +224,11 @@ func respond(g,p,aloud,text=""):
     menu(g,aloud)
     return true
    _remember(p)
-   line=[q.label+(" with "+q.sugar if npc==0 else "")+" would cost $%d."%q.cost,q.summary+"，仅询价"]
-   if npc==4 and p.qty==2:line=["Two rolls are $10, or you can get three for $12.","两个餐包 10 美元，三个特价 12 美元。"]
+   line=[q.label+(" with "+q.sugar if npc==0 else "")+" would cost $%d."%q.cost,q.summary+", price check only"]
+   if npc==4 and p.qty==2:line=["Two rolls are $10, or you can get three for $12.","Rolls · $10 · $12"]
   "cancel":
    _clear_order()
-   line=["Of course. Let me know if you need anything.","好，想买的时候再告诉我。"]
+   line=["Of course. Let me know if you need anything.","Course · let · anything"]
   "buy":
    if checkout.offer(npc,p):
     line=[order.question,order.summary]
@@ -236,8 +236,8 @@ func respond(g,p,aloud,text=""):
     menu(g,aloud)
     return true
   _:
-   line=["Could you order one kind at a time?","一次说一种商品和数量。可以点下方的例句试试。"]
-   if npc in [7,11]:line=["Would you like one?","一次可以买一份。可以点例句看看怎么说。"]
+   line=["Could you order one kind at a time?","Order · kind · time"]
+   if npc in [7,11]:line=["Would you like one?","Would you like one?"]
  if aloud:g.speak(line[0])
  return true
 
@@ -270,14 +270,14 @@ func send(g,text,voice):
  Social.remember(m,correction.get("sentence",text),g.s.day)
  g.sim.save()
  if "my name" in low and "?" in text and m.has("name"):
-  _reply(g,["Of course! Your name is "+m.name+".","当然记得你的名字！"],false)
+  _reply(g,["Of course! Your name is "+m.name+".","Of course I remember your name!"],false)
   return
  if "what do i like" in low and m.has("like"):
-  _reply(g,["You told me you like "+m.like+".","你上次说过喜欢这个。"],false)
+  _reply(g,["You told me you like "+m.like+".","You said you liked this last time."],false)
   return
  if casual:
   if m.has("job") and low.trim_suffix("?")=="what do i do":
-   _reply(g,["You're "+m.job+". How's work?","你跟我提过这份工作。最近怎么样？"],false)
+   _reply(g,["You're "+m.job+". How's work?","You mentioned that job. How's it going?"],false)
    return
  voice.ask(prompt(g,text))
 
@@ -309,13 +309,13 @@ func _reply(g,pair,generated,aloud=true):
 func receive(g,result,aloud=true):
  var reply=clean(result.trim_prefix("answer:")).strip_edges().trim_prefix(name_of(g)+": ").strip_edges()
  if result.begins_with("answer:") and World.unsafe_reply(reply):
-  _reply(g,["Let's check the menu or the map first.","我们先核对一下菜单或地图吧。"],false,aloud)
+  _reply(g,["Let's check the menu or the map first.","Check · menu · first"],false,aloud)
   return
  if not result.begins_with("answer:") or reply.is_empty():
   if casual:
    var pair=Social.Persona.fallback(npc,last) if correction.is_empty() else [correction.reply,""]
    _reply(g,pair,false,aloud)
-  else:status="本机模型暂时无法回应，可以重试。"
+  else:status="Local chat unavailable. Try again."
   return
  if reply.length()>124:
   var end=reply.left(123).rfind(" ")
@@ -332,19 +332,19 @@ func settle(g,buy):
   if coached():
    var transfer=Progress.due(g.s)==npc
    Progress.record(g.sim,npc,peak_help)
-   result_note="独立点单" if peak_help==0 else "借助"+["","中文","关键词","例句"][peak_help]+"点单"
-   if transfer:result_note+=" · 换店复习完成" if peak_help==0 else " · 明天再试"
+   result_note="Ordered solo" if peak_help==0 else "Ordered with "+["","hints","keywords","examples"][peak_help]
+   if transfer:result_note+=" · Reviewed at another shop" if peak_help==0 else " · Try tomorrow"
    elif npc==0:
     var info=Progress.info(g.s)
-    if info.target==4 and info.due==g.s.day+1:result_note+=" · 明天去面包房试试"
+    if info.target==4 and info.due==g.s.day+1:result_note+=" · Try the bakery tomorrow"
   if not example and peak_help==0:g.venues.learning.trade.paid(g,npc,last,receipt)
   g.sim.save()
   line=[receipt.thanks,receipt.thanks_zh]
-  status="已付款 $%d   ·   余额 $%d"%[receipt.cost,g.s.cash]
+  status="Paid $%d   ·   Balance $%d"%[receipt.cost,g.s.cash]
  else:
   checkout.cancel()
   result_note=""
-  line=["No problem. What would you like instead?","没问题，想换成什么？"]
+  line=["No problem. What would you like instead?","No · problem · instead"]
   status=""
  _clear_order()
  g.speak(line[0])

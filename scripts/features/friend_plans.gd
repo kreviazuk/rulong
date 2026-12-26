@@ -9,13 +9,13 @@ const Letter=preload("res://scripts/features/friend_return_ui.gd")
 const PAGE="screen/friend_plans"
 const C=PAGE+"/"
 const INVITES=[
- ["Want to grab a meal at Sunset Diner %s?","%s一起去日落餐厅吃个饭吗？"],
- ["Want to arrange flowers at the flower shop %s?","%s一起去花艺小铺插花吗？"],
- ["Feel like seeing the new exhibit at the museum %s?","%s一起去美术馆看新展吗？"]]
+ ["Want to grab a meal at Sunset Diner %s?","Want to grab a meal at Sunset Diner %s?"],
+ ["Want to arrange flowers at the flower shop %s?","Want to arrange flowers at the flower shop %s?"],
+ ["Feel like seeing the new exhibit at the museum %s?","Feel like seeing the new exhibit at the museum %s?"]]
 const YES=[
- ["I'd love to! Let's get a table by the window.","好呀！咱们找个靠窗的位置吧。"],
- ["Sure! Let's make a bouquet together.","好呀！咱们一起扎一束花吧。"],
- ["Count me in! I hear the landscapes are lovely.","算我一个！听说那里的风景画很美。"]]
+ ["I'd love to! Let's get a table by the window.","Love · table · window"],
+ ["Sure! Let's make a bouquet together.","Sure · bouquet · together"],
+ ["Count me in! I hear the landscapes are lovely.","Count · hear · lovely"]]
 var stage=preload("res://scripts/features/coast_neighbor_portrait.gd").new()
 var mode=""
 var origin=""
@@ -38,7 +38,7 @@ func register(v):
  v.friend_plans=self
  v.add_screen("friend_plans",draw,close,command)
  for i in Book.PLACES.size():
-  v.add_action(v.key_at(Book.PLACES[i]),"outing","和朋友赴约",open,here.bind(i),true)
+  v.add_action(v.key_at(Book.PLACES[i]),"outing","Meet a friend",open,here.bind(i),true)
  v.occurred.connect(arrive)
 
 func here(g,i):
@@ -47,9 +47,9 @@ func here(g,i):
 
 func label(g,id=0):
  var p=Book.pending(g.s)
- if not p.is_empty():return ("赴约 " if p.day==g.s.day else "明天约 ")+g.Life.PEOPLE[p.who]
+ if not p.is_empty():return ("Meet " if p.day==g.s.day else "Tomorrow with ")+g.Life.PEOPLE[p.who]
  var o=Book.offer(g.s)
- return "约朋友" if o.is_empty() or id not in [0,o.who] else g.Life.PEOPLE[o.who]+" 回邀"
+ return "Invite a friend" if o.is_empty() or id not in [0,o.who] else g.Life.PEOPLE[o.who]+" invites you"
 
 func calendar_item(g):
  var p=Book.pending(g.s)
@@ -60,15 +60,15 @@ func calendar_item(g):
   var w=Book.Schedule.window(p.who,p.kind,p.day)
   return {"kind":"outing","returning":true,"sender":g.Life.PEOPLE[p.who],"day":p.day,"due":p.day,
           "when":Book.Schedule.label(w),"venue":g.Life.KEY[Book.PLACES[p.kind]],
-          "subject":"回邀  ·  "+Book.TITLES[p.kind],"en":Book.Returns.invite(p.who,p.previous,p.index)[0],
+          "subject":"Invited back  ·  "+Book.TITLES[p.kind],"en":Book.Returns.invite(p.who,p.previous,p.index)[0],
           "stage":"new" if proposed else "booked","seen":p.get("seen",true)}
- return {"kind":"outing","sender":g.Life.PEOPLE[p.who],"day":p.day,"due":p.day,"when":"45 分钟",
+ return {"kind":"outing","sender":g.Life.PEOPLE[p.who],"day":p.day,"due":p.day,"when":"45 min",
          "venue":g.Life.KEY[Book.PLACES[p.kind]],"subject":Book.TITLES[p.kind],"en":YES[p.kind][0],
          "stage":"booked","seen":true}
 
 func invitation(g):
  var today=day==g.s.day
- return [INVITES[kind][0]%("today" if today else "tomorrow"),INVITES[kind][1]%("今天" if today else "明天")]
+ return [INVITES[kind][0]%("today" if today else "tomorrow"),INVITES[kind][1]%("Today" if today else "Tomorrow")]
 
 func open(g,id=0):
  if not g.sim.is_solo() or g.page==PAGE:return
@@ -100,7 +100,7 @@ func read_letter(g):
 func answer(g):
  if choice<0 or Book.offer(g.s).get("who")!=who:return
  if not Book.respond(g.sim,choice):
-  g.notice("这个时间排不开了，换一个回复吧。")
+  g.notice("No time for that. Pick another reply.")
   return
  feedback=Letter.REPLIES[choice]
  # The send and wait buttons share a corner. A double tap must not skip hours.
@@ -244,7 +244,7 @@ func command(g,op):
   elif op in ["today","tomorrow"]:
    var target=g.s.day+int(op=="tomorrow")
    if Book.can_plan(g.s,target,kind):day=target
-   else:g.notice("今天已经排不开了，约明天吧。")
+   else:g.notice("No time today. Try tomorrow.")
   elif op=="send" and Book.plan(g.sim,who,kind,day):
    booked(g)
    g.speak(YES[kind][0])
@@ -257,7 +257,7 @@ func command(g,op):
    if Book.move(g.sim,g.s.day+int(day==g.s.day)):
     feedback=Letter.REPLIES[int(day==g.s.day)]
     booked(g)
-   else:g.notice("那天的时间排不开，保留原约定。")
+   else:g.notice("No time then. Keeping the original plan.")
   elif op=="wait" and g.time>=wait_after and Book.wait_until(g.sim):
    g.venues.update_clock(g)
    booked(g)

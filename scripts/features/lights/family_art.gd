@@ -83,7 +83,7 @@ static func room(h,school=false):
  if school:
   h.box(96,76,297,107,"f9c279",5)
   h.box(102,81,285,96,"226c5b",3)
-  h.text("枫叶湾   ·   成长课堂",245,113,20,"f9f8c5")
+  h.text("Maple Bay   ·   Growing Up",245,113,20,"f9f8c5")
   for i in 13:h.dot(142+i*17,143+5*sin(i*.8),3,SHELL)
   h.box(264,164,71,12,"d79c53",4)
  else:
@@ -122,8 +122,8 @@ static func confirm(h,title,description):
  h.box(239,101,522,252,SHELL,21)
  h.text(title,500,156,24,BLUE,488)
  h.text(description,500,214,18,WATER,472)
- h.btn(266,269,218,57,"算了",PAPER)
- h.btn(514,269,218,57,"确认",GOLD)
+ h.btn(266,269,218,57,"Never mind",PAPER)
+ h.btn(514,269,218,57,"Confirm",GOLD)
 
 static func yes(p):
  return Rect2(514,269,218,57).has_point(p)

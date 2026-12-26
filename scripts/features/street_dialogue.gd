@@ -36,7 +36,7 @@ func submit(g,f,text):
  if not speaking or not line.has("options"):return
  var index=_match_reply(text)
  if index<0:
-  f.message="没听懂你的意思。试试换个说法，或点「看选项」。"
+  f.message="I didn't catch that. Try again or tap Choices."
   return
  _choose(g,f,index)
 
@@ -74,8 +74,8 @@ func draw(g,f):
  g.ui.draw_texture_rect(c.stage.viewport.get_texture(),Rect2(Vector2.ZERO,g.view),false)
  var question=line.has("options")
  g.panel(926,466,heading,"chat")
- g.button(723,12,121,46,"收起中文" if f.cn else "看中文",C+"cn",g.MINT,"",16)
- if question:g.button(578,12,134,46,"看选项" if speaking else "自己说",C+"switch",g.GOLD,"",17)
+ g.button(723,12,121,46,"Hide hints" if f.cn else "Hints",C+"cn",g.MINT,"",16)
+ if question:g.button(578,12,134,46,"Choices" if speaking else "Speak",C+"switch",g.GOLD,"",17)
  g.card(g.rect(20,69,204,192),g.PAPER,14,2)
  portrait.draw(g,25,74,194,182)
  g.card(g.rect(237,69,668,119),g.NAVY,16,2)
@@ -90,19 +90,19 @@ func draw(g,f):
  var meanings=[]
  var words=[]
  for option in line.options:
-  meanings.append(option.zh.trim_suffix("。"))
+  meanings.append(option.zh.trim_suffix("."))
   words.append(option.hint)
  g.txt("   /   ".join(meanings),244,246,17,g.INK,0,650)
  if speaking:
   f.ui.input_controls(g,f,276)
-  var note="用自己的话回应 "+name+"。说完可以修改，再点发送。"
-  if not f.voice.has_mic():note="用英语输入你的想法，再点发送。"
+  var note="Reply to "+name+". Edit your words, then tap Send."
+  if not f.voice.has_mic():note="Type a reply and tap Send."
   if hints:note="    /    ".join(words)
   if f.message!="":note=f.message
-  if f.voice.pending=="listening":note="正在听，停顿或点「说完了」结束。"
+  if f.voice.pending=="listening":note="Listening. Pause or tap Done to stop."
   g.txt(note,26,363,17,g.TEAL,0,865)
-  g.button(22,391,197,53,"收起关键词" if hints else "看关键词",C+"hints",g.MINT,"",17)
-  g.txt("也可以点右上角「看选项」，直接选一句英文。",241,418,16,g.SLATE,0,650)
+  g.button(22,391,197,53,"Hide keywords" if hints else "Keywords",C+"hints",g.MINT,"",17)
+  g.txt("Tap Choices at the top to pick a reply.",241,418,16,g.SLATE,0,650)
  else:
   for i in line.options.size():
    var option=line.options[i]

@@ -27,22 +27,22 @@ var fresh=false
 func register(v):
  v.install(table)
  shelf.labeler=table.label
- v.add_app("stories","小镇故事","stories",open)
+ v.add_app("stories","Town Stories","stories",open)
  v.add_screen("stories",draw_hub,close,hub_command)
  v.add_screen("story",draw,back,command)
  v.add_screen("keepsakes",draw_shelf,back_shelf,shelf_command)
  for place in v.keys:
-  v.add_action(place,"stories","小镇故事  ·  见见朋友",meet,available.bind(place))
+  v.add_action(place,"stories","Town Stories  ·  Meet Friends",meet,available.bind(place))
   v.add_greeting(place,"stories",book.greeting.bind(place))
- v.add_action("home","keepsakes","我的纪念柜",home_shelf)
+ v.add_action("home","keepsakes","My Keepsakes",home_shelf)
  v.occurred.connect(observe)
 
 func world_draw(g):
  if g.s.get("compact",true):return
  if g.auto_id>=0:return
  var current=book.active(g)
- var label="小镇故事"
- if current!="":label="故事  ·  "+g.Life.ZH[g.Life.KEY.find(book.target(g,current))]
+ var label="Town Stories"
+ if current!="":label="Story  ·  "+g.Life.ZH[g.Life.KEY.find(book.target(g,current))]
  g.button(g.view.x-g.margin-195,138,195,46,label,"quick:stories",Color("ffdeab"),"stories",17)
 
 func tick(g,dt):
@@ -324,10 +324,10 @@ func draw_hub(g):
  var loc=g.Life.KEY.find(book.target(g,id))
  var s=book.pending(g,id)
  var cont=not s.is_empty()
- var tag="接着去" if cont else "前往"
- if g.room==loc:tag="继续故事" if cont else "开始故事"
- g.panel(902,466,"小镇故事    ·    Maple Bay","stories")
- g.button(583,12,242,46,"纪念柜     %d / %d"%[book.count(g),book.routes.size()],HUB+"/shelf",g.MINT,"keyring",18)
+ var tag="Continue to " if cont else "Go to "
+ if g.room==loc:tag="Resume" if cont else "Start story"
+ g.panel(902,466,"Maple Bay Stories","stories")
+ g.button(583,12,242,46,"Keepsakes     %d / %d"%[book.count(g),book.routes.size()],HUB+"/shelf",g.MINT,"keyring",18)
  picture(g,g.Life.PEOPLE[int(story.who)],story.start)
  for i in mini(3,ids.size()-n*3):
   var index=n*3+i
@@ -337,7 +337,7 @@ func draw_hub(g):
   var y=70+i*87
   var opened=book.count(g,key)
   var total=chapter.routes.size()
-  var progress="进行中" if not book.pending(g,key).is_empty() else ("已收齐" if opened==total else "%d / %d"%[opened,total])
+  var progress="In progress" if not book.pending(g,key).is_empty() else ("Complete" if opened==total else "%d / %d"%[opened,total])
   g.button(388,y,494,78,"",HUB+"/select:"+key,g.NAVY if active else g.PAPER)
   g.card(g.rect(401,y+13,52,52),g.GOLD if active else g.PALE,13,0)
   g.txt("%02d"%(index+1),427,y+39,21,g.NAVY,1)
@@ -356,11 +356,11 @@ func draw(g):
   loc=book.target(g,id) if mode=="travel" else route.end
   speaker=int(route.to) if loc==route.end else g.Life.KEY.find(loc)+1
  g.panel(902,466,"","stories")
- g.txt(s.title+"    ·    "+("回想练习" if replay else s.en),68,34,23,g.INK,0,510)
+ g.txt(s.title+"    ·    "+("Recall" if replay else s.en),68,34,23,g.INK,0,510)
  picture(g,g.Life.PEOPLE[speaker],loc)
  if mode in ["choice","speak"]:
-  g.button(595,12,116,45,"显示原文" if mute_text else "只听英语",CMD+"audio",g.PAPER,"",16)
- if mode!="travel":g.button(720,12,105,45,"中文 "+("开" if cn and not mute_text else "关"),CMD+"cn",g.MINT,"",16)
+  g.button(595,12,116,45,"Show text" if mute_text else "Audio only",CMD+"audio",g.PAPER,"",16)
+ if mode!="travel":g.button(720,12,105,45,"Hints "+("On" if cn and not mute_text else "Off"),CMD+"cn",g.MINT,"",16)
  match mode:
   "choice":draw_choice(g,s)
   "travel":draw_travel(g)
@@ -369,7 +369,7 @@ func draw(g):
 
 func bubble(g,line):
  g.card(g.rect(388,70,494,110),g.NAVY,17,2)
- if mute_text:g.txt("点喇叭重听，试着用英语回应。",407,125,18,g.WHITE)
+ if mute_text:g.txt("Tap the speaker to replay. Try a reply.",407,125,18,g.WHITE)
  else:
   english(g,line[0],406,111 if cn else 125,396,20,g.WHITE)
   if cn:g.txt(line[1],406,156,16,g.MINT,0,394)
@@ -377,7 +377,7 @@ func bubble(g,line):
 
 func draw_choice(g,s):
  bubble(g,s.intro)
- g.txt("你会怎么做？  两个选择会带来不同的结局。",392,211,17,g.TEAL,0,482)
+ g.txt("What will you do? Each choice leads to a different ending.",392,211,17,g.TEAL,0,482)
  var i=0
  for key in s.routes:
   var line=s.routes[key].choice
@@ -385,7 +385,7 @@ func draw_choice(g,s):
   var done=not book.saved(g,book.code(id,key)).is_empty()
   g.button(388,y,426,98,"",CMD+"choose:"+key,g.MINT if done else g.PAPER)
   english(g,line[0],404,y+36,394,18,g.INK)
-  g.txt((line[1] if cn and not mute_text else "选择这条路线")+("    ✓ 已完成" if done else ""),404,y+75,16,g.TEAL,0,392)
+  g.txt((line[1] if cn and not mute_text else "Take this route")+("    ✓ Done" if done else ""),404,y+75,16,g.TEAL,0,392)
   g.button(825,y+18,57,60,"",CMD+"hear:"+key,g.PAPER,"sound")
   i+=1
 
@@ -394,37 +394,37 @@ func draw_travel(g):
  var loc=g.Life.KEY.find(book.target(g,id))
  var found=book.pending(g,id).found
  g.card(g.rect(388,70,494,133),g.NAVY,18,2)
- g.txt("下一站     3 / 3" if found else "下一站     2 / 3",410,97,16,g.GOLD)
+ g.txt("Next stop     3 / 3" if found else "Next stop     2 / 3",410,97,16,g.GOLD)
  g.txt(g.Life.ZH[loc],410,137,25,g.WHITE)
  g.txt("Let's go to "+g.sim.spoken_place(loc)+".",410,177,18,g.MINT,0,388)
  g.button(810,107,56,56,"",CMD+"listen",g.GOLD,"sound")
  g.card(g.rect(388,218,494,147),g.PAPER,16,2)
- g.txt("带上找到的东西，去找 "+g.Life.PEOPLE[int(r.to)]+" 接话。" if found else "听店员的线索，帮忙找一件东西。",407,249,19,g.INK,0,448)
+ g.txt("Bring the item to "+g.Life.PEOPLE[int(r.to)]+" and talk." if found else "Listen to the clerk's clue and find the item.",407,249,19,g.INK,0,448)
  for i in 3:
   var stop=[book.stories[id].start,r.find,r.end][i]
   var x=406+i*156
   var active=(i==2 if found else i==1)
   g.card(g.rect(x,282,143,60),g.GOLD if active else g.MINT if i<1+int(found) else g.PALE,12,0)
   g.txt(g.Life.ZH[g.Life.KEY.find(stop)],x+71,312,17,g.INK,1,130)
- g.button(388,383,169,64,"稍后继续",CMD+"hub",g.PAPER)
- g.button(569,383,313,64,"带路",CMD+"go",g.GOLD,"compass",20)
+ g.button(388,383,169,64,"Resume later",CMD+"hub",g.PAPER)
+ g.button(569,383,313,64,"Guide me",CMD+"go",g.GOLD,"compass",20)
 
 func draw_reply(g):
  var r=current_route()
  bubble(g,r.ask)
- g.txt(r.zh if cn and not mute_text else "先自己接话，再试着拼出一句完整的回答。",391,205,17,g.TEAL,0,488)
+ g.txt(r.zh if cn and not mute_text else "Say your answer, then put the sentence together.",391,205,17,g.TEAL,0,488)
  if hidden:
   g.card(g.rect(388,232,494,130),g.PAPER,17,2)
-  g.txt("先自己说一遍",635,273,23,g.INK,1)
-  g.txt("也可以把屏幕交给孩子，让孩子接话。" if g.sim.has_child() else "先试着自己说一遍，再选词回答。",635,322,16,g.SLATE,1)
-  g.button(388,388,494,59,"显示英语短语",CMD+"show",g.GOLD)
+  g.txt("Say it yourself first",635,273,23,g.INK,1)
+  g.txt("You can also pass the screen to your child to reply." if g.sim.has_child() else "Say your answer, then tap the words.",635,322,16,g.SLATE,1)
+  g.button(388,388,494,59,"Show phrases",CMD+"show",g.GOLD)
   return
  var text=[]
  for j in chosen:text.append(r.say[j])
  var label=" ".join(text)
  g.card(g.rect(388,226,494,51),Color("ffdbcb") if mistake else g.PAPER,12,1)
- if label=="":label="从下面选短语，拼出你的回答。"
- if mistake:label="顺序不太对，从这里接着拼。" if chosen.is_empty() else label+"    …"
+ if label=="":label="Tap the phrases below to build your reply."
+ if mistake:label="Check the order and continue from here." if chosen.is_empty() else label+"    …"
  g.txt(label,634,251,18,g.CORAL if mistake else g.INK,1,467)
  for j in tiles.size():
   var tile=tiles[j]
@@ -435,10 +435,10 @@ func draw_reply(g):
   var y=288+j/2*51
   g.button(x,y,w,45,"" if used else r.say[tile],"" if used else CMD+"tile:"+str(tile),color,"",17)
   if used:g.txt("✓ "+str(chosen.find(tile)+1),x+w*.5,y+22,16,g.SLATE,1)
- g.button(388,397,106,50,"撤销",CMD+"undo",g.PAPER,"",17)
- g.button(502,397,105,50,"提示",CMD+"hint",g.PAPER,"",17)
+ g.button(388,397,106,50,"Undo",CMD+"undo",g.PAPER,"",17)
+ g.button(502,397,105,50,"Hint",CMD+"hint",g.PAPER,"",17)
  var ready=chosen.size()==tiles.size()
- g.button(615,397,267,50,"说出回答" if ready else "还差 %d 个短语"%(tiles.size()-chosen.size()),CMD+"submit" if ready else "",g.GOLD if ready else g.PALE,"",18)
+ g.button(615,397,267,50,"Say it" if ready else "Phrases left · %d"%(tiles.size()-chosen.size()),CMD+"submit" if ready else "",g.GOLD if ready else g.PALE,"",18)
 
 func draw_result(g):
  var r=current_route()
@@ -452,9 +452,9 @@ func draw_result(g):
  english(g,r.reaction[0],405,259,394,18,g.WHITE)
  if cn:g.txt(r.reaction[1],405,302,16,g.MINT,0,447)
  g.button(811,232,55,53,"",CMD+"listen",g.GOLD,"sound")
- var status="独立拼对了！" if clean else "练习完成，随时可以回来再试。"
+ var status="You got it without help!" if clean else "Practice complete. Come back anytime."
  if not replay:
-  status="已收录纪念物    经验 +20    "+g.Life.PEOPLE[int(r.to)]+" 好感 +3" if fresh else "再次完成了这条故事线。"
+  status="Keepsake saved    XP +20    "+g.Life.PEOPLE[int(r.to)]+" Bond +3" if fresh else "Story completed again."
  g.txt(status,635,358,17,g.TEAL,1,488)
- g.button(388,388,198,59,"返回纪念柜" if replay else "看纪念柜",CMD+"shelf",g.MINT,"keyring",17)
- g.button(597,388,285,59,"回到故事书" if replay else "回到现场",CMD+"hub" if replay else CMD+"town",g.GOLD,"",19)
+ g.button(388,388,198,59,"Back to keepsakes" if replay else "Keepsakes",CMD+"shelf",g.MINT,"keyring",17)
+ g.button(597,388,285,59,"Storybook" if replay else "Back to scene",CMD+"hub" if replay else CMD+"town",g.GOLD,"",19)

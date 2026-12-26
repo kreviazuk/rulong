@@ -128,20 +128,20 @@ static func draw(g,f,guide):
  g.origin=((g.view-SHEET)*.5).round()
  g.card(g.rect(0,0,SHEET.x,SHEET.y),g.PAPER,26,5)
  g.pic("map",38,32,33)
- g.txt("枫叶湾",63,31,24)
+ g.txt("Maple Bay",63,31,24)
  var sun=g.venues.sun.destination(g) if g.venues.get("sun") else -1
  if sun>=0:
   g.card(g.rect(260,13,224,38),g.MINT,18,1)
-  g.txt("明信片  ·  "+guide.NAMES[sun],372,31,16,g.INK,1,209)
+  g.txt("Postcards  ·  "+guide.NAMES[sun],372,31,16,g.INK,1,209)
   g.hit(g.rect(260,10,224,44),guide.C+"route:"+str(sun))
- else:g.txt("点选地点开始带路，拨动摇杆可随时接手",192,32,16,g.SLATE)
+ else:g.txt("Tap to go. Steer to take over.",216,32,16,g.SLATE,0,269)
  var clue=g.venues.dawn.destination(g) if g.venues.get("dawn") else -1
  if clue>=0:
   g.card(g.rect(502,13,211,38),g.GOLD,18,1)
-  g.txt("神秘邻居  ·  "+guide.NAMES[clue],607,31,16,g.INK,1,191)
+  g.txt("Mystery Neighbor  ·  "+guide.NAMES[clue],607,31,16,g.INK,1,191)
   g.hit(g.rect(502,10,211,44),guide.C+"route:"+str(clue))
  g.ui.draw_circle(g.origin+Vector2(743,32),6,g.CORAL,true,-1,true)
- g.txt(d.name_at(f.point),759,31,18,g.TEAL)
+ g.txt(d.name_at(f.point),759,31,18,g.TEAL,0,142)
  g.close_btn(910,11,guide.C+"back")
  g.card(g.rect(15,62,940,392),SEA,17,0)
  for pos in [Vector2(43,181),Vector2(168,213),Vector2(335,213),Vector2(175,299),Vector2(98,396),Vector2(331,408),Vector2(880,429)]:
@@ -192,9 +192,9 @@ static func draw(g,f,guide):
    var n=(b-a).normalized().orthogonal()*6.
    g.ui.draw_line(a.lerp(b,t)-n,a.lerp(b,t)+n,col,3.,true)
  g.ui.draw_line(g.origin+paper(d.BEACH),g.origin+paper(Vector2(-7.5,-48)),WHITE,6.,true)
- for entry in [[500,196,"住宅区"],[874,321,"商业街"],[868,228,"车站区"]]:
+ for entry in [[500,196,"Homes"],[874,321,"Shops"],[868,228,"Station"]]:
   g.txt(entry[2],entry[0],entry[1],13,Color("456e58"),1,76)
- g.txt("北",39,80,12,DEEP,1,24)
+ g.txt("N",39,80,12,DEEP,1,24)
  var n=g.origin+Vector2(39,95)
  g.ui.draw_colored_polygon(PackedVector2Array([n+Vector2(0,-7),n+Vector2(-6,7),n+Vector2(0,4),n+Vector2(6,7)]),DEEP)
  var camp=g.venues.camp.Book.pending(g.s).get("site",-1) if g.venues.get("camp") else -1
@@ -218,14 +218,17 @@ static func draw(g,f,guide):
    if id==2:p.x+=4.
    if id==13:p.y+=4.
    if id==guide.ARCADE:p.x+=30.
-  var w=guide.NAMES[id].length()*15+14
+  # Adjacent shops share a block. Keep the hit zones separate even on long names.
+  var label={1:"Apts",12:"Post",17:"Flower Is.",18:"Lighthouse",19:"Airport",22:"Donki"}.get(id,guide.NAMES[id])
+  var limit=[59,44,44,44,59,44,44,44,44,59,44,44,44,59,59,44,82,74,70,74,67,89,74,89,74][id]
+  var w=clampf(g.FONT.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+14,44,limit)
   var box=g.rect(p.x-w*.5,p.y-15,w,30)
   var closed=f.night_walk.Book.closed(g,id)!=""
   var background=DEEP if outdoor else (Color("dadee1") if closed else g.PAPER)
   g.card(box,g.GOLD if id==camp else background,10,2)
   if id in f.night_walk.Book.HOURS:
    g.ui.draw_circle(box.position+Vector2(4,3),4.,g.SLATE if closed else g.TEAL,true,-1,true)
-  g.txt(guide.NAMES[id],p.x,p.y-1,15,g.PAPER if outdoor and id!=camp else g.INK,1,w-3)
+  g.txt(label,p.x,p.y-1,15,g.PAPER if outdoor and id!=camp else g.INK,1,w-3)
   g.hit(box.grow_individual(2.,27. if outdoor and id>=guide.BEACH else 2.,2.,2.),guide.C+"route:"+str(id))
  var marker=g.origin+paper(f.point)
  for box in g.hitboxes:

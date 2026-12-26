@@ -3,16 +3,16 @@ extends RefCounted
 const PAGE="screen/services"
 const CMD=PAGE+"/"
 const APPS={
- "bank":["手机银行","banking","Bay Bank",8,"I'd like to make a deposit.","我想存一笔钱。"],
- "rent":["我的家园","keyring","Bayview Apartments",1,"Are utilities included in the rent?","房租里包含水电费吗？"],
- "shop":["食材配送","grocery","Fresh Market",2,"Could you deliver the groceries today?","今天能送货吗？"]}
+ "bank":["Mobile Banking","banking","Bay Bank",8,"I'd like to make a deposit.","Deposit"],
+ "rent":["My Home","keyring","Bayview Apartments",1,"Are utilities included in the rent?","Utilities · included · rent"],
+ "shop":["Food Delivery","grocery","Fresh Market",2,"Could you deliver the groceries today?","Deliver · groceries · today"]}
 const StoreHours=preload("res://scripts/features/coast_night.gd")
 const FEE=2
 var tab=""
 var housing=preload("res://scripts/features/housing.gd").new()
 func register(v):
  v.install(housing)
- v.add_action("home","residence","购买公寓  ·  布置房间",show.bind("rent"))
+ v.add_action("home","residence","Buy an apartment  ·  Decorate",show.bind("rent"))
  v.add_screen("services",draw,close,command)
  for key in APPS:v.add_app(key,APPS[key][0],APPS[key][1],show.bind(key))
 func show(g,key):
@@ -46,11 +46,11 @@ func order(g):
  if items.is_empty():return
  for key in items:
   if key in g.s.cart:
-   g.notice("清单中有商品已放进推车，请去超市结账或放回")
+   g.notice("Items in your cart. Check out or return them at the market.")
    return
  var amount=cost(t)
  if not g.sim.pay(amount):
-  g.notice("现金不足，可以从银行取款")
+  g.notice("Short on cash. Try a bank withdrawal.")
   return
  g.s.food.append_array(items)
  g.s.shop_started=true
@@ -58,7 +58,7 @@ func order(g):
  g.sim.event("I had groceries delivered for our next meal." if g.sim.has_child() else "I had groceries delivered.")
  g.sim.save()
  g.venues.emit_event(g,"checkout",{"amount":amount,"delivery":true,"items":items,"card":false},2)
- g.notice("食材已经送到，和 Ruby 去厨房吧" if g.sim.has_child() else "食材已经送到，可以去共享厨房做饭了")
+ g.notice("Food delivered. Take Ruby to the kitchen." if g.sim.has_child() else "Food delivered. Try the shared kitchen.")
 func draw(g):
  if tab=="rent":
   housing.draw(g)
@@ -74,26 +74,26 @@ func draw(g):
    for i in 2:
     var x=22+i*336
     g.card(g.rect(x,172,324,102),g.PAPER,16,1)
-    g.txt(["现金   /   Cash","存款   /   Savings"][i],x+162,195,17,g.TEAL,1)
+    g.txt(["Cash","Savings"][i],x+162,195,17,g.TEAL,1)
     g.txt("$"+str([g.s.cash,g.s.bank][i]),x+162,239,30,g.INK,1)
-    g.button(x,289,324,51,["存入 $50   Deposit","取出 $50   Withdraw"][i],CMD+["deposit","withdraw"][i],g.MINT if i==0 else g.GOLD)
+    g.button(x,289,324,51,["Deposit $50","Withdraw $50"][i],CMD+["deposit","withdraw"][i],g.MINT if i==0 else g.GOLD)
   "shop":
    var t=g.sim.tasks
    var need=t.missing()
    var closed=StoreHours.closed(g,2)
    g.txt(t.menu()[1]+"    /    "+t.menu()[0],25,180,18,g.INK)
-   g.txt("现金 $"+str(g.s.cash),672,180,17,g.TEAL,2)
+   g.txt("Cash $"+str(g.s.cash),672,180,17,g.TEAL,2)
    for i in t.menu()[2].size():
     var key=t.menu()[2][i]
     var x=22+i*223
     g.card(g.rect(x,202,213,71),g.PAPER,15,1)
     g.icon_product(key,x+35,237,59)
     g.txt(t.GOODS[key][0],x+74,221,16,g.INK,0,122)
-    var status="已备好" if key not in need else ("推车内" if key in g.s.cart else "$"+str(t.GOODS[key][2]))
+    var status="Ready" if key not in need else ("In cart" if key in g.s.cart else "$"+str(t.GOODS[key][2]))
     g.txt(t.GOODS[key][1]+"   "+status,x+74,251,16,g.TEAL,0,129)
-   if need.is_empty():g.button(22,290,660,52,"已备齐    ·    去共享厨房",CMD+"cook",g.GOLD)
-   elif closed!="":g.txt(closed+"，暂不配送。",352,316,17,g.SLATE,1,648)
-   elif t.missing(true).size()<need.size():g.txt("部分食材已在推车内，请先到超市结账或放回。",352,316,17,g.SLATE,1)
-   else:g.button(22,290,660,52,"补齐缺少的食材  $"+str(cost(t))+"   ·   含 $2 配送费   ·   20 分钟",CMD+"order",g.GOLD)
- g.button(22,359,324,52,"返回手机","back",g.PAPER)
- g.button(358,359,324,52,"前往"+g.Life.ZH[app[3]],CMD+"visit",g.TEAL,"map")
+   if need.is_empty():g.button(22,290,660,52,"All set    ·    Shared kitchen",CMD+"cook",g.GOLD)
+   elif closed!="":g.txt(closed+". Delivery is unavailable.",352,316,17,g.SLATE,1,648)
+   elif t.missing(true).size()<need.size():g.txt("Some items are in your cart. Check out or put them back first.",352,316,17,g.SLATE,1)
+   else:g.button(22,290,660,52,"Order missing ingredients  $"+str(cost(t))+"   ·   Includes $2 delivery fee   ·   20 min",CMD+"order",g.GOLD)
+ g.button(22,359,324,52,"Back to phone","back",g.PAPER)
+ g.button(358,359,324,52,"Go to "+g.Life.ZH[app[3]],CMD+"visit",g.TEAL,"map")

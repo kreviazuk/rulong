@@ -2,11 +2,11 @@ extends RefCounted
 
 const Menu=preload("res://scripts/features/cafe_items.gd")
 const Lines=preload("res://scripts/features/cafe_path_lines.gd")
-const TITLES=["枫糖冰拿铁","香橙冷萃","蜜桃冰茶","薄荷冰摩卡"]
+const TITLES=["Iced maple latte","Orange cold brew","Iced peach tea","Iced mint mocha"]
 const NAMES=["Iced maple latte","Orange cold brew","Iced peach tea","Iced mint mocha"]
 const BASES=[0,6,5,2]
-const FLAVORS=[["Maple","枫糖"],["Orange","香橙"],["Peach","蜜桃"],["Mint","薄荷"]]
-const ICE=[["Light ice","少冰"],["Regular ice","正常冰"],["Extra ice","多冰"]]
+const FLAVORS=[["Maple","Maple"],["Orange","Orange"],["Peach","Peach"],["Mint","Mint"]]
+const ICE=[["Light ice","Light ice"],["Regular ice","Regular ice"],["Extra ice","Extra ice"]]
 const BREW=[Color("be7441"),Color("64341f"),Color("d97c21"),Color("83442e")]
 const SYRUP=[Color("cb5b20"),Color("ff9526"),Color("f47a7a"),Color("36ac83")]
 const PAPER=[Color("ffebc8"),Color("fff2bf"),Color("ffe0da"),Color("d6f5e6")]
@@ -24,7 +24,7 @@ func prompt(step):
  if step==0:
   var item=Menu.ITEMS[BASES[index]]
   return ["Let's try %s with %s syrup."%[item.en,FLAVORS[index][0].to_lower()],
-          "试试用%s搭配%s糖浆。"%[item.zh,FLAVORS[index][1]]]
+          "Try %s with %s syrup."%[item.zh,FLAVORS[index][1]]]
  var line=Lines.CASES.lab[index]
  return [line.ask,line.cn]
 
@@ -35,10 +35,10 @@ func command(f,op):
   elif op in ["flavor:0","flavor:1","flavor:2","flavor:3"]:flavor=n
   elif op=="mix":
    if base<0 or flavor<0:
-    f.warning="先选一种基底和一种糖浆。"
+    f.warning="Pick a base and a syrup first."
     return 0
    if base!=index or flavor!=index:
-    f.warning="再听听 Mia 想试哪种饮品。" if base!=index else "基底没错，再核对一下糖浆。"
+    f.warning="Listen again to Mia's drink request." if base!=index else "Right base. Check the syrup."
     return -1
    return 1
   else:return 0
@@ -47,7 +47,7 @@ func command(f,op):
   elif op in ["ice:0","ice:1","ice:2"]:ice=n
   elif op=="finish":
    if pumps!=PUMPS[index] or ice!=CUBES[index]:
-    f.warning="再核对糖浆的泵数。" if pumps!=PUMPS[index] else "糖浆刚刚好，再调一下冰量。"
+    f.warning="Check the pump count." if pumps!=PUMPS[index] else "Right syrup. Adjust the ice."
     return -1
    return 1
   else:return 0
@@ -100,22 +100,22 @@ func draw(g,f):
  var request=prompt(f.step)
  g.card(g.rect(20,68,886,63),g.NAVY,15,1)
  g.card(g.rect(33,80,112,39),g.GOLD,11,0)
- g.txt("试配新品" if prep else "调整配方",89,99,17,g.INK,1)
+ g.txt("Test a drink" if prep else "Fine-tune",89,99,17,g.INK,1)
  g.txt(request[0],163,87 if f.cn else 99,21,g.WHITE,0,717)
  if f.cn:g.txt(request[1],163,114,16,g.MINT,0,717)
  g.card(g.rect(20,144,266,226),PAPER[flavor] if flavor>=0 else g.CREAM,18,2)
  cup(g,153,245,1.11,base,flavor,pumps,ice)
- var name="等待试配"
+ var name="Ready to try"
  if prep:
   if base>=0:name=Menu.ITEMS[BASES[base]].zh
-  if flavor>=0:name=FLAVORS[flavor][1]+"糖浆"+("  +  "+name if base>=0 else "")
- else:name="%d 泵糖浆    ·    %s"%[pumps,ICE[ice][1]]
+  if flavor>=0:name=FLAVORS[flavor][1]+" syrup"+("  +  "+name if base>=0 else "")
+ else:name="%d pumps    ·    %s"%[pumps,ICE[ice][1]]
  g.txt(name,153,343,17,g.INK,1,248)
  if prep:_ingredients(g,f)
  else:_adjust(g,f)
- var instruction="选好饮品和糖浆，调一杯给 Mia 试喝。" if prep else "按试喝建议调整糖浆泵数和冰量。"
+ var instruction="Choose a base and syrup for Mia's taste test." if prep else "Adjust pumps and ice to match Mia's feedback."
  g.txt(f.warning if f.warning!="" else instruction,28,413,17,g.CORAL if f.warning!="" else g.SLATE,0,534)
- g.button(590,385,316,60,"给 Mia 试喝" if prep else "确认新品配方",f.CMD+"task:"+("mix" if prep else "finish"),g.TEAL,"cup",18)
+ g.button(590,385,316,60,"Taste test" if prep else "Save recipe",f.CMD+"task:"+("mix" if prep else "finish"),g.TEAL,"cup",18)
 
 func _ingredients(g,f):
  for i in 4:
@@ -134,20 +134,20 @@ func _ingredients(g,f):
   _shape(g,o,1,[-9,-14,9,-14,9,-7,15,-2,15,17,-15,17,-15,-2,-9,-7],SYRUP[j])
   g.ui.draw_rect(Rect2(o+Vector2(-10,-17),Vector2(20,6)),g.INK)
   g.ui.draw_rect(Rect2(o+Vector2(-12,2),Vector2(24,8)),g.CREAM)
-  g.txt(FLAVORS[j][1]+"糖浆" if f.cn else FLAVORS[j][0]+" syrup",x+73,349,16,g.INK,1,133)
+  g.txt(FLAVORS[j][1]+" syrup" if f.cn else FLAVORS[j][0]+" syrup",x+73,349,16,g.INK,1,133)
   g.hit(box,f.CMD+"task:flavor:"+str(j))
 
 func _adjust(g,f):
  for row in 2:
   var y=144+row*116
-  g.txt("糖浆   /   Syrup" if row==0 else "冰量   /   Ice",307,y+14,17,g.INK)
+  g.txt("Syrup" if row==0 else "Ice",307,y+14,17,g.INK)
   for i in 3:
    var x=301+i*204
    var chosen=(i+1==pumps) if row==0 else (i==ice)
    var box=g.rect(x,y+35,196,73)
    g.card(box,g.MINT if chosen else g.PAPER,13,1,g.TEAL if chosen else null,2)
    var label=ICE[i][1 if f.cn else 0]
-   if row==0:label="%d 泵"%(i+1) if f.cn else ["1 pump","2 pumps","3 pumps"][i]
+   if row==0:label="Pumps %d"%(i+1) if f.cn else ["1 pump","2 pumps","3 pumps"][i]
    for j in i+1:
     var p=g.origin+Vector2(x+98+(j-i*.5)*19,y+55)
     if row==0:g.ui.draw_circle(p,6.,SYRUP[flavor],true,-1.,true)

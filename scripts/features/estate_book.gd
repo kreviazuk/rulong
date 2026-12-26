@@ -4,45 +4,45 @@ extends RefCounted
 # journey map. A deed records the highest attained tier, never a spendable sum.
 const Plan=preload("res://scripts/features/decor_layout.gd")
 const GOALS=[50,100,300,500,1000,3000,5000]
-const NAMES=["海盐客厅","阳光花园","海景别墅","落日餐厅","新城区","海外旅行","私人岛屿"]
+const NAMES=["Sea Salt Lounge","Sunny Garden","Sea View Villa","Sunset Diner","New District","Travel Abroad","Private Island"]
 const INTRO=[
- ["Can we put a piano in our living room?","咱们可以在客厅摆一架钢琴吗？"],
- ["What would you like to grow in our garden?","你想在花园里种什么？"],
- ["Our puppy loves playing by the sea.","我们的小狗就喜欢在海边玩。"],
- ["Shall we open a little restaurant by the bay?","我们在海湾边开家小餐厅好吗？"],
- ["What shops are there in the new district?","新城区都有哪些店？"],
- ["Have you ever been on a plane?","你坐过飞机吗？"],
- ["Imagine having an island all to ourselves!","想象一下，有一座只属于我们的小岛！"]]
-const PLACES=["挑家具，给客厅换一套新配色","播种浇水，第二天就能收菜","收养小狗，陪 Ruby 在海边过夜","听客人点餐，招帮手，用自家收成加菜","逛商业街，和店员用英语交谈","登上国际航班，去远方看看","听 Ruby 的线索寻找六种贝壳"]
+ ["Can we put a piano in our living room?","Put · piano · room"],
+ ["What would you like to grow in our garden?","Grow · garden"],
+ ["Our puppy loves playing by the sea.","Puppy · loves · sea"],
+ ["Shall we open a little restaurant by the bay?","Open · little · bay"],
+ ["What shops are there in the new district?","Shops · new · district"],
+ ["Have you ever been on a plane?","Ever · been · plane"],
+ ["Imagine having an island all to ourselves!","Imagine · having · ourselves"]]
+const PLACES=["Pick furniture and recolor your room","Plant and water. Harvest tomorrow.","Adopt a puppy and stay by the sea with Ruby.","Take orders, hire help and serve homegrown food","Visit shops and chat with staff","Fly overseas to explore new places","Find six shells with Ruby's clues"]
 const ROOMS=[["bookshelf","globe","lamp"],["sofa","desk","piano"],["tank","canvas","bear"]]
-const AREA=["左边","中间","右边"]
-const SEEDS=[["Tomatoes","番茄"],["Carrots","胡萝卜"],["Strawberries","草莓"]]
-const DISHES=[["Tomato soup","番茄汤"],["Fish and rice","鱼排饭"],["Berry tart","莓果挞"]]
+const AREA=["Left","Middle","Right"]
+const SEEDS=[["Tomatoes","Tomato"],["Carrots","Carrot"],["Strawberries","Strawberry"]]
+const DISHES=[["Tomato soup","Tomato soup"],["Fish and rice","Fish and rice"],["Berry tart","Berry tart"]]
 const ORDERS=[
- ["Could I have the tomato soup, please?","麻烦来一份番茄汤。",0,5],
- ["I'd love some fish with rice on the side.","我想吃鱼，配一份米饭。",1,7],
- ["Which dessert has fresh berries on top?","哪道甜点上面有新鲜的莓果？",2,9],
- ["May I have a bowl of something hot?","能给我来碗热汤吗？",0,13],
- ["I'd like the tart to share with a friend.","我想和朋友分着吃那份水果挞。",2,11],
- ["What do you serve with steamed rice?","你们家哪道菜配白米饭？",1,3],
- ["Something sweet with a crisp crust, please.","请来一份外皮酥脆的甜点。",2,15],
- ["I'd like the soup, but no bread, thanks.","我要一份汤，不用面包，谢谢。",0,6],
- ["Do you have a seafood dish?","有海鲜做的菜吗？",1,10]]
+ ["Could I have the tomato soup, please?","Tomato · soup",0,5],
+ ["I'd love some fish with rice on the side.","Love · fish · side",1,7],
+ ["Which dessert has fresh berries on top?","Dessert · fresh · top",2,9],
+ ["May I have a bowl of something hot?","Bowl · something · hot",0,13],
+ ["I'd like the tart to share with a friend.","Tart · share · friend",2,11],
+ ["What do you serve with steamed rice?","Serve · steamed · rice",1,3],
+ ["Something sweet with a crisp crust, please.","Something · sweet · crust",2,15],
+ ["I'd like the soup, but no bread, thanks.","Soup · no · bread",0,6],
+ ["Do you have a seafood dish?","Seafood · dish",1,10]]
 const RESPONSES=["Here's your soup. Careful, it's hot!","Here's your fish and rice. Enjoy!","Here's your berry tart. Enjoy!"]
-const ACTIONS=[["Feed","喂食"],["Fetch","抛球"],["Brush","梳毛"]]
+const ACTIONS=[["Feed","Feed"],["Fetch","Fetch"],["Brush","Brush"]]
 const PETS=["Honey","Pepper"]
 const CARE=[
- ["His bowl is empty. Can you feed him?","他的碗空了。你能喂喂他吗？"],
- ["Let's throw the ball and see if he brings it back!","咱们把球扔出去，看他会不会叼回来！"],
- ["His fur is a mess. Could you brush it?","他的毛都乱了，能给他梳梳吗？"]]
+ ["His bowl is empty. Can you feed him?","Bowl · empty · him"],
+ ["Let's throw the ball and see if he brings it back!","Throw · ball · back"],
+ ["His fur is a mess. Could you brush it?","Fur · mess · brush"]]
 const CLUES=[
- ["Look under the striped umbrella.","找找条纹遮阳伞下面。",0],
- ["I saw one beside the little boat.","我在小船旁边看见一个。",2],
- ["Try the sand in front of our hut.","找找小屋前面的沙子。",1],
- ["The waves left one near the boat.","海浪把一枚贝壳冲到了小船旁边。",2],
- ["Check the shady spot on the left.","看看左边那块阴凉的地方。",0],
- ["Look between the umbrella and the boat.","在遮阳伞和小船之间找找看。",1]]
-const SHELLS=["日出螺","青瓷贝","樱花贝","紫罗兰贝","珊瑚螺","珍珠贝"]
+ ["Look under the striped umbrella.","Look · under · umbrella",0],
+ ["I saw one beside the little boat.","Saw · beside · boat",2],
+ ["Try the sand in front of our hut.","Try · sand · hut",1],
+ ["The waves left one near the boat.","Waves · left · boat",2],
+ ["Check the shady spot on the left.","Check · shady · left",0],
+ ["Look between the umbrella and the boat.","Look · between · boat",1]]
+const SHELLS=["Sunrise conch","Jade shell","Cherry shell","Violet shell","Coral conch","Pearl oyster"]
 
 static func read(s):return s.extensions.get("estate",{})
 static func owned(s,i):

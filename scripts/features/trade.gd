@@ -34,8 +34,8 @@ func _init():
   for entry in Phrases.ROWS[i]:roster[entry.id]=[i,entry]
 
 func shop_name():return Catalog.MENU[npc][0]
-func directory_title(g):return "和 Ruby 逛街" if g.sim.with_ruby() else "逛逛小镇"
-func practice_title(g):return "Ruby 的心愿" if g.sim.with_ruby() else "今日购物清单"
+func directory_title(g):return "Shop with Ruby" if g.sim.with_ruby() else "Explore town"
+func practice_title(g):return "Ruby's Wish" if g.sim.with_ruby() else "Shopping List"
 
 func open(g,f,coast=false):
  coast_origin=coast
@@ -66,11 +66,11 @@ func paint(g,f):
 func _summary(g):
  g.panel(594,302,directory_title(g),"ruby" if g.sim.with_ruby() else "planner")
  Art.draw(g.ui,15,g.origin+Vector2(92,154),56.)
- g.txt("独立答对  %d / %d"%[score,queue.size()],181,104,25,g.TEAL)
- g.txt("这一轮有 %d 句可以再试试。"%(queue.size()-score) if score<queue.size() else "全部答对了！下次到店试着说出来吧。",182,150,18)
- g.txt("已学 %d / %d 句    ·    今天待复习 %d 句"%[Coach.stats(g.s).learned,roster.size(),due_count],182,188,16,g.SLATE)
- g.button(24,230,262,49,"回到商店",C+"shops",g.PAPER)
- g.button(296,230,274,49,"复习薄弱句" if due_count else "再练一轮",C+"drill",g.GOLD)
+ g.txt("Unaided  %d / %d"%[score,queue.size()],181,104,25,g.TEAL)
+ g.txt("Try %d lines again this round."%(queue.size()-score) if score<queue.size() else "All correct! Try saying them at the shop.",182,150,18)
+ g.txt("Learned %d / %d    ·    Due today %d"%[Coach.stats(g.s).learned,roster.size(),due_count],182,188,16,g.SLATE)
+ g.button(24,230,262,49,"Shop",C+"shops",g.PAPER)
+ g.button(296,230,274,49,"Review tricky lines" if due_count else "Another round",C+"drill",g.GOLD)
 
 func visit(g,f,i):
  if i not in Catalog.SHOPS:return
@@ -144,7 +144,7 @@ func _miss(g,f):
   due_day=Coach.mark(g.sim,row.id,false)
   g.sim.save()
  assisted=true
- f.message="再听听 Ruby 想要什么，留意商品和数量。" if g.sim.with_ruby() else "再听一遍清单，留意商品和数量。"
+ f.message="Listen again for the items and quantities Ruby wants." if g.sim.with_ruby() else "Listen for the items and quantities on the list."
 
 func _finish(g,f):
  if f.mode!="drill":return
@@ -214,7 +214,7 @@ func command(g,f,op):
     suggested=row.say
     if f.chat.coached():f.chat.help_at(3)
     f.input.text=suggested
-    f.chat.status="例句已填好，可以修改后发送。"
+    f.chat.status="Example added. Edit it before sending."
    elif op=="model":g.speak(row.say)
    elif op=="continue":
     cursor+=1

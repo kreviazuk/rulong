@@ -111,25 +111,25 @@ static func refill(s,id):
 
 static func consume(g,id)->String:
  var row=item(id)
- if row.is_empty() or owned(g.s,id)<1:return "已用完"
+ if row.is_empty() or owned(g.s,id)<1:return "Used up"
  var bag=g.s.extensions.get(KEY,{}).get("bag",{})
  var energy=int(row.energy)
  var minutes=3
  if energy<=0:
   if row.aisle>=10:
-   if g.room!=1:return "回公寓后可以使用这件日用品"
+   if g.room!=1:return "Use this at your apartment"
    minutes=6
    energy=4
-  else:return "这份食材需要搭配菜谱烹饪"
+  else:return "Cook with this ingredient"
  var key="hygiene" if row.aisle>=10 else "hunger"
- if g.Life.Daily.full(g.sim,key):return "体力已满，留到下次吧"
+ if g.Life.Daily.full(g.sim,key):return "Energy full. Save for later."
  if bag.has(id):_deduct(bag,id)
  elif g.sim.tasks.can_return(id):g.s.food.erase(id)
- else:return "正在做饭，这份食材已预留"
+ else:return "Reserved for cooking"
  var gain=mini(energy,100-g.s.energy)
  g.sim.advance(minutes,-gain)
  g.Life.Daily.benefit(g.sim,{"hygiene":18} if row.aisle>=10 else {"hunger":maxi(12,energy)})
  g.sim.event(("I used " if row.aisle>=10 else "I enjoyed ")+row.en.to_lower()+" from Fresh Market.")
  g.sim.save()
- if gain==0:return row.zh+("  ·  卫生 %d" if key=="hygiene" else "  ·  饱腹 %d")%g.Life.Daily.value(g.s,key)
- return row.zh+"  ·  体力 +%d"%gain
+ if gain==0:return row.zh+("  ·  Hygiene %d" if key=="hygiene" else "  ·  Fullness %d")%g.Life.Daily.value(g.s,key)
+ return row.zh+"  ·  Energy +%d"%gain

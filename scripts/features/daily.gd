@@ -29,23 +29,23 @@ func menu(g,cmd):
  var route=g.Life.Lights.Walk.route(g.s)
  if not route.is_empty() or g.s.extensions.get("lights",{}).get("build",{}).get("owned",false):
   g.pic("house",645,y+27,34)
-  g.txt("我的生活",738,y+26,20,g.WHITE,1,158)
+  g.txt("My Life",738,y+26,20,g.WHITE,1,158)
   g.hit(g.rect(612,y,248,52),cmd)
   if route.is_empty():
    var news=g.Life.Lights.Hearth.Visits.notice(g.s)
-   g.button(619,y+55,234,50,"回家  ·  "+(news if news!="" else "三维生活"),g.venues.coast.CMD+"hearth_fast",g.GOLD,"",17)
+   g.button(619,y+55,234,50,"Home  ·  "+news if news!="" else "Home Life",g.venues.coast.CMD+"hearth_fast",g.GOLD,"",17)
    return
   var dest=g.venues.coast.guide.NAMES[int(route.site)]
-  g.button(619,y+55,234,50,"继续和 "+g.Life.PEOPLE[int(route.who)]+" 去"+dest,g.venues.coast.CMD+"walk_continue",g.GOLD,"",17)
+  g.button(619,y+55,234,50,"Resume with "+g.Life.PEOPLE[int(route.who)]+"  ·  "+dest,g.venues.coast.CMD+"walk_continue",g.GOLD,"",17)
   return
  g.txt(Book.name_of(g.s)+"   /   "+Book.mood(g.s),631,y+22,15,g.MINT,0,169)
- g.txt("我的生活",631,y+51,22,g.WHITE)
+ g.txt("My Life",631,y+51,22,g.WHITE)
  var invite=g.venues.picnic.summary(g)
  var stroll=g.Life.Lights.Walk
  var mail=stroll.read(g.s)
  if invite=="" and g.Life.Lights.Residents.active(g.s) and g.s.day not in [int(mail.get("passed",0)),int(mail.get("today",0))]:
-  invite=g.Life.PEOPLE[stroll.invitation(g.s)[0]]+" 寄来一封散步邀请"
- g.txt(invite if invite!="" else "需求 · 技能 · 家人 · 兴趣",631,y+86,16,g.GOLD if invite!="" else g.CREAM,0,211)
+  invite=g.Life.PEOPLE[stroll.invitation(g.s)[0]]+" invited you for a walk"
+ g.txt(invite if invite!="" else "Needs · Skills · Family · Hobbies",631,y+86,16,g.GOLD if invite!="" else g.CREAM,0,211)
  g.pic("house",811,y+46,44)
  if Book.read(g.s).get("response",0)!=g.s.day:g.ui.draw_circle(g.origin+Vector2(835,y+22),6.,g.CORAL)
  g.hit(box,cmd)
@@ -96,7 +96,7 @@ func choose(g,op,id):
   Book.state(g.sim).merge(draft,true)
   g.sim.save()
   resume(g)
-  message="人物资料已更新"
+  message="Profile updated"
 
 func start_practice(g,job):
  var error=Skills.available(g.sim,selected,job)
@@ -118,7 +118,7 @@ func practice(g,op,id):
   return
  if op!="do" or id not in order:return
  if id!=step+1:
-  message="看看先后顺序，试试点「听提示」"
+  message="Check the order or tap Hear hint."
   return
  step+=1
  message=""
@@ -159,14 +159,14 @@ func command(g,op):
       selected=id
       show(g,"care")
     "claim":
-     if Book.claim(g.sim):message="心愿达成，经验 +30"
+     if Book.claim(g.sim):message="Wish granted! +30 XP"
   "profile":choose(g,op,id)
   "care":
    if op=="act":
     var result=Events.care(g.sim,selected)
     if result=="":
      resume(g)
-     message=Book.LABELS[selected]+"已恢复到 "+str(Book.value(g.s,Book.NEEDS[selected]))
+     message=Book.LABELS[selected]+"Restored to "+str(Book.value(g.s,Book.NEEDS[selected]))
     else:message=result
   "event":
    if op=="listen":g.speak(Events.ROWS[Events.today(g.s)[0]][1])
@@ -184,13 +184,13 @@ func command(g,op):
   "confirm":
    if op=="inherit":
     if not Legacy.inherit_home(g.sim):
-     message="暂时无法交接，请检查存档和家庭状态"
+     message="Can't pass on yet. Check your save and family status."
      return
     var coast=g.venues.coast
     if not from_home:g.venues.dawn.refresh(g,coast)
     g.venues.wardrobe.apply_coast(g,coast.home.stage if from_home else coast.stage)
     resume(g)
-    message=Book.name_of(g.s)+" 开始了新生活"
+    message=Book.name_of(g.s)+" starts a new life."
 
 func draw(g):
  UI.draw(g,self)

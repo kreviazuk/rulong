@@ -5,11 +5,11 @@ const Stage=preload("res://scripts/features/camp_stage.gd")
 const UI=preload("res://scripts/features/camp_ui.gd")
 const PAGE="screen/camp"
 const INVITE=[
- ["Want to camp at Flower Island Park?","一起去花屿公园露营吗？"],
- ["Shall we camp by the lighthouse?","咱们去灯塔旁露营好吗？"]]
+ ["Want to camp at Flower Island Park?","Let's pitch a tent at Flower Island Park."],
+ ["Shall we camp by the lighthouse?","How about a night near the lighthouse?"]]
 const ACCEPT=[
- ["Count me in! I'll bring the skewers.","算我一个！我来带烤串。"],
- ["I'm in! Let's listen to the waves.","好呀！咱们一起听海浪吧。"]]
+ ["Count me in! I'll bring the skewers.","I'll bring food for the grill!"],
+ ["I'm in! Let's listen to the waves.","Yes! I want to hear the sea."]]
 const GREEN_START=.46
 const GREEN_END=.76
 var stage=Stage.new()
@@ -31,8 +31,8 @@ func register(v):
 
 func label(g):
  var p=Book.pending(g.s)
- if not p.is_empty():return "露营  ·  "+Book.SITES[p.site][1]
- return "海岛露营" if Book.today(g.s).is_empty() else "露营  ·  观星与相册"
+ if not p.is_empty():return "Camp  ·  "+Book.SITES[p.site][1]
+ return "Island Camping" if Book.today(g.s).is_empty() else "Camp  ·  Stars & Photos"
 
 func here(c,id):
  if not c.active or c.mode!="walk" or c.guide.destination>=0 or not is_instance_valid(c.stage):return false

@@ -1,15 +1,15 @@
 extends RefCounted
 
 # Game dates are one-based. Preview values affect presentation only.
-const SEASONS=["春","夏","秋","冬"]
-const FESTIVALS=["春日花节","夏夜灯会","秋收节","冬日星光节"]
+const SEASONS=["Spring","Summer","Fall","Winter"]
+const FESTIVALS=["Flower Festival","Lantern Night","Harvest Festival","Starlight Festival"]
 const TIMES=[480,780,1050,1230]
-const HOURS=["清晨","午后","黄昏","夜晚"]
+const HOURS=["Dawn","Afternoon","Dusk","Night"]
 const DAYS=[
- ["晴朗","微风","小雨","多云","晴朗","微风","晴朗"],
- ["晴朗","多云","小雨","晴朗","微风","晴朗","微风"],
- ["微风","晴朗","小雨","微风","多云","晴朗","微风"],
- ["晴朗","多云","小雪","晴朗","微风","小雪","晴朗"]
+ ["Clear","Breezy","Light rain","Cloudy","Clear","Breezy","Clear"],
+ ["Clear","Cloudy","Light rain","Clear","Breezy","Clear","Breezy"],
+ ["Breezy","Clear","Light rain","Breezy","Cloudy","Clear","Breezy"],
+ ["Clear","Cloudy","Light snow","Clear","Breezy","Light snow","Clear"]
 ]
 var preview=false
 var which=0
@@ -28,15 +28,15 @@ static func forecast(day):
  return DAYS[season(day)][index]
 static func at_time(day,minutes):
  var sky=forecast(day)
- if sky in ["小雨","小雪"]:
-  if minutes>=1140:return "微风"
-  if minutes>=720 and minutes<960:return "多云"
- if sky=="多云" and minutes>=900:return "晴朗"
- if sky=="晴朗" and minutes>=810 and minutes<975:return "微风"
+ if sky in ["Light rain","Light snow"]:
+  if minutes>=1140:return "Breezy"
+  if minutes>=720 and minutes<960:return "Cloudy"
+ if sky=="Cloudy" and minutes>=900:return "Clear"
+ if sky=="Clear" and minutes>=810 and minutes<975:return "Breezy"
  return sky
 func current_season(s):return which if preview else season(s.day)
 func current_time(s):return TIMES[period] if preview else s.time
 func festival(s):return holiday if preview else weekend(s.day)
 func weather(s):
- if preview:return ("小雪" if which==3 else "小雨") if wet else "晴朗"
+ if preview:return ("Light snow" if which==3 else "Light rain") if wet else "Clear"
  return at_time(s.day,s.time)

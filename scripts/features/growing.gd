@@ -3,15 +3,15 @@ const Book=preload("res://scripts/features/growth_book.gd")
 const Look=preload("res://scripts/features/ruby_look.gd")
 const PAGE="screen/growing"
 const GUIDES=[
- ["Light the candle on the left.","点亮左边的蜡烛。"],
- ["Light the one in the middle.","点亮中间的那支。"],
- ["Light the one on the right.","点亮右边的蜡烛。"],
- ["Make a wish and blow out the candles!","许个愿，一起吹灭蜡烛吧！"]]
+ ["Light the candle on the left.","Light · candle · left"],
+ ["Light the one in the middle.","Light · middle"],
+ ["Light the one on the right.","Light · right"],
+ ["Make a wish and blow out the candles!","Wish · blow · candles"]]
 const RIDDLES=[
- ["Which candle is closest to Dad?","哪支蜡烛离爸爸最近？"],
- ["Can you light the tallest candle?","你能点亮最高的那支蜡烛吗？"],
- ["Light the candle closest to Ruby.","点亮离 Ruby 最近的那支蜡烛。"]]
-const COLORS=[["red","红色"],["yellow","黄色"],["purple","紫色"],["green","绿色"],["blue","蓝色"]]
+ ["Which candle is closest to Dad?","Candle · closest"],
+ ["Can you light the tallest candle?","Light · tallest · candle"],
+ ["Light the candle closest to Ruby.","Light · candle · ruby"]]
+const COLORS=[["red","Red"],["yellow","Yellow"],["purple","Purple"],["green","Green"],["blue","Blue"]]
 var stage=preload("res://scripts/features/birthday_stage.gd").new()
 var ui=preload("res://scripts/features/growing_ui.gd").new()
 var origin=""
@@ -36,7 +36,7 @@ var prompt=false
 func register(v):
  v.growing=self
  v.add_screen("growing",paint,back,command)
- for place in ["home","inn"]:v.add_action(place,"growing","Ruby 的成长之路",open,func(g):return g.sim.has_child())
+ for place in ["home","inn"]:v.add_action(place,"growing","Ruby Grows Up",open,func(g):return g.sim.has_child())
 func paint(g):ui.paint(g,self)
 func tick(g,dt):
  if g.page==PAGE:stage.tick(g,dt)
@@ -85,12 +85,12 @@ func clue(p):
  if year>=7 and (int(p.lit)+year)%3==0:return RIDDLES[i]
  if year>=6 and (int(p.lit)+year)%3==1:
   var color=COLORS[([3,1,4] if p.choice==1 else [0,1,2])[i]]
-  return ["Can you light the %s candle?"%color[0],"能点亮%s的蜡烛吗？"%color[1]]
+  return ["Can you light the %s candle?"%color[0],"Can you light the %s candle?"%color[1]]
  return GUIDES[i]
 func begin(g):
  if not Book.ready(g.s):return
  if not Book.begin_party(g.sim):
-  g.notice("今天太晚了，明天再来过生日吧。")
+  g.notice("Too late. Celebrate tomorrow.")
   return
  var p=Book.party(g.s)
  year=int(p.age)
@@ -137,7 +137,7 @@ func start(g,i):
  n=i
  fresh=not Book.lessons(g.s).has(Book.key(year,n))
  if fresh and g.s.time+Book.LESSON_TIME>1439:
-  g.notice("明天再来听这个故事吧。")
+  g.notice("Hear this story tomorrow.")
   return
  picked=[]
  pieces=range(episode().say.size())

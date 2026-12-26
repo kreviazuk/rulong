@@ -188,7 +188,7 @@ func answer(g,i):
  var id=key(selected,task)
  fresh=not has(g,task)
  if fresh and g.s.time+COST>1439:
-  g.notice("明天再来吧，完成这件事需要 %d 分钟。"%COST)
+  g.notice("Try tomorrow. This takes %d minutes."%COST)
   return
  var data=g.sim.extension_state("journey")
  if not data.has("log"):data.log={}
@@ -272,14 +272,14 @@ func draw(g):
  _badge(g,row(),g.margin+27,38)
  g.txt(row().name,g.margin+52,38,18,g.CREAM,0,102)
  g.txt("%d/3"%count(g.s,selected),g.margin+188,38,16,g.GOLD,2)
- g.button(right-154,14,96,46,"中文 "+("开" if cn else "关"),C+"cn",g.MINT,"",16)
+ g.button(right-154,14,96,46,"Hints "+("On" if cn else "Off"),C+"cn",g.MINT,"",16)
  g.close_btn(right-43,16)
 func _frame(g):
  return Rect2(0.,0.,g.view.x,g.view.y)
 func _map(g):
  var completed=records(g.s).size()
- g.panel(928,464,"远行护照","compass")
- g.txt("旅行印章   %d / %d"%[completed,regions.size()*3],833,34,17,g.TEAL,2,270)
+ g.panel(928,464,"Passport","compass")
+ g.txt("Stamps   %d / %d"%[completed,regions.size()*3],833,34,17,g.TEAL,2,270)
  var total=known(g)
  for i in regions.size():
   var x=19+214*(i%2)
@@ -291,11 +291,11 @@ func _map(g):
   g.card(box,Color(item.ink) if active else g.PAPER,15,2)
   _badge(g,item,x+28,y+32)
   g.txt(item.name,x+54,y+20,17,g.WHITE if active else g.INK,0,146)
-  if GOALS[i]>total:g.txt("%d 句开启"%GOALS[i],x+55,y+45,14,g.CREAM if active else g.SLATE)
+  if GOALS[i]>total:g.txt("Unlock at %d phrases"%GOALS[i],x+55,y+45,14,g.CREAM if active else g.SLATE)
   else:
    for j in 3:
     g.card(g.rect(x+55+27*j,y+43,20,6),g.GOLD if j<passed else Color("ffffff75") if active else g.PALE,3,0)
-   g.txt("集齐" if passed==3 else "%d / 3"%passed,x+186,y+45,14,g.CREAM if active else g.SLATE,2)
+   g.txt("Complete" if passed==3 else "%d / 3"%passed,x+186,y+45,14,g.CREAM if active else g.SLATE,2)
   g.hit(box,C+"select:"+str(i))
  g.card(g.rect(461,70,448,284),g.PAPER,16,2)
  g.ui.draw_texture_rect(stage.surface.get_texture(),g.rect(470,79,430,199),false)
@@ -304,10 +304,10 @@ func _map(g):
  g.button(839,290,52,50,"",C+"listen",g.MINT,"sound")
  if GOALS[selected]>total:
   var goal=GOALS[selected]
-  g.txt("还差 %d 句，继续在小镇收集表达。"%(goal-total),682,391,18,g.SLATE,1,420)
+  g.txt("Collect %d more phrases around town."%(goal-total),682,391,18,g.SLATE,1,420)
   g.bar(472,420,422,float(total)/goal,g.TEAL)
  else:
-  g.button(461,371,448,69,"出发去"+row().name,C+"enter",g.TEAL,"compass",20)
+  g.button(461,371,448,69,"Head to "+row().name,C+"enter",g.TEAL,"compass",20)
 
 func _speech(g,pair,x,y,w,h,action="listen"):
  g.card(g.rect(x,y,w,h),GLASS,15,3)
@@ -332,12 +332,12 @@ func _walk(g,box,mid,right):
    g.ui.draw_circle(center,13.,GLASS,true,-1,true)
    g.ui.draw_circle(center,9.,col,false,2.,true)
    g.ui.draw_circle(center,4.,col,true,-1,true)
- g.button(right-415,14,148,46,"当地英语",C+"area",g.PAPER,"book",17)
- g.button(right-255,14,91,46,"看风景",C+"hide",g.PAPER,"",16)
+ g.button(right-415,14,148,46,"Local phrases",C+"area",g.PAPER,"book",17)
+ g.button(right-255,14,91,46,"Scenic view",C+"hide",g.PAPER,"",16)
  var y=g.view.y-101.
  _speech(g,[point()[2],row().person+"  ·  "+point()[3]],mid-449,y,636,85)
- g.button(mid+202,y+15,116,55,"收起" if hints else "提示",C+"hint",g.MINT,"",18)
- g.button(mid+331,y+15,118,55,"换一件",C+"switch",g.PAPER,"",17)
+ g.button(mid+202,y+15,116,55,"Hide" if hints else "Hint",C+"hint",g.MINT,"",18)
+ g.button(mid+331,y+15,118,55,"Switch",C+"switch",g.PAPER,"",17)
 func _choices(g,mid):
  var y=g.view.y-161.
  _speech(g,[point()[2],point()[3]],mid-328,y,656,76)
@@ -351,13 +351,13 @@ func _choices(g,mid):
 func _reply(g,mid):
  var y=g.view.y-117.
  _speech(g,[point()[6],row().person+"  ·  "+point()[7]],mid-458,y,541,101)
- var stamp="新印章   ·   经验 +%d"%XP if fresh else "温习完成"
+ var stamp="New stamp   ·   XP +%d"%XP if fresh else "Review complete"
  g.card(g.rect(mid-116,14,232,46),g.TEAL,23,2)
  g.txt(stamp,mid,37,17,g.WHITE,1,213)
- g.button(mid+96,y,167,46,"听我的回应",C+"speak",g.MINT,"sound",16)
- g.button(mid+96,y+55,167,46,"再试一次",C+"again",g.PAPER,"",16)
+ g.button(mid+96,y,167,46,"Hear my reply",C+"speak",g.MINT,"sound",16)
+ g.button(mid+96,y+55,167,46,"Try again",C+"again",g.PAPER,"",16)
  var done=count(g.s,selected)==3
- g.button(mid+274,y,184,101,"返回护照" if done else "下一件事",C+("map" if done else "next"),g.GOLD,"compass",18)
+ g.button(mid+274,y,184,101,"Passport" if done else "Next activity",C+("map" if done else "next"),g.GOLD,"compass",18)
 func _badge(g,item,x,y):
  if item.icon not in ["airplane","panda","aquarium","cap","sunrise"]:
   g.pic(item.icon,x,y,35)

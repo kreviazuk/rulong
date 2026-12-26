@@ -131,7 +131,7 @@ func commit_round():
  var row={"rounds":int(old.rounds),"best":int(old.best),"data":stage.data.duplicate(true)}
  if stage.done:
   settled=true
-  if id=="ghost" and companion>0:sim.Lights.Hearth.Visits.remember(sim,companion,"一起去老旅舍探险")
+  if id=="ghost" and companion>0:sim.Lights.Hearth.Visits.remember(sim,companion,"Explore the old inn together")
   new_best=stage.score>row.best
   if id!="auction" or not stage.game.withdrawn:row.rounds=mini(999999999,row.rounds+1)
   row.best=maxi(row.best,stage.score)
@@ -236,21 +236,21 @@ func draw(g):
  var record=Catalog.read(sim.s,id)
  g.txt(Catalog.TICKETS[id][0],122,24,22,g.PAPER,1,208)
  g.txt(Catalog.TICKETS[id][1],415,24,17,g.MINT,1,360)
- g.txt("最高  %d    ·    %d 局"%[record.best,record.rounds],746,24,16,g.GOLD,1,252)
+ g.txt("Best  %d    ·    %d games"%[record.best,record.rounds],746,24,16,g.GOLD,1,252)
  if cabinet:
-  g.button(875,2,112,44,"收藏柜",C+"back",g.CREAM,"",17)
+  g.button(875,2,112,44,"Collection",C+"back",g.CREAM,"",17)
   return
  if not paused and not stage.done:
-  g.button(875,2,112,44,"暂停",C+"pause",g.CREAM,"",17)
+  g.button(875,2,112,44,"Pause",C+"pause",g.CREAM,"",17)
   return
  g.ui.draw_rect(Rect2(Vector2.ZERO,g.view),Color("09242fa8"))
  g.card(g.rect(192,123,616,254),g.PAPER,28,6)
- var title="休息一下" if paused else ("刷新纪录！" if new_best else "本局结束")
+ var title="Take a break" if paused else ("New record!" if new_best else "Round over")
  g.txt(title,500,164,28,g.TEAL,1)
- g.txt("游乐节  ·  "+Catalog.TICKETS[id][0] if paused else stage.summary,500,209,20,g.INK,1,566)
- g.txt("已收下的藏品和已结算的纪录都会保留" if paused else "本局  %d     /     最高  %d"%[stage.score,record.best],500,251,18,g.SLATE,1,555)
- g.button(220,294,166,56,{"beach":"回白沙滩","club":"回社团"}.get(source,"回游乐节"),C+"lobby",g.PALE)
+ g.txt("Festival  ·  "+Catalog.TICKETS[id][0] if paused else stage.summary,500,209,20,g.INK,1,566)
+ g.txt("Your prizes and completed scores are saved" if paused else "Score  %d     /     Best  %d"%[stage.score,record.best],500,251,18,g.SLATE,1,555)
+ g.button(220,294,166,56,{"beach":"White Beach","club":"Club"}.get(source,"Festival"),C+"lobby",g.PALE)
  if paused:
-  g.button(409,294,166,56,"重新开始",C+"retry",g.MINT)
-  g.button(598,294,180,56,"继续玩",C+"resume",g.GOLD)
- else:g.button(408,294,370,56,"再玩一局",C+"retry",g.GOLD)
+  g.button(409,294,166,56,"Restart",C+"retry",g.MINT)
+  g.button(598,294,180,56,"Resume",C+"resume",g.GOLD)
+ else:g.button(408,294,370,56,"Play again",C+"retry",g.GOLD)

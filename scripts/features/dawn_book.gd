@@ -6,12 +6,12 @@ const KEY="dawn"
 const LIGHTHOUSE=18
 const EMPTY={"stage":0,"birds":3,"choice":-1}
 const LINES=[
- ["Our new neighbor leaves before dawn with the same green bag.","新邻居总在天亮前出门，每次都背着同一个绿包。"],
- ["I saw him drop this sketch by the tide pools.","我看到他在潮池旁掉了这张素描。"],
- ["The striped tower must be on Lighthouse Island.","这座有条纹的塔一定在灯塔岛上。"],
- ["I count gulls here before the boats come in.","我每天赶在船进港前来这儿数海鸥。"],
- ["I'll sketch the gulls for you.","我来帮你画海鸥吧。"],
- ["I'll write down today's count.","我来记下今天的数量吧。"]]
+ ["Our new neighbor leaves before dawn with the same green bag.","New · neighbor · bag"],
+ ["I saw him drop this sketch by the tide pools.","Saw · him · pools"],
+ ["The striped tower must be on Lighthouse Island.","Striped · tower · island"],
+ ["I count gulls here before the boats come in.","Count · gulls · boats"],
+ ["I'll sketch the gulls for you.","Sketch · gulls"],
+ ["I'll write down today's count.","Write · down · count"]]
 const EXPRESSIONS=["bag","sketch","island","dawn","draw","tally"]
 const JOURNAL=[
  "Nell gave me a gold bird pin she'd found outside the apartments.",

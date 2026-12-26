@@ -15,9 +15,9 @@ PATH = Path(__file__).resolve().parents[1] / "data/neighbors.json"
 
 
 def pair(answer, limit, key):
-    require(isinstance(answer, list) and len(answer) == 2, key, "expected [English, Chinese]")
+    require(isinstance(answer, list) and len(answer) == 2, key, "expected [English, hint]")
     line(answer[0], key, limit)
-    line(answer[1], key, 25, chinese=True)
+    line(answer[1], key, 32)
 
 
 def verify(data):
@@ -29,14 +29,14 @@ def verify(data):
     for person, bio in data.items():
         name = people[int(person)]
         fields(bio, {"trait", "like", "agenda", "events"}, name)
-        line(bio["trait"], name, 12, chinese=True)
+        line(bio["trait"], name, 32)
         pair(bio["like"], 60, name + ".like")
         agenda = bio["agenda"]
         require(isinstance(agenda, list) and len(agenda) == 6, name, "need three weekday and three weekend slots")
         for i, slot in enumerate(agenda):
             require(isinstance(slot, list) and len(slot) == 2, name, "expected [venue, activity]")
             require(slot[0] in places, name, f"unknown venue {slot[0]}")
-            line(slot[1], f"{name}.agenda[{i}]", 8, chinese=True)
+            line(slot[1], f"{name}.agenda[{i}]", 32)
         require(agenda[:3] != agenda[3:], name, "weekend schedule must be different")
         for half in [agenda[:3], agenda[3:]]:
             require(len({slot[0] for slot in half}) > 1, name, "include a change of scene")

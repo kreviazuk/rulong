@@ -9,9 +9,9 @@ const MILK=Color("fff9ea")
 const INKS=[Color("884c2a"),Color("145951"),Color("613954")]
 const PADS=[Color("ffdea4"),Color("b2e2c7"),Color("f3c4b7")]
 const RULES=[
- ["黑棋先手，轮流在 15 × 15 个交叉点上落子。","先横、竖或斜着连成至少五子获胜。","没有禁手。棋盘放满仍无人获胜则和棋。","点一下预览，再点同一处或「落子」确认。"],
- ["黑棋先手，在亮点处夹住对方棋子。","横、竖和斜向被夹住的棋子都翻成你的颜色。","无处落子时自动跳过，双方都不能下时结束。","棋子多的一方获胜。点一下预览，再点确认。"],
- ["东家开局，点牌两次打出。「提示」会推荐弃牌。","上家的牌可吃，任一家的牌可碰、杠或胡。","四组顺子或刻子加一对将可胡。杠后补摸。","也可门清七对或十三幺。无花牌，不计番。"]]
+ ["Black starts. Take turns on the 15 × 15 grid.","Line up five or more in any direction to win.","All moves are legal. A full board without a winner is a draw.","Tap to preview, then tap again or choose Place."],
+ ["Black starts. Tap a glowing spot to trap pieces.","Trap pieces in any direction to flip them to your color.","No moves? Pass automatically. Two passes end the game.","Most pieces wins. Tap to preview and tap again to confirm."],
+ ["East starts. Double-tap to discard. Hint suggests a tile.","Chow from the previous player. Pung, kong or win from anyone.","Win with four sets and a pair. Draw an extra tile after a kong.","Closed Seven Pairs or Thirteen Orphans also win. No flowers or scoring."]]
 
 static func stone(g,p,r,color,scale_x=1.):
  var dark=color==1
@@ -42,7 +42,7 @@ static func art(g,i,x,y):
   stone(g,g.origin+Vector2(x+51+shift+24*a[0],y+15+shift+24*a[1]),10.8,a[2])
 
 static func hub(g):
- g.panel(926,466,"港湾旅舍   ·   棋牌室","chat")
+ g.panel(926,466,"Harbor Inn   ·   Game Room","chat")
  g.txt("BAY  GAMES",841,34,18,g.TEAL,2,216)
  for i in 3:
   var x=19+i*299
@@ -53,13 +53,13 @@ static func hub(g):
   art(g,i,x+45,85)
   g.txt(Book.TITLES[i],x+18,256,23,INKS[i])
   g.txt(Book.NAMES[i],x+269,256,16,INKS[i],2,120)
-  g.txt(["连成五子","翻转棋盘","四人牌局"][i]+"    ·    %d 分钟"%Book.MINUTES[i],x+18,291,17,g.SLATE)
-  g.txt("%d 胜   %d 和   /   %d 局"%[r.get("wins",0),r.get("draws",0),r.get("played",0)],x+18,337,16,g.TEAL,0,174)
+  g.txt(["Five in a row","Flip pieces","Four players"][i]+"    ·    %d min"%Book.MINUTES[i],x+18,291,17,g.SLATE)
+  g.txt("%d wins   %d draws   /   %d games"%[r.get("wins",0),r.get("draws",0),r.get("played",0)],x+18,337,16,g.TEAL,0,174)
   g.card(g.rect(x+201,316,72,42),g.GOLD,14,0)
-  g.txt("入座",x+237,337,16,g.INK,1,67)
+  g.txt("Sit down",x+237,337,16,g.INK,1,67)
   g.hit(box,C+Book.KINDS[i])
- g.txt("每种游戏每天首胜经验 +5   ·   完成对局收录英语",24,418,17,g.SLATE,0,546)
- g.button(602,388,303,59,"回到旅舍大堂",C+"back",g.MINT,"compass",18)
+ g.txt("First win per game each day +5 XP   ·   Finish to save a phrase",24,418,17,g.SLATE,0,546)
+ g.button(602,388,303,59,"Inn lobby",C+"back",g.MINT,"compass",18)
 
 static func tip(g,f,x,y):
  var pair=Book.TIPS[f.index]
@@ -71,26 +71,26 @@ static func tip(g,f,x,y):
 static func guide(g,f):
  var i=f.index
  var info=f.mode=="help"
- g.panel(926,466,Book.TITLES[i]+"   ·   玩法","book")
- g.txt("本局 %d 分钟   ·   免费"%Book.MINUTES[i],840,34,17,g.TEAL,2,305)
+ g.panel(926,466,Book.TITLES[i]+"   ·   How to play","book")
+ g.txt("%d min   ·   Free"%Book.MINUTES[i],840,34,17,g.TEAL,2,305)
  g.card(g.rect(20,72,350,296),PADS[i],18,2)
  art(g,i,96,86)
  g.txt(Book.NAMES[i],195,239,20,INKS[i],1)
  if i==2 or info:
-  g.txt("136 张牌    ·    一家胡牌即结束" if i==2 else "对局已暂停，可以随时接着下",195,284,18,INKS[i],1,319)
-  g.txt("AI 三家陪你打，牌尽流局" if i==2 else "棋子上的圆圈标记最新落子",195,325,16,INKS[i],1,307)
+  g.txt("136 tiles    ·    First win ends the round" if i==2 else "Paused. Resume anytime.",195,284,18,INKS[i],1,319)
+  g.txt("Three AI rivals. An empty wall means a draw." if i==2 else "The circle marks the last move.",195,325,16,INKS[i],1,307)
  else:
   for k in 2:
    var x=33+k*166
-   g.button(x,263,158,43,["轻松","挑战"][k],C+["easy","hard"][k],g.TEAL if int(f.hard)==k else g.PAPER,"",17)
-   g.button(x,313,158,43,["执黑先手","执白后手"][k],C+["black","white"][k],g.TEAL if f.player==k+1 else g.PAPER,"",17)
+   g.button(x,263,158,43,["Easy","Hard"][k],C+["easy","hard"][k],g.TEAL if int(f.hard)==k else g.PAPER,"",17)
+   g.button(x,313,158,43,["Black · First","White · Second"][k],C+["black","white"][k],g.TEAL if f.player==k+1 else g.PAPER,"",17)
  for k in 4:
   var y=94+k*42
   g.ui.draw_circle(g.origin+Vector2(406,y),5.,INKS[i],true,-1,true)
   g.txt(RULES[i][k],424,y,18,g.INK,0,474)
  tip(g,f,390,277)
- g.button(20,386,350,59,"退出本局" if info else "换一种游戏",C+("pause" if info else "back"),g.PAPER,"",18)
- g.button(390,386,514,59,"继续玩" if info else "开始对局",C+("back" if info else "start"),g.GOLD,"",19)
+ g.button(20,386,350,59,"Quit game" if info else "Change game",C+("pause" if info else "back"),g.PAPER,"",18)
+ g.button(390,386,514,59,"Resume" if info else "Play",C+("back" if info else "start"),g.GOLD,"",19)
 
 static func grid(g,f):
  var b=f.board
@@ -141,7 +141,7 @@ static func match_panel(g,f):
  var finished=f.mode=="review"
  var rev=f.kind=="reversi"
  var mine=b.turn==f.player
- g.txt("挑战" if f.hard else "轻松",657,34,16,g.SLATE,2,124)
+ g.txt("Hard" if f.hard else "Easy",657,34,16,g.SLATE,2,124)
  for j in 2:
   var x=432+j*242
   var col=f.player if j==0 else 3-f.player
@@ -153,38 +153,38 @@ static func match_panel(g,f):
   Portrait.portrait(g,0 if j==0 else (9 if rev else 8),x+13,91,83)
   g.txt("Alex" if j==0 else ("Leo" if rev else "Hugo"),x+110,108,20,fg)
   stone(g,g.origin+Vector2(x+124,153),13,col)
-  g.txt("%d 子"%b.cells.count(col),x+149,153,17,fg)
- var info="轮到你了" if mine else "对手在想下一步"
- if b.passed:info="对手无棋可下，你继续" if mine else "你无棋可下，对手继续"
+  g.txt("%d pieces"%b.cells.count(col),x+149,153,17,fg)
+ var info="Your turn" if mine else "Opponent thinking"
+ if b.passed:info="Opponent passes. Go again." if mine else "You pass. Opponent plays again."
  if finished:info=f.summary
  g.card(g.rect(432,207,474,106),PADS[f.index],16,1)
  g.txt(info,669,236,21,INKS[f.index],1,446)
- var hint="点亮点选位置，夹住对手的棋子" if rev else "点交叉点选位置，五子连线获胜"
- if not mine:hint="落子后会标出最新的一颗棋子"
- if f.selected>=0:hint="再点一次确认，或点其他位置重选"
- if finished:hint="本局已结束"
+ var hint="Tap a light to trap pieces" if rev else "Tap an intersection. Line up five to win."
+ if not mine:hint="The newest stone is marked"
+ if f.selected>=0:hint="Tap again to confirm or choose a different spot"
+ if finished:hint="Game over"
  g.txt(hint,669,279,17,INKS[f.index],1,433)
  if finished:
-  g.button(432,385,474,57,"返回结果",C+"back",g.GOLD)
+  g.button(432,385,474,57,"Results",C+"back",g.GOLD)
   return
- g.button(432,326,231,51,"提示",C+"hint" if mine else "",g.MINT if mine else g.PALE)
- g.button(675,326,231,51,"悔棋",C+"undo" if not f.undo.is_empty() else "",g.PAPER if not f.undo.is_empty() else g.PALE)
- g.button(432,389,474,59,"落子" if f.selected>=0 else ("请选择位置" if mine else "等待对手"),C+"place" if f.selected>=0 else "",g.GOLD if f.selected>=0 else g.PALE)
+ g.button(432,326,231,51,"Hint",C+"hint" if mine else "",g.MINT if mine else g.PALE)
+ g.button(675,326,231,51,"Undo",C+"undo" if not f.undo.is_empty() else "",g.PAPER if not f.undo.is_empty() else g.PALE)
+ g.button(432,389,474,59,"Place" if f.selected>=0 else ("Choose a spot" if mine else "Waiting…"),C+"place" if f.selected>=0 else "",g.GOLD if f.selected>=0 else g.PALE)
 
 static func result(g,f):
  var r=Book.read(g.s,f.kind)
- g.panel(792,441,Book.TITLES[f.index]+"   ·   对局结束","chat",C+"back")
- var title={"win":"你赢了！","draw":"这一局平分秋色","loss":"对手赢了这一局"}[f.outcome]
+ g.panel(792,441,Book.TITLES[f.index]+"   ·   Final score","chat",C+"back")
+ var title={"win":"You won!","draw":"It's a draw","loss":"Your opponent won"}[f.outcome]
  g.card(g.rect(18,70,756,159),g.NAVY,19,2)
  g.txt(title,396,108,27,g.GOLD,1,690)
  g.txt(f.summary,396,155,20,g.PAPER,1,711)
  g.txt("   ·   ".join(f.rewards),396,199,17,g.MINT,1,700)
  tip(g,f,18,247)
- g.txt("棋牌室战绩",657,267,18,g.TEAL,1,188)
- g.txt("%d 胜  /  %d 局"%[r.get("wins",0),r.get("played",0)],657,307,22,g.INK,1,195)
- g.button(18,361,243,60,"查看终局",C+"review",g.PAPER)
- g.button(273,361,243,60,"换种游戏",C+"back",g.MINT)
- g.button(528,361,246,60,"再来一局",C+"again",g.GOLD)
+ g.txt("Game room record",657,267,18,g.TEAL,1,188)
+ g.txt("%d wins  /  %d games"%[r.get("wins",0),r.get("played",0)],657,307,22,g.INK,1,195)
+ g.button(18,361,243,60,"Final board",C+"review",g.PAPER)
+ g.button(273,361,243,60,"Other games",C+"back",g.MINT)
+ g.button(528,361,246,60,"Play again",C+"again",g.GOLD)
 
 static func draw(g,f):
  match f.mode:
@@ -192,15 +192,15 @@ static func draw(g,f):
   "setup","help":guide(g,f)
   "play","review":
    g.panel(926,466,Book.TITLES[f.index],"chat")
-   if f.mode=="play":g.button(719,12,131,45,"看玩法",C+"help",g.MINT,"book",16)
-   elif f.kind=="mahjong":g.button(719,12,131,45,"返回结果",C+"back",g.GOLD,"",16)
+   if f.mode=="play":g.button(719,12,131,45,"Rules",C+"help",g.MINT,"book",16)
+   elif f.kind=="mahjong":g.button(719,12,131,45,"Results",C+"back",g.GOLD,"",16)
    if f.kind=="mahjong":f.mj.draw(g)
    else:
     grid(g,f)
     match_panel(g,f)
   "pause":
-   g.panel(548,238,"暂时离开棋桌？","chat")
-   g.txt("退出本局不会结算，也不会保留当前棋局。",274,100,18,g.SLATE,1,500)
-   g.button(20,155,239,60,"退出本局",C+"abandon",g.PAPER)
-   g.button(273,155,254,60,"继续玩",C+"back",g.GOLD)
+   g.panel(548,238,"Step away?","chat")
+   g.txt("Quitting discards this round and its score.",274,100,18,g.SLATE,1,500)
+   g.button(20,155,239,60,"Quit game",C+"abandon",g.PAPER)
+   g.button(273,155,254,60,"Resume",C+"back",g.GOLD)
   "result":result(g,f)

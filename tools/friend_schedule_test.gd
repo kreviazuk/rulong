@@ -43,9 +43,9 @@ func all_friends():
 func changes():
  var friday=Schedule.window(20,2,5)
  var saturday=Schedule.window(20,2,6)
- check(friday.place=="museum" and friday.activity=="临摹风景" and friday.slot==2,"Lily paints at the museum on Friday")
+ check(friday.place=="museum" and friday.activity=="Paint a landscape" and friday.slot==2,"Lily paints at the museum on Friday")
  check(Schedule.label(friday)=="18:00 – 21:15","last start, not closing time")
- check(saturday.place=="florist" and saturday.activity=="给花束配色" and saturday.slot==1,"Lily's weekend plan is recalculated")
+ check(saturday.place=="florist" and saturday.activity=="Match bouquet colors" and saturday.slot==1,"Lily's weekend plan is recalculated")
  check(Schedule.label(saturday)=="14:00 – 17:15","Saturday exhibit")
  check(Schedule.window(20,2,7)==saturday and Schedule.window(20,2,8)==friday,"Sunday to Monday")
  check(Schedule.label(Schedule.window(18,0,1))=="09:00 – 11:15","Ivy can have breakfast after running")
@@ -53,7 +53,7 @@ func changes():
  check(Schedule.window(13,2,1).slot==2,"June is delivering mail at the apartments in the afternoon")
  check(Schedule.window(11,1,1).slot==0 and Schedule.window(12,0,1).slot==1,"flowers before lunch, diner at lunchtime")
  friday.activity="changed"
- check(Schedule.window(20.0,2.0,5.0).activity=="临摹风景","JSON numbers and independent return values")
+ check(Schedule.window(20.0,2.0,5.0).activity=="Paint a landscape","JSON numbers and independent return values")
 
 func invalid():
  for who in [-1,0,16,16.0,21,1.5,"2",null,true,NAN]:

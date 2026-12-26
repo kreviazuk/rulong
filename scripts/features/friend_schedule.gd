@@ -12,12 +12,13 @@ static var _neighbors=JSON.parse_string(FileAccess.get_file_as_string("res://dat
 static func _whole(n):
  return n is int or (n is float and is_finite(n) and n==int(n))
 
-static func _priority(who,entry,slot,target):
+static func _priority(who,entry,slot,target,weekday):
  var place=entry[0]
  if place==target:return 4
  # June visits the apartments on her delivery route.
- if place=="home" and entry[1]!="送信":return 3
- if entry[1]=="晨跑":return 3
+ if place=="home" and who!=13:return 3
+ # Ivy runs on weekday mornings. Weekend warm-ups are a group activity.
+ if who==18 and weekday and slot==0 and place=="school":return 3
  if WORKPLACES.has(place) and WORKPLACES[place]!=who:return 2
  return 1 if slot==2 else 0
 
@@ -30,7 +31,7 @@ static func window(who,kind,day):
  var best=-1
  var slot=0
  for candidate in ORDER[k]:
-  var priority=_priority(who,agenda[offset+candidate],candidate,DESTINATIONS[k])
+  var priority=_priority(who,agenda[offset+candidate],candidate,DESTINATIONS[k],offset==0)
   if priority>best:
    best=priority
    slot=candidate

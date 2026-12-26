@@ -5,8 +5,8 @@
   <key>CFBundleIdentifier</key>
   <string>com.ubes.maplebay.maplelisten</string>
   <key>CFBundleName</key>
-  <string>枫叶湾英语对话</string>
+  <string>Maple Bay Voice</string>
   <key>NSMicrophoneUsageDescription</key>
-  <string>点按说话后，在本机识别你的英语回答。录音不会上传或保存。</string>
+  <string>Tap Speak to recognize English on this device. Recordings are never saved or uploaded.</string>
 </dict>
 </plist>

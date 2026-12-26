@@ -6,7 +6,7 @@ const KEY="night_walk"
 # Opening minute inclusive, closing minute exclusive. Light previews never
 # change the clock used for either checkout or the neighbourhood timetable.
 const HOURS={4:[420,1140],10:[480,1200],2:[420,1410],11:[480,1380]}
-const NAMES={4:"面包房",10:"花店",2:"超市",11:"餐厅"}
+const NAMES={4:"Bakery",10:"Florist",2:"Market",11:"Diner"}
 
 static func is_open(id,minutes):
  return not HOURS.has(id) or (minutes>=HOURS[id][0] and minutes<HOURS[id][1])
@@ -18,7 +18,7 @@ static func closed(g,id:int)->String:
  if not HOURS.has(id) or not g.s.has("time") or g.venues.get("coast")==null:return ""
  if is_open(id,g.s.time) or not g.sim.is_solo():return ""
  var start=HOURS[id][0]
- return NAMES[id]+("还没开门，" if g.s.time<start else "已打烊，明天 ")+clock(start)+" 开门"
+ return NAMES[id]+(" opens at " if g.s.time<start else " is closed. Opens tomorrow at ")+clock(start)
 
 static func current(minutes):
  for i in range(Lines.ROWS.size()-1,-1,-1):

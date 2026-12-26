@@ -2,11 +2,12 @@
 
 Metres, +Y up, +Z towards the entrance. The floor, desk and aisle placement
 must match the store's navigation floor. Rebuild after changing catalogue prices.
-Open interior/hall.tscn for the fixtures with their Japanese store signage.
+Open interior/hall.tscn for the fixtures with their English sale signs.
 """
 from math import cos, hypot, sin, tau
 from random import Random
 from pathlib import Path
+from struct import pack
 
 import mesh
 from market_hall import Print, box, floor, m, post
@@ -38,16 +39,12 @@ STROKES = {
     'P':['000858565404'], 'W':['0810345068'], 'H':['0008','6068','0454'],
     'G':['581806011050535433'], 'R':['000858565404','2460'],
     'V':['08204068'], 'F':['000858','0454'], '!':['3733','3031'],
-    'ド':['2820','2452','4756','6776'], 'ン':['0816','005268'],
-    'キ':['0767','0353','2840'], '大':['0565','281300','3360'],
-    '安':['0706176756','3808','0868','0555','271362','552100'],
 }
 
 # Closed outlines share the same pen tip as open strokes.
 STROKES.update({'O':['100107185867615010'], 'Q':['100107185867615010','3260'],
                 'D':['00084866625000'], 'I':['0868','3830','0060'],
-                'B':['00084867554404','4463615000'],
-                '安':['3837','05076765','0464','271360','542100']})
+                'B':['00084867554404','4463615000']})
 
 
 def marker(p,word,x,y,height,col,d=.01,weight=1.66):
@@ -76,13 +73,8 @@ def burst(p,x,y,w,h,word,d=.012,tone=LEMON):
         for j,pt in enumerate(points):
             p.shape([(x,y),(x+s*points[j-1][0],y+s*points[j-1][1]),
                      (x+s*pt[0],y+s*pt[1])],c,d+i*.003)
-    if word in ('激安','安','目玉'):
-        size=min(w*.46/len(word),h*.302)
-        p.title(word,x+.026,y-.023,size,RED,d+.012,.015)
-        p.title(word,x,y,size,BLACK,d+.016,.015)
-    else:
-        size=min(w*.62/len(word),h*.406)
-        marker(p,word,x,y,size,BLACK,d+.013,1.95)
+    size=min(w*.62/len(word),h*.406)
+    marker(p,word,x,y,size,BLACK,d+.013,1.95)
 
 
 def bolt(p,x,y,w,h,c,d=.006):
@@ -123,7 +115,7 @@ def deck():
     for i,(w,h,c) in enumerate([(3.54,2.264,BLACK),(3.443,2.178,LEMON),
                                 (3.335,2.063,RED),(3.172,1.918,BLACK)]):
         mat.rect(0,0,w,h,c,.003*i)
-    # The Japanese wordmark above WELCOME shares the wall sign's texture.
+    # The DONKI lettering above WELCOME is placed by the shop sign script.
     mat.title('WELCOME',0,-.478,.283,SNOW,.017,.237)
 
 
@@ -221,7 +213,7 @@ def walls():
             for k in range(9):
                 board.rect(-1.36+k*.34,0,.108,1.801,ORANGE if not j else BLUE,.005,-9)
             pop=Print(px,4.578,-9.766,(0,0,(1-2*j)*side*6))
-            burst(pop,0,0,3.348,1.943,('SALE','激安')[(j+(side>0))%2],.009,
+            burst(pop,0,0,3.348,1.943,('SALE','DEAL')[(j+(side>0))%2],.009,
                   SNOW if not j else LEMON)
         string_lights(5.015*side,11.805*side,5.958,-9.721,14)
     for level in range(3):
@@ -321,7 +313,7 @@ def shelf(n,x,z):
         end.rect(0,.818,1.32,.261,LEMON,.004)
         end.title('%02d'%(n+1),0,.817,.197,BLACK,.008)
         if side*x>0:
-            burst(end,0,-.078,1.345,1.096,'安' if (n+side)%2 else 'GO',.025)
+            burst(end,0,-.078,1.345,1.096,'WOW' if (n+side)%2 else 'GO',.025)
         else:
             end_display(n,x,z,-side)
         box(xp,1.203,z+side*.668,.198,2.028,.085,RED)
@@ -347,24 +339,25 @@ def shelf(n,x,z):
     p.rect(.609,-.373,2.766,.056,c,.026)
     for side in (-1,1):
         pop=Print(x+side*2.898,2.542,z+.022,(pitch,0,side*2))
-        word=('HOT','WOW','NEW','SALE','BIG','GET','安','ドンキ')[(n+(4 if side<0 else 0))%8]
+        word=('HOT','WOW','NEW','SALE','BIG','GET','DEAL','SAVE')[(n+(4 if side<0 else 0))%8]
         burst(pop,0,0,1.664,1.369,word,.012,SNOW if side<0 else LEMON)
 
 
 
 def pennant(x,z,col,word):
-    """Double-sided Japanese shop banner, mounted at the outer edge of a rack."""
+    """Double-sided sale banner, mounted at the outer edge of a rack."""
     post(x,.159,z,.237,.176,INK,10)
     post(x,1.874,z,.029,3.53,STEEL)
     arm=-.824 if x<0 else .824
     m.beam((x,3.569,z),(x+arm,3.569,z),.029,SNOW)
     box(x+arm*.52,2.526,z,.712,1.94,.025,col)
+    step=1.58/len(word)
     for yaw in (0,180):
         board=Print(x+arm*.52,2.526,z,(0,yaw,0))
         for i in (-1,1):
             board.rect(0,.884*i,.626,.063,LEMON,.018)
         for i,ch in enumerate(word):
-            board.title(ch,0,.33-i*.693,.395,SNOW,.022)
+            board.title(ch,0,((len(word)-1)*.5-i)*step,step*.82,SNOW,.022)
 
 def promo_island():
     # Stock positions in donki_layout.py rest on these three stepped plinths.
@@ -451,9 +444,14 @@ if __name__ == '__main__':
         shelf(n,x,z)
         if n in (0,1,4,5):
             pennant(-9.67 if x<0 else 9.67,z+.543,RED if n in (0,5) else BLUE,
-                    {0:'目玉',1:'限定',4:'新作',5:'特典'}[n])
+                    {0:'DEAL',1:'SALE',4:'NEW',5:'SAVE'}[n])
     promo_island()
     register()
     mesh.out=OUTPUT
     OUTPUT.mkdir(parents=True,exist_ok=True)
+    # Thin strips at the tips of printed letters can collapse at GLB precision.
+    positions=[pack('<3f',*v[:3]) for v in m.verts]
+    indices=iter(m.indices)
+    m.indices=[i for a,b,c in zip(indices,indices,indices)
+               if len({positions[a],positions[b],positions[c]})==3 for i in (a,b,c)]
     print('Don Quijote fixtures:',m.save('hall'),'triangles')

@@ -15,7 +15,7 @@ static func draw(g, f):
  g.card(g.rect(px, py, pw, ph), g.PAPER, 22, 5)
  g.card(g.rect(px + 24, py + 8, pw - 48, 4), g.TEAL, 2, 0)
  g.txt(f.trade.directory_title(g), px + 24, py + 34, 24, g.NAVY, 0, 320)
- g.txt("到店后用英语说出想买的东西，确认后才扣款。", px + 24, py + 58, 13, g.SLATE, 0, 520)
+ g.txt("Order in person. Pay only after confirming.", px + 24, py + 58, 13, g.SLATE, 0, 520)
  var wx = px + pw - 208
  var wy = py + 22
  g.card(g.rect(wx, wy, 132, 36), Color("F4EBD7"), 18, 0)
@@ -37,12 +37,11 @@ static func draw(g, f):
   ui.draw_circle(sc, 38.0, Color("F6F1E6"))
   Art.draw(ui, npc, sc, 34.0)
   var tx = x + 92
-  g.txt(str(m[0]), tx, y + 28, 19, g.NAVY, 0, 172)
-  g.txt(str(m[1]), tx, y + 54, 15, g.TEAL, 0, 172)
-  g.txt(str(m[2]), tx, y + 82, 15, g.SLATE, 0, 148)
+  g.txt(str(m[1]), tx, y + 42, 19, g.NAVY, 0, 172)
+  g.txt(str(m[2]), tx, y + 74, 15, g.SLATE, 0, 148)
   if g.s.bike and npc == 7:
    g.card(g.rect(tx, y + 96, 68, 22), Color("E4F2EE"), 11, 0)
-   g.txt("已有单车", tx + 34, y + 107, 11, g.TEAL, 1, 68)
+   g.txt("Bike owned", tx + 34, y + 107, 11, g.TEAL, 1, 68)
   var ax = x + cw - 24
   var ay = y + ch - 24
   ui.draw_circle(Vector2(ax, ay), 13.0, Color("E7F2F0"))
@@ -62,7 +61,7 @@ static func draw(g, f):
  g.txt(f.trade.practice_title(g), bx + 92, by + 26, 18, g.NAVY, 0, 150)
  if due > 0:
   g.card(g.rect(bx + 220, by + 15, 80, 22), g.GOLD, 11, 0)
-  g.txt("待复习 " + str(due), bx + 260, by + 26, 12, g.NAVY, 1, 80)
- var sub = "已学 %d / %d 句    ·    %s" % [lrn, tot, "还有 %d 句新表达" % nw if nw else "可以随时温习"]
+  g.txt("Review " + str(due), bx + 260, by + 26, 12, g.NAVY, 1, 80)
+ var sub = "Learned %d / %d    ·    %s" % [lrn, tot, "%d new phrases left" % nw if nw else "Review anytime"]
  g.txt(sub, bx + 92, by + 52, 15, g.SLATE, 0, 520)
- g.button(bx + bw - 160, by + 17, 142, 42, "亲子挑战" if g.sim.with_ruby() else "练习点单", C + "drill", g.TEAL, "", 17)
+ g.button(bx + bw - 160, by + 17, 142, 42, "Family challenge" if g.sim.with_ruby() else "Practice orders", C + "drill", g.TEAL, "", 17)

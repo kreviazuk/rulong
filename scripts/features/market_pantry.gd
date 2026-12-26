@@ -5,7 +5,7 @@ const Kitchen=preload("res://scripts/features/market_recipes.gd")
 const PAGE="screen/market_pantry"
 const C=PAGE+"/"
 const SIZE=8
-const FILTERS=["全部","即食","烹饪","日用"]
+const FILTERS=["All","Ready","Cooking","Home"]
 var origin=""
 var mode="bag"
 var tab=0
@@ -17,7 +17,7 @@ var message=""
 func register(v):
  v.market_pantry=self
  v.add_screen("market_pantry",draw,close,command)
- v.add_action("home","recipes","厨房菜谱  ·  超市食材",recipes)
+ v.add_action("home","recipes","Recipes  ·  Market ingredients",recipes)
 
 func open(g):
  _show(g,"bag")
@@ -135,14 +135,14 @@ func command(g,op):
 
 func draw(g):
  var food=mode in ["recipes","dish"]
- g.panel(926,466,"厨房菜谱" if food else "超市购物袋","book" if food else "play_market")
+ g.panel(926,466,"Recipes" if food else "Grocery bag","book" if food else "play_market")
  if mode in ["bag","recipes"]:
-  g.button(260,11,135,47,"购物袋",C+"bag",g.PAPER if food else g.MINT,"",17)
-  g.button(407,11,158,47,"厨房菜谱",C+"recipes",g.MINT if food else g.PAPER,"",17)
+  g.button(260,11,135,47,"Bag",C+"bag",g.PAPER if food else g.MINT,"",17)
+  g.button(407,11,158,47,"Recipes",C+"recipes",g.MINT if food else g.PAPER,"",17)
  else:
-  var label="返回商品" if mode=="dish" and selected!="" else ("返回菜谱" if food else "返回购物袋")
+  var label="Items" if mode=="dish" and selected!="" else ("Recipes" if food else "Bag")
   g.button(260,11,158,47,label,"back",g.PAPER,"",17)
- g.txt("体力  %d / 100"%g.s.energy,843,34,17,g.TEAL,2,195)
+ g.txt("Energy  %d / 100"%g.s.energy,843,34,17,g.TEAL,2,195)
  match mode:
   "bag":_bag(g)
   "item":_item(g)
@@ -153,21 +153,21 @@ func _pager(g,total,tip):
  var pages=maxi(1,ceili(total/float(SIZE)))
  g.txt(message if message!="" else tip,27,420,16,g.TEAL if message!="" else g.SLATE,0,554)
  if pages<=1:return
- g.button(603,396,108,50,"上一页",C+"prev" if sheet>0 else "",g.PAPER if sheet>0 else g.PALE,"",16)
+ g.button(603,396,108,50,"Prev",C+"prev" if sheet>0 else "",g.PAPER if sheet>0 else g.PALE,"",16)
  g.txt("%d / %d"%[sheet+1,pages],754,420,17,g.INK,1,75)
- g.button(798,396,108,50,"下一页",C+"next" if sheet+1<pages else "",g.PAPER if sheet+1<pages else g.PALE,"",16)
+ g.button(798,396,108,50,"Next",C+"next" if sheet+1<pages else "",g.PAPER if sheet+1<pages else g.PALE,"",16)
 
 func _bag(g):
  var ids=_goods(g)
  sheet=mini(sheet,maxi(0,(ids.size()-1)/SIZE))
  for j in FILTERS.size():
   g.button(20+112*j,71,102,46,FILTERS[j],C+"filter:"+str(j),g.TEAL if tab==j else g.PAPER,"",17)
- g.txt("已购  %d 种"%ids.size(),899,94,17,g.TEAL,2,226)
+ g.txt("Owned  %d types"%ids.size(),899,94,17,g.TEAL,2,226)
  if ids.is_empty():
   g.card(g.rect(20,131,886,251),g.PAPER,16,1)
   g.pic("play_market",463,211,76)
-  g.txt("购物袋还是空的" if tab==0 else "还没有这类商品",463,277,21,g.INK,1)
-  g.txt("在超市结账后，就能在这里查看和使用商品。",463,315,17,g.SLATE,1)
+  g.txt("Empty bag" if tab==0 else "No matching items",463,277,21,g.INK,1)
+  g.txt("Shop at the market to see your purchases here.",463,315,17,g.SLATE,1)
  for j in mini(SIZE,ids.size()-sheet*SIZE):
   var id=ids[sheet*SIZE+j]
   var row=Catalog.item(id)
@@ -177,13 +177,13 @@ func _bag(g):
   g.card(box,g.PAPER,16,2)
   _picture(g,id,x+6,y+6,92)
   g.txt(row.en,x+103,y+31,17,g.INK,0,103)
-  g.txt(row.zh,x+103,y+58,16,g.SLATE,0,103)
+  g.txt(row.unit,x+103,y+58,16,g.SLATE,0,103)
   g.card(g.rect(x+101,y+78,99,30),g.MINT,12,0)
   g.txt("× %d"%Catalog.owned(g.s,id),x+150,y+93,16,g.TEAL,1,90)
-  var hint="厨房预留" if _reserved(g,id) else ("回家使用" if row.aisle>=10 else ("做菜" if row.energy==0 else "体力 +%d"%row.energy))
+  var hint="Reserved" if _reserved(g,id) else ("Home use" if row.aisle>=10 else ("Cook" if row.energy==0 else "Energy +%d"%row.energy))
   g.txt(hint,x+51,y+103,14,g.SLATE,1,90)
   g.hit(box,C+"item:"+id)
- _pager(g,ids.size(),"点商品查看英文发音、使用方法和相关菜谱。")
+ _pager(g,ids.size(),"Tap an item for audio, uses and recipes.")
 
 func _item(g):
  var row=Catalog.item(selected)
@@ -191,16 +191,16 @@ func _item(g):
  g.card(g.rect(20,72,330,374),g.PAPER,16,2)
  _picture(g,selected,59,79,252)
  g.txt(row.en,185,352,24,g.INK,1,303)
- g.txt("%s  × %d"%[row.zh,Catalog.owned(g.s,selected)],185,396,21,g.TEAL,1,297)
+ g.txt("In bag  × %d"%Catalog.owned(g.s,selected),185,396,21,g.TEAL,1,297)
  g.card(g.rect(364,72,542,80),g.NAVY,16,1)
- g.txt(Catalog.departments()[row.aisle].zh+"   ·   %02d 号货架"%(row.aisle+1),383,112,19,g.WHITE)
- g.button(757,87,132,50,"听发音",C+"listen",g.GOLD,"sound",16)
+ g.txt(Catalog.departments()[row.aisle].zh+"   ·   Aisle %02d"%(row.aisle+1),383,112,19,g.WHITE)
+ g.button(757,87,132,50,"Listen",C+"listen",g.GOLD,"sound",16)
  var choices=Kitchen.choices(g,selected)
  if choices.is_empty():
-  g.txt("居家用品" if home else "打开即可享用",378,202,23,g.INK)
-  g.txt("回到公寓使用一件，恢复 4 点体力。" if home else "在购物袋里直接享用，每份恢复 %d 点体力。"%row.energy,378,252,18,g.SLATE,0,502)
+  g.txt("Household" if home else "Ready to eat",378,202,23,g.INK)
+  g.txt("Use at home for 4 energy." if home else "Enjoy from your bag for %d energy each."%row.energy,378,252,18,g.SLATE,0,502)
  else:
-  g.txt("用它做菜",378,177,18,g.INK)
+  g.txt("Recipes",378,177,18,g.INK)
   for j in choices.size():
    var i=choices[j]
    var dish_row=Kitchen.RECIPES[i]
@@ -208,22 +208,22 @@ func _item(g):
    var y=196+j*54
    var box=g.rect(365,y,540,48)
    g.card(box,g.PAPER,13,1)
-   g.txt(dish_row.zh,379,y+24,16,g.INK,0,164)
-   g.txt(dish_row.en,552,y+24,16,g.SLATE,0,225)
-   g.txt("缺 %d 种"%count if count else "已备齐",883,y+24,16,g.TEAL,2,94)
+   g.txt(dish_row.en,379,y+24,16,g.INK,0,242)
+   g.txt("Energy +%d"%dish_row.energy,630,y+24,16,g.SLATE,0,137)
+   g.txt("Need %d"%count if count else "Ready",883,y+24,16,g.TEAL,2,94)
    g.hit(box,C+"dish:"+str(i))
- var label="使用一件" if home else "享用一份"
+ var label="Use one" if home else "Eat one"
  var full=g.Life.Daily.full(g.sim,"hygiene" if home else "hunger")
  var enabled=not _reserved(g,selected) and not full and (not home or g.room==1)
- if home and g.room!=1:label="回公寓后使用"
- elif _reserved(g,selected):label="共享厨房已预留"
- elif full:label="体力已满"
- elif g.s.energy>=100:label+=("  ·  清洁" if home else "  ·  饱腹")
- else:label+="  ·  体力 +%d"%(4 if home else row.energy)
+ if home and g.room!=1:label="Use at home"
+ elif _reserved(g,selected):label="Kitchen reserved"
+ elif full:label="Full energy"
+ elif g.s.energy>=100:label+=("  ·  Hygiene" if home else "  ·  Fullness")
+ else:label+="  ·  Energy +%d"%(4 if home else row.energy)
  if message!="":g.txt(message,375,367,16,g.TEAL,0,516)
  if home or row.energy>0:
   g.button(365,388,540,57,label,C+"use" if enabled else "",g.TEAL if enabled else g.PALE)
- else:g.button(365,388,540,57,"查看全部菜谱",C+"recipes",g.MINT)
+ else:g.button(365,388,540,57,"All recipes",C+"recipes",g.MINT)
 
 func _book(g):
  var ids=_recipes(g)
@@ -232,30 +232,30 @@ func _book(g):
   var row=Kitchen.RECIPES[i]
   var need=Kitchen.missing(g,i)
   var n=need.size()
-  var label="已备齐"
+  var label="Ready"
   if n>0:
    var left=need.filter(func(id):return not _in_cart(g,id)).size()
-   label="缺 %d 种"%left if left else "待结账"
+   label="Need %d"%left if left else "Unpaid"
   var x=20+(j%2)*449
   var y=71+(j/2)*80
   var box=g.rect(x,y,437,70)
   g.card(box,g.PAPER,16,2)
   for k in 3:_picture(g,row.items[k],x+6+k*32,y+10,49)
-  g.txt(row.zh,x+130,y+22,18,g.INK,0,203)
-  g.txt(row.en,x+130,y+47,15,g.SLATE,0,206)
+  g.txt(row.en,x+130,y+22,18,g.INK,0,203)
+  g.txt("Energy +%d"%row.energy,x+130,y+47,15,g.SLATE,0,206)
   g.card(g.rect(x+341,y+18,84,34),g.PALE if n else g.MINT,13,0)
   g.txt(label,x+383,y+35,15,g.SLATE if n else g.TEAL,1,76)
   g.hit(box,C+"dish:"+str(i))
- _pager(g,ids.size(),"点菜谱查看食材，在超市可让店员带路。" if _can_guide(g) else "备齐食材后回公寓下厨，每道菜用时 15 分钟。")
+ _pager(g,ids.size(),"Tap a recipe for ingredients. Ask for directions at the market." if _can_guide(g) else "Gather ingredients. Cook at home in 15 minutes.")
 
 func _dish(g):
  var row=Kitchen.RECIPES[dish]
  var need=Kitchen.missing(g,dish)
  g.card(g.rect(20,71,886,89),g.NAVY,16,1)
- g.txt(row.zh,37,98,21,g.WHITE,0,213)
- g.txt(row.en,37,132,17,g.MINT,0,210)
+ g.txt(row.en,37,98,21,g.WHITE,0,213)
+ g.txt("15 min  ·  Energy +%d"%row.energy,37,132,17,g.MINT,0,210)
  g.txt(row.line,264,98,17,g.WHITE,0,551)
- g.txt(row.cn,264,132,16,g.MINT,0,551)
+ g.txt("One of each ingredient",264,132,16,g.MINT,0,551)
  g.button(832,89,57,53,"",C+"listen",g.GOLD,"sound")
  for j in row.items.size():
   var id=row.items[j]
@@ -266,21 +266,21 @@ func _dish(g):
   g.card(g.rect(x,173,288,194),g.PAPER,16,2)
   _picture(g,id,x+6,186,113)
   g.txt(product.en,x+121,204,18,g.INK,0,154)
-  g.txt(product.zh+"  × 1",x+121,239,17,g.SLATE,0,154)
-  var state="已备  × %d"%Catalog.owned(g.s,id)
-  if missing:state="厨房已预留" if _reserved(g,id) else "缺 1 份"
-  if missing and _in_cart(g,id):state="已在购物车"
+  g.txt("Aisle %02d"%(product.aisle+1),x+121,239,17,g.SLATE,0,154)
+  var state="Ready × %d"%Catalog.owned(g.s,id)
+  if missing:state="Reserved" if _reserved(g,id) else "Need 1"
+  if missing and _in_cart(g,id):state="In cart"
   g.txt(state,x+121,274,17,g.CORAL if missing else g.TEAL,0,153)
   g.button(x+12,307,58,48,"",C+"listen:"+id,g.MINT,"sound")
-  var aisle="%02d 号货架"%(product.aisle+1)
-  if guide:g.button(x+81,307,195,48,"去购物车" if _in_cart(g,id) else "带我去"+aisle,C+"guide:"+id,g.GOLD,"compass",16)
+  var aisle="Aisle %02d"%(product.aisle+1)
+  if guide:g.button(x+81,307,195,48,"Cart" if _in_cart(g,id) else "Take me"+aisle,C+"guide:"+id,g.GOLD,"compass",16)
   else:g.txt(aisle+"  ·  $%d"%Catalog.price(g.s,id),x+176,331,17,g.SLATE,1,182)
  var enabled=need.is_empty() and g.room==1 and not g.Life.Daily.full(g.sim)
- var label="做这道菜  ·  15 分钟"
+ var label="Cook  ·  15 min"
  if not need.is_empty():
   var left=need.filter(func(id):return not _in_cart(g,id)).size()
-  label="还缺 %d 种食材"%left if left else "购物车里的食材待结账"
- elif g.room!=1:label="回公寓后做饭"
- elif g.Life.Daily.full(g.sim):label="体力已满"
- g.txt(message if message!="" else "每样食材用一份，做好后恢复 %d 点体力。"%row.energy,27,415,17,g.TEAL,0,532)
+  label="Need %d ingredients"%left if left else "Check out first"
+ elif g.room!=1:label="Cook at home"
+ elif g.Life.Daily.full(g.sim):label="Full energy"
+ g.txt(message if message!="" else "Use one of each. Gain %d energy."%row.energy,27,415,17,g.TEAL,0,532)
  g.button(576,386,330,59,label,C+"cook" if enabled else "",g.TEAL if enabled else g.PALE)

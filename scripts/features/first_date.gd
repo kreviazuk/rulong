@@ -4,17 +4,17 @@ const Book=preload("res://scripts/features/first_date_book.gd")
 const UI=preload("res://scripts/features/first_date_ui.gd")
 const PAGE="screen/first_date"
 const SAY=[
- ["I like you. Want to go on a date with me?","我喜欢你。愿意和我约会吗？"],
- ["I'm glad we're friends. Let's keep it that way.","很开心能和你做朋友。咱们就这样吧。"]]
+ ["I like you. Want to go on a date with me?","Date"],
+ ["I'm glad we're friends. Let's keep it that way.","Glad · friends · way"]]
 const TOGETHER=[
- ["I loved our date. Do you want to be a couple?","今天的约会很开心。我们交往吧？"],
- ["I really value you, and I'd rather stay friends.","我很珍惜你，还是想和你做朋友。"]]
-const YES=["Yes, I'd love that! You just made my whole week.","好呀，我愿意！这周最开心的就是这一刻了。"]
-const FRIENDS=["Thank you for telling me. I'm glad we're friends.","谢谢你告诉我。能和你做朋友真好。"]
-const SLOW=["Can we take things slowly? I'd like to know you better first.","我们慢慢来好吗？我想先多了解你一点。"]
-const ASK=["I love spending time with you. What's on your mind?","和你一起总是很开心。你想聊点什么？"]
-const CHANGE=["I'd like us to go back to being friends.","我想和你回到朋友的关系。"]
-const CANCEL=["Can we call off our date and stay friends?","我们取消约会，继续做朋友，好吗？"]
+ ["I loved our date. Do you want to be a couple?","Loved · date · couple"],
+ ["I really value you, and I'd rather stay friends.","Really · value · friends"]]
+const YES=["Yes, I'd love that! You just made my whole week.","Yes · love · week"]
+const FRIENDS=["Thank you for telling me. I'm glad we're friends.","Telling · glad · friends"]
+const SLOW=["Can we take things slowly? I'd like to know you better first.","Things · slowly · first"]
+const ASK=["I love spending time with you. What's on your mind?","Love · spending · mind"]
+const CHANGE=["I'd like us to go back to being friends.","Back · being · friends"]
+const CANCEL=["Can we call off our date and stay friends?","Call · off · friends"]
 var shore=preload("res://scripts/features/first_date_stage.gd").new()
 var street=preload("res://scripts/features/coast_neighbor_portrait.gd").new()
 var stage
@@ -42,10 +42,10 @@ func candidates(g):
 func label(g,id):
  match Book.phase(g.s,id):
   "dating":return Book.relationship(g.s)
-  "accepted","booked":return "白沙滩之约"
-  "decide":return "约会之后"
-  "friends","busy":return "好朋友" if Book.memory(g.s,id).is_empty() else "约会合影"
- return "表达心意"
+  "accepted","booked":return "White Beach date"
+  "decide":return "After the date"
+  "friends","busy":return "Good friends" if Book.memory(g.s,id).is_empty() else "Date photo"
+ return "Share feelings"
 
 func menu(g,cmd):
  var ids=candidates(g)
@@ -55,7 +55,7 @@ func menu(g,cmd):
 func calendar_item(g):
  var a=Book.active(g.s)
  if a.get("step")!="booked" or a.day<g.s.day:return {}
- return {"kind":"first_date","stage":"booked","sender":g.Life.PEOPLE[int(a.who)],"subject":"白沙滩之约",
+ return {"kind":"first_date","stage":"booked","sender":g.Life.PEOPLE[int(a.who)],"subject":"White Beach date",
          "venue":"beach","day":int(a.day),"due":int(a.day),"seen":true,"when":"16:00–18:30",
          "en":"Let's meet at White Sand Beach for our date."}
 
@@ -237,7 +237,7 @@ func command(g,op):
  elif mode in ["accepted","reschedule"]:
   if op in ["today","tomorrow"]:
    var target=int(g.s.day)+int(op=="tomorrow")
-   if target==g.s.day and g.s.time>Book.LAST:g.notice("今天已过约会时间，选明天吧。")
+   if target==g.s.day and g.s.time>Book.LAST:g.notice("Too late today. Pick tomorrow.")
    elif Book.active(g.s).day!=target:
     day=target
     after=0.
@@ -246,7 +246,7 @@ func command(g,op):
    show(g,"booked")
  elif mode=="booked":
   if op=="move":
-   if g.s.time>Book.LAST and Book.active(g.s).day>g.s.day:g.notice("今天已过时间，明天是最近的选择。")
+   if g.s.time>Book.LAST and Book.active(g.s).day>g.s.day:g.notice("Tomorrow is the earliest time left.")
    else:
     after=0.
     show(g,"reschedule")

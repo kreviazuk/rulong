@@ -10,14 +10,14 @@ static func family(s):
 
 static func stage(s):
  var age=Book.age(s)
- return "青年" if age<35 else ("中年" if age<60 else "老年")
+ return "Young adult" if age<35 else ("Middle-aged" if age<60 else "Senior")
 
 static func blocked(s):
- if Book.age(s)<70:return "年满 70 岁后，可以选择让下一代接手"
+ if Book.age(s)<70:return "At 70, you can pass your legacy on."
  var f=family(s)
  if f.get("due",0)>0:
-  if not f.born:return "先迎接宝宝，再陪伴孩子长大"
-  if Book.Years.age(s,f.born)<18:return "等孩子满 18 岁后再交接"
+  if not f.born:return "Welcome your baby and help them grow up first."
+  if Book.Years.age(s,f.born)<18:return "Wait until your children are at least 18."
  return Kids.blocked(s)
 
 static func heir(s):
@@ -38,15 +38,15 @@ static func inherit_home(sim):
  var stars=0
  for skill in Book.SKILLS:stars+=Book.level(s,skill)
  var business=s.extensions.get("lights",{}).get("business",{})
- var story="把家里的老照片和日记也交给了 "+heir(s)
+ var story="The family photos and diaries went to "+heir(s)
  for k in Kids.profiles(s):
   if k.name!=heir(s):continue
   var entries=k.get("diary",{}).get("turns",[])
   if not entries.is_empty():story=k.name+"  ·  "+Kids.Days.caption(entries.back())
   break
  history.estate={
-  "summary":"现金 %d    存款 %d    技能总计 %d 级"%[s.cash,s.bank,stars],
-  "stores":"店铺 %d 家    出租房 %d 处    明信片 %d 张"%[
+  "summary":"Cash $%d    Savings $%d    Skill levels %d"%[s.cash,s.bank,stars],
+  "stores":"Shops %d    Rentals %d    Postcards %d"%[
    business.get("stores",{}).size(),business.get("rentals",{}).size(),
    s.extensions.get("lights",{}).get("walk",{}).get("cards",{}).size()],
   "story":story}

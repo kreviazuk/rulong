@@ -29,8 +29,8 @@ static func suggestion(sim):
  var s=sim.s
  var work=sim.careers.current()
  if s.shift==0 and sim.careers.blocked()=="":
-  if not sim.careers.hired(work):return [0,"找 Mia 面试"]
+  if not sim.careers.hired(work):return [0,"Interview with Mia"]
   var job=sim.careers.jobs[work]
-  return [sim.KEY.find(job.place),"上一班 · "+job.title]
- if not bought_food(s) and s.cash>=5:return [4,"用英语买餐包"]
- return [1,"回公寓休息"] if sim.housed() else [3,"免费住旅舍"]
+  return [sim.KEY.find(job.place),"Last shift · "+job.title]
+ if not bought_food(s) and s.cash>=5:return [4,"Buy a roll"]
+ return [1,"Rest at home"] if sim.housed() else [3,"Free inn stay"]

@@ -73,13 +73,13 @@ static func age(s,kid):
  return -1
 
 static func blocked(s,who,kid):
- if not N.Date._adult(who):return "请先选位朋友"
- if who==N.visitor(s) or who==N.villa_visitor(s):return "先送走正在家里做客的朋友吧"
- if Residents.date_guest(s)==who:return "先赴白沙滩的约会吧"
+ if not N.Date._adult(who):return "Pick a friend first"
+ if who==N.visitor(s) or who==N.villa_visitor(s):return "Say goodbye to your guest first"
+ if Residents.date_guest(s)==who:return "Go to your date at White Beach first"
  var a=s.extensions.get("lights",{}).get("family",{})
- if a.get("apart",false) and a.get("pair")==who and N.partner(s)==who:return "先到关系页谈谈，等和好再出发吧"
- if kid!="" and kid not in children(s,who):return "孩子满三岁可以与父母一起出门"
- if s.time+25>1439:return "太晚了，明早再出发吧"
+ if a.get("apart",false) and a.get("pair")==who and N.partner(s)==who:return "Make up in Status first"
+ if kid!="" and kid not in children(s,who):return "Children can come along from age three"
+ if s.time+25>1439:return "Too late. Go tomorrow."
  return ""
 
 static func invitation(s):
@@ -128,7 +128,7 @@ static func finish(sim,site,pick,jpg,title):
  var first=d.today!=s.day
  var fresh=not (seen&(1<<pick))
  var who=int(r.who)
- var name=sim.PEOPLE[who]+(" 和 "+r.kid if r.kid!="" else "")
+ var name=sim.PEOPLE[who]+(" and "+r.kid if r.kid!="" else "")
  var old=d.cards.get(key,{})
  d.cards[key]={"who":who,"day":s.day,"kid":r.kid,"time":int(s.time),"pick":pick,"seen":seen|(1<<pick)}
  if not old.is_empty():
@@ -146,7 +146,7 @@ static func finish(sim,site,pick,jpg,title):
   d.photos.push_front({"site":site,"jpg":jpg})
   if d.photos.size()>CAP:d.photos.pop_back()
  sim.advance(25)
- var detail="新结局" if fresh else "再游留念"
+ var detail="New ending" if fresh else "Another visit"
  if first:
   var skill=(int(site)+pick)%5
   var kind=N.Daily.SKILLS[skill]
@@ -154,8 +154,8 @@ static func finish(sim,site,pick,jpg,title):
   var bond=sim.greet(who)
   sim.reward(who,2)
   N.Daily.benefit(sim,{"social":18,"fun":18},kind)
-  detail+="  ·  好感 +%d，%s +%d"%[sim.greet(who)-bond,N.Daily.TITLES[skill],N.Daily.points(s,kind)-before]
-  var note="和 "+name+" 一起散步  ·  "+title
+  detail+="  ·  Bond +%d, %s +%d"%[sim.greet(who)-bond,N.Daily.TITLES[skill],N.Daily.points(s,kind)-before]
+  var note="Walk with "+name+"  ·  "+title
   sim.event(note)
   Visits.remember(sim,who,title)
   if Residents.active(s):Residents.bulletin(sim,note)

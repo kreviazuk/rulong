@@ -44,8 +44,8 @@ func register(v):
 func label(g,id)->String:
  if id not in [0,1,2]:return ""
  var row=Book.GUESTS[id]
- if Book.read(g.s,id).is_empty():return "和"+row.label+"搭话"
- return "和 "+row.name+" 聊聊"
+ if Book.read(g.s,id).is_empty():return "Greet "+row.label+"…"
+ return "Chat with "+row.name+"…"
 
 func open(g,id):
  if g.room!=0 or g.page not in ["","site"] or id not in [0,1,2]:return
@@ -70,7 +70,7 @@ func open(g,id):
  else:
   phase="talk"
   choices=guest.talk.duplicate()
-  line=guest.pick[pick].slice(4,6) if g.s.day>record.day else ["Hey, you're back! "+guest.pick[pick][2],"嗨，又见面了！"+guest.pick[pick][3]]
+  line=guest.pick[pick].slice(4,6) if g.s.day>record.day else ["Hey, you're back! "+guest.pick[pick][2],"Welcome back! "+guest.pick[pick][3]]
  g.speak(line[0])
 
 func _release(g):
@@ -130,7 +130,7 @@ func _choose(g,n,text=""):
 func _make_input(g):
  input=LineEdit.new()
  input.max_length=120
- input.placeholder_text="自己用英语接话…"
+ input.placeholder_text="Type your reply…"
  input.clear_button_enabled=true
  input.add_theme_font_override("font",g.FONT)
  input.add_theme_font_size_override("font_size",19)
@@ -168,7 +168,7 @@ func _submit(g):
  if not is_instance_valid(input) or voice.pending!="":return
  var text=g.venues.learning.chat.clean(input.text).strip_edges()
  if text.is_empty():
-  message="可以输入英语，也可以选一句接着聊。"
+  message="Type a reply or pick a line below."
   return
  var key=_normalized(text)
  for i in choices.size():
@@ -198,26 +198,26 @@ func _submit(g):
  pending_text=text
  input.editable=false
  var system="You are "+guest.name+", "+guest.role+". Chat with another cafe guest in Maple Bay. Never take orders or claim payments. "
- system+=Social.RULES[Social.level(g.s)-1]+" Reply on one line: English / Chinese translation. No labels."
+ system+=Social.RULES[Social.level(g.s)-1]+" Reply in English on one line. After a slash give a short English hint. No labels."
  system+=World.RULES+World.hint(g,16+index,text,true)
  voice.ask(World.chatml(system,text,history,line[0] if history.is_empty() else ""))
 
 func _fallback(g):
  var key=_normalized(last)
- var pair=["Tell me a little more about that.","可以再多说一点吗？"]
+ var pair=["Tell me a little more about that.","Ask for details."]
  if key in ["hello","hi","hey","how are you","nice to meet you"]:
-  pair=["Hi! I'm "+guest.name+". It's nice to chat with you.","嗨，我叫 "+guest.name+"。很高兴能跟你聊天。"]
+  pair=["Hi! I'm "+guest.name+". It's nice to chat with you.","Hi, I'm "+guest.name+". Good to meet you."]
  elif key in ["bye","goodbye","see you","see you later"]:
-  pair=["See you next time!","下次见！"]
+  pair=["See you next time!","See you soon!"]
  elif key in ["what's your name","what is your name","who are you"]:
-  pair=["I'm "+guest.name+". What can I call you?","我叫 "+guest.name+"。怎么称呼你？"]
+  pair=["I'm "+guest.name+". What can I call you?","My name is "+guest.name+". What's yours?"]
  else:
   var prompts=[["photo","film","tip"],["pepper","beginner","keep going"],["call","nervous","taught"]][index]
   for n in prompts.size():
    if prompts[n] in key:
     pair=guest.talk[n].slice(2,4)
     break
- _reply(g,pair,"内置对话")
+ _reply(g,pair,"Built-in chat")
 
 func _receive(g,result):
  last=pending_text
@@ -230,7 +230,7 @@ func _receive(g,result):
   return
  if en.length()>108:en=en.left(107)+"…"
  var zh=World.clean(reply[1]).left(38) if reply.size()==2 else ""
- _reply(g,[en,zh],"本机 "+voice.reply_model)
+ _reply(g,[en,zh],"Local "+voice.reply_model)
 
 func tick(g,dt):
  if g.page!=PAGE:
@@ -245,7 +245,7 @@ func tick(g,dt):
  if voice.pending=="listening" and not g.get_window().has_focus():
   voice.cancel()
   input.editable=true
-  message="录音已停止。"
+  message="Recording stopped."
   return
  var thinking=voice.pending in ["thinking","model_error"]
  var result=voice.poll()
@@ -254,8 +254,8 @@ func tick(g,dt):
  if thinking:_receive(g,result)
  elif result.begins_with("heard:"):
   input.text=result.substr(6).strip_edges()
-  message="检查识别结果，再点发送。"
- else:message={"granted":"已允许，再点一次开始说英语。","denied":"未授权麦克风，可以键盘输入。","empty":"没听清，请再说一次。","error":"语音识别暂时不可用，可改用键盘。"}.get(result,"已停止。")
+  message="Check the transcript, then tap Send."
+ else:message={"granted":"Mic enabled. Tap again to speak.","denied":"Mic access denied. Type instead.","empty":"Couldn't hear that. Try again.","error":"Voice unavailable. Try typing."}.get(result,"Stopped.")
 
 func command(g,op):
  if op=="cn":
@@ -265,7 +265,7 @@ func command(g,op):
   voice.cancel()
   pending_text=""
   input.editable=true
-  message="已停止。"
+  message="Stopped."
   return
  if op=="mic" and phase!="open" and voice.has_mic():
   input.release_focus()
@@ -283,21 +283,21 @@ func command(g,op):
 func draw(g):
  var first=phase=="open"
  var busy=voice.pending!=""
- var title="咖啡店  ·  "+(guest.label if first else guest.name)
+ var title="Café  ·  "+(guest.label if first else guest.name)
  g.panel(926,466,title,"chat")
  var link=g.venues.learning.world_action(g,world,true)
  if not busy and link!="":g.button(495,12,211,46,link,C+"world",g.GOLD,"cup" if world.target==0 else "compass",16)
- g.button(718,12,126,46,"中文  "+("开" if cn else "关"),C+"cn",g.MINT if cn else g.PAPER,"",17)
+ g.button(718,12,126,46,"Hints  "+("on" if cn else "off"),C+"cn",g.MINT if cn else g.PAPER,"",17)
  stage.draw(g,22,68,309,298)
  g.card(g.rect(345,68,559,127),g.NAVY,16,2)
  var translate=cn and line[1]!=""
  g.venues.learning.ui.lines(g,line[0],363,116 if translate else 132,458,20,g.WHITE)
  if translate:g.txt(line[1],363,168,16,g.MINT,0,458)
  g.button(834,105,54,52,"","" if busy else C+"listen",g.GOLD,"sound")
- g.txt("选一句开场" if first else ("给个建议" if phase=="pick" else "接着聊"),347,214,16,g.INK)
+ g.txt("Choose an opener" if first else ("Offer an idea" if phase=="pick" else "Keep chatting"),347,214,16,g.INK)
  if last!="":
   var caption=last if last.length()<=43 else last.left(42)+"…"
-  g.txt("我  ·  "+caption,902,214,16,g.SLATE,2,420)
+  g.txt("Me  ·  "+caption,902,214,16,g.SLATE,2,420)
  for i in 2:
   var y=232+i*70
   var row=choices[i]
@@ -308,11 +308,11 @@ func draw(g):
   if not busy:g.hit(box,C+"pick"+str(i))
   g.button(846,y,58,62,"","" if busy else C+"sample"+str(i),g.PAPER,"sound")
  if first:
-  g.txt("点一句英语打招呼，认识后可以自由聊天。",23,411,19,g.SLATE)
-  g.button(734,383,170,54,"先不打扰","back",g.PAPER)
+  g.txt("Choose a greeting. After introductions you can chat freely.",23,411,19,g.SLATE)
+  g.button(734,383,170,54,"Maybe later","back",g.PAPER)
   return
  if voice.has_mic():
-  g.button(648,378,122,54,"说完了" if voice.pending=="listening" else "说英语",C+"mic" if voice.pending in ["","listening"] else "",g.MINT)
- g.button(782,378,122,54,"取消" if busy else "发送",C+("cancel" if busy else "send"),g.CORAL if busy else g.TEAL)
- var hint={"thinking":guest.name+" 在想怎么回答…","permission":"请允许使用麦克风。","loading":"正在准备语音…","listening":"正在听，说完点「说完了」。"}.get(voice.pending,message)
+  g.button(648,378,122,54,"Done" if voice.pending=="listening" else "Speak",C+"mic" if voice.pending in ["","listening"] else "",g.MINT)
+ g.button(782,378,122,54,"Cancel" if busy else "Send",C+("cancel" if busy else "send"),g.CORAL if busy else g.TEAL)
+ var hint={"thinking":guest.name+" is thinking…","permission":"Allow microphone access.","loading":"Preparing audio…","listening":"Listening. Tap Done to finish."}.get(voice.pending,message)
  if hint!="":g.txt(hint,25,448,15,g.SLATE,0,873)

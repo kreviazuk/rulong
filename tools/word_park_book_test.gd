@@ -52,20 +52,20 @@ func catalog():
     var id=card[Book.ID]
     var page=card[Book.SOURCE]
     var en=card[Book.EN]
-    var zh=card[Book.ZH]
+    var clue=card[Book.CLUE]
     check(book.words[id]==card and book.owner[id]==number,"lookup "+id)
     check(page==int(page) and page>=2 and page<=250 and id.begins_with("%03d-"%page),"source "+id)
-    check(not en.strip_edges().is_empty() and not zh.strip_edges().is_empty(),"bilingual text "+id)
-    var pair=en+"\n"+zh
-    check(not seen.has(pair),"duplicate bilingual card "+id)
+    check(not en.strip_edges().is_empty() and not clue.strip_edges().is_empty() and en!=clue,"word and clue text "+id)
+    var pair=en+"\n"+clue
+    check(not seen.has(pair),"duplicate word and clue card "+id)
     seen[pair]=true
     var choices=book.choices(card)
     var english={}
-    var chinese={}
+    var clues={}
     for choice in choices:
      english[choice[Book.EN].to_lower()]=true
-     chinese[choice[Book.ZH]]=true
-    check(choices.size()==4 and choices.count(card)==1 and english.size()==4 and chinese.size()==4,"four unique options either way "+id)
+     clues[choice[Book.CLUE]]=true
+    check(choices.size()==4 and choices.count(card)==1 and english.size()==4 and clues.size()==4,"four unique options either way "+id)
     count+=1
    number+=1
   check(area.total==count and area.done==0,"area total "+area.title)

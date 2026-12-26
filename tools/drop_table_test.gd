@@ -1,6 +1,6 @@
 extends SceneTree
 const Table=preload("res://scripts/features/drop_table.gd")
-const EXAMPLE={"place":"school","who":7,"spot":"between","drop":["Put the bag between the flowers and the books.","把袋子放在花和书之间。"]}
+const EXAMPLE={"place":"school","who":7,"spot":"between","drop":["Put the bag between the flowers and the books.","Between flowers and books"]}
 var g
 var stage
 var cam
@@ -118,7 +118,7 @@ func run():
  check(calls==[[true,true]] and hints==0,"unassisted once")
  for key in Table.SPOTS:
   row.spot=key
-  row.drop=["Put it "+Table.SPOTS[key][0]+".","放在"+Table.SPOTS[key][1]+"。"]
+  row.drop=["Put it "+Table.SPOTS[key][0]+".",Table.SPOTS[key][1]]
   row.place="library"
   row.who=10
   stage.start(g,row,result)

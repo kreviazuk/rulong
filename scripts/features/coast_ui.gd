@@ -5,8 +5,8 @@ const C="screen/coast/"
 const SEA=Color("10293be6")
 const LIGHT=Color("fffcf3f4")
 const LINE=Color("ffffff47")
-const SKY=["白天","落日","雨夜"]
-const LEVEL=["流畅","高清","极致"]
+const SKY=["Daytime","Sunset","Rainy night"]
+const LEVEL=["Smooth","High","Ultra"]
 
 func pill(g,x,y,w,text,id,icon="",gold=false):
  var box=g.rect(x,y,w,44)
@@ -55,34 +55,34 @@ func draw(g,f):
   g.venues.legend.bubble(g,f)
   g.venues.dawn.bubble(g,f)
   var action=f.primary(g)
-  if action=="walk_resume":g.quiet.action_button(g,"接着去"+f.guide.NAMES[f.stroll.site],C+action,"compass")
-  elif action=="walk_scene":g.quiet.action_button(g,"一起留念",C+action,"stories")
-  elif action=="stop":g.quiet.action_button(g,"停止前往"+f.guide.NAMES[f.guide.destination],C+action,"compass")
-  elif action=="beach_date":g.quiet.action_button(g,"和 "+g.Life.PEOPLE[g.Life.FirstDate.active(g.s).who]+" 约会",C+action,"chat")
-  elif action=="walter":g.quiet.action_button(g,"听老人聊球",C+action,"chat")
+  if action=="walk_resume":g.quiet.action_button(g,"Continue to "+f.guide.NAMES[f.stroll.site],C+action,"compass")
+  elif action=="walk_scene":g.quiet.action_button(g,"Take a photo",C+action,"stories")
+  elif action=="stop":g.quiet.action_button(g,"Stop · "+f.guide.NAMES[f.guide.destination],C+action,"compass")
+  elif action=="beach_date":g.quiet.action_button(g,"Date with "+g.Life.PEOPLE[g.Life.FirstDate.active(g.s).who],C+action,"chat")
+  elif action=="walter":g.quiet.action_button(g,"Talk pool",C+action,"chat")
   elif action=="dawn":g.quiet.action_button(g,g.venues.dawn.label(),C+action,"chat")
   elif action=="sun":g.quiet.action_button(g,g.venues.sun.label(g,f),C+action,"compass")
-  elif action=="camp":g.quiet.action_button(g,"到营地去",C+action,"moon")
-  elif action=="picnic":g.quiet.action_button(g,"参加生日野餐",C+action,"cupcake")
+  elif action=="camp":g.quiet.action_button(g,"Go to camp",C+action,"moon")
+  elif action=="picnic":g.quiet.action_button(g,"Join picnic",C+action,"cupcake")
   elif action=="pastime":g.quiet.action_button(g,g.venues.pastimes.near(f),C+action,"compass")
   elif action=="night_meet":
    var row=f.night_walk.Lines.ROWS[f.night_walk.active]
    g.quiet.action_button(g,g.Life.PEOPLE[row.who]+" · "+row.title,C+action,"moon")
-  elif action=="short_ride":g.quiet.action_button(g,"和 Ben 聊聊",C+action,"chat")
-  elif action=="cafe":g.quiet.action_button(g,"进咖啡馆",C+action,"cup")
-  elif action=="word_park":g.quiet.action_button(g,"进单词游乐场",C+action,"book")
-  elif action.begins_with("passer:"):g.quiet.action_button(g,"和路人打招呼",C+action,"chat")
-  elif action=="cross":g.quiet.action_button(g,"过马路",C+action)
+  elif action=="short_ride":g.quiet.action_button(g,"Talk to Ben",C+action,"chat")
+  elif action=="cafe":g.quiet.action_button(g,"Enter café",C+action,"cup")
+  elif action=="word_park":g.quiet.action_button(g,"Enter Word Park",C+action,"book")
+  elif action.begins_with("passer:"):g.quiet.action_button(g,"Say hello",C+action,"chat")
+  elif action=="cross":g.quiet.action_button(g,"Cross street",C+action)
   elif action.begins_with("door:"):
    var id=int(action.get_slice(":",1))
    var closed=f.night_walk.Book.closed(g,id)!=""
    var shop=f.guide.NAMES[id] if id>=f.guide.PARK else g.Life.ZH[id]
-   g.quiet.action_button(g,"进"+shop+(" · 已打烊" if closed else ""),C+action)
+   g.quiet.action_button(g,"Enter "+shop+(" · Closed" if closed else ""),C+action)
   elif action.begins_with("neighbor:"):
    g.quiet.action_button(g,f.neighbors.label(int(action.get_slice(":",1))),C+action,"chat")
   elif action.begins_with("meet:"):
    var who=int(action.get_slice(":",1))
-   g.quiet.action_button(g,"和 "+f.town.Data.PEOPLE[who].name+" 聊聊",C+action,"chat")
+   g.quiet.action_button(g,"Talk to "+f.town.Data.PEOPLE[who].name,C+action,"chat")
   return
  family_walk(g,f)
 
@@ -99,9 +99,9 @@ func family_walk(g,f):
  g.txt(LEVEL[f.quality],x+127,37,16,g.PAPER,1,44)
  g.ui.draw_polyline(PackedVector2Array([Vector2(x+151,36),Vector2(x+156,41),Vector2(x+161,36)]),g.WHITE,1.7,true)
  g.hit(box,C+"menu")
- pill(g,x+186,16,96,"回家","home","house",true)
- pill(g,x+291,16,84,"街坊","people")
- pill(g,x+384,16,84,"逛街","shops")
+ pill(g,x+186,16,96,"Home","home","house",true)
+ pill(g,x+291,16,84,"Neighbors","people")
+ pill(g,x+384,16,84,"Explore","shops")
  if f.show_fps:
   g.card(g.rect(x,69,91,31),SEA,15,0)
   g.txt(f.fps_label(),x+45,84,14,g.PAPER,1,72)
@@ -119,16 +119,16 @@ func family_walk(g,f):
  g.hit(eye,C+"eye")
  g.quiet.stick(g)
  if f.at_cafe():
-  pill(g,r-90,y,90,"进店","cafe","cup",true)
-  pill(g,r-195,y,96,"英语点单","order")
+  pill(g,r-90,y,90,"Enter","cafe","cup",true)
+  pill(g,r-195,y,96,"Order","order")
   r-=204.
- pill(g,r-117,y,117,"亲子英语","ruby","ruby",not f.at_cafe())
+ pill(g,r-117,y,117,"With Ruby","ruby","ruby",not f.at_cafe())
 
  District.prompt(g,f,r-128,y)
 
 const SHORTCUTS=[
- ["guide","街区地图","map"],["people","街坊","chat"],["shops","逛街","grocery"],
- ["lodging","住宿","house"],["english","日常英语","book"],["settings","画面与散步","compass"]
+ ["guide","Town Map","map"],["people","Neighbors","chat"],["shops","Explore","grocery"],
+ ["lodging","Lodging","house"],["english","Daily Chat","book"],["settings","View & Walk","compass"]
 ]
 
 func menu(g,f):
@@ -147,22 +147,22 @@ func menu(g,f):
   g.venues.friend_stories.menu(g,C+"friend_stories")
   g.venues.first_date.menu(g,C+"first_date")
   g.venues.daily.menu(g,C+"daily")
-  g.button(351,372,119,58,"找人闲聊",C+"casual",g.MINT,"",17)
+  g.button(351,372,119,58,"Chat",C+"casual",g.MINT,"",17)
   g.button(612,372,119,58,g.venues.camp.label(g).replace("  ·  ","·"),C+"camp",g.PAPER,"",17)
-  g.button(741,372,119,58,"海湾游乐节",C+"festival",g.CORAL,"",17)
+  g.button(741,372,119,58,"Bay Festival",C+"festival",g.CORAL,"",17)
   g.button(480,372,119,58,g.venues.friend_plans.label(g),C+"friends",g.GOLD,"",17)
- g.txt(f.stage.district.name_at(f.point),21,32,22)
+ g.txt(f.stage.district.name_at(f.point),21,32,22,g.INK,0,155)
  g.hit(g.rect(0,0,120,62),C+"menu")
  g.pic("rain" if f.stage.rain else ("moon" if f.stage.hours==2 else "sun"),194,32,24)
  g.txt(g.sim.time_label() if f.preview<0 else SKY[f.stage.hours],239,31,16,g.SLATE,1,62)
  g.close_btn(282,12,C+"back")
- if today:g.button(14,67,151 if cafe else 310,46,"初到小镇",C+"first_day",g.NAVY,"planner",16)
+ if today:g.button(14,67,151 if cafe else 310,46,"New in Town",C+"first_day",g.NAVY,"planner",16)
  elif review>=0:
   var shop=f.guide.NAMES[review]
-  g.button(14,67,151 if cafe else 310,46,"去"+shop+"复习",C+"order_review",g.NAVY,"book",16)
+  g.button(14,67,151 if cafe else 310,46,"Review · "+shop,C+"order_review",g.NAVY,"book",16)
  if cafe:
   var split=today or review>=0
-  g.button(173 if split else 14,67,151 if split else 310,46,"英语点单",C+"order",g.MINT,"cup",16)
+  g.button(173 if split else 14,67,151 if split else 310,46,"Order",C+"order",g.MINT,"cup",16)
  for i in SHORTCUTS.size():
   var item=SHORTCUTS[i]
   var x=14+(i%3)*105
@@ -170,15 +170,15 @@ func menu(g,f):
   var box=g.rect(x,y,100,78)
   g.card(box,g.quiet.SOFT,15,0)
   g.pic(item[2],x+50,y+25,30)
-  g.txt("家与住宿" if item[0]=="lodging" and g.sim.is_solo() else item[1],x+50,y+58,15,g.INK,1,90)
+  g.txt("Home & Lodging" if item[0]=="lodging" and g.sim.is_solo() else item[1],x+50,y+58,15,g.INK,1,90)
   g.hit(box,C+item[0])
  for i in 3:
   var style=["walk","run","bike"][i]
-  var text=["步行","跑步","骑行" if g.s.bike else "去车行"][i]
+  var text=["Walk","Run","Bike" if g.s.bike else "Garage"][i]
   g.button(14+i*105,h-121,100,43,text,C+style,g.TEAL if f.stage.travel==style else g.MINT,"",16)
  g.ui.draw_line(g.origin+Vector2(19,h-72),g.origin+Vector2(w-19,h-72),Color("183a4329"),1)
- g.button(14,h-60,151,45,"拍照",C+"eye",g.PALE,"",16)
- g.button(173,h-60,151,45,"镜头复位",C+"reset",g.PALE,"",16)
+ g.button(14,h-60,151,45,"Photo",C+"eye",g.PALE,"",16)
+ g.button(173,h-60,151,45,"Reset view",C+"reset",g.PALE,"",16)
 
 func lodging(g):
  var w=600
@@ -186,44 +186,44 @@ func lodging(g):
  g.origin=Vector2((g.view.x-w)*.5,g.view.y-h-22).round()
  g.card(g.rect(0,0,w,h),SEA,23,4,LINE)
  g.pic("house",37,35,32)
- g.txt("今晚住哪儿？",64,34,21,g.PAPER)
- g.txt("选好后步行前往，到店再决定",219,35,15,g.MINT)
+ g.txt("Stay tonight",64,34,21,g.PAPER,0,146)
+ g.txt("Walk there first. Decide on arrival.",219,35,15,g.MINT,0,313)
  g.close_btn(w-56,14,C+"back")
  if g.sim.is_solo():
-  var title="回家  ·  自由布置" if g.sim.housed() else "样板间  ·  免费试摆"
+  var title="Home  ·  Decorate" if g.sim.housed() else "Showroom  ·  Try it free"
   g.button(22,222,270,54,title,C+"home",g.GOLD,"house",18)
-  g.txt("家具和厨具会自动保存" if g.sim.housed() else "租下或买下公寓后可保存布局",308,249,17,g.PAPER,0,270)
+  g.txt("Furniture layouts save automatically." if g.sim.housed() else "Rent or buy to save your layout.",308,249,17,g.PAPER,0,270)
  var rent=g.sim.lease_label()
  if not g.sim.housed():
-  rent="每周 $%d"%g.s.rate
-  if g.Life.LEASE_EVENT not in g.s.done:rent+="   ·   首次押金 $80"
- var inn="今晚免费   ·   前三晚免房费" if g.s.day<=3 else "每晚 $24"
+  rent="$%d a week"%g.s.rate
+  if g.Life.LEASE_EVENT not in g.s.done:rent+="   ·   $80 deposit"
+ var inn="Free tonight   ·   First 3 nights free" if g.s.day<=3 else "$24 a night"
  for i in 2:
   var x=22+i*286
   var target=g.rect(x,70,270,136)
   g.card(target,g.PAPER,15,2)
-  g.txt("海景公寓" if i==0 else "港湾旅舍",x+18,98,20,g.INK)
-  g.txt(g.Life.EN[1 if i==0 else 3],x+18,124,15,g.SLATE)
+  g.txt("Bayview Apartments" if i==0 else "Harbor Inn",x+18,98,20,g.INK,0,191)
+  g.txt("Rent or buy" if i==0 else "Overnight stays",x+18,124,15,g.SLATE)
   g.txt(rent if i==0 else inn,x+18,165,16,g.TEAL,0,237)
-  g.txt("前往",x+248,98,16,g.SLATE,2)
+  g.txt("Go",x+248,98,16,g.SLATE,2)
   g.hit(target,C+("apartment" if i==0 else "inn"))
 
 func options(g,f):
  g.ui.draw_rect(Rect2(Vector2.ZERO,g.view),Color("06182b55"))
  g.origin=Vector2((g.view.x-604.)*.5,(g.view.y-367.)*.5).round()
  g.card(g.rect(0,0,604,367),LIGHT,26,6,g.PAPER,2)
- g.txt("海岸大道",26,36,24)
- g.txt("Coast Road",147,38,16,g.SLATE)
+ g.txt("Coast Avenue",26,36,24)
+ g.txt("Display & Travel",224,38,16,g.SLATE)
  g.close_btn(544,15,C+"back")
- g.txt("画质",27,104,17,g.SLATE)
+ g.txt("Graphics",27,104,17,g.SLATE)
  for i in 3:g.button(104+i*157,80,148,48,LEVEL[i],C+"level:"+str(i),g.TEAL if i==f.quality else g.PAPER)
- g.txt("光线",27,165,17,g.SLATE)
- for i in 4:g.button(104+i*118,141,109,48,"随时间" if i==0 else SKY[i-1],C+"light:"+str(i-1),g.TEAL if i-1==f.preview else g.PAPER,"",16)
- g.txt("散步",27,226,17,g.SLATE)
+ g.txt("Lighting",27,165,17,g.SLATE)
+ for i in 4:g.button(104+i*118,141,109,48,"Auto" if i==0 else SKY[i-1],C+"light:"+str(i-1),g.TEAL if i-1==f.preview else g.PAPER,"",16)
+ g.txt("Walk",27,226,17,g.SLATE)
  for i in f.STOPS.size():g.button(104+i*118,202,109,48,f.STOPS[i][0],C+"stop:"+str(i),g.PALE,"",16)
- g.txt("拖动环视，双指缩放。预览光线时，小镇时钟照常运行。",27,274,15,g.SLATE,0,542)
- g.button(24,301,147,45,"帧率  "+(f.fps_label() if f.show_fps else "关闭"),C+"fps",g.MINT if f.show_fps else g.PAPER,"",15)
- g.button(388,301,190,45,"继续散步",C+"back",g.GOLD,"",17)
+ g.txt("Drag to look around. Pinch to zoom. Time keeps running during light previews.",27,274,15,g.SLATE,0,542)
+ g.button(24,301,147,45,"FPS  "+(f.fps_label() if f.show_fps else "Off"),C+"fps",g.MINT if f.show_fps else g.PAPER,"",15)
+ g.button(388,301,190,45,"Keep walking",C+"back",g.GOLD,"",17)
 
 func option(g,label,x,y,w,wrong,index,action="answer"):
  var box=g.rect(x,y,w,64)
@@ -245,22 +245,22 @@ func practice(g,f):
  g.card(g.rect(0,0,598,h),SEA,23,4,LINE)
  var paired=f.deck==15
  g.pic("ruby" if paired else "chat",35,32,37)
- var label="家长先问，孩子接话"
+ var label="Parent asks, child replies"
  if choose:
-  label="轮到 Ruby 回答" if paired else g.Life.ZH[f.deck]+"   ·   选一句回答"
-  if f.wrong>=0:label="再听一遍，试试别的回答"
+  label="Ruby's turn" if paired else g.Life.ZH[f.deck]+"   ·   Pick a reply"
+  if f.wrong>=0:label="Listen again and try another reply."
  if done:
-  label="和 Ruby 一起复习了这句话" if paired else "复习完成"
-  if f.fresh:label="已收进英语足迹"
+  label="Reviewed this line with Ruby" if paired else "Review complete"
+  if f.fresh:label="Saved to your journal"
  g.txt(label,62,31,17,g.GOLD)
  g.close_btn(540,11,C+"back")
  g.txt(line[3 if done else 0],26,78,21,g.WHITE,0,536)
- if g.s.cn:g.txt(line[2 if done else 1],26,109,16,g.MINT)
+ if g.s.cn and line[2 if done else 1]!=line[3 if done else 0]:g.txt(line[2 if done else 1],26,109,16,g.MINT)
  if choose:
   for i in 3:
    g.button(20,135+52*i,558,46,line[f.choices[i]],C+"answer:"+str(i),g.CORAL if f.wrong==i else g.PAPER,"",17)
-  g.txt("听问题",299,307,15,g.PAPER,1)
+  g.txt("Hear question",299,307,15,g.PAPER,1)
   g.hit(g.rect(211,287,176,42),C+"listen")
  else:
-  g.button(23,135,146,45,"再听一次",C+"listen",g.MINT,"sound",16)
-  g.button(348,135,226,45,"继续散步" if done else "轮到孩子回答",C+("back" if done else "child"),g.GOLD,"",17)
+  g.button(23,135,146,45,"Listen again",C+"listen",g.MINT,"sound",16)
+  g.button(348,135,226,45,"Keep walking" if done else "Child's turn",C+("back" if done else "child"),g.GOLD,"",17)

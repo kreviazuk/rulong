@@ -4,8 +4,8 @@ const P=B.P
 const A=B.A
 const D=B.Daily
 const V=B.Visits
-const CROPS=["小萝卜","番茄","南瓜"]
-const COLORS=["暖杏","海盐","樱花","松林"]
+const CROPS=["Radish","Tomato","Pumpkin"]
+const COLORS=["Apricot","Sea salt","Blossom","Pine"]
 const DELIVERY=[4,7,11]
 const VALUE=[12,24,36]
 var members={}
@@ -99,44 +99,44 @@ func reason(h,k,j,planned=false):
  var id=int(plan.cells[i][1])
  var op=j[1]
  var a=A.info(op)
- if not plan.owned:return "先购地入住"
- if members[k].age<a[7]:return "满 %d 岁就能做这件事"%a[7]
+ if not plan.owned:return "Buy a lot first"
+ if members[k].age<a[7]:return "Available at age %d"%a[7]
  if not j[2].is_empty():
-  if not members.has(j[2]) or k==j[2]:return "对方不在家"
-  if op=="feedbaby" and members[j[2]].age>=3:return "这位已经可以自己吃饭啦"
- elif id not in a[0]:return "家具搬走了，请再安排一次"
- if id in [1,29] and d.locks.get(str(i),k)!=k:return "这是 "+B.roster(h.sim,true)[d.locks[str(i)]].name+" 的床"
+  if not members.has(j[2]) or k==j[2]:return "They're out"
+  if op=="feedbaby" and members[j[2]].age>=3:return "They can eat on their own"
+ elif id not in a[0]:return "Furniture moved. Queue the task again."
+ if id in [1,29] and d.locks.get(str(i),k)!=k:return "Bed belongs to "+B.roster(h.sim,true)[d.locks[str(i)]].name
  if j[2]=="" and wear(i):
   var broken=plan.wear[wear(i)]>=4
-  if broken and op!="repair":return "设备坏了，请先维修"
-  if not broken and op=="repair":return "设备已经修好了"
+  if broken and op!="repair":return "Broken. Repair it first."
+  if not broken and op=="repair":return "Already fixed"
  if op in ["3","6","31","bake","party"]:
   var meals=h.s.meals
   if planned:
    for step in h.data.actors[k].queue:
     if step[1]=="supply":meals+=3
     if step[1] in ["6","3","bake","31","party"]:meals-=2 if step[1]=="party" else 1
-  if meals<(2 if op=="party" else 1):return "食材不够，在冰箱或电脑上补货"
- if op=="supply" and h.s.cash<12:return "买三份食材需要 12 元"
- if op=="18" and plan.water==h.s.day:return "果树今天浇过水了"
- if op=="tidy" and plan.clean==h.s.day:return "屋里已经打扫过了"
+  if meals<(2 if op=="party" else 1):return "Get food at the fridge or computer"
+ if op=="supply" and h.s.cash<12:return "Three meals cost $12"
+ if op=="18" and plan.water==h.s.day:return "Tree watered today"
+ if op=="tidy" and plan.clean==h.s.day:return "Already clean"
  if op in A.PET or op in ["22","30"]:
-  if B.pet(h.s,d)==0:return "先在宠物页领养伙伴"
-  if op in A.PET and (d[op]==h.s.day or (op=="feed" and B.pet(h.s,d)==2 and B.dog(h.s).get("feed")==h.s.day)):return "今天做过啦，明天再来"
+  if B.pet(h.s,d)==0:return "Adopt a pet first"
+  if op in A.PET and (d[op]==h.s.day or (op=="feed" and B.pet(h.s,d)==2 and B.dog(h.s).get("feed")==h.s.day)):return "Done today. Try tomorrow."
  if op in A.FARM:
   var state=B.plants(h.s,d)
-  if op=="sow" and state:return "还有作物在地里呢"
-  if op=="water" and state!=1:return "播种后浇一次水即可"
-  if op in ["sell","pick"] and state!=3:return "先播种浇水，等到成熟吧"
- if B.needs(h.s,d.actors[k],k)[1]<a[3]:return "精力不足，先休息吧"
+  if op=="sow" and state:return "Crops are still growing"
+  if op=="water" and state!=1:return "Water once after sowing"
+  if op in ["sell","pick"] and state!=3:return "Plant, water and wait until ripe"
+ if B.needs(h.s,d.actors[k],k)[1]<a[3]:return "Rest to regain energy"
  return ""
 
 func queue(h,k,i,op,to="",front=false,automatic=false):
  var r=h.data.actors[k]
  var job=[int(i),op,to]
  var msg=reason(h,k,job,not front)
- if msg=="" and r.queue.size()>=6:msg="每人可同时安排六件事"
- if msg=="" and path(h,k,int(i)).is_empty():msg="路被挡住了，检查门和家具"
+ if msg=="" and r.queue.size()>=6:msg="Six tasks per person at a time"
+ if msg=="" and path(h,k,int(i)).is_empty():msg="Path blocked. Check doors and furniture."
  if msg!="":
   if not automatic:h.toast(msg)
   return false
@@ -145,7 +145,7 @@ func queue(h,k,i,op,to="",front=false,automatic=false):
   r.queue.push_front(job)
  else:r.queue.append(job)
  if not automatic:
-  h.toast(members[k].name+"  ·  "+A.info(op)[1]+" 已安排")
+  h.toast(members[k].name+"  ·  "+A.info(op)[1]+" queued")
   h.save()
  return true
 
@@ -206,7 +206,7 @@ func move(h,k,dt):
   if msg=="":
    obj.route=path(h,k,i)
    if j[2]!="" and obj.route.size()>1 and int(obj.route[-2])/54==i/54:obj.route.pop_back()
-   if obj.route.is_empty():msg="这里过不去，试试移动家具"
+   if obj.route.is_empty():msg="Can't pass. Try moving furniture."
   if msg!="":
    cancel(h,k,0)
    h.toast(msg)
@@ -265,7 +265,7 @@ func step(h,dt):
    h.save()
  if h.s.time>=1439:
   h.data.speed=0
-  h.toast("夜深啦，点右下方的过夜休息")
+  h.toast("It's late. Tap Sleep at bottom right.")
   h.save()
 
 
@@ -301,14 +301,14 @@ func finish(h,k):
    B.feel(h.s,other,3)
    emotion=4
    points=0
-   result="恶作剧惹恼了 "+members[to].name
+   result="Prank upset "+members[to].name
   else:
    if op=="feedbaby":B.benefit(h.sim,to,other,{"hunger":56},0)
    if op=="makeup":points=3 if B.mood(h.s,other,to)==3 else 1
    if op=="hug" and not k.begins_with("c") and not to.begins_with("c"):emotion=7
    B.feel(h.s,other,emotion)
    B.benefit(h.sim,to,other,{"social":17,"fun":12},0)
-   result="和 "+members[to].name+" "+result
+   result+=" with "+members[to].name
   if points:
    B.gain(h,k,members[k],points)
    B.gain(h,to,members[to],points)
@@ -324,18 +324,18 @@ func finish(h,k):
  elif op in A.FARM:
   if op=="sow":
    d.plant=h.s.day
-   result="种下"+CROPS[d.crop]+"，记得浇水"
+   result="Planted "+CROPS[d.crop]+". Don't forget to water!"
   elif op=="water":
    d.water=h.s.day
-   result="浇好水，第 %d 天收获"%(d.water+d.crop+1)
+   result="Watered. Harvest on day %d"%(d.water+d.crop+1)
   else:
    if op=="sell":
     h.s.cash+=VALUE[d.crop]
     h.s.pay+=VALUE[d.crop]
-    result=CROPS[d.crop]+" 赚了 $%d"%VALUE[d.crop]
+    result=CROPS[d.crop]+"  ·  Earned $%d"%VALUE[d.crop]
    else:
     h.s.meals+=DELIVERY[d.crop]
-    result="食材 +%d"%DELIVERY[d.crop]
+    result="Food +%d"%DELIVERY[d.crop]
    d.plant=0
    d.water=0
    emotion=6
@@ -343,7 +343,7 @@ func finish(h,k):
   if plan.water>plan.harvest and h.s.day>plan.water:
    plan.harvest=plan.water
    h.s.meals+=1
-   result="收获果实，食材 +1"
+   result="Fruit picked. Food +1"
   else:plan.water=h.s.day
  elif op in A.PET:
   d[op]=h.s.day
@@ -352,17 +352,17 @@ func finish(h,k):
   else:
    if op=="feed":dog.feed=h.s.day
    dog.bond=mini(100,int(dog.bond)+4)
-  result+="  ·  亲密 %d"%dog.get("bond",d.bond)
+  result+="  ·  Bond %d"%dog.get("bond",d.bond)
  elif op in A.CREATIVE:
   d.works=mini(999999,int(d.works)+1)
-  result="完成第 %d 件作品  ·  "%d.works+result
+  result="Work no. %d done  ·  "%d.works+result
   emotion=6
  if op in ["3","6","31","bake","party"]:
   h.s.meals-=2 if op=="party" else 1
   if op in ["bake","31"] and D.level(h.s,"cooking")==0 and (h.s.day+int(plan.wear[tag]))%4==0:
    change={"fun":-4}
    emotion=2
-   result="烤焦了，下次火小一点"
+   result="Burnt! Try less heat next time."
    plan.clean=maxi(1,int(h.s.day)-3)
  if op in ["party","tale","cards"]:
   var count=0
@@ -372,7 +372,7 @@ func finish(h,k):
     B.feel(h.s,d.actors[who],1)
     B.gain(h,who,members[who],2)
     count+=1
-  if count:result+="  ·  共 %d 人"%(count+1)
+  if count:result+="  ·  Group of %d"%(count+1)
  if tag and op!="repair" and to=="":plan.wear[tag]=mini(4,int(plan.wear[tag])+1)
  if cost<0:cost-=quality*4+(10 if r.trait==7 else 0)
  if r.trait==9 and to=="":change.social=change.get("social",0)+4
@@ -387,7 +387,7 @@ func finish(h,k):
    r.badges=int(r.badges)|(1<<idx)
    emotion=9
    h.s.cash+=30
-   result="实现心愿「"+A.GOALS[idx]+"」  +$30"
+   result="Wish granted! "+A.GOALS[idx]+"  +$30"
    h.sim.event(members[k].name+" "+result)
  B.feel(h.s,r,emotion)
  B.note(h,members[k].name+"  ·  "+result)
@@ -421,12 +421,12 @@ func edit(h,level,proposed):
  for i in 54:
   var n=level*54+i
   if proposed[n][1]!=0 and (i==P.ENTRY or P.route(proposed,level,P.ENTRY,i).is_empty()):
-   h.toast("请给入口和家具留出通道")
+   h.toast("Leave room for entry and furniture")
    return false
  for r in h.data.actors.values():
   var idx=int(r.cell)
   if proposed[idx][1]!=0 or (idx/54==level and P.route(proposed,level,P.ENTRY,idx%54).is_empty()):
-   h.toast("这里有人，先请他走开")
+   h.toast("Someone's here. Move them first.")
    return false
  plan.cells=proposed
  for k in members:
@@ -444,6 +444,6 @@ func adoption(h,cat):
   h.data.bond=1
  else:
   h.sim.extension_state("pastimes").dog={"id":0,"day":h.s.day,"follow":true,"feed":0,"pat":0,"walk":0,"log":0,"meters":0.,"bond":1}
- h.sim.event("奶泡来家里了！" if cat else "栗子来家里了！")
- B.note(h,("奶泡" if cat else "栗子")+" 搬了进来，愿意一起玩啦")
+ h.sim.event("Froth is home!" if cat else "Chestnut is home!")
+ B.note(h,("Froth" if cat else "Chestnut")+" moved in and wants to play!")
  h.save()

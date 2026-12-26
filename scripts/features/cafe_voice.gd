@@ -30,7 +30,7 @@ func begin(g,f):
  if active or not available(g,f) or f.voice.pending!="" or not f.chat.order.is_empty():return
  var voices=DisplayServer.tts_get_voices_for_language("en")
  if voices.is_empty():
-  f.message="请先启用系统英语语音包，也可以继续打字。"
+  f.message="Enable an English voice or continue typing."
   return
  voice_id=voices[0]
  typed=f.input.text if is_instance_valid(f.input) else ""
@@ -46,7 +46,7 @@ func begin(g,f):
   f.chat.live=false
   f.chat.world={}
   var previous=f.chat.memory(g).get("order","")
-  f.chat.line=Turn.greeting(g) if previous=="" else ["Welcome back! You had a "+previous+" last time. What can I get you?","欢迎回来！今天想喝点什么？"]
+  f.chat.line=Turn.greeting(g) if previous=="" else ["Welcome back! You had a "+previous+" last time. What can I get you?","Welcome back! What would you like?"]
  DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_STARTED,_on_start)
  DisplayServer.tts_set_utterance_callback(DisplayServer.TTS_UTTERANCE_ENDED,_on_end)
  _prepare(f)
@@ -54,8 +54,8 @@ func begin(g,f):
 func _prepare(f):
  _silence(f)
  phase="preparing"
- hint="先准备英语识别，等 Mia 说完再开麦。"
- if not f.voice.cafe_mic(true):_pause(f,"语音暂不可用，可以切回文字。")
+ hint="Preparing speech. Wait for Mia to finish."
+ if not f.voice.cafe_mic(true):_pause(f,"Voice unavailable. Switch to text.")
 
 func _silence(f):
  utterance+=1
@@ -91,7 +91,7 @@ func lost_focus(f):
  # Permission prompts may temporarily cover the window. Preparing has
  # no audio capture and cannot progress until the window regains focus.
  if phase=="preparing" and f.voice.pending in ["permission","preparing"]:return
- _pause(f,"已停止收音，点继续后才会重新开启。")
+ _pause(f,"Mic off. Tap Resume to turn it on.")
 
 func _on_start(id):
  if active and phase=="speaking" and id==utterance:started=true
@@ -108,10 +108,10 @@ func _speak(f):
  quiet_since=-1
  wait_since=Time.get_ticks_msec()
  f.stage.voice_turn="idle"
- hint="说完停一下，Mia 会自动接话。"
- if c.live:hint=f.voice.reply_model+"  ·  本机生成的闲聊不会替你下单。"
- if not c.order.is_empty():hint="可以说堂食或打包，也可以修改订单。" if c.service=="" else "说 Yes 进入核对，也可以改口。付款需要手动确认。"
- if end_after:hint="本次语音点单已结束。"
+ hint="Pause after speaking for Mia's reply."
+ if c.live:hint=f.voice.reply_model+"  ·  Local chat won't place orders."
+ if not c.order.is_empty():hint="Say for here or to go, or change your order." if c.service=="" else "Say yes to review or make changes. Tap to confirm payment."
+ if end_after:hint="Voice ordering ended."
  DisplayServer.tts_speak(c.line[0],voice_id,80,1.,.94,utterance,true)
 
 func _playback(g,f,now):
@@ -130,10 +130,10 @@ func _playback(g,f,now):
    phase="listening"
    heard=""
    next_partial=0
-   if not f.voice.cafe_mic(false):_pause(f,"麦克风暂不可用，请重试。")
+   if not f.voice.cafe_mic(false):_pause(f,"Mic unavailable. Try again.")
    return
  if now-wait_since>20000 or (not started and not ended and now-wait_since>4500):
-  _pause(f,"没有收到播报完成信号。请检查英语语音包。")
+  _pause(f,"Playback stalled. Check the English voice pack.")
 
 func _heard(g,f,text):
  var c=f.chat
@@ -150,7 +150,7 @@ func _heard(g,f,text):
    return
   "chat":
    phase="thinking"
-   hint="正在本机生成回复，麦克风已关闭。"
+   hint="Thinking locally. Mic off."
    f.voice.ask(Turn.prompt(g,c,text))
    return
   "end":end_after=true
@@ -199,15 +199,15 @@ func tick(g,f):
  elif result=="empty" or result=="heard:":
   empty_turns+=1
   if empty_turns>=2:
-   _pause(f,"没有听清，已关麦。准备好后点继续。")
+   _pause(f,"Didn't catch that. Mic off. Tap Resume.")
    return
   f.chat.live=false
   Turn.ask_again(f.chat)
   _speak(f)
  elif phase=="thinking" and (result.begins_with("answer:") or result=="model_error"):_generated(g,f,result)
- elif result=="denied":close(g,f,true,"麦克风未授权，可以用键盘继续点单。")
- elif result=="cancelled":_pause(f,"语音已停止，准备好后点继续。")
- else:close(g,f,true,"语音暂不可用，可以打字或用单句录音。")
+ elif result=="denied":close(g,f,true,"Mic access denied. Continue typing.")
+ elif result=="cancelled":_pause(f,"Voice paused. Tap Resume when ready.")
+ else:close(g,f,true,"Voice unavailable. Type or record a single line.")
 
 func command(g,f,op):
  match op:
@@ -219,7 +219,7 @@ func command(g,f,op):
    if phase=="paused":
     empty_turns=0
     _prepare(f)
-   elif phase!="preparing":_pause(f,"已关麦，点继续会重听 Mia 的问题。")
+   elif phase!="preparing":_pause(f,"Mic off. Tap Resume to hear Mia's question again.")
   "voice_skip":
    if phase=="speaking":
     utterance+=1

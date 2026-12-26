@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Legacy=preload("res://scripts/features/legacy_english.gd")
 const Residents=preload("res://scripts/features/lights/residents.gd")
 const N=Residents.Neighborhood
 const D=Residents.Date
@@ -9,13 +10,13 @@ const SCENES=preload("res://scripts/features/lights/visit_stories.gd").SCENES
 const IDS=Residents.IDS
 const KEY="visits"
 const MAX_LOG=48
-const GIFTS=["推理小说","薄荷盆栽","迷你赛车","枫糖饼干","贝壳风铃"]
-const TASTES=["爱看书","爱花草","爱赛车","爱甜食","爱海风"]
+const GIFTS=["Mystery novel","Potted mint","Mini racer","Maple cookies","Shell chimes"]
+const TASTES=["Bookworm","Plant lover","Racing fan","Sweet tooth","Sea lover"]
 const PRICES=[6,4,9,5,7]
-const PLACES=["窗边书桌","阳台花架","小小车库","餐桌中间","卧室窗口"]
-const TOPICS=["听海边的故事","一起种薄荷","聊聊比赛","交换家常菜谱","数数夜里的星星"]
+const PLACES=["desk by the window","balcony shelf","little garage","dining table","bedroom window"]
+const TOPICS=["Tell sea stories","Plant mint","Talk racing","Swap recipes","Count stars"]
 const OPS=["chat","joke","secret","gift","visit","invite","help","love","walk","game","fight","sorry"]
-const LABELS=["聊聊天","讲笑话","说心事","送礼物","去串门","请来家里","搭把手","牵牵手","一起散步","一起玩","闹别扭","道个歉"]
+const LABELS=["Chat","Joke","Open up","Give gift","Visit","Invite","Help out","Hold hands","Walk together","Play together","Snap","Apologize"]
 const TIMES=[10,5,20,5,30,15,25,15,0,0,5,15]
 
 static func read(s):
@@ -47,7 +48,7 @@ static func valid(d,s):
   if not Num.integer(entry.get("day"),1,latest):return false
   latest=int(entry.day)
   for field in ["name","label","text"]:
-   var limit={"name":24,"label":32,"text":64}[field]
+   var limit={"name":24,"label":56,"text":110}[field]
    if not entry.get(field) is String or entry[field].strip_edges()=="" or entry[field].length()>limit:return false
  var stamp=0
  for m in d.mail:
@@ -80,10 +81,10 @@ static func _due(d,day):
 
 static func notice(s):
  var d=read(s)
- if _due(d,s.day):return "街坊回信"
+ if _due(d,s.day):return "Neighbor mail"
  if s.time<480 or s.time>=1380 or d.get("stamp",0)>=slot(s):return ""
- if s.time<720:return "有人敲门"
- return "午后小事" if s.time<1080 else "晚间小事"
+ if s.time<720:return "At the door"
+ return "Afternoon call" if s.time<1080 else "Evening call"
 
 static func _out(s,id):
  var plan=s.extensions.get("lights",{}).get("walk",{}).get("route",{})
@@ -122,7 +123,7 @@ static func profile(s,id):
 
 static func _record(sim,id,label,note):
  var logbook=state(sim).log
- logbook.push_front({"day":int(sim.s.day),"id":int(id),"name":Daily.name_of(sim.s),"label":label.left(32),"text":note.left(64)})
+ logbook.push_front({"day":int(sim.s.day),"id":int(id),"name":Daily.name_of(sim.s),"label":label.left(56),"text":note.left(110)})
  if logbook.size()>MAX_LOG:logbook.pop_back()
  sim.dirty=true
 
@@ -138,22 +139,22 @@ static func _change(sim,id,friendship,trust,love=0):
 static func remember(sim,who,label):
  if not sim.is_solo() or not D._adult(who) or not label is String or label.strip_edges()=="":return
  var id=int(who)
- var title=label.strip_edges().left(32)
+ var title=label.strip_edges().left(56)
  for entry in read(sim.s).get("log",[]):
   if entry.day!=sim.s.day:break
-  if entry.id==id and entry.label==title:return
+  if entry.id==id and (entry.label==title or Legacy.display(entry.label)==Legacy.display(title)):return
  _change(sim,id,0,1)
- _record(sim,id,title,"那天我们在一起，连海风都记得。")
+ _record(sim,id,title,"Even the sea breeze remembers that day together.")
 
 static func home_reason(sim,id):
  var s=sim.s
  var build=s.extensions.get("lights",{}).get("build",{})
- if not build.get("owned",false) and not sim.housed():return "先租公寓或在海边造家，就能请客啦"
- if N.family(s).get("who")==id:return "你们已经住在一起了"
- if visitor(s)>0:return "先陪陪家里的客人吧"
- if _out(s,id):return "已经约好外出，先去赴约吧"
- if s.time<480 or s.time>=1260:return "请在 08:00 到 21:00 之间邀请"
- if build.get("invite",0)==s.day or N.data(s).get("invited",0)==s.day:return "今天已经请过客，明天再约吧"
+ if not build.get("owned",false) and not sim.housed():return "Rent an apartment or build a house to host."
+ if N.family(s).get("who")==id:return "Already living together"
+ if visitor(s)>0:return "Spend time with your guest first"
+ if _out(s,id):return "Keep your plans first"
+ if s.time<480 or s.time>=1260:return "Invite between 08:00 and 21:00"
+ if build.get("invite",0)==s.day or N.data(s).get("invited",0)==s.day:return "You've already hosted today"
  return ""
 
 static func _welcome(sim,id):
@@ -176,24 +177,24 @@ static func leave(sim,id):
  var s=sim.s
  if N.villa_visitor(s)==id:s.extensions.lights.build.until=maxi(1,floori(s.time))
  else:N.data(s).until=maxi(1,floori(s.time))
- _record(sim,id,"送到门口","约好下次再来喝茶。")
+ _record(sim,id,"Say goodbye","See you for tea next time.")
  sim.save()
  return true
 
 static func gift_label(gift):
- if gift=="food":return "食材 +1"
- if gift=="cash":return "现金 +8"
- return Daily.TITLES[Daily.SKILLS.find(gift)]+"经验"
+ if gift=="food":return "Food +1"
+ if gift=="cash":return "Cash +$8"
+ return Daily.TITLES[Daily.SKILLS.find(gift)]+" XP"
 
 static func respond(sim,event,pick):
  var s=sim.s
  var current=scene(s)
- if current.is_empty() or event!=current or not sim.is_solo():return "这一页已经翻过去了"
+ if current.is_empty() or event!=current or not sim.is_solo():return "That chapter has closed"
  var row=SCENES[int(current.scene)]
  var id=int(current.id)
  var d=state(sim)
  if current.choice>=0:
-  if pick!=0:return "点收下打开回信"
+  if pick!=0:return "Tap to open your reply"
   var choice=row[2+int(current.choice)]
   var gift=choice[6]
   if gift=="food":s.meals+=1
@@ -201,21 +202,21 @@ static func respond(sim,event,pick):
   else:Daily.benefit(sim,{},gift)
   _change(sim,id,0,1)
   d.mail.pop_front()
-  _record(sim,id,row[0]+" · 回信",choice[5])
+  _record(sim,id,row[0]+" · Reply",choice[5])
   sim.save()
-  return "收到 "+sim.PEOPLE[id]+" 的回礼，"+gift_label(gift)
+  return "Gift from "+sim.PEOPLE[id]+" · "+gift_label(gift)
  if pick==2:
   d.stamp=current.stamp
-  _record(sim,id,row[0],"这次没空，约好以后再聊。")
+  _record(sim,id,row[0],"Busy now. Let's talk later.")
   sim.save()
-  return "已经婉拒，今天的安排照旧"
- if pick not in [0,1]:return "请选择一种回应"
+  return "Declined. Today's plans stay the same."
+ if pick not in [0,1]:return "Pick a response"
  var option=row[2+pick]
- if s.time+option[1]>1439:return "太晚了，今天早点休息吧"
+ if s.time+option[1]>1439:return "It's late. Get some rest."
  if option.size()>7 and option[7]:
   var reason=home_reason(sim,id)
   if reason!="":return reason
- if not sim.pay(option[2]):return "现金不够，换个办法吧"
+ if not sim.pay(option[2]):return "Short on cash. Try something else."
  sim.advance(option[1])
  if option.size()>7 and option[7]:_welcome(sim,id)
  _change(sim,id,2,4)
@@ -227,7 +228,7 @@ static func respond(sim,event,pick):
  sim.event(message)
  if Residents.active(s):Residents.bulletin(sim,message)
  sim.save()
- return option[4]+" 明天有回信。"
+ return option[4]+" Expect a letter tomorrow."
 
 static func latest(s,id):
  for entry in read(s).get("log",[]):
@@ -240,27 +241,27 @@ static func used(s,id,i):
 
 static func check_action(sim,id,op):
  var s=sim.s
- if not sim.is_solo() or not D._adult(id) or op not in OPS:return "请选择一位成年街坊"
+ if not sim.is_solo() or not D._adult(id) or op not in OPS:return "Pick an adult neighbor"
  var row=profile(s,id)
  if op=="invite" and visitor(s)==id:return ""
  if op=="sorry":
-  if not row.hurt:return "你们没有闹别扭，放心吧"
- elif row.hurt:return "还有点别扭，先说声对不起吧"
+  if not row.hurt:return "No hard feelings here"
+ elif row.hurt:return "Things are tense. Apologize first."
  if op in ["walk","game"]:
-  if _out(s,id):return "已经约好外出，先赴约吧"
-  if visitor(s)==id:return "先送客人到门口，再约出门吧"
+  if _out(s,id):return "Keep your plans first"
+  if visitor(s)==id:return "Say goodbye before going out"
   return ""
- if used(s,id,OPS.find(op)):return "今天试过啦，明天再来吧"
- if s.time+TIMES[OPS.find(op)]>1439:return "太晚了，明天再聊吧"
- if Residents.date_guest(s)==id:return "对方在白沙滩等你，先去赴约吧"
+ if used(s,id,OPS.find(op)):return "Tried today. Come back tomorrow."
+ if s.time+TIMES[OPS.find(op)]>1439:return "Too late. Talk tomorrow."
+ if Residents.date_guest(s)==id:return "Your date is waiting at White Beach"
  if op=="invite":return home_reason(sim,id)
  if op=="visit":
-  if _out(s,id):return "已约好在外面见，先赴约吧"
+  if _out(s,id):return "Meet outside as planned first"
   return N.blocked(sim,id,"visit")
  if op=="love":
-  if N.partner(s)!=id or not D._unrelated(s,id):return "只和恋人牵手。可以在「相伴与家务」了解关系进度"
+  if N.partner(s)!=id or not D._unrelated(s,id):return "Only partners hold hands. Check Life Together."
   var pair=s.extensions.get("lights",{}).get("family",{})
-  if pair.get("pair")==id and pair.get("apart",false):return "先去「相伴与家务」谈谈和好吧"
+  if pair.get("pair")==id and pair.get("apart",false):return "Make up in Life Together first"
  return ""
 
 static func interact(sim,id,op,gift=-1):
@@ -270,10 +271,10 @@ static func interact(sim,id,op,gift=-1):
  if op in ["walk","game"]:return ""
  if op=="invite" and visitor(s)==id:
   leave(sim,id)
-  return "送到门口，约好下次见"
+  return "Said goodbye until next time"
  if op=="gift":
-  if not Num.integer(gift,0,4):return "选一份礼物吧"
-  if not sim.pay(PRICES[gift]):return "现金不足，换一份心意吧"
+  if not Num.integer(gift,0,4):return "Pick a gift"
+  if not sim.pay(PRICES[gift]):return "Short on cash. Try another gift."
  var i=OPS.find(op)
  var t=personality(s,id)
  var row=profile(s,id)
@@ -289,62 +290,62 @@ static func interact(sim,id,op,gift=-1):
   "chat":
    var past=latest(s,id)
    title=TOPICS[t]
-   reply="还记得那次「"+past.label+"」吗？" if not past.is_empty() else "原来你也喜欢，聊起来就忘了时间。"
+   reply="Remember “"+past.label+"”?" if not past.is_empty() else "You love it too? We lost track of time."
    trust=3 if t==0 else 2
   "joke":
    if t==0 and row.trust<5:
-    reply="笑点在哪里？等我反应一会儿。"
+    reply="Wait, let me get the joke."
     trust=0
     bond=0
    else:
-    reply="这个笑话我得记住，留到下次聚会！"
+    reply="I'm saving that one for our next party!"
     trust=4 if t==2 else 2
     fun=14
   "secret":
-   if row.trust<(8 if t==0 else 5):return "还没准备好。先聊聊或送礼，让信任达到 %d 吧"%(8 if t==0 else 5)
-   reply="其实，我"+Residents.SECRETS[t]+"。"
+   if row.trust<(8 if t==0 else 5):return "Not ready. Chat or give gifts to reach %d trust."%(8 if t==0 else 5)
+   reply="Here's a secret. "+Residents.SECRETS[t]+"."
    trust=5
    bond=3
   "gift":
-   title="送了"+GIFTS[gift]
+   title="Gave "+GIFTS[gift]
    var favorite=t==gift
-   reply="这正是我想要的！就放在"+PLACES[t]+"吧。" if favorite else "谢谢你。下次能聊聊"+GIFTS[t]+"吗？"
+   reply="Just what I wanted! I'll put it by the "+PLACES[t]+"." if favorite else "Thanks! Next time, can we talk about "+GIFTS[t]+"?"
    trust=5 if favorite else 1
    bond=4 if favorite else 1
    love=2 if favorite else 0
   "visit","invite":
    var goal=[6,2,4,3,3][t]
    if row.trust<goal and sim.greet(id)<goal:
-    return "想再熟悉一点。友情或信任达到 %d 就好啦"%goal
+    return "Let's get closer. Reach %d friendship or trust."%goal
    if op=="visit":
     sim.extension_state(N.KEY).visited=s.day
-    reply="坐窗边吧，那里能看见进港的船。"
-   else:reply="带了份小点心来，可以待上三个钟头！"
+    reply="Sit by the window. You can see boats coming in."
+   else:reply="I brought snacks! I can stay three hours."
    trust=4 if t==3 else 3
    bond=2
   "help":
-   title=["整理书架","换盆修枝","调整小赛车","一起备晚饭","补风铃挂线"][t]
+   title=["Sort books","Repot plants","Tune a racer","Make dinner","Fix the chime"][t]
    skill=["painting","sport","coding","cooking","music"][t]
-   reply=["书架最上层的探险小说可以借你读。","空出来的小花盆，正好留给新苗。","听听，马达转得多稳！","分你一份，回家热热就能吃。","每一阵风经过，都会让我想到你。"][t]
+   reply=["Borrow the adventure novel on the top shelf.","One empty pot, just right for the seedlings.","Hear that motor purr!","Here's your share. Warm it up at home.","Every breeze will remind me of you."][t]
    if t==3:s.meals+=1
    trust=5 if t==1 else 3
    bond=2
   "love":
-   title="牵手看海"
-   reply="看，水面上的倒影也牵着手。"
+   title="Hold hands by the sea"
+   reply="Look! Even our reflections are holding hands."
    love=8 if t==4 else 5
    trust=3
   "fight":
-   title="一句话说重了"
-   reply="我想一个人静一静，晚点再聊吧。"
+   title="Harsh words"
+   reply="I need some time alone. Let's talk later."
    row.hurt=true
    trust=-6
    love=-5
    bond=0
    fun=-8
   "sorry":
-   title="把话说开"
-   reply="谢谢你愿意听。我们和好吧。"
+   title="Clear the air"
+   reply="Thanks for listening. Let's make up."
    row.hurt=false
    trust=2
    love=1

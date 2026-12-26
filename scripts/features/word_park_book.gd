@@ -10,7 +10,7 @@ const LIMIT=10
 const ID=0
 const SOURCE=1
 const EN=2
-const ZH=3
+const CLUE=3
 var areas=[]
 var levels=[]
 var words={}
@@ -52,7 +52,7 @@ func load_catalog():
    for card in level.words:
     if not card is Array or card.size()!=4 or not card[ID] is String or index.has(card[ID]):return false
     if not (card[SOURCE] is int or card[SOURCE] is float):return false
-    if not card[EN] is String or not card[ZH] is String or card[EN].is_empty() or card[ZH].is_empty():return false
+    if not card[EN] is String or not card[CLUE] is String or card[EN].is_empty() or card[CLUE].is_empty():return false
     index[card[ID]]=card
     lookup[card[ID]]=level.number
     area.total+=1
@@ -144,5 +144,5 @@ func choices(word):
 
 func _offer(list,word):
  for w in list:
-  if w[EN].nocasecmp_to(word[EN])==0 or w[ZH]==word[ZH]:return
+  if w[EN].nocasecmp_to(word[EN])==0 or w[CLUE]==word[CLUE]:return
  list.append(word)

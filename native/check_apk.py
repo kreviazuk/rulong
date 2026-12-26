@@ -66,9 +66,9 @@ tool = Path(os.environ["ANDROID_HOME"]) / "build-tools/35.0.0"
 subprocess.run([tool / "zipalign", "-c", "-P", "16", "4", apk], check=True)
 badging = subprocess.check_output([tool / "aapt", "dump", "badging", apk], text=True)
 if args.coast:
-    package, code, version, label = "com.ubes.maplebay.coast", 31, "0.27.0", "枫叶湾·海岸"
+    package, code, version, label = "com.ubes.maplebay.coast", 31, "0.27.0", "Maple Bay Coast"
 else:
-    package, code, version, label = "com.ubes.maplebay", 17, "0.16.1", "枫叶湾"
+    package, code, version, label = "com.ubes.maplebay", 17, "0.16.1", "Maple Bay"
 require(f"package: name='{package}' versionCode='{code}' versionName='{version}'" in badging,
         "application identity or version")
 require(f"application-label:'{label}'" in badging.splitlines(), "application name")
@@ -82,7 +82,7 @@ with zipfile.ZipFile(apk) as app, zipfile.ZipFile(CACHE / "vosk.zip") as model:
     for name in ("godot_android", "maplechat", "vosk", "jnidispatch", "c++_shared"):
         require(app.getinfo(f"lib/arm64-v8a/lib{name}.so").file_size > 0, name)
     for name in ("data/journeys.json", "data/lookup.json", "assets/Maple-learning-notices.txt",
-                 "assets/ECDICT-LICENSE.txt", "assets/Apache-2.0.txt", "assets/llama-license.txt"):
+                 "assets/wordnet-license.txt", "assets/ECDICT-LICENSE.txt", "assets/Apache-2.0.txt", "assets/llama-license.txt"):
         require(app.read("assets/" + name) == Path(name).read_bytes(), name)
     with app.open(f"assets/maple-qwen-{QWEN[:8]}.gguf") as weights:
         require(sha(weights) == QWEN, "Qwen model")

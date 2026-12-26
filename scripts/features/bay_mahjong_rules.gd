@@ -2,9 +2,9 @@ extends RefCounted
 
 # Four copies of each tile. The numbered suits occupy three disjoint runs
 # of nine. Winds and dragons never form a sequence.
-const SUITS=["万","筒","条"]
-const NUM=["一","二","三","四","五","六","七","八","九"]
-const HONORS=["东","南","西","北","中","发","白"]
+const SUITS=["C","D","B"]
+const NUM=["1","2","3","4","5","6","7","8","9"]
+const HONORS=["East","South","West","North","Red","Green","White"]
 const ENDS=[0,8,9,17,18,26,27,28,29,30,31,32,33]
 
 static func label(t):
@@ -45,17 +45,17 @@ static func winning(hand,opened=0):
  var n=counts(hand)
  if n.max()>4:return ""
  if opened==0:
-  if n.count(2)+2*n.count(4)==7:return "七对"
+  if n.count(2)+2*n.count(4)==7:return "Seven Pairs"
   var ends=0
   var pair=false
   for t in ENDS:
    if n[t]:ends+=1
    if n[t]==2:pair=true
-  if ends==13 and pair:return "十三幺"
+  if ends==13 and pair:return "Thirteen Orphans"
  for i in 34:
   if n[i]<2:continue
   n[i]-=2
-  if _sets(n,0):return "胡牌"
+  if _sets(n,0):return "Mahjong"
   n[i]+=2
  return ""
 

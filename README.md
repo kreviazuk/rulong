@@ -10,9 +10,13 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 
 **海岸开发版**　打开「我的生活」可以进入[万家灯火](#万家灯火)。从[时间菜单](docs/screenshots/festival/menu.png)进入[海湾游乐节](#海湾游乐节)，也可以约街坊[海岛露营](#海岛露营)、[看星星](#海边观星与星座收藏)，或者去[白沙滩浮潜](#海底探索与海洋生物图鉴)。这些内容在 0.27.0 发布后加入，当前下载的 APK 尚未包含。
 
+### 英文版试玩
+
+海岸开发版的游戏语言为 English。Mac 双击[试玩海岸大道.command](试玩海岸大道.command)，点左上角的[时钟](docs/screenshots/hearth/shortcut.png)，进入 **My Life → Town Life → Home Life**。街坊来访在 **Visits & Memories**，十款小游戏在 **Bay Festival**。**Hints** 可以开关英文提示。[商店招牌与货架](docs/screenshots/english/shop.png)也改用了英文。开发说明仍用中文，旧版截图记录的是当时的界面。
+
 ## 万家灯火
 
-在海岸大道点 **时间 → 我的生活 → 万家灯火**，或从公寓里的「我的生活」进入。八项玩法可以自由选择。详见[逐项试玩清单和验收记录](LIGHTS.md)。
+在海岸大道点 **时钟 → My Life → Town Life**，或从公寓里的「我的生活」进入。八项玩法可以自由选择。详见[逐项试玩清单和验收记录](LIGHTS.md)。
 
 [![万家灯火入口，Godot 桌面实渲](docs/screenshots/hearth/directory.png)](LIGHTS.md)
 
@@ -26,7 +30,7 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 
 ### 有人等你回家
 
-点 **万家灯火 → 回家 · 三维生活**。先看看海滩木屋里的样板间，或直接回到你在「海边造家」设计的房子。入住后，时间菜单也有[回家快捷入口](docs/screenshots/hearth/shortcut.png)。
+点 **Town Life → Home Life**。先看看海滩木屋里的样板间，或直接回到你在「海边造家」设计的房子。入住后，时间菜单也有[回家快捷入口](docs/screenshots/hearth/shortcut.png)。
 
 可以先按暂停，点冰箱买菜，再点灶台安排做饭。让时间走起来，看看家人各自在忙什么。门口有人在敲门，能抽空帮邻居修车吗？记得第二天去看回信。更多玩法见[十二项试玩清单](HEARTH.md)。
 
@@ -50,7 +54,7 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 
 ## 海湾游乐节
 
-Mac 双击 [试玩海岸大道.command](试玩海岸大道.command)。在街上点左上角的时间，选 **海湾游乐节**，再点一张票就开玩。十款游戏都用中文提示，鼠标左键和单指触摸均可。右上角可暂停、重开或回到游乐节。下面是 Godot 桌面实渲。
+Mac 双击 [试玩海岸大道.command](试玩海岸大道.command)。在街上点左上角的时间，选 **Bay Festival**，再点一张票就开玩。十款游戏都用英文提示，鼠标左键和单指触摸均可。右上角可暂停、重开或回到游乐节。下面是 Godot 桌面实渲。
 
 ![海湾游乐节十张游戏票](docs/screenshots/festival/lobby.png)
 
@@ -98,8 +102,8 @@ Mac 双击 [试玩海岸大道.command](试玩海岸大道.command)。在街上�
 
 **去单词游乐场（当前源码）**　点左上角时间 → 街区地图 → 单词游乐场。跟着路线走到学校东边的摩天轮下，点「进单词游乐场」。也可以用英语问街坊 *Where is Word Park?*
 
-1. 从「开始第 1 关」学打招呼，或直接选喜欢的主题。共 12 个生活与学习主题，另有动词加练。4,866 个中英词条分成 561 关，每关 5–10 个，词卡标有原书页码。
-2. 点词卡听英文，再点「挑战」。看英文选中文、看中文选英文交替进行。选错的词会显示正确答案，排到队尾再练。也可从错词本继续，一轮最多 10 个。
+1. 从「开始第 1 关」学打招呼，或直接选喜欢的主题。共 12 个生活与学习主题，另有动词加练。4,866 个英语词条分成 561 关，每关 5–10 个，词卡标有原书页码。
+2. 点词卡听英文，再点「挑战」。交替练习看单词选拼写线索、看线索选单词。选错的词会显示正确答案，排到队尾再练。也可从错词本继续，一轮最多 10 个。
 3. 每个词首次答对得 1 美元，每关首次完成再得 5 美元，计入现金和当天收入。第一关 10 词共 15 美元，全部首通共 7,671 美元。答错不扣钱，重复答对不发奖。
 4. 右上角 × 回到街边，返回键逐层退出。已答对的词自动保存，继续时只考剩余词条，已通关的关卡可反复复习。
 
@@ -141,7 +145,7 @@ Mac 双击 [试玩海岸大道.command](试玩海岸大道.command)。在街上�
 
 ![珊瑚花园的英文寻找线索，Godot 桌面实渲](docs/screenshots/dive/coral.png)
 
-*Find the orange one with white stripes.* 先找橙色，再看谁身上有白条纹。点一下它，等[金色取景框](docs/screenshots/dive/focus.png)出现后点「拍照收录」，就能看[小丑鱼特写](docs/screenshots/dive/photo.png)。点错了可以再试，点「听英文」可重听，想看翻译再展开中文。
+*Find the orange one with white stripes.* 先找橙色，再看谁身上有白条纹。点一下它，等[金色取景框](docs/screenshots/dive/focus.png)出现后点「拍照收录」，就能看[小丑鱼特写](docs/screenshots/dive/photo.png)。点错了可以再试，点「听英文」可重听，需要时可展开英文提示。
 
 | 海域 | 能拍到的生物 |
 | --- | --- |
@@ -159,7 +163,7 @@ Mac 双击 [试玩海岸大道.command](试玩海岸大道.command)。在街上�
 
 ![春夜和 Mia 在花屿公园围炉聊天，Godot 桌面实渲](docs/screenshots/camp/story.png)
 
-1. **搭帐篷**　听朋友要什么，依次拿出帐杆 *tent poles*、[帐篷布](docs/screenshots/camp/poles.png) *canvas* 和蔬菜串 *skewers*。右上角能重听英文、展开中文。选错了可以再来。
+1. **搭帐篷**　听朋友要什么，依次拿出帐杆 *tent poles*、[帐篷布](docs/screenshots/camp/poles.png) *canvas* 和蔬菜串 *skewers*。右上角能重听英文、展开英文提示。选错了可以再来。
 2. **烤蔬菜串**　等[箭头进入绿色区域](docs/screenshots/camp/grill.png)，点烤架上的串或 **Take them off**。错过就等箭头回来。烤好的串会摆到右手边的小桌上。
 3. **围炉聊天**　Mia 想用奶泡画一堆篝火，结果像只狐狸。你会建议她加条尾巴，还是在下面添两根木柴？先点选一句听听，确认前都能改。19 位朋友各有一段故事，两种回答会听到不同的下文。
 4. **收好合影**　每天可以完成一次，免费。确认回答后，游戏时间前进 90 分钟，好感增加 2 点，还能填饱肚子、练习烹饪。到[四季相册](docs/screenshots/camp/album.png)里点合影，能重看故事和当时的回答。每座岛每季保留最近一张，共八张。
@@ -188,12 +192,12 @@ Mac 双击 [试玩海岸大道.command](试玩海岸大道.command)。在街上�
 ![五只枫叶小狐与左上角的俯视瞄准图，Godot 桌面实渲](docs/screenshots/arcade/aim.png)
 
 - **瞄准**　看左上角的俯视图。Left、Right 调整左右，Far 往机器深处移，Near 往自己这边移。白圈对准小狐时出现 Ready，点 **Drop** 放爪。也可用方向键和空格键。抓偏会滑落，点 Try again 再来。
-- **领奖**　看着[抓爪把小狐送到左边](docs/screenshots/arcade/carry.png)。只有[落进出奖口](docs/screenshots/arcade/prize.png)后才自动收藏。点 **Take it**，听 [Eli 问你](docs/screenshots/arcade/chat.png) *Where will you put it?* 试着答 *On the shelf by my bed.* 右上角可切换中文提示。下次再玩是练习，同一只玩偶只送一次。
+- **领奖**　看着[抓爪把小狐送到左边](docs/screenshots/arcade/carry.png)。只有[落进出奖口](docs/screenshots/arcade/prize.png)后才自动收藏。点 **Take it**，听 [Eli 问你](docs/screenshots/arcade/chat.png) *Where will you put it?* 试着答 *On the shelf by my bed.* 右上角可切换英文提示。下次再玩是练习，同一只玩偶只送一次。
 - **带回家**　返回大厅、出门，点时间 → 家与住宿 → 回家 → 布置家具 → [More](docs/screenshots/coast_home_layout/fox_catalogue.png)。选 **Maple fox plush**，点空地再点 Place。走近能抱抱小狐，也可以在 [Room English](docs/screenshots/home_words/fox.png) 里点它听词、猜谜。没有租房也能先收藏和试摆，入住后才会保存摆放位置。
 
 ## 娱乐中心 · 街坊八球
 
-进店后点[右侧的球桌](docs/screenshots/pool/near.png)，走近点 **8-Ball**。在[邀请界面](docs/screenshots/pool/rivals.png)选 Lily（新手）、Kai（熟手）或 Ben（高手）。对方问 *Want to play a game of pool?* 选 [*Sure, I'll break.*](docs/screenshots/pool/invite.png) 自己开球，或选 *Sure, you break.* [请对方开球](docs/screenshots/pool/rival_break.png)。右上角能切换中文。
+进店后点[右侧的球桌](docs/screenshots/pool/near.png)，走近点 **8-Ball**。在[邀请界面](docs/screenshots/pool/rivals.png)选 Lily（新手）、Kai（熟手）或 Ben（高手）。对方问 *Want to play a game of pool?* 选 [*Sure, I'll break.*](docs/screenshots/pool/invite.png) 自己开球，或选 *Sure, you break.* [请对方开球](docs/screenshots/pool/rival_break.png)。右上角能切换英文提示。
 
 ![八球开球，瞄准白球并调整力度，Godot 桌面实渲](docs/screenshots/pool/aim.png)
 
@@ -218,7 +222,7 @@ Mac 双击 [试玩海岸大道.command](试玩海岸大道.command)。在街上�
 | [Cut shot · 切球](docs/screenshots/legend/cut.png) | 擦着 3 号球右上侧打，让它转向左下角袋。 |
 | [Bank shot · 翻袋球](docs/screenshots/legend/bank.png) | 让 8 号球只碰一次上方长库，再进右下角袋。 |
 
-每次只有一杆，先碰指定球，白球不能落袋。金圈标出目标球和袋口。卡住时点 **Hint** 听建议，再点 **Line up** 辅助瞄准，最后自己点 Shoot。右上角可以切换中文。失手能重试，过关自动保存，离开后从未完成的一关继续。
+每次只有一杆，先碰指定球，白球不能落袋。金圈标出目标球和袋口。卡住时点 **Hint** 听建议，再点 **Line up** 辅助瞄准，最后自己点 Shoot。右上角可以切换英文提示。失手能重试，过关自动保存，离开后从未完成的一关继续。
 
 打完第三杆，听 Walter 讲海湾杯决赛的往事。以后再找他，点[蓝色巧粉](docs/screenshots/legend/chalk.png)可以重听故事、看首次过关的记录或重练任一杆。练习不计入普通八球战绩。
 
@@ -228,7 +232,7 @@ Mac 双击 [试玩海岸大道.command](试玩海岸大道.command)。在街上�
 
 ![穿上店员制服的 Reed，Godot 桌面实渲](docs/screenshots/handover/reed.png)
 
-听完 Reed 的话，去找[熟食区的 Tess](docs/screenshots/handover/tess.png) 和[旅行杂货区的 Finn](docs/screenshots/handover/finn.png)。先找谁都行。留心 *half a dozen* 和 *ten past nine*，点喇叭重听，点「中文」看译文。答错会有提示，已经听懂的线索会保留。
+听完 Reed 的话，去找[熟食区的 Tess](docs/screenshots/handover/tess.png) 和[旅行杂货区的 Finn](docs/screenshots/handover/finn.png)。先找谁都行。留心 *half a dozen* 和 *ten past nine*，点喇叭重听，点 Hints 看关键词。答错会有提示，已经听懂的线索会保留。
 
 回到收银台，告诉 Reed 你猜到的原因。接下来由你选一个办法，**选定后会保存**。在游戏里过一夜，再回店看船员的回信，收下[纸船](docs/screenshots/handover/boat.png)。以后也能找 Reed 重读信、重听他的故事。支线不花钱，也不占用当天的工作班次。
 
@@ -241,7 +245,7 @@ Mac 双击 [试玩海岸大道.command](试玩海岸大道.command)。在街上�
 
 ## 隐藏支线 · 午夜末班车
 
-从「时间 → 街区地图」走到**海滨车站**。进门打开导览，选[列车模型](docs/screenshots/midnight/entry.png)，走近后点「午夜末班车」。时刻表上没有这班车，广播里却念出了目的地 *Bellwick*。在[车票](docs/screenshots/midnight/ticket.png)上选好站台和时间，点 **Board**。喇叭可以重听，点「中文」可看译文。模型有自己的时钟，白天也能上车。
+从「时间 → 街区地图」走到**海滨车站**。进门打开导览，选[列车模型](docs/screenshots/midnight/entry.png)，走近后点「午夜末班车」。时刻表上没有这班车，广播里却念出了目的地 *Bellwick*。在[车票](docs/screenshots/midnight/ticket.png)上选好站台和时间，点 **Board**。喇叭可以重听，点 Hints 看关键词。模型有自己的时钟，白天也能上车。
 
 ![末班车驶进月铃镇，Godot 桌面实渲](docs/screenshots/midnight/arrival.png)
 
@@ -251,7 +255,7 @@ Mac 双击 [试玩海岸大道.command](试玩海岸大道.command)。在街上�
 
 ## 隐藏支线 · 神秘邻居
 
-新邻居总在天亮前背着同一个绿包出门。到[海景公寓门口](docs/screenshots/dawn/entry.png)，点穿红衣的 Nell 或她头上的 *A lost pin…*。走近后，听听她捡到了什么。点喇叭可以重听英文，点「中文」可看译文。想晚点再来，直接关掉对话就行。
+新邻居总在天亮前背着同一个绿包出门。到[海景公寓门口](docs/screenshots/dawn/entry.png)，点穿红衣的 Nell 或她头上的 *A lost pin…*。走近后，听听她捡到了什么。点喇叭可以重听英文，点 Hints 看关键词。想晚点再来，直接关掉对话就行。
 
 ![Nell 举起捡到的飞鸟徽章，Godot 桌面实渲](docs/screenshots/dawn/pin.png)
 
@@ -276,7 +280,7 @@ Mia 在旧咖啡罐里找到一张缺角的明信片。背面只写着一句话�
 
 ![站在云顶峰对准金色塔尖，Godot 桌面实渲](docs/screenshots/sun/aligned.png)
 
-左右拖动画面，或点「向左看」「向右看」。把金色塔尖移进圆圈，等边框变成金色再点 **Snap**。[补全明信片](docs/screenshots/sun/photo.png)后，沿山路前往太阳金字塔。点左右两块[石盘](docs/screenshots/sun/dial.png)，每次转四分之一圈。每转一次都会保存，离开后从[地图上的明信片标签](docs/screenshots/sun/route.png)继续。点喇叭可以重听英文，点「中文」可以看译文。
+左右拖动画面，或点「向左看」「向右看」。把金色塔尖移进圆圈，等边框变成金色再点 **Snap**。[补全明信片](docs/screenshots/sun/photo.png)后，沿山路前往太阳金字塔。点左右两块[石盘](docs/screenshots/sun/dial.png)，每次转四分之一圈。每转一次都会保存，离开后从[地图上的明信片标签](docs/screenshots/sun/route.png)继续。点喇叭可以重听英文，点 Hints 看关键词。
 
 <details>
 <summary>查看石盘解法、旧邮局和两封回信</summary>
@@ -306,7 +310,7 @@ Mia 在旧咖啡罐里找到一张缺角的明信片。背面只写着一句话�
 
 **到了约定的那天**，从时间菜单或[日历](docs/screenshots/friend_plans/calendar.png)点开[约定](docs/screenshots/friend_plans/booked.png)，点「赴约」就会沿街走到店里。自己到店也能从「更多」里找到「和朋友赴约」。中途退出可以稍后重来。一次保留一个主动邀约，每天最多完成一次。可改期或取消，过期不扣钱、不降好感。
 
-**听漏了可以再试**，点「再听一遍」或打开中文。[选错时的提示](docs/screenshots/friend_plans/retry.png)会告诉你还要改哪样。每处各有三组对话，首次搭配正确可收录一句英语。活动完成才结算 45 分钟和费用。好感通常增加 3 点，选了对方的最爱增加 4 点，上限 100。
+**听漏了可以再试**，点「再听一遍」或打开英文提示。[选错时的提示](docs/screenshots/friend_plans/retry.png)会告诉你还要改哪样。每处各有三组对话，首次搭配正确可收录一句英语。活动完成才结算 45 分钟和费用。好感通常增加 3 点，选了对方的最爱增加 4 点，上限 100。
 
 **第二天再见**，打开 [Lily 的资料](docs/screenshots/friend_plans/profile.png)，她还在琢磨怎么调出花瓣的颜色。去「约朋友 → [回忆](docs/screenshots/friend_plans/album.png)」看每位朋友最近一次的[合影和成品](docs/screenshots/friend_plans/memory.png)，也可以重听原话。支持自由闲聊的 15 位街坊还能直接回答 *What do you like to do together?*、*When are we meeting?* 和 *What did we do last time?*
 
@@ -331,7 +335,7 @@ Mia 在旧咖啡罐里找到一张缺角的明信片。背面只写着一句话�
 ![给 Lily 回信前试听两种英语回应，Godot 桌面实渲](docs/screenshots/friend_stories/talk.png)
 
 1. 点左上角时间 →「朋友的故事」。点[街坊头像](docs/screenshots/friend_stories/friends.png)就能约人出门。和同一个人完成两次活动、好感达到 6，第二天就能看到[新来信](docs/screenshots/friend_stories/index.png)。时间上的红点会提醒你有新信或回邀。街坊资料、约朋友的名单和回忆页也能打开故事。
-2. 点英文选项试听，可切换中文。点「发送回复」才确定选择。你选的那句话会记入英语学习记录。两种回答都能增加 2 点好感，朋友会[马上回你一句](docs/screenshots/friend_stories/waiting.png)。
+2. 点英文选项试听，可切换英文提示。点「发送回复」才确定选择。你选的那句话会记入英语学习记录。两种回答都能增加 2 点好感，朋友会[马上回你一句](docs/screenshots/friend_stories/waiting.png)。
 3. 两个游戏日后，到[居民消息](docs/screenshots/friend_stories/inbox.png)或故事页看后续。如果去看小画，你会发现 Lily 差点涂掉的一条小路。如果提议办展，她会告诉你[有人停下来临摹了海报](docs/screenshots/friend_stories/outcome.png)。
 4. 跟着信上的地点去见朋友，或到店里点「更多 → 和朋友聊聊后续」。[多人在同一处时可以先选一位](docs/screenshots/friend_stories/shared.png)。晚上 11 点前都能见面，哪天去都行。收下纪念品才花 10 分钟，免费，好感再加 2，最多 100。不占当天的出门机会。
 
@@ -365,7 +369,7 @@ Mia 在旧咖啡罐里找到一张缺角的明信片。背面只写着一句话�
 
 ### 街坊生日野餐
 
-点时间 → 我的生活，收到[生日请柬](docs/screenshots/picnic/invite.png)时，可以答应今天赴约、[改到明天](docs/screenshots/picnic/tomorrow.png)，也可以婉拒。点「中文」能看译文。改约后，第二天从[我的生活顶部](docs/screenshots/picnic/daily.png)打开请柬，当天的新来信照常回复。
+点时间 → 我的生活，收到[生日请柬](docs/screenshots/picnic/invite.png)时，可以答应今天赴约、[改到明天](docs/screenshots/picnic/tomorrow.png)，也可以婉拒。点 Hints 看关键词。改约后，第二天从[我的生活顶部](docs/screenshots/picnic/daily.png)打开请柬，当天的新来信照常回复。
 
 挑一份礼物。手写卡片免费，向日葵 5 美元，草莓蛋糕 8 美元。约定当天点「带我去公园」，走到枫叶公园点「参加生日野餐」→「一起许愿」。也可以先照看菜园。
 

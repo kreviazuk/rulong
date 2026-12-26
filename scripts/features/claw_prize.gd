@@ -3,10 +3,10 @@ extends RefCounted
 const KEY="claw_prize"
 const Path=preload("res://scripts/features/life_path.gd")
 const Learning=preload("res://scripts/features/learning_book.gd")
-const QUESTION=["Where will you put it?","你打算把它放在哪儿？"]
+const QUESTION=["Where will you put it?","Pick a spot."]
 const LINES=[
- ["On the shelf by my bed.","放在床边的架子上。"],
- ["Right next to my pillow.","就放在我的枕头旁边。"]]
+ ["On the shelf by my bed.","Bedside shelf."],
+ ["Right next to my pillow.","By the pillow."]]
 
 static func owned(s):
  var data=s.get("extensions",{}).get(KEY)

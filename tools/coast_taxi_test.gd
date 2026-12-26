@@ -85,7 +85,7 @@ func respond(mode):
  var t=a.trip
  var before=g.s.duplicate(true)
  var cell=cab.cell
- check("{" not in a.question.ask+a.question.cn and g.Life.ZH[t.stop] in a.question.cn,"spoken and Chinese stop names")
+ check("{" not in a.question.ask+a.question.cn and g.Life.ZH[t.stop] in a.question.cn,"spoken and displayed stop names")
  g.activate(C+"go")
  g.activate(C+"pick0")
  g.activate(C+"stop")

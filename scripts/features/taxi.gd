@@ -8,35 +8,35 @@ const ID="shift.taxi"
 const PAGE="screen/"+ID
 const CMD=PAGE+"/"
 const COMPASS=["east","south","west","north"]
-const ZH=["向东","向南","向西","向北"]
+const ZH=["East","South","West","North"]
 const KEYS={KEY_D:0,KEY_RIGHT:0,KEY_S:1,KEY_DOWN:1,KEY_A:2,KEY_LEFT:2,KEY_W:3,KEY_UP:3}
 const PAD=[JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_DOWN,JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_UP]
 # Advanced passengers describe an errand instead of naming the stop.
 const REQUEST={
- "cafe":["I promised Mia I'd meet her for coffee at her café.","我和 Mia 约好在她的咖啡馆见面。"],
- "home":["Please take me home to my apartment by the bay.","麻烦送我回海湾边的公寓。"],
- "market":["I'd like to pick up some fresh fruit and vegetables.","我想去买点新鲜水果和蔬菜。"],
- "inn":["I've booked a room at the inn by the harbor.","我在港口边的旅舍订了房间。"],
- "bakery":["I'm picking up a birthday cake from the baker.","我要去面包师傅那里取生日蛋糕。"],
- "clinic":["I've got an appointment with my doctor at ten.","我约了十点看医生。"],
- "school":["Could you drop me off where my daughter has classes?","能送我去女儿上课的地方吗？"],
- "garage":["My car is ready. I need to pick it up from the mechanic.","车修好了，我得去修车师傅那里取车。"],
- "bank":["I need to open a savings account today.","我今天要去开一个储蓄账户。"],
- "library":["These books are due back today. I'd better return them.","这些书今天到期了，我得赶紧去还。"],
- "florist":["I'd like to get a bouquet of roses for my wife.","我想去给妻子买一束玫瑰。"],
- "diner":["We've booked a table for dinner at Sunset.","我们在日落餐厅订好了晚餐的位子。"],
- "post":["I've got a parcel to send and I need some stamps.","我要去寄包裹，还得买些邮票。"],
- "museum":["I'd love to see the new exhibition of paintings.","我想去看看新开的绘画展。"],
- "station":["My train leaves in half an hour. Could we hurry?","我的火车半小时后出发。能快点吗？"]
+ "cafe":["I promised Mia I'd meet her for coffee at her café.","Meeting Mia at her café."],
+ "home":["Please take me home to my apartment by the bay.","My apartment by the bay."],
+ "market":["I'd like to pick up some fresh fruit and vegetables.","Fresh fruit and vegetables."],
+ "inn":["I've booked a room at the inn by the harbor.","Booked a room by the harbor."],
+ "bakery":["I'm picking up a birthday cake from the baker.","Pick up a birthday cake."],
+ "clinic":["I've got an appointment with my doctor at ten.","Doctor at ten."],
+ "school":["Could you drop me off where my daughter has classes?","My daughter's school."],
+ "garage":["My car is ready. I need to pick it up from the mechanic.","Pick up a repaired car."],
+ "bank":["I need to open a savings account today.","Open a savings account."],
+ "library":["These books are due back today. I'd better return them.","Return books due today."],
+ "florist":["I'd like to get a bouquet of roses for my wife.","Roses for my wife."],
+ "diner":["We've booked a table for dinner at Sunset.","Dinner at Sunset Diner."],
+ "post":["I've got a parcel to send and I need some stamps.","Mail a parcel and buy stamps."],
+ "museum":["I'd love to see the new exhibition of paintings.","See the new art show."],
+ "station":["My train leaves in half an hour. Could we hurry?","Train leaves in 30 minutes!"]
 }
 # Passenger question, translation, suitable response, two distractors.
 const GOODBYE=[
- ["Is this my stop?","我到站了吗？","Yes, here we are.","Where did you park?","I'll pick you up tomorrow."],
- ["Could I get a receipt?","可以给我一张收据吗？","Sure, here's your receipt.","The window is open.","Your bag is in the trunk."],
- ["Can I pay by card?","可以刷卡吗？","Yes, just tap your card here.","The fare includes the toll.","The next train is at nine."],
- ["Would you mind helping me with my bags?","能帮我拿一下行李吗？","Of course. I'll open the trunk.","Of course. Keep the change.","Sure. It's a ten-minute ride."],
- ["Could you check the back seat for my keys?","能帮我看看钥匙有没有落在后座吗？","Sure, let me take a look.","Sure, just sign here.","Yes, you can pay in cash."],
- ["Is it safe to get out on this side?","从这侧下车安全吗？","Please use the door by the sidewalk.","Your receipt is on the seat.","I'll turn down the radio."]
+ ["Is this my stop?","Is this my stop?","Yes, here we are.","Where did you park?","I'll pick you up tomorrow."],
+ ["Could I get a receipt?","Receipt?","Sure, here's your receipt.","The window is open.","Your bag is in the trunk."],
+ ["Can I pay by card?","Card payment?","Yes, just tap your card here.","The fare includes the toll.","The next train is at nine."],
+ ["Would you mind helping me with my bags?","Help with bags?","Of course. I'll open the trunk.","Of course. Keep the change.","Sure. It's a ten-minute ride."],
+ ["Could you check the back seat for my keys?","Keys on the back seat?","Sure, let me take a look.","Sure, just sign here.","Yes, you can pay in cash."],
+ ["Is it safe to get out on this side?","Safe to exit here?","Please use the door by the sidewalk.","Your receipt is on the seat.","I'll turn down the radio."]
 ]
 var street
 var previous_camera
@@ -154,17 +154,17 @@ func _question(g,phase):
   rivals.shuffle()
   options=[g.Life.EN[destination],g.Life.EN[rivals[0]],g.Life.EN[rivals[1]]]
   line="Take me to "+_name(g,destination)+", please."
-  translation="请送我去"+g.Life.ZH[destination]+"。"
+  translation="Take me to "+g.Life.ZH[destination]+"."
   if rank>=1:
    line="Could you drop me off at "+_name(g,destination)+"?"
-   translation="可以让我在"+g.Life.ZH[destination]+"下车吗？"
+   translation="Drop me at "+g.Life.ZH[destination]+"?"
   if rank>=2 and REQUEST.has(g.Life.KEY[destination]):
    var request=REQUEST[g.Life.KEY[destination]]
    line=request[0]
    translation=request[1]
   if rank==3:
    line="Let's skip "+_name(g,rivals[0])+". "+line
-   translation="先不去"+g.Life.ZH[rivals[0]]+"了。"+translation
+   translation="Skip "+g.Life.ZH[rivals[0]]+". "+translation
  else:
   var prompt=GOODBYE[(prompt_id+ride)%GOODBYE.size()]
   line=prompt[0]
@@ -349,10 +349,10 @@ func _arrow(g,center,d,tint,size=12):
 func _compact_road(g,place,ready,d):
  var h=g.view.y
  var right=g.view.x-g.margin
- var instruction="Here we are.  已到站" if ready else "We're almost there.  即将到站"
- if d>=0:instruction="Drive "+COMPASS[d]+".  "+ZH[d]+"开"
+ var instruction="Here we are." if ready else "We're almost there."
+ if d>=0:instruction="Drive "+COMPASS[d]+"."
  var job=_job()
- Driving.compact_guide(g,CMD,d,instruction,job+"  ·  "+g.Life.EN[place]+" "+g.Life.ZH[place])
+ Driving.compact_guide(g,CMD,d,instruction,job+"  ·  "+g.Life.EN[place])
  Driving.draw_map(g,right-52,street,goal,route,true)
  var center=Vector2(g.margin+78,h-94)
  for i in 4:
@@ -364,15 +364,15 @@ func _compact_road(g,place,ready,d):
  if ready:
   g.button(right-146,h-75,146,52,_stop_label(),CMD+"stop",g.GOLD,"chat",18)
  elif d>=0:
-  g.button(right-146,h-75,146,52,"导航开一段",CMD+"go",g.GOLD,"compass",18)
+  g.button(right-146,h-75,146,52,"Auto · 1 block",CMD+"go",g.GOLD,"compass",18)
 
 func _job():
- if stage=="via":return "加站"
- return "接客" if stage=="pickup" else "送客"
+ if stage=="via":return "Add stop"
+ return "Pickup" if stage=="pickup" else "Drop-off"
 
 func _stop_label():
- if stage=="via":return "中途停靠"
- return "接乘客" if stage=="pickup" else "到站送客"
+ if stage=="via":return "Stop"
+ return "Pick up" if stage=="pickup" else "Drop off"
 
 func _road_hud(g):
  var h=g.view.y
@@ -394,12 +394,11 @@ func _road_hud(g):
  g.card(g.rect(left,14,229,80),g.NAVY,17,3)
  g.txt("TAXI   "+str(ride+1)+" / "+str(rides),left+16,34,16,g.GOLD)
  g.txt(_job(),left+211,34,16,g.PAPER,2)
- g.txt(g.Life.EN[place],left+16,57,19,g.PAPER,0,198)
- g.txt(g.Life.ZH[place],left+16,79,13,g.MINT)
+ g.txt(g.Life.EN[place],left+16,67,20,g.PAPER,0,198)
  _map(g,right)
  g.card(g.rect(w*.5-138,15,276,55),g.PAPER,18,3)
- var instruction="已到达" if ready else "即将到达"
- if d>=0:instruction="Drive "+COMPASS[d]+"   "+ZH[d]
+ var instruction="Arrived" if ready else "Almost there"
+ if d>=0:instruction="Drive "+COMPASS[d]
  if d>=0:_arrow(g,Vector2(w*.5-110,42),d,g.TEAL)
  g.txt(instruction,w*.5-10,42,18,g.NAVY,1,166)
  g.button(w*.5+85,20,45,45,"",CMD+"listen",g.MINT,"sound")
@@ -417,21 +416,21 @@ func _road_hud(g):
  if ready:
   g.button(right-182,h-96,182,67,_stop_label(),CMD+"stop",g.GOLD,"chat",23)
  elif d>=0:
-  g.button(right-182,h-96,182,67,"导航开一段",CMD+"go",g.GOLD,"compass",20)
+  g.button(right-182,h-96,182,67,"Auto · 1 block",CMD+"go",g.GOLD,"compass",20)
  else:
   g.card(g.rect(right-182,h-96,182,67),g.NAVY,17,3)
-  g.txt("正在靠站",right-91,h-62,20,g.PAPER,1)
- var tip="方向键开一段，路口会自动停车" if not ready else "已到"+g.Life.ZH[place]+"，点击右侧按钮"
- if queued>=0:tip="下段已选   "+ZH[queued]
+  g.txt("Stopping",right-91,h-62,20,g.PAPER,1)
+ var tip="Drive one block. Stop at each junction." if not ready else "At "+g.Life.ZH[place]+". Tap the button on the right."
+ if queued>=0:tip="Next block   "+ZH[queued]
  g.card(g.rect(w*.5-154,h-58,308,40),Color("163f46ee"),18,2)
  g.txt(tip,w*.5,h-39,16,g.PAPER,1,290)
- g.button(right-105,148,105,43,"退出工作",CMD+"exit",g.PAPER,"",16)
+ g.button(right-105,148,105,43,"Quit shift",CMD+"exit",g.PAPER,"",16)
 
 func _compact_dialog(g):
  # Leave the passenger and the cab visible beside the conversation.
  var width=clampf(g.view.x*.5-g.margin-84.,336.,452.)
  var body=width-32
- var lines=["点击喇叭重听" if audio_only else line]
+ var lines=["Tap speaker to replay" if audio_only else line]
  if not audio_only and g.FONT.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x>body:
   var split=line.find(" ",line.length()/2)
   if split>0:lines=[line.left(split),line.substr(split+1)]
@@ -445,12 +444,12 @@ func _compact_dialog(g):
  var height=answers+163
  g.origin=Vector2(g.view.x-g.margin-width,g.view.y-height-20).round()
  g.card(g.rect(0,0,width,height),Color("153c45f2"),19,3)
- var title="选目的地" if stage=="request" else "回应乘客"
- if not missed.is_empty():title="再试一次"
+ var title="Destination" if stage=="request" else "Reply"
+ if not missed.is_empty():title="Try again"
  g.txt(title+"  "+str(ride+1)+"/"+str(rides),16,34,17,g.GOLD,0,width-230)
  g.button(width-206,12,44,44,"",CMD+"listen",g.GOLD,"sound")
- g.button(width-156,12,44,44,"原文" if audio_only else "只听",CMD+"audio",g.MINT,"",14)
- g.button(width-106,12,44,44,"收起" if translated else "中文",CMD+"translate",g.MINT,"",14)
+ g.button(width-156,12,44,44,"Text" if audio_only else "Audio",CMD+"audio",g.MINT,"",14)
+ g.button(width-106,12,44,44,"Hide" if translated else "Tips",CMD+"translate",g.MINT,"",14)
  g.close_btn(width-55,13,CMD+"exit")
  for i in lines.size():g.txt(lines[i],16,78+i*24,18,g.PAPER,0,body)
  for i in zh_lines.size():g.txt(zh_lines[i],16,78+lines.size()*24+i*21,15,g.MINT,0,body)
@@ -463,9 +462,9 @@ func _dialog(g):
  if g.s.get("compact",true):
   _compact_dialog(g)
   return
- g.panel(652,387,"听乘客说，选择目的地" if stage=="request" else "已到站，回应乘客","chat",CMD+"exit")
- g.button(438,14,73,42,"看原文" if audio_only else "只听",CMD+"audio",g.MINT,"",15)
- g.button(519,14,68,42,"收起" if translated else "中文",CMD+"translate",g.MINT,"",15)
+ g.panel(652,387,"Listen and choose a destination" if stage=="request" else "Arrived. Reply to your rider.","chat",CMD+"exit")
+ g.button(438,14,73,42,"Show text" if audio_only else "Audio",CMD+"audio",g.MINT,"",15)
+ g.button(519,14,68,42,"Hide" if translated else "Tips",CMD+"translate",g.MINT,"",15)
  g.card(g.rect(21,69,610,86),g.NAVY,15,2)
  g.button(34,86,52,52,"",CMD+"listen",g.GOLD,"sound")
  var two_lines=not audio_only and line.length()>50
@@ -473,13 +472,13 @@ func _dialog(g):
   var split=line.find(" ",line.length()/2)
   g.txt(line.left(split),102,89 if translated else 98,18,g.PAPER,0,506)
   g.txt(line.substr(split+1),102,113 if translated else 124,18,g.PAPER,0,506)
- else:g.txt("点击喇叭重听" if audio_only else line,102,99 if translated else 111,20,g.PAPER,0,506)
+ else:g.txt("Tap speaker to replay" if audio_only else line,102,99 if translated else 111,20,g.PAPER,0,506)
  if translated:g.txt(translation,102,137 if two_lines else 130,16,g.MINT,0,502)
  for i in 3:
   var disabled=i in missed
   var color=g.PALE if disabled else (g.GOLD if i==selected else g.PAPER)
   g.button(22,167+57*i,608,49,str(i+1)+"    "+options[i],"" if disabled else CMD+"pick"+str(i),color,"",19)
- g.txt("再听一次，试试其他选项。" if not missed.is_empty() else "第 "+str(ride+1)+" / "+str(rides)+" 单    ·    选对后继续",326,354,16,g.CORAL if not missed.is_empty() else g.SLATE,1)
+ g.txt("Listen again and try another choice." if not missed.is_empty() else "Ride "+str(ride+1)+" / "+str(rides)+"    ·    Answer to continue",326,354,16,g.CORAL if not missed.is_empty() else g.SLATE,1)
 
 func paint(g):
  if stage=="brief":

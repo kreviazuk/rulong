@@ -6,17 +6,17 @@ const H=9
 const PAGE_SIZE=6
 const ICON_PX=144
 const FURNITURE={
- "plant":["Houseplant","绿植",0,1,1],"desk":["Desk","书桌",0,3,2],
- "chair":["Chair","椅子",0,1,1],"rug":["Rug","地毯",0,4,3],
- "sofa":["Sofa","沙发",0,4,2],"bed":["Bed","床",0,3,4],
- "lamp":["Floor lamp","落地灯",18,1,1],"bookshelf":["Bookshelf","书架",32,2,1],
- "table":["Coffee table","茶几",26,2,1],"armchair":["Armchair","扶手椅",45,2,2],
- "stand":["Nightstand","床头柜",23,1,1],"wardrobe":["Wardrobe","衣柜",62,2,1],
- "tv":["TV","电视机",85,3,1],"tank":["Fish tank","鱼缸",41,2,1],
- "piano":["Piano","钢琴",95,3,1],"bear":["Teddy bear","玩具熊",12,1,1],
- "canvas":["Easel","画架",36,1,1],"dresser":["Dresser","梳妆台",54,2,1],
- "globe":["Globe","地球仪",24,1,1],"cart":["Book cart","小书车",29,2,1],
- "kitty":["Cat cushion","猫咪抱枕",16,1,1]}
+ "plant":["Houseplant","Plant",0,1,1],"desk":["Desk","Desk",0,3,2],
+ "chair":["Chair","Chair",0,1,1],"rug":["Rug","Rug",0,4,3],
+ "sofa":["Sofa","Sofa",0,4,2],"bed":["Bed","Bed",0,3,4],
+ "lamp":["Floor lamp","Floor lamp",18,1,1],"bookshelf":["Bookshelf","Bookcase",32,2,1],
+ "table":["Coffee table","Coffee table",26,2,1],"armchair":["Armchair","Armchair",45,2,2],
+ "stand":["Nightstand","Nightstand",23,1,1],"wardrobe":["Wardrobe","Wardrobe",62,2,1],
+ "tv":["TV","TV",85,3,1],"tank":["Fish tank","Fish tank",41,2,1],
+ "piano":["Piano","Piano",95,3,1],"bear":["Teddy bear","Teddy bear",12,1,1],
+ "canvas":["Easel","Easel",36,1,1],"dresser":["Dresser","Vanity",54,2,1],
+ "globe":["Globe","Globe",24,1,1],"cart":["Book cart","Book cart",29,2,1],
+ "kitty":["Cat cushion","Cat cushion",16,1,1]}
 
 static func page_count():
  return ceili(FURNITURE.size()/float(PAGE_SIZE))
@@ -27,16 +27,16 @@ static func icon_rect(index):
  return Rect2((index%PAGE_SIZE)*ICON_PX,(index/PAGE_SIZE)*ICON_PX,ICON_PX,ICON_PX)
 
 const BASE={"bed":[0,1,0],"sofa":[4,1,0],"desk":[9,2,0],"plant":[2,6,0],"chair":[9,6,2],"rug":[4,5,0]}
-const THEMES={"honey":"暖阳杏橙","ocean":"海盐薄荷","plum":"暮色紫藤"}
+const THEMES={"honey":"Apricot sun","ocean":"Sea mint","plum":"Wisteria dusk"}
 const LESSONS={
- "beside":["Put the plant next to the desk.","把绿植放在书桌旁边，紧挨任意一侧。","plant","desk"],
- "on":["Put the chair on the rug.","把椅子放到地毯上。","chair","rug"],
- "corner":["Move the bed into the back left corner.","把床移到左后角，紧贴左墙和后墙。","bed",""],
- "against":["Place the sofa against the back wall.","让沙发贴着后墙。","sofa",""],
- "front":["Put the rug in front of the sofa.","把地毯放到沙发前面，靠近沙发。","rug","sofa"],
- "left":["Put the plant just to the left of the sofa.","把绿植放到沙发紧挨着的左边。","plant","sofa"],
- "right":["Move the desk to the right of the sofa.","把书桌放到沙发右边，与沙发同排。","desk","sofa"],
- "under":["Slide the rug under the chair.","把地毯放到椅子下方。","rug","chair"]}
+ "beside":["Put the plant next to the desk.","Put · plant · desk","plant","desk"],
+ "on":["Put the chair on the rug.","Put · chair · rug","chair","rug"],
+ "corner":["Move the bed into the back left corner.","Move · bed · corner","bed",""],
+ "against":["Place the sofa against the back wall.","Place · sofa · wall","sofa",""],
+ "front":["Put the rug in front of the sofa.","Put · rug · sofa","rug","sofa"],
+ "left":["Put the plant just to the left of the sofa.","Put · plant · sofa","plant","sofa"],
+ "right":["Move the desk to the right of the sofa.","Move · desk · sofa","desk","sofa"],
+ "under":["Slide the rug under the chair.","Slide · rug · chair","rug","chair"]}
 const SLOTS=["A","B","C"]
 
 static func size_for(id,turn):

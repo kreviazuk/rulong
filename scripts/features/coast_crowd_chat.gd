@@ -5,36 +5,36 @@ const PAGE="screen/coast_passer"
 const CMD=PAGE+"/"
 # Question, suitable answer, reply to a different question, farewell, listening hint.
 const MEETINGS=[
- [["Excuse me, do you know this area?","打扰一下，你熟悉这一带吗？"],
-  ["A little. What are you looking for?","有点熟。你在找什么？"],["About ten minutes on foot.","走路大概十分钟。"],
-  ["The flower shop. I can smell the roses already!","我在找花店，已经闻到玫瑰香了！"],"问你熟不熟悉这里，可以接着问对方想找什么。"],
- [["Would you mind taking a photo of me?","能帮我拍张照吗？"],
-  ["Not at all. Just tell me when you're ready.","没问题。准备好了就告诉我。"],["I left the photos at home.","我把照片放家里了。"],
-  ["Thanks! We'll get the whole street in the picture.","谢谢！这样整条街都能拍进去了。"],"对方想请你拍照，Not at all 表示不介意。"],
- [["Hi! Is there a good place to see some art?","你好！哪里适合看画呀？"],
-  ["Try the gallery. It's one of my favorite spots.","去美术馆看看吧。我很喜欢那里。"],["Two tickets, please.","请给我两张票。"],
-  ["Perfect. I've got my sketchbook with me.","太好了，我正好带着速写本。"],"对方在打听地点，推荐美术馆就好。"],
- [["I'm new here. What do people do for fun?","我刚来这里，大家平常都玩什么？"],
-  ["You could try a game of darts.","可以试试飞镖。"],["It takes about an hour to get here.","到这里大概要一小时。"],
-  ["Darts! I haven't played in years. Thanks for the idea.","飞镖！好多年没玩了，谢谢你的主意。"],"听到 for fun，想想有哪些好玩的活动。"],
- [["Sorry, am I in your way?","抱歉，我挡着你了吗？"],
-  ["You're fine. There's plenty of room.","没事，地方很宽。"],["It's my first time here.","我是第一次来这里。"],
-  ["Thanks. I was looking up at the rooftops!","谢谢，我刚才光顾着看屋顶了！"],"in your way 是说挡住了你的路。"],
- [["Do you prefer the beach or the park?","你更喜欢沙滩还是公园？"],
-  ["The beach. I love the sound of the waves.","沙滩。我喜欢听海浪。"],["At the next corner.","在下一个街角。"],
-  ["Me too! I could listen to them all day.","我也是！海浪声我能听一整天。"],"问的是个人喜好，可以选一个地方再说原因。"],
- [["I'm looking for a quiet place to read.","我想找个安静的地方看书。"],
-  ["How about the library?","图书馆怎么样？"],["I finished that book last week.","我上周读完了那本书。"],
-  ["Good idea. I might pick up a new book there too.","好主意，还能顺便找本新书。"],"quiet 和 read 提醒你，对方想找看书的地方。"],
- [["I can't decide what flowers to get a friend.","我拿不准该给朋友买什么花。"],
-  ["What's their favorite color?","你朋友最喜欢什么颜色？"],["Just put the flowers by my door.","把花放在我门口就好。"],
-  ["Yellow! A bunch of sunflowers would be perfect.","黄色！一束向日葵正合适。"],"帮人挑礼物时，可以先问问收礼人的喜好。"],
- [["Do you ever walk by the sea at sunset?","你会在日落时到海边散步吗？"],
-  ["Sometimes. The sky turns pink over the bay.","有时候。海湾上空会变成粉色。"],["It's a short walk from here.","从这里走过去很近。"],
-  ["That's my favorite time to take pictures.","那是我最喜欢拍照的时候。"],"Do you ever 问平时会不会做这件事。"],
- [["Any ideas for a rainy day?","下雨天有什么好去处吗？"],
-  ["How about visiting the art gallery?","去美术馆看看怎么样？"],["Yes, it's my umbrella.","对，这是我的伞。"],
-  ["That sounds nice. Great art and dry shoes!","听着不错，能看画，鞋也不会湿！"],"对方在问雨天的去处，可以推荐室内活动。"]
+ [["Excuse me, do you know this area?","Do you know your way around here?"],
+  ["A little. What are you looking for?","A bit. What do you need?"],["About ten minutes on foot.","It's a ten-minute walk."],
+  ["The flower shop. I can smell the roses already!","The florist! I can smell the flowers."],"They want local advice. Ask what they need."],
+ [["Would you mind taking a photo of me?","Could you take my picture?"],
+  ["Not at all. Just tell me when you're ready.","Sure! Let me know when to start."],["I left the photos at home.","My pictures are at home."],
+  ["Thanks! We'll get the whole street in the picture.","Thanks for getting the whole street in!"],"“Not at all” means you don't mind taking the photo."],
+ [["Hi! Is there a good place to see some art?","Where can I see some paintings?"],
+  ["Try the gallery. It's one of my favorite spots.","I love the art gallery."],["Two tickets, please.","I'd like two tickets."],
+  ["Perfect. I've got my sketchbook with me.","Great! I brought my sketchbook."],"They need a place to visit. Suggest the gallery."],
+ [["I'm new here. What do people do for fun?","What do locals enjoy doing?"],
+  ["You could try a game of darts.","How about playing darts?"],["It takes about an hour to get here.","It's an hour away."],
+  ["Darts! I haven't played in years. Thanks for the idea.","I haven't played darts in years!"],"“For fun” means they're looking for an activity."],
+ [["Sorry, am I in your way?","Am I blocking your path?"],
+  ["You're fine. There's plenty of room.","There's room to pass."],["It's my first time here.","I'm visiting for the first time."],
+  ["Thanks. I was looking up at the rooftops!","Thanks! I was looking up at the roofs."],"“In your way” means blocking your path."],
+ [["Do you prefer the beach or the park?","Which place do you like more?"],
+  ["The beach. I love the sound of the waves.","The beach, for the sound of the sea."],["At the next corner.","At the next corner."],
+  ["Me too! I could listen to them all day.","I could listen to the waves all day too!"],"Choose your favorite spot and give a reason."],
+ [["I'm looking for a quiet place to read.","I need a peaceful place to read."],
+  ["How about the library?","Try the library."],["I finished that book last week.","I finished it last week."],
+  ["Good idea. I might pick up a new book there too.","Great! I'll find a new book too."],"“Quiet” and “read” point to a place with books."],
+ [["I can't decide what flowers to get a friend.","Which flowers should I buy for a friend?"],
+  ["What's their favorite color?","What color do they like best?"],["Just put the flowers by my door.","Leave them by the door."],
+  ["Yellow! A bunch of sunflowers would be perfect.","Yellow! Sunflowers would be perfect."],"Find out what their friend likes."],
+ [["Do you ever walk by the sea at sunset?","Do you take evening beach walks?"],
+  ["Sometimes. The sky turns pink over the bay.","Sometimes. The sky turns pink."],["It's a short walk from here.","It's a short walk."],
+  ["That's my favorite time to take pictures.","That's when I love taking photos."],"“Do you ever” asks whether you do this sometimes."],
+ [["Any ideas for a rainy day?","Where can I go when it rains?"],
+  ["How about visiting the art gallery?","Try the art gallery."],["Yes, it's my umbrella.","Yes, the umbrella is mine."],
+  ["That sounds nice. Great art and dry shoes!","Great! I can enjoy art and stay dry."],"Suggest something to do indoors on a wet day."]
 ]
 
 var index=-1
@@ -131,10 +131,10 @@ func draw(g):
  var h=204. if cn else 167.
  g.origin=Vector2((g.view.x-w)*.5,g.view.y-h-13.).round()
  g.card(g.rect(0,0,w,h),Color("102b3bf5"),22,4,Color("ffffff49"))
- var heading="街头英语    ·    "+c.stage.district.name_at(c.point)
+ var heading="Street Talk    ·    "+c.stage.district.name_at(c.point)
  g.txt(row[4] if wrong else heading,22,29,17,g.GOLD,0,w-311)
- g.button(w-288,9,108,42,"只看英文" if cn else "显示中文",CMD+"cn",g.PAPER,"",16)
- g.button(w-168,9,97,42,"重听",CMD+"listen",g.GOLD,"sound",16)
+ g.button(w-288,9,108,42,"Hide hints" if cn else "Show hints",CMD+"cn",g.PAPER,"",16)
+ g.button(w-168,9,97,42,"Replay",CMD+"listen",g.GOLD,"sound",16)
  g.close_btn(w-55,9)
  g.txt(pair[0],22,68,23,g.WHITE,0,w-44)
  if cn:g.txt(pair[1],23,95,17,g.MINT,0,w-46)
@@ -145,7 +145,7 @@ func draw(g):
   g.txt(row[1][0],32,y+(23 if cn else 32),21,g.INK,0,w-315)
   if cn:g.txt(row[1][1],32,y+51,17,g.SLATE,0,w-315)
   g.button(w-278,y+(height-48)*.5,58,48,"",CMD+"repeat",g.PAPER,"sound")
-  g.button(w-195,y,181,height,"道别，继续散步",CMD+"leave",g.GOLD,"",18)
+  g.button(w-195,y,181,height,"Say goodbye",CMD+"leave",g.GOLD,"",18)
   return
  var width=(w-40.)*.5
  for i in 2:

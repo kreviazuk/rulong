@@ -8,14 +8,14 @@ const Story=preload("res://scripts/features/friend_story_book.gd")
 const Dates=preload("res://scripts/features/first_date_book.gd")
 const Picnic=preload("res://scripts/features/picnic_book.gd")
 const THANKS=[
- ["Your birthday card made me smile.","你写的生日卡让我笑了。"],
- ["Your sunflowers brightened up my kitchen.","你送的向日葵让厨房亮了起来。"],
- ["I'd love another slice of that strawberry cake!","真想再吃一块你带来的草莓蛋糕！"]]
-const LEVELS=["自动","短句","日常","进阶"]
+ ["Your birthday card made me smile.","Birthday · card · smile"],
+ ["Your sunflowers brightened up my kitchen.","Sunflowers · brightened · kitchen"],
+ ["I'd love another slice of that strawberry cake!","Love · another · cake"]]
+const LEVELS=["Auto","Short","Everyday","Advanced"]
 const RULES=["Use very common words and one sentence of at most 10 words.",
  "Use everyday English, at most 16 words. Ask a short follow-up when useful.",
  "Use natural conversational English, contractions and occasional idioms, at most 22 words."]
-const RELATIONS=["初识","熟人","朋友","知己"]
+const RELATIONS=["Just met","Acquaintance","Friends","Close friend"]
 
 static func memory(s,npc):
  return s.extensions.get("learning",{}).get("people",{}).get(str(npc),{})
@@ -28,10 +28,10 @@ static func tier(g,npc):
  return 3 if points>=40 else (2 if points>=15 else (1 if points>=4 else 0))
 
 static func relation(g,npc):
- if npc==15:return "家人"
+ if npc==15:return "Family"
  var date=Dates.active(g.s)
  if date.get("step")=="dating" and date.who==npc+1:return Dates.relationship(g.s)
- if npc+1 in g.s.get("extensions",{}).get("daily",{}).get("parents",[]):return "家人"
+ if npc+1 in g.s.get("extensions",{}).get("daily",{}).get("parents",[]):return "Family"
  return RELATIONS[tier(g,npc)]
 
 static func level(s):
@@ -42,7 +42,7 @@ static func level(s):
  return 3 if ease>=9 else (2 if ease>=3 else 1)
 
 static func level_label(s):
- return ("自动·" if stats(s).get("mode",0)==0 else "")+LEVELS[level(s)]
+ return ("Auto ·" if stats(s).get("mode",0)==0 else "")+LEVELS[level(s)]
 
 static func cycle(g):
  var data=g.sim.extension_state("learning").get_or_add("chat_progress",{})
@@ -107,18 +107,18 @@ static func opener(g,npc):
    if outing.get("day",-1)==day-1:
     return outing_memory(npc+1,outing)
   if m.get("plan_day",-1)==day-1:
-   return ["Did you get to "+m.plan.replace("my bike","your bike")+"?","你昨天说的计划，今天实现了吗？"]
+   return ["Did you get to "+m.plan.replace("my bike","your bike")+"?","Did you follow through on yesterday's plan?"]
   if m.get("event_day",-1)==day-1:
-   return ["How did it feel to "+m.event.replace("my bike","your bike")+"?","昨天聊到的那件事，感觉怎么样？"]
+   return ["How did it feel to "+m.event.replace("my bike","your bike")+"?","How do you feel about what we discussed yesterday?"]
   var darts=g.s.extensions.get("darts",{})
   if darts.get("who",-1)==npc+1 and darts.get("played",-1)==day-1:
-   return ["You scored %d yesterday! Up for another round?"%int(darts.score),"昨天你得了 %d 分！还想再来一局吗？"%int(darts.score)]
+   return ["You scored %d yesterday! Up for another round?"%int(darts.score),"You scored %d yesterday! Another round?"%int(darts.score)]
   if m.has("like") and m.get("day",day)<day and (day-int(m.day)==1 or day%3==0):
    if m.like in ["climbing","rock climbing","bouldering","swimming","running","hiking","fishing","cycling","camping","skiing"]:
-    return ["Did you go "+m.like+" yesterday?","昨天去做你喜欢的运动了吗？"]
-   return ["What do you like most about "+m.like+"?","之前你说过喜欢这个，最喜欢哪一点呢？"]
+    return ["Did you go "+m.like+" yesterday?","Did you play your favorite sport yesterday?"]
+   return ["What do you like most about "+m.like+"?","You said you liked this. What's your favorite part?"]
   if m.has("job") and day%2==0:
-   return ["What's the best part of being "+m.job+"?","这份工作最让你开心的是什么？"]
+   return ["What's the best part of being "+m.job+"?","What makes you happiest at work?"]
   # A morning preview leaves the letter unread, just like an invitation.
   if npc>=0 and npc<15 and g.s.get("time",720)<720 and Story.phase(g.s,npc+1)=="update" and Story.unread(g.s,npc+1):
    var choice=int(Story.record(g.s,npc+1).choice)
@@ -127,7 +127,7 @@ static func opener(g,npc):
   if not thanks.is_empty():return thanks
  var pair=Persona.opener(npc,day)
  if npc!=15 and m.has("name") and m.name.length()<=18:
-  return ["Hi, "+m.name+"! "+pair[0],"嗨，"+m.name+"！"+pair[1]]
+  return ["Hi, "+m.name+"! "+pair[0],"Hi, "+m.name+"!"+pair[1]]
  return pair
 
 static func instructions(g,npc,corrected):

@@ -52,11 +52,13 @@ func chk(ok, msg):
  if not ok:
   failures += 1
   print("FAIL " + msg)
-func has_zh(t):
+func is_english(t):
+ var letters=false
  for i in range(t.length()):
-  if t.unicode_at(i) >= 0x4E00:
-   return true
- return false
+  var code=t.unicode_at(i)
+  if code>=0x4E00 and code<=0x9FFF:return false
+  if (code>=65 and code<=90) or (code>=97 and code<=122):letters=true
+ return letters
 func chk_quote(q, npc, qty, cost, item, sg):
  var keys = ["npc", "qty", "cost", "item", "sugar", "summary", "question", "thanks", "thanks_zh", "label"]
  var ok = q.size() == keys.size()
@@ -64,18 +66,18 @@ func chk_quote(q, npc, qty, cost, item, sg):
   ok = ok and q.has(k)
  ok = ok and q.get("npc") == npc and q.get("qty") == qty and q.get("cost") == cost
  ok = ok and q.get("item") == item and q.get("sugar") == sg
- ok = ok and has_zh(str(q.get("summary", ""))) and str(q.get("label", "")).length() > 0 and not str(q.get("label", "")).contains("$")
+ ok = ok and is_english(str(q.get("summary", ""))) and str(q.get("label", "")).length() > 0 and not str(q.get("label", "")).contains("$")
  var qs = str(q.get("question", ""))
  ok = ok and qs.length() > 0 and qs.length() <= 83 and qs.contains("$" + str(cost))
  var th = str(q.get("thanks", ""))
  var tz = str(q.get("thanks_zh", ""))
- ok = ok and th.length() > 0 and th.length() <= 62 and tz.length() > 0 and tz.length() <= 27 and has_zh(tz)
+ ok = ok and th.length() > 0 and th.length() <= 62 and tz.length() > 0 and tz.length() <= 27 and is_english(tz)
  chk(ok, "quote npc=%d qty=%d item=%s" % [npc, qty, item])
 func test_catalog():
  chk(Catalog.SHOPS == [0, 2, 4, 7, 10, 11], "shops list")
  for n in Catalog.SHOPS:
   var m = Catalog.MENU.get(n, [])
-  chk(m.size() == 4 and has_zh(m[0]) and m[1].length() > 0 and has_zh(m[2]) and m[2].length() < 22 and m[3].length() <= 80, "menu %d" % n)
+  chk(m.size() == 4 and is_english(m[0]) and m[1].length() > 0 and is_english(m[2]) and m[2].length() < 22 and m[3].length() <= 80, "menu %d" % n)
  var sizes = {"small": 4, "medium": 5, "large": 6}
  for sz in sizes:
   for dr in ["coffee", "tea", "mocha", "latte", "cappuccino", "americano"]:

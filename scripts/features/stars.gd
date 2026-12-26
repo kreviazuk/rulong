@@ -105,7 +105,7 @@ func touch_star(g,index):
  if index<progress or index>=tones.size():return
  if index!=progress:
   missed=index
-  message="再听一次，从金色星星开始" if progress==0 else "再看看方向和颜色，连好的线还在"
+  message="Try again. Start at the gold star." if progress==0 else "Check direction and color. Your lines are safe."
   return
  missed=-1
  message=""

@@ -3,11 +3,11 @@ extends RefCounted
 # Use the actual venue, Alex and Ruby. The three models on the near plane are
 # display copies, so handing one over can never spend a player's inventory.
 const NAMES={
- "prop_flowers":["flowers","鲜花"],"prop_pencil":["pencil","铅笔"],"prop_wrench":["wrench","扳手"],
- "prop_umbrella":["umbrella","雨伞"],"prop_camera":["camera","相机"],"prop_bag":["suitcase","手提箱"],
- "prop_teddy":["teddy bear","玩具熊"],"prop_book":["book","书"],"prop_parcel":["parcel","包裹"],
- "prop_cake":["cupcake","纸杯蛋糕"],"food_water":["water","水"],"food_juice":["juice","果汁"],
- "food_bread":["bread","面包"],"food_apple":["apple","苹果"],"food_carrot":["carrot","胡萝卜"]
+ "prop_flowers":["flowers","Flowers"],"prop_pencil":["pencil","Pencil"],"prop_wrench":["wrench","Wrench"],
+ "prop_umbrella":["umbrella","Umbrella"],"prop_camera":["camera","Camera"],"prop_bag":["suitcase","Suitcase"],
+ "prop_teddy":["teddy bear","Teddy bear"],"prop_book":["book","Book"],"prop_parcel":["parcel","Parcel"],
+ "prop_cake":["cupcake","Cupcake"],"food_water":["water","Water"],"food_juice":["juice","Juice"],
+ "food_bread":["bread","Bread"],"food_apple":["apple","Apple"],"food_carrot":["carrot","Carrot"]
 }
 var root
 var ruby

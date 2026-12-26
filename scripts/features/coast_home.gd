@@ -4,20 +4,20 @@ const Book=preload("res://scripts/features/coast_home_book.gd")
 const Room=preload("res://scripts/features/coast_home_stage.gd")
 const PAGE="screen/coast"
 const C=PAGE+"/"
-# Interaction point, adult arrival, child arrival, English and Chinese action.
+# Interaction point, adult arrival, child arrival, action and hint.
 const SPOTS=[
- [Vector3(-4.36,.85,.38),Vector2(-4.79,1.46),Vector2(-3.82,1.6),"Bring the milk to the table.","把牛奶放到餐桌上。"],
- [Vector3(-3.22,1.05,-3.34),Vector2(-3.94,-2.22),Vector2(-3.08,-2.12),"Put the dishes in the sink.","把餐盘放进水槽。"],
- [Vector3(1.66,.40,.85),Vector2(.91,1.79),Vector2(1.93,1.91),"Put Teddy in the toy box.","把小熊放进玩具箱。"],
- [Vector3(-.05,.49,-.81),Vector2(-.86,.26),Vector2(.24,.22),"Open the book on the coffee table.","把绘本摊开在茶几上。"],
- [Vector3(4.62,.83,-2.16),Vector2(3.69,-.72),Vector2(4.74,-.67),"Put the pillow back on the bed.","把枕头放回床上。"],
- [Vector3(5.41,1.06,.66),Vector2(4.12,1.78),Vector2(5.12,1.9),"Stack the clothes on the washer.","把衣服叠好，放在洗衣机上。"]
+ [Vector3(-4.36,.85,.38),Vector2(-4.79,1.46),Vector2(-3.82,1.6),"Bring the milk to the table.","Milk goes on the dining table."],
+ [Vector3(-3.22,1.05,-3.34),Vector2(-3.94,-2.22),Vector2(-3.08,-2.12),"Put the dishes in the sink.","The dishes go in the sink."],
+ [Vector3(1.66,.40,.85),Vector2(.91,1.79),Vector2(1.93,1.91),"Put Teddy in the toy box.","Teddy goes in the toy box."],
+ [Vector3(-.05,.49,-.81),Vector2(-.86,.26),Vector2(.24,.22),"Open the book on the coffee table.","Open the book on the coffee table."],
+ [Vector3(4.62,.83,-2.16),Vector2(3.69,-.72),Vector2(4.74,-.67),"Put the pillow back on the bed.","Return the pillow to the bed."],
+ [Vector3(5.41,1.06,.66),Vector2(4.12,1.78),Vector2(5.12,1.9),"Stack the clothes on the washer.","Fold the clothes and leave them on the washer."]
 ]
 const TALE=[
- ["Alex","A little whale saw a boat in the bay.","小鲸鱼看见海湾里有一艘船。"],
- ["Ruby","Did the whale want to say hello?","小鲸鱼想打个招呼吗？"],
- ["Alex","Yes! Up she jumped, right over a wave.","对呀！她纵身一跃，越过了浪花。"],
- ["Ruby","Splash! I can wave back from our window!","扑通！我可以从窗边向她挥手啦！"]
+ ["Alex","A little whale saw a boat in the bay.","The little whale spotted a boat in the bay."],
+ ["Ruby","Did the whale want to say hello?","Did she want to say hello?"],
+ ["Alex","Yes! Up she jumped, right over a wave.","Yes! She leaped over the waves."],
+ ["Ruby","Splash! I can wave back from our window!","Splash! I can wave from my window!"]
 ]
 var nav=preload("res://scripts/features/coast_home_nav.gd").new()
 var hud=preload("res://scripts/features/coast_home_ui.gd").new()
@@ -91,7 +91,7 @@ func begin(g,i):
   paths[who]=nav.route(stage.spots[who],SPOTS[i][who+1])
   if paths[who].is_empty():
    cancel(g)
-   g.notice("换个位置再试试")
+   g.notice("Try a different spot.")
    return
  show(g,"roam")
 
@@ -226,7 +226,7 @@ func approach(g,id):
    paths[0]=path
    walking_to=id
    best=length
- if walking_to=="":g.notice("旁边没有空位，挪开一点家具吧")
+ if walking_to=="":g.notice("Make room by moving some furniture.")
 
 func finish(g):
  if mode!="place":return

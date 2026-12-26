@@ -4,6 +4,13 @@
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
 
+## 英文界面与原存档
+
+- 游戏内置文案使用英文。名称和地点可以显示短名。日程、奖励和切页应使用人物与地点编号或状态字段判断。Godot 项目名和存档目录仍为 Maple Bay，安卓包名不变。
+- `cn`、`zh` 一类旧字段保留原有存档和数据结构。它们现在存放的是英文提示、短标签或开关。Word Park 的第四列 `CLUE` 记录类别与拼写线索。用户自行粘贴的材料保留原文。旧小孩姓名仍作房间和行动队列的键，`legacy_english.gd` 在显示时处理旧姓名和历史消息，访客回忆判重也会比较翻译后的标题。
+- `data/lookup.json` 沿用原索引并增加常见缩写。英文释义包含改编自 Princeton WordNet 3.0 的词条，[许可和免责声明](assets/wordnet-license.txt)随包分发。场景对话和练习生成器分别为 `art/dialogues.py` 和 `tools/make_expressions.py`。
+- 新增文案运行 `python3 -B tools/check_english.py`，检查脚本、内置数据和应用标签。旧档回归用 `tools/english_test.gd` 和 `tools/lights_visits_test.gd`，还要实际查看英文长标题和窄按钮。下方各版本的中文字段说明保留作旧数据参考。
+
 ## 万家灯火
 
 - 海岸注册 `scripts/features/lights/lights.gd`，由人生档的 `screen/daily` 首页进入 `screen/lights`。已购地的玩家可从时间菜单用 `hearth_fast` 连续打开这两页并回家，当日散步入口优先。街头和公寓分别停绘对应视口，返回时恢复。社团调用 `festival.from_club`，经游乐节暂停或结算回到原社团，视口一直暂停到退出万家灯火。

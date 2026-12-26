@@ -5,10 +5,10 @@ const PAGE="screen/story_table"
 const CMD=PAGE+"/"
 const GOODS=preload("res://scripts/household.gd").GOODS
 const PROPS={
- "prop_bag":["Suitcase","行李箱"],"prop_book":["Book","书"],"prop_cake":["Cupcake","纸杯蛋糕"],
- "prop_camera":["Camera","相机"],"prop_flowers":["Bouquet","花束"],"prop_keys":["Keys","钥匙"],
- "prop_parcel":["Parcel","包裹"],"prop_pencil":["Pencil","铅笔"],"prop_slip":["Receipt","小票"],
- "prop_teddy":["Teddy bear","泰迪熊"],"prop_umbrella":["Umbrella","雨伞"],"prop_wrench":["Wrench","扳手"]}
+ "prop_bag":["Suitcase","Suitcase"],"prop_book":["Book","Book"],"prop_cake":["Cupcake","Cupcake"],
+ "prop_camera":["Camera","Camera"],"prop_flowers":["Bouquet","Bouquet"],"prop_keys":["Keys","Key"],
+ "prop_parcel":["Parcel","Parcel"],"prop_pencil":["Pencil","Pencil"],"prop_slip":["Receipt","Receipt"],
+ "prop_teddy":["Teddy bear","Teddy bear"],"prop_umbrella":["Umbrella","Umbrella"],"prop_wrench":["Wrench","Wrench"]}
 const MODES=["cn","en","audio"]
 const LETTERS=["A","B","C"]
 const HEADER=138.
@@ -408,12 +408,12 @@ func _set_stage(g):
 func _header(g,left,right):
  var width=right-left
  var id=g.Life.KEY.find(place)
- var location=g.Life.ZH[id] if id>=0 else "枫叶湾"
+ var location=g.Life.ZH[id] if id>=0 else "Maple Bay"
  g.ui.draw_rect(g.rect(0,0,g.view.x,HEADER),g.CREAM)
  g.pic("compass",left+21,31,38)
- g.txt(location+"  ·  听音找物",left+49,30,21,g.INK,0,width-400)
+ g.txt(location+"  ·  Listen & Find",left+49,30,21,g.INK,0,width-400)
  for i in 3:
-  g.button(right-344+96*i,9,88,44,["中英","英文","只听"][i],CMD+MODES[i],g.TEAL if mode==MODES[i] else g.PAPER,"",16)
+  g.button(right-344+96*i,9,88,44,["Hints","Text","Audio"][i],CMD+MODES[i],g.TEAL if mode==MODES[i] else g.PAPER,"",16)
  g.close_btn(right-43,10)
  g.card(g.rect(left,61,width,65),g.NAVY,16,3)
  g.button(left+9,69,51,49,"",CMD+"listen",g.GOLD,"sound")
@@ -423,7 +423,7 @@ func _header(g,left,right):
    var jump=elapsed-feedback_time
    var h=5.+(18. if jump<3. else 6.)*absf(sin(elapsed*(8. if jump<3. else 1.6)+k*.7))
    g.card(g.rect(cx-156+k*6,94-h*.5,3,h),g.GOLD,2,0)
-  g.txt("听线索，找到对应的物品",cx-35,93,18,g.CREAM)
+  g.txt("Listen to the clue and find the object.",cx-35,93,18,g.CREAM)
  else:
   g.txt(clue[0],left+76,81 if mode=="cn" else 93,21,g.PAPER,0,width-94)
   if mode=="cn":g.txt(clue[1],left+76,108,16,g.MINT,0,width-94)
@@ -459,18 +459,18 @@ func _footer(g,left,right):
  var y=stage_box.end.y
  g.ui.draw_rect(g.rect(0,y,g.view.x,FOOT),g.CREAM)
  if result<0:
-  g.txt("点选实物作答，左右拖动可以旋转。",left+4,y+33,18,g.SLATE,0,right-left-240)
-  g.button(right-188,y+10,188,48,"旋转展示",CMD+"spin",g.PAPER,"compass",17)
+  g.txt("Tap an item to answer. Drag sideways to rotate.",left+4,y+33,18,g.SLATE,0,right-left-240)
+  g.button(right-188,y+10,188,48,"Rotate",CMD+"spin",g.PAPER,"compass",17)
   return
  var pair=label(options[result])
  g.button(left,y+10,52,48,"",CMD+"word",g.MINT,"sound")
  g.txt(pair[0]+"  ·  "+pair[1],left+67,y+33,21,g.INK,0,342)
  if solved:
-  g.txt("找到了！",right-200,y+33,19,g.TEAL,2,178)
-  g.button(right-179,y+9,179,50,"收好物品",CMD+"done",g.GOLD,"keyring")
+  g.txt("Found it!",right-200,y+33,19,g.TEAL,2,178)
+  g.button(right-179,y+9,179,50,"Keep item",CMD+"done",g.GOLD,"keyring")
  else:
-  g.txt("再试一次，留意线索里的关键词。",right-179,y+33,17,g.CORAL,2,right-left-602)
-  g.button(right-160,y+10,160,48,"重听线索",CMD+"listen",g.PAPER,"sound",16)
+  g.txt("Try again. Listen for key words.",right-179,y+33,17,g.CORAL,2,right-left-602)
+  g.button(right-160,y+10,160,48,"Replay clue",CMD+"listen",g.PAPER,"sound",16)
 
 func paint(g):
  if not is_instance_valid(viewport):return

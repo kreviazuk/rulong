@@ -138,6 +138,6 @@ func draw(h,game):
    var y=maxf(42.,p.y-29.+sin(h.time*6.)*2)
    h.poly([Vector2(p.x-9,y),Vector2(p.x+9,y),Vector2(p.x,y+10)],"ffbd4f")
    h.dot(p.x,y-9,12,"ffdb69")
-   h.text("我",p.x,y-10,15,"273549")
+   h.text("Me",p.x,y-10,15,"273549")
  h.box(647,0,355,450,"25495838")
  h.box(653,0,347,450,"dfefe1")

@@ -26,7 +26,7 @@ func register(v):
  v.add_screen("season",paint,back,command)
  v.occurred.connect(observe)
  for place in v.keys:
-  v.add_action(place,"season","和 Ruby 一起过四季",open_here,eligible.bind(place))
+  v.add_action(place,"season","Seasons with Ruby",open_here,eligible.bind(place))
 func eligible(g,place):
  return g.sim.has_child() and Book.entries[Book.today(g.s,g.s.day)].place==place
 func open_here(g):
@@ -76,12 +76,12 @@ func back(g):
    g.display(origin)
 func preview(g):
  if g.room>=0:
-  g.notice("出门后可以预览街景")
+  g.notice("Go outside to preview the street.")
   return
  prior_view=[g.orbit,g.desired_zoom,g.desired_pitch]
  g.sky.preview=true
  g.sky.which=Climate.season(selected)
- g.sky.wet=Climate.forecast(selected) in ["小雨","小雪"]
+ g.sky.wet=Climate.forecast(selected) in ["Light rain","Light snow"]
  g.sky.period=3 if Climate.weekend(selected) else 0
  g.sky.holiday=Climate.weekend(selected)
  hidden=false
@@ -92,7 +92,7 @@ func go(g):
  if mode=="plan" and selected!=g.s.day:return
  replay=mode=="memory" or Book.finished(g.s)
  if not Book.can_play(g.s,id,replay):
-  g.notice("今晚来不及了，明天再来吧")
+  g.notice("Too late tonight. Try tomorrow.")
   return
  if g.room==target(g):
   start(g)
@@ -105,7 +105,7 @@ func start(g):
  if not g.sim.has_child():return
  if g.room!=target(g):return
  if not Book.can_play(g.s,id,replay):
-  g.notice("今天太晚了，明天再来吧")
+  g.notice("It's late. Try tomorrow.")
   return
  walking=""
  hidden=g.s.recall
@@ -115,11 +115,11 @@ func start(g):
  g.speak(line()[0])
 # Forecast practice lives on the same postcards but never starts a family event.
 const FORECAST={
- "晴朗":["sunny","It looks sunny. I'll take a walk by the bay.","看起来是个晴天，我去海湾散散步。"],
- "微风":["breezy","It's a bit breezy. I'll bring a jacket.","有点风，我带件外套。"],
- "小雨":["light rain","There's rain in the forecast. I'll take an umbrella.","预报有雨，我带把伞。"],
- "小雪":["light snow","It might snow. I'll wear my warm boots.","可能会下雪，我穿双暖和的靴子。"],
- "多云":["cloudy","It looks cloudy. I might stop by the library.","天有点阴，我可能会去趟图书馆。"]}
+ "Clear":["sunny","It looks sunny. I'll take a walk by the bay.","Looks · sunny · bay"],
+ "Breezy":["breezy","It's a bit breezy. I'll bring a jacket.","Bit · breezy · jacket"],
+ "Light rain":["light rain","There's rain in the forecast. I'll take an umbrella.","There's · rain · umbrella"],
+ "Light snow":["light snow","It might snow. I'll wear my warm boots.","Might · snow · boots"],
+ "Cloudy":["cloudy","It looks cloudy. I might stop by the library.","Looks · cloudy · library"]}
 func forecast():return FORECAST[Climate.forecast(selected)]
 func line():
  match mode:

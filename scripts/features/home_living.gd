@@ -33,10 +33,10 @@ func use(g,id):
  if not g.sim.housed() or id=="":return
  var a=ACTIONS.get(id,COOK)
  if g.s.time+a[1]>=1440:
-  g.notice("时间太晚了，明天再来吧")
+  g.notice("Too late. Try again tomorrow.")
   return
  if id in ["bed","sofa","armchair"] and g.s.energy>=100:
-  g.notice("体力充沛，稍后再来吧")
+  g.notice("Your energy is full.")
   return
  if g.s.energy<a[2]:
   g.notice("Rest on the bed or sofa first.")
@@ -44,16 +44,16 @@ func use(g,id):
  if id in ["bath","toilet"]:
   var need="hygiene" if id=="bath" else "bladder"
   if Daily.value(g.s,need)==100:
-   g.notice("现在还不需要")
+   g.notice("No need right now.")
    return
  if id in Layout.KITCHEN or id=="kitchen":
   if g.s.energy>=100 and Daily.value(g.s,"hunger")>=100:
-   g.notice("吃饱了，稍后再来吧")
+   g.notice("You're full. Try later.")
    return
   if g.s.meals>0:g.s.meals-=1
   elif chilled(g.s)>0:g.s.extensions[Layout.UPGRADES].chilled-=1
   else:
-   g.notice("需要一份快捷食材，可去生鲜超市购买")
+   g.notice("Buy a meal kit at Fresh Market first.")
    return
  var energy=g.s.energy
  g.sim.advance(a[1],a[2])
@@ -66,7 +66,7 @@ func use(g,id):
  if id in ["bath","toilet","tv","bookshelf","tank","globe",Layout.FOX]:
   var key="hygiene" if id=="bath" else ("bladder" if id=="toilet" else "fun")
   msg+="  ·  "+Daily.LABELS[Daily.NEEDS.find(key)]+" "+str(Daily.value(g.s,key))
- elif g.s.energy>energy:msg+="  ·  体力 +"+str(g.s.energy-energy)
+ elif g.s.energy>energy:msg+="  ·  Energy +"+str(g.s.energy-energy)
  g.notice(msg)
 
 func chilled(s):return int(Layout.upgrades(s).get("chilled",0))
@@ -109,8 +109,8 @@ func command(g,h,op):
    h.cancel(g)
    if not g.sim.housed():
     g.venues.coast.leave_home(g)
-    g.notice("租期已到，续租后能继续入住")
-   else:g.notice("早上好，今天是第 %d 天"%g.s.day)
+    g.notice("Renew your lease to stay here.")
+   else:g.notice("Good morning! It's Day %d."%g.s.day)
   return
  if h.mode!="design":return
  if op=="more_room":
@@ -127,7 +127,7 @@ func command(g,h,op):
    h.nav.configure(Layout.blocks(h.editor.items),true)
    h.stage.redecorate(g.s,false)
    h.editor.open(g,h)
-   g.notice("已增加 12 排地格，可以布置新房间了")
+   g.notice("Twelve new rows are ready to decorate.")
   return
  if confirm:return
  var parts=op.split(":")
@@ -137,11 +137,11 @@ func command(g,h,op):
 
 func panel(g,h):
  if h.mode=="sleep":
-  g.panel(544,240,"睡到明早","moon")
-  g.txt("结束今天，醒来时是明天早上 8 点。",272,99,18,g.INK,1,492)
-  if not g.sim.owns_home() and g.s.rent==g.s.day:g.txt("今晚租期结束，明天需要续租。",272,135,16,g.CORAL,1,492)
-  g.button(22,161,236,56,"再等一会儿",C+"back",g.PAPER)
-  g.button(272,161,250,56,"晚安",C+"sleep_now",g.GOLD)
+  g.panel(544,240,"Sleep till morning","moon")
+  g.txt("End the day and wake up tomorrow at 8 AM.",272,99,18,g.INK,1,492)
+  if not g.sim.owns_home() and g.s.rent==g.s.day:g.txt("Lease ends tonight. Renew tomorrow.",272,135,16,g.CORAL,1,492)
+  g.button(22,161,236,56,"Stay up",C+"back",g.PAPER)
+  g.button(272,161,250,56,"Good night",C+"sleep_now",g.GOLD)
  elif h.mode=="fridge":
   g.panel(724,340,"Fridge","grocery")
   g.card(g.rect(24,74,676,107),g.PALE,18,0)
@@ -161,20 +161,20 @@ func design(g,h):
  var w=475
  g.origin=Vector2(g.view.x-w-g.margin,(g.view.y-442)*.5)
  g.card(g.rect(0,0,w,442),Color("fff6e7fc"),21,4)
- g.txt("房屋改造",24,35,23,g.INK)
- g.txt("现金  $%d"%g.s.cash,w-82,35,17,g.TEAL,2,213)
+ g.txt("Remodel",24,35,23,g.INK)
+ g.txt("Cash  $%d"%g.s.cash,w-82,35,17,g.TEAL,2,213)
  g.close_btn(w-60,11,C+"back")
  if confirm:
-  g.txt("增建一间工作室",w*.5,144,24,g.TEAL,1,419)
-  g.txt("增加约 41 平方米，保留现有家具。",w*.5,200,18,g.INK,1,419)
-  g.txt("费用  $%d   ·   一次付清"%Layout.PRICE,w*.5,245,19,g.INK,1,419)
-  g.button(22,350,187,62,"先不改动",C+"keep",g.PAPER)
-  g.button(222,350,231,62,"确认扩建",C+"build",g.GOLD)
+  g.txt("Add a studio",w*.5,144,24,g.TEAL,1,419)
+  g.txt("Add about 41 m² and keep your furniture.",w*.5,200,18,g.INK,1,419)
+  g.txt("One-time cost  $%d"%Layout.PRICE,w*.5,245,19,g.INK,1,419)
+  g.button(22,350,187,62,"Maybe later",C+"keep",g.PAPER)
+  g.button(222,350,231,62,"Build studio",C+"build",g.GOLD)
   return
  for row in 2:
   var y=77+row*112
   var field=["wall","floor"][row]
-  g.txt(["墙纸","地板"][row],24,y+9,18,g.TEAL)
+  g.txt(["Wallpaper","Flooring"][row],24,y+9,18,g.TEAL)
   for i in 3:
    var x=22+i*146
    var selected=Layout.upgrades(g.s).get(field,0)==i
@@ -184,6 +184,6 @@ func design(g,h):
    g.txt([Layout.WALLS,Layout.FLOORS][row][i],x+83,y+63,17,g.INK,1,94)
    if selected:g.txt("✓",x+23,y+63,15,g.WHITE,1,23)
    g.hit(rect,C+field+":"+str(i))
- g.txt(note if note!="" else ("工作室已建好，向下走就能到。" if h.editor.big else "工作室可增加约 41 平方米。"),w*.5,322,17,g.TEAL,1,430)
- if h.editor.big:g.button(22,354,430,62,"布置家具",C+"decor_now",g.GOLD)
- else:g.button(22,354,430,62,"扩建工作室   ·   $%d"%Layout.PRICE,C+"more_room",g.GOLD)
+ g.txt(note if note!="" else ("The studio is ready. Walk down to enter." if h.editor.big else "Gain about 41 m² with a studio."),w*.5,322,17,g.TEAL,1,430)
+ if h.editor.big:g.button(22,354,430,62,"Decorate",C+"decor_now",g.GOLD)
+ else:g.button(22,354,430,62,"Add studio   ·   $%d"%Layout.PRICE,C+"more_room",g.GOLD)

@@ -55,8 +55,8 @@ func world_draw(g):
   var item=Book.stories[book.current(g.sim,n)]
   if visited!=g.s.day and not last.is_empty():hud_pair=book.yesterday(g.sim,last.back())
   elif book.available(g.sim,n):hud_pair=item.ask
-  elif book.finished(g.sim,n):hud_pair=["Thanks for today, Daddy!","爸爸，今天真开心！"]
-  else:hud_pair=["See you at %s!"%("noon" if n==1 else "six"),"下次见面   %02d:00"%Book.HOURS[n]]
+  elif book.finished(g.sim,n):hud_pair=["Thanks for today, Daddy!","Dad, I had so much fun today!"]
+  else:hud_pair=["See you at %s!"%("noon" if n==1 else "six"),"Meet again   %02d:00"%Book.HOURS[n]]
  ui.bubble_hud(g,hud_pair)
 func tick(g,dt):
  if pending_trip>=0 and g.auto_id!=pending_trip:pending_trip=-1
@@ -104,7 +104,7 @@ func hub(g,n=-1,echo=false):
  if echo_index>=0:speech=book.yesterday(g.sim,memories[echo_index])
  elif book.finished(g.sim,index):speech=row()[record(g).branch].reaction
  elif book.available(g.sim,index):speech=row().ask
- else:speech=["Let's meet at %s!"%("noon" if index==1 else "six"),"等到 %02d:00 再来找我吧！"%Book.HOURS[index]]
+ else:speech=["Let's meet at %s!"%("noon" if index==1 else "six"),"Come find me at %02d:00!"%Book.HOURS[index]]
  show(g,"hub",book.finished(g.sim,index))
 func back(g):
  match mode:
@@ -128,7 +128,7 @@ func go(g):
  elif not book.available(g.sim,index):
   show(g,"wait")
  elif g.s.time>1439-Book.MINUTES:
-  g.notice("今天时间不够了，休息一晚吧。")
+  g.notice("No time left today. Get some rest.")
  elif where(g)!=target(g):
   pending_trip=g.Life.KEY.find(target(g))
   trip_id=id
@@ -236,7 +236,7 @@ func commit(g,key):
   emit(g,"ruby_reviewed",receipt.duplicate())
  else:
   if g.s.time>1439-Book.MINUTES:
-   g.notice("今天太晚了，明天再继续吧。")
+   g.notice("Too late now. Continue tomorrow.")
    return
   receipt=book.finish(g.sim,id,where(g),key)
   if receipt.is_empty():

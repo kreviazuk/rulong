@@ -3,7 +3,7 @@ extends RefCounted
 const Art=preload("res://scripts/features/handover_art.gd")
 const C="screen/donki/"
 const WIDTH=546.
-const ROLES=[["Checkout","收银台"],["Deli","熟食区"],["Travel","旅行杂货区"]]
+const ROLES=[["Checkout","Checkout"],["Deli","Deli"],["Travel","Travel goods"]]
 const CREAM=Color("fff8e8")
 const PEACH=Color("ffdfc5")
 const LAKE=Color("d7edf5")
@@ -27,17 +27,17 @@ static func words(g,text,x,y,w):
 
 static func prompt(g,f,p):
  var zh=int(f.translated)
- if f.message=="save":return ["Couldn't save. Please try again.","存档未能保存，请重试。"][zh]
+ if f.message=="save":return ["Couldn't save. Please try again.","Couldn't · save · again"][zh]
  if f.message=="retry":return f.Lines.CLUES[f.scene][zh]
  match f.scene:
-  "brief","tess_note","finn_note":return ("已找到线索   %d / 2" if zh else "Clues   ·   %d / 2")%(int(p.deli)+int(p.travel))
-  "reason":return ["Deli  9:00 pm     /     Ferry  9:10 pm","熟食收摊  21:00      /      渡轮靠岸  21:10"][zh]
-  "tess":return ["How many boxes?","一共几盒？"][zh]
-  "finn":return ["When does the ferry arrive?","渡轮几点到？"][zh]
-  "choice":return ["Supper for six","六个人的晚饭"][zh]
-  "plan":return [["Counter pickup","柜台取餐"],["Delivery to the pier","送餐到码头"]][p.ending][zh]
-  "letter","boat":return ["A paper boat  ·  Bay Ferries","海湾渡轮  ·  纸船纪念"][zh]
- return ["Shift change","交班时间"][zh]
+  "brief","tess_note","finn_note":return ("Clues found   %d / 2" if zh else "Clues   ·   %d / 2")%(int(p.deli)+int(p.travel))
+  "reason":return ["Deli  9:00 pm     /     Ferry  9:10 pm","Deli closes  21:00      /      Ferry arrives  21:10"][zh]
+  "tess":return ["How many boxes?","How many boxes?"][zh]
+  "finn":return ["When does the ferry arrive?","Does · ferry · arrive"][zh]
+  "choice":return ["Supper for six","Supper for six"][zh]
+  "plan":return [["Counter pickup","Pickup"],["Delivery to the pier","Delivery to the pier"]][p.ending][zh]
+  "letter","boat":return ["A paper boat  ·  Bay Ferries","Paper · boat · ferries"][zh]
+ return ["Shift change","Shift change"][zh]
 
 static func draw(g,f,p):
  var zh=int(f.translated)
@@ -47,10 +47,10 @@ static func draw(g,f,p):
  g.origin=Vector2(g.view.x-g.margin-WIDTH-7,(g.view.y-height)*.5).round()
  g.card(g.rect(0,0,WIDTH,height),CREAM,22,6,g.PAPER,2)
  var name=f.NAMES[f.who]+"  ·  "+ROLES[f.who][zh]
- if f.scene=="letter":name=["A note from the crew","船员的谢信"][zh]
+ if f.scene=="letter":name=["A note from the crew","A note from the crew"][zh]
  g.txt(name,22,36,22,NAVY,0,287)
  g.button(335,14,56,44,"",C+"listen",g.GOLD,"sound")
- g.button(401,14,71,44,"EN" if zh else "中文",C+"translate",g.MINT,"",16)
+ g.button(401,14,71,44,"EN" if zh else "Hints",C+"translate",g.MINT,"",16)
  g.close_btn(486,15)
  var bg=[LAKE,PEACH,g.MINT][f.who]
  g.card(g.rect(17,72,512,132),g.PAPER if large else bg,16,1)

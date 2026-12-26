@@ -6,16 +6,16 @@ const Book=preload("res://scripts/features/legend_book.gd")
 const C="screen/legend/"
 const P="screen/pool/"
 const WIDTH=538.
-const NAMES=[["Straight shot","直球"],["Cut shot","切球"],["Bank shot","翻袋球"]]
+const NAMES=[["Straight shot","Straight"],["Cut shot","Cut shot"],["Bank shot","Bank shot"]]
 const REPLIES={
- "watch":["How would you play it?","换你会怎么打？","ask"],
+ "watch":["How would you play it?","Play","ask"],
  "offer":[Book.INVITE[0],Book.INVITE[1],"invite"],
- "meet":["Walk to Maple Arcade","步行去娱乐中心","go"],
- "intro":["Show me the first shot.","教我第一杆吧。","begin"],
- "brief":["Take the shot","去击球","play"],
- "miss":["Let me try again.","我再试试。","retry"],
- "won":["What's next?","下一杆怎么打？","next"],
- "practice":["Back to the chalk box","回到纪念盒","keepsake"]}
+ "meet":["Walk to Maple Arcade","Walk to Maple Arcade","go"],
+ "intro":["Show me the first shot.","Show · first · shot","begin"],
+ "brief":["Take the shot","Take a shot","play"],
+ "miss":["Let me try again.","Let me try again.","retry"],
+ "won":["What's next?","What's next?","next"],
+ "practice":["Back to the chalk box","Back to the chalk box","keepsake"]}
 
 static func shift(g):
  # Keep the face centred in the part of the scene beside the dialogue.
@@ -51,19 +51,19 @@ static func dialog(g,f):
  g.origin=Vector2(g.view.x-WIDTH-g.margin-14,(g.view.y-h)*.5).round()
  g.card(g.rect(0,0,WIDTH,h),Color("fffaec"),24,7,Color("fffdf9"),2)
  var title="Walter"
- if not f.outdoors:title+="   ·   "+("退休球王" if zh else "The Bay Cup")
+ if not f.outdoors:title+="   ·   "+("The Retired Champ" if zh else "The Bay Cup")
  g.txt(title,23,36,23,g.NAVY,0,303)
  g.button(328,14,52,44,"",C+"listen",g.GOLD,"sound")
- g.button(390,14,66,44,"EN" if zh else "中文",C+"translate",g.MINT,"",16)
+ g.button(390,14,66,44,"EN" if zh else "Hints",C+"translate",g.MINT,"",16)
  g.close_btn(475,15)
- var small="枫叶公园" if zh else "Maple Park"
- if f.mode=="meet":small="约在娱乐中心" if zh else "Maple Arcade"
- elif f.mode=="story":small=("那场决赛" if zh else "The final")+"   ·   %d / %d"%[f.page+1,f.STORY.size()]
- elif done:small="Walter 的蓝色巧粉" if zh else "Walter's blue chalk"
+ var small="Maple Park" if zh else "Maple Park"
+ if f.mode=="meet":small="Meet at the arcade" if zh else "Maple Arcade"
+ elif f.mode=="story":small=("The Final" if zh else "The final")+"   ·   %d / %d"%[f.page+1,f.STORY.size()]
+ elif done:small="Walter's Blue Chalk" if zh else "Walter's blue chalk"
  elif not f.outdoors:
   small="%d / 3   ·   "%(f.level+1)+NAMES[f.level][int(zh)]
-  if f.mode=="miss":small+="   ·   "+(("第 %d 次尝试" if zh else "Attempt %d")%f.attempts)
-  elif f.mode in ["won","practice"]:small+="   ·   "+("成功" if zh else "Cleared")
+  if f.mode=="miss":small+="   ·   "+(("Attempt %d" if zh else "Attempt %d")%f.attempts)
+  elif f.mode in ["won","practice"]:small+="   ·   "+("Success" if zh else "Cleared")
  g.txt(small,24,87,17,g.TEAL)
  g.card(g.rect(20,112,498,120),g.WHITE,16,1)
  dialogue_text(g,f.note[0],36,157 if zh else 171,464,22,g.INK)
@@ -74,14 +74,14 @@ static func dialog(g,f):
    var record=Book.read(g.s).cleared[i]
    var x=20+168*i
    g.button(x,254,160,50,NAMES[i][int(zh)],C+"try"+str(i),g.MINT,"",16)
-   var tries=("用 %d 杆" if zh else "Shots  %d")%record.shots
-   if record.assisted:tries+=" · "+("提示" if zh else "Hint")
+   var tries=("Shots · %d" if zh else "Shots  %d")%record.shots
+   if record.assisted:tries+=" · "+("Hint" if zh else "Hint")
    g.txt(tries,x+80,325,15,g.SLATE,1,154)
-  g.button(20,349,498,48,"重听决赛故事" if zh else "Hear the story again",C+"remember",g.TEAL)
+  g.button(20,349,498,48,"Replay the story" if zh else "Hear the story again",C+"remember",g.TEAL)
   return
  var reply=REPLIES.get(f.mode)
  if f.mode=="story":reply=f.STORY[f.page][1]+["reply"+str(f.page)]
- if f.mode=="won" and f.level==2:reply=["Tell me about the final.","给我讲讲那场决赛吧。","next"]
+ if f.mode=="won" and f.level==2:reply=["Tell me about the final.","Tell · final","next"]
  g.button(20,253,498,58,reply[0],C+reply[2],g.TEAL,"",20)
  if zh:g.txt(reply[1],269,332,16,g.TEAL,1,480)
  elif f.mode=="miss":g.txt("Tap Line up to see the angle." if f.help>0 else "Tap Hint for a tip, then Line up to see the angle.",269,332,15,g.SLATE,1)
@@ -90,14 +90,14 @@ static func dialog(g,f):
 static func paused(g,f,pool):
  var zh=pool.translated
  var shot=pool.game
- g.panel(710,328,"暂停  ·  Walter" if zh else "Paused  ·  Walter")
+ g.panel(710,328,"Paused  ·  Walter" if zh else "Paused  ·  Walter")
  Pool.translate(g,pool,573,13)
  g.txt(shot.instruction[int(zh)],355,98,21,g.TEAL,1,654)
- g.txt("每次只有一杆。先碰指定球，白球不能落袋。" if zh else "One shot. Hit the called ball first and keep the cue ball out.",355,147,18,g.INK,1,656)
- g.txt("点提示听建议，再点一次辅助瞄准。" if zh else "Tap Hint for a tip, then Line up for help aiming.",355,183,18,g.INK,1)
- g.txt("已过关的进度会保留。" if zh else "Cleared shots are saved.",355,222,17,g.SLATE,1)
- g.button(22,256,322,51,"回大厅" if zh else "Leave table",P+"leave")
- g.button(362,256,326,51,"继续" if zh else "Resume",P+"resume",g.TEAL)
+ g.txt("One shot per try. Hit the marked ball first. Don't sink the cue ball." if zh else "One shot. Hit the called ball first and keep the cue ball out.",355,147,18,g.INK,1,656)
+ g.txt("Tap Hint for advice. Tap again to turn on aim assist." if zh else "Tap Hint for a tip, then Line up for help aiming.",355,183,18,g.INK,1)
+ g.txt("Completed stages stay unlocked." if zh else "Cleared shots are saved.",355,222,17,g.SLATE,1)
+ g.button(22,256,322,51,"Lobby" if zh else "Leave table",P+"leave")
+ g.button(362,256,326,51,"Continue" if zh else "Resume",P+"resume",g.TEAL)
 
 static func lesson(g,f,pool):
  if pool.mode=="rules":
@@ -122,11 +122,11 @@ static func lesson(g,f,pool):
   if shot.level==2:
    var a=box.position+Vector2(box.size.x*.55,-5.)
    g.ui.draw_dashed_line(a,a+Vector2(box.size.x*.40,0),g.GOLD,3.,8.)
- var msg="点按桌面瞄准金圈中的球" if zh else "Aim at the ball in gold."
+ var msg="Tap the table to aim at the ball in the gold ring." if zh else "Aim at the ball in gold."
  if f.help>0:msg=shot.hint[int(zh)]
  if t.moving:msg=shot.note()[int(zh)]
  g.txt(msg,box.position.x-12,box.end.y+47,16,g.CREAM,0,box.size.x-132)
- g.txt(("第 %d 杆" if zh else "Attempt %d")%(f.attempts+1),box.end.x+12,box.end.y+47,16,Pool.LIGHT,2)
- var hint="提示" if zh else "Hint"
- if f.help>0:hint="辅助瞄准" if zh else "Line up"
+ g.txt(("Shot %d" if zh else "Attempt %d")%(f.attempts+1),box.end.x+12,box.end.y+47,16,Pool.LIGHT,2)
+ var hint="Hint" if zh else "Hint"
+ if f.help>0:hint="Aim assist" if zh else "Line up"
  Pool.side(g,pool,box,hint)

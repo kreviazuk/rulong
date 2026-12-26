@@ -2,8 +2,8 @@ extends RefCounted
 
 const Num=preload("res://scripts/features/learning_book.gd")
 const Art=preload("res://scripts/features/lights/family_art.gd")
-const ROOMS=[["老街阁楼",260,13,"c57652"],["码头花园房",430,23,"449a86"],["望海小楼",690,34,"497bac"]]
-const PRICES=["长租","短租","假日价"]
+const ROOMS=[["Old Town Loft",260,13,"c57652"],["Pier Garden",430,23,"449a86"],["Sea View",690,34,"497bac"]]
+const PRICES=["Long-term","Short-term","Holiday"]
 var chosen=0
 var ask=""
 
@@ -38,7 +38,7 @@ static func collect(sim,d):
   a.income=mini(99999999,int(a.income)+a.paid)
   sim.s.bank+=a.paid
   sim.s.pay+=a.paid
-  sim.event(ROOMS[i][0]+("   ·   租金 %d 已存入银行"%a.paid if a.paid else "   ·   今天空置了，换个价格试试"))
+  sim.event(ROOMS[i][0]+("   ·   Deposited $%d in rent"%a.paid if a.paid else "   ·   Vacant today. Try a new price."))
 
 func current(h):return h.data.get("rentals",{}).get(str(chosen),{})
 
@@ -47,15 +47,15 @@ func resale(a):return int(ROOMS[chosen][1]*.8)+int(a.tier)*40
 func confirm(h):
  var a=current(h)
  if ask=="buy" and a.is_empty():
-  if not h.sim.pay(ROOMS[chosen][1]):return h.toast("现金不足，等攒够了再来")
+  if not h.sim.pay(ROOMS[chosen][1]):return h.toast("Save up a bit more first")
   h.data.get_or_add("rentals",{})[str(chosen)]={"start":int(h.s.day),"day":int(h.s.day),"rate":0,"tier":0,"paid":0,"income":0}
-  h.sim.event("购入了出租房  ·  "+ROOMS[chosen][0])
+  h.sim.event("Bought rental  ·  "+ROOMS[chosen][0])
  elif ask=="sell" and not a.is_empty():
   h.s.cash+=resale(a)
   h.data.rentals.erase(str(chosen))
-  h.sim.event("售出出租房  ·  "+ROOMS[chosen][0])
+  h.sim.event("Sold rental  ·  "+ROOMS[chosen][0])
  elif ask=="upgrade" and not a.is_empty() and a.tier<2:
-  if not h.sim.pay(80):return h.toast("现金不足，装修需要 80 元")
+  if not h.sim.pay(80):return h.toast("Renovations cost $80. Save up first.")
   a.tier+=1
  else:return
  h.save()
@@ -91,28 +91,28 @@ func draw(h):
   h.box(47,y+56,16,18,Art.SHELL,3)
   h.box(71,y+60,17,31,r[3],4)
   h.text(r[0],199,y+35,21,Art.BLUE)
-  h.text("已购入" if own else "购入  %d 元"%r[1],199,y+74,17,Art.GREEN)
+  h.text("Owned" if own else "Buy  $%d"%r[1],199,y+74,17,Art.GREEN)
  var a=current(h)
  var row=ROOMS[chosen]
  h.box(323,85,660,337,Art.SHELL,20)
- h.text(row[0]+"    /    家庭房产",655,117,24,Art.GREEN)
+ h.text(row[0]+"    /    Family property",655,117,24,Art.GREEN)
  if a.is_empty():
-  h.text("长租每天收入 %d 元，次日自动存入银行"%row[2],655,184,21,Art.BLUE)
-  h.text("短租和假日价收入更高，工作日可能空置",655,236,18,Art.WATER)
-  h.text("出租房单独持有，交接后由下一代继续经营",655,281,17,Art.WOOD)
-  h.btn(515,345,287,61,"购入出租房  ·  %d 元"%row[1],Art.GOLD)
+  h.text("Earn $%d a day on a long lease. Deposited next morning."%row[2],655,184,21,Art.BLUE)
+  h.text("Short stays and holiday rates pay more but risk empty weekdays.",655,236,18,Art.WATER)
+  h.text("Rental homes pass on to the next generation.",655,281,17,Art.WOOD)
+  h.btn(515,345,287,61,"Buy rental  ·  $%d"%row[1],Art.GOLD)
  else:
-  h.text("装修 %d 级    今日入账 %d    累计租金 %d    存款 %d"%[a.tier,a.paid,a.income,h.s.bank],652,159,18,Art.BLUE,600)
-  h.text("选择租法   ·   预览未来七天租金合计",655,201,17,Art.WATER)
+  h.text("Level %d    Today $%d    Total $%d    Bank $%d"%[a.tier,a.paid,a.income,h.s.bank],652,159,18,Art.BLUE,600)
+  h.text("Pick a rate   ·   Estimated rent for the next seven days",655,201,17,Art.WATER)
   for i in 3:
    var forecast=a.duplicate()
    forecast.rate=i
    var total=0
    for n in range(1,8):total+=quote(forecast,chosen,h.s.day+n)
    h.btn(337+i*213,225,202,67,PRICES[i]+"   "+str(total),Art.GOLD if a.rate==i else "cce8d4")
-  h.text("明天预计入账 %d 元   ·   装修增加租金和入住率"%quote(a,chosen,h.s.day+1),654,317,17,Art.WATER)
-  h.btn(353,345,287,61,"装修  ·  80 元" if a.tier<2 else "已装满两级","bae1cd" if a.tier<2 else Art.PAPER)
-  h.btn(657,345,287,61,"转售  ·  收回 %d 元"%resale(a),Art.PAPER)
- if ask=="buy":Art.confirm(h,"购入"+row[0]+"？","支付 %d 元，明天开始收租"%row[1])
- elif ask=="sell":Art.confirm(h,"出售"+row[0]+"？","收回 %d 元，停止收租并清除这套房的账本"%resale(a))
- elif ask=="upgrade":Art.confirm(h,"重新装修"+row[0]+"？","支付 80 元，出租时每天多收 4 元")
+  h.text("Tomorrow $%d   ·   Upgrades boost rent and occupancy"%quote(a,chosen,h.s.day+1),654,317,17,Art.WATER)
+  h.btn(353,345,287,61,"Upgrade  ·  $80" if a.tier<2 else "Max level","bae1cd" if a.tier<2 else Art.PAPER)
+  h.btn(657,345,287,61,"Sell  ·  Get $%d"%resale(a),Art.PAPER)
+ if ask=="buy":Art.confirm(h,"Buy "+row[0]+"?","Pay $%d and collect rent starting tomorrow"%row[1])
+ elif ask=="sell":Art.confirm(h,"Sell "+row[0]+"?","Get $%d, stop collecting rent and clear this ledger"%resale(a))
+ elif ask=="upgrade":Art.confirm(h,"Renovate "+row[0]+"?","Pay $80 to earn $4 more per occupied day")

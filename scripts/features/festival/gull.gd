@@ -3,8 +3,8 @@ extends RefCounted
 const Art=preload("res://scripts/features/festival/hide_art.gd")
 const NEST=Vector2(119,151)
 const WIDTH=2030.
-const FOOD=["薯条","蛋糕","鲜鱼"]
-const TYPES=["薯条摊","枫叶咖啡馆","钓鱼码头"]
+const FOOD=["Fries","Cake","Fish"]
+const TYPES=["Fry Stand","Maple Café","Fishing Pier"]
 const OWNERS=[3,1,2]
 const VALUES=[100,160,220]
 const COLORS=["fdd55d","ff9fa3","a5f2ec"]
@@ -63,7 +63,7 @@ func input(_h,kind,p):
  if not held:return
  if not running:
   running=true
-  _tell("靠近食物就能叼走，飞回左边鸟巢！",2.8)
+  _tell("Grab food, then fly left to the nest!",2.8)
  pointer=p
  goal=_aim(p)
 
@@ -71,19 +71,19 @@ func _drop(h,chaser):
  if helpers>0:
   helpers-=1
   safe=1.6
-  _tell("同伴帮你挡住了！")
+  _tell("Your friend blocked it!")
   return
  strikes+=1
  if cargo>=0:refreshed[cargo]=2.5
  cargo=-1
  safe=2.
- _tell("扫帚够到你了，起飞快一点！" if chaser else "撞到风筝啦！绕过去试试")
+ _tell("Hit by a broom! Take off faster." if chaser else "Watch out for kites!")
  if strikes==3:_end(h)
 
 func _end(h):
  var win=delivered==WIN
- var suffix="全家开饭！" if win else ("翅膀酸啦！" if strikes==3 else "太阳下山啦！")
- h.finish(score+ceili(maxf(0.,left))*5 if win else score,"%s 带回 %d 份美食"%[suffix,delivered])
+ var suffix="Time to eat!" if win else ("Tired wings!" if strikes==3 else "Sunset!")
+ h.finish(score+ceili(maxf(0.,left))*5 if win else score,"%s Brought home %d snacks"%[suffix,delivered])
 
 func _deliver(h):
  delivered+=1
@@ -93,10 +93,10 @@ func _deliver(h):
   h.data.menu=int(h.data.get("menu",0))|bit
   h.save()
  refreshed[cargo]=6.
- _tell("%s到家！加 %d 分"%[FOOD[cargo],VALUES[cargo]])
+ _tell("%s delivered! +%d pts"%[FOOD[cargo],VALUES[cargo]])
  if delivered%2==0:
   helpers=1
-  _tell("小伙伴来了！能帮你挡一次危险",2.2)
+  _tell("A friend! They'll shield you once.",2.2)
  cargo=-1
  if delivered==WIN:_end(h)
 
@@ -132,7 +132,7 @@ func tick(h,dt):
    if refreshed[i]<=0 and bird.distance_to(_table(i))<47:
     cargo=i
     chase=0.
-    _tell("快飞！带%s回最左边的巢"%FOOD[i])
+    _tell("Quick! Take the %s to the nest on the left"%FOOD[i])
     break
   return
  chase+=dt
@@ -200,7 +200,7 @@ func _nest(h):
  for i in 3:
   if int(h.data.get("menu",0))&(1<<i):_food(h,x-30+i*30,y,.7,i)
  h.box(x-60,y+152,120,38,"874b36",9)
- h.text("鸟巢  %d/%d"%[delivered,WIN],x,y+171,18,"fff7d6")
+ h.text("Nest  %d/%d"%[delivered,WIN],x,y+171,18,"fff7d6")
  if cargo>=0:
   for i in 3:h.oval(x,y+20,65+i*7+sin(h.time*5)*3,28+i*2,"ffdc5430")
 
@@ -275,13 +275,13 @@ func draw(h):
  if safe<=0 or int(h.time*8)%2==0:
   _bird(h,bird.x-offset,bird.y+sin(h.time*5)*2,1.06,facing,h.time*12,cargo)
  h.box(12,8,976,47,"133749ea",18)
- h.text("%d 秒    %d 分"%[ceili(left),score],109,31,20,"ffdc74")
- var tip="点食物起飞，叼走后飞回左边鸟巢"
- if running:tip="避开风筝，继续往右还有蛋糕和鲜鱼" if cargo<0 else "往左飞，带回鸟巢！"
+ h.text("%d s    %d pts"%[ceili(left),score],109,31,20,"ffdc74")
+ var tip="Tap food to fly out. Carry it back to the nest on the left."
+ if running:tip="Dodge kites. Cake and fish are farther right." if cargo<0 else "Fly left to the nest!"
  h.text(message if until>0 else tip,498,31,19,"fff9dc",535)
- h.text("带回 %d/%d   机会 × %d"%[delivered,WIN,3-strikes],868,31,18,"ffc889",218)
+ h.text("Delivered %d/%d   Lives × %d"%[delivered,WIN,3-strikes],868,31,18,"ffc889",218)
  h.box(13,393,974,48,"173a49eb",16)
- h.text("按住并拖动飞行",120,416,18,"fff7dd")
+ h.text("Hold and drag to fly",120,416,18,"fff7dd")
  h.line(244,416,779,416,"59949b",5)
  for i in 3:
   var x=244+_table(i).x/WIDTH*535
@@ -289,7 +289,7 @@ func draw(h):
  h.box(244+offset/WIDTH*535,401,1000./WIDTH*535,29,"fdf6cf25",10)
  h.box(244+NEST.x/WIDTH*535-9,408,18,16,"dd9851",4)
  h.dot(244+bird.x/WIDTH*535,416,7,"ffffff")
- h.text("巢里已有",836,416,16,"ffc77c")
+ h.text("In the nest",836,416,16,"ffc77c")
  for i in 3:
   var x=891+32*i
   if int(h.data.get("menu",0))&(1<<i):_food(h,x,416,.63,i)

@@ -7,9 +7,9 @@ var menu=preload("res://scripts/features/cafe_menu.gd").new()
 func register(v):
  v.cafe=self
  v.add_screen("cafe_menu",menu.draw,menu.back,menu.command)
- v.add_action("cafe","pictures","图文菜单  ·  饮料和点心",menu.open)
+ v.add_action("cafe","pictures","Menu  ·  Drinks and snacks",menu.open)
 
-func job_label(g):return "接待顾客" if g.s.employed else "应聘店员"
+func job_label(g):return "Serve guests" if g.s.employed else "Apply for job"
 
 func nearby(g):
  for i in g.cafe_people.size():
@@ -24,12 +24,12 @@ func nearby(g):
 func hud(g):
  var r=g.view.x-g.margin
  g.quiet.clock_button(g,"phone")
- g.button(g.margin+128,16,87,46,"更多","cafe_more",g.PAPER,"",16)
- g.button(g.margin+225,16,131,46,"图文菜单","cafe_menu",g.CREAM,"cupcake",16)
+ g.button(g.margin+128,16,87,46,"More","cafe_more",g.PAPER,"",16)
+ g.button(g.margin+225,16,131,46,"Menu","cafe_menu",g.CREAM,"cupcake",16)
  g.button(g.margin+366,16,131,46,job_label(g),"cafe_job",g.MINT,"briefcase",16)
  if g.Life.CafePaths.unlocked(g.sim):
-  g.button(g.margin+507,16,140,46,"晋升方向","cafe_paths",g.GOLD,"cup",16)
- g.button(r-86,16,86,46,"出门","leave",g.PAPER,"",16)
+  g.button(g.margin+507,16,140,46,"Career paths","cafe_paths",g.GOLD,"cup",16)
+ g.button(r-86,16,86,46,"Exit","leave",g.PAPER,"",16)
  g.quiet.stick(g)
  var near=nearby(g)
  for i in g.cafe_people.size():
@@ -40,11 +40,11 @@ func hud(g):
   g.hit(g.rect(p.x-22,p.y-22,44,44),"cafe_guest_"+str(i))
  match near[0]:
   "guest":g.quiet.action_button(g,g.venues.cafe_guests.label(g,near[1]),"cafe_use","chat")
-  "exit":g.quiet.action_button(g,"回到海岸大道","leave","compass")
-  "sweets":g.quiet.action_button(g,"挑点心","cafe_use","cupcake")
-  "drinks":g.quiet.action_button(g,"看饮品","cafe_use","cup")
+  "exit":g.quiet.action_button(g,"Coast Avenue","leave","compass")
+  "sweets":g.quiet.action_button(g,"Snacks","cafe_use","cupcake")
+  "drinks":g.quiet.action_button(g,"Drinks","cafe_use","cup")
   "job":g.quiet.action_button(g,job_label(g),"cafe_job","briefcase")
-  _:g.quiet.action_button(g,"和 Mia 点单","cafe_use","chat")
+  _:g.quiet.action_button(g,"Order with Mia","cafe_use","chat")
 
 func _guest(g,i):
  var offset=Floor.GUESTS[i]-g.pos

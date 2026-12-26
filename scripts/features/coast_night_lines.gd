@@ -5,66 +5,66 @@ const Guard=preload("res://scripts/features/trade_guards.gd")
 # The shops share a table outside the diner. Each scene can stand on its own.
 const ROWS=[
  {
-  "id":"night-rolls","title":"最后一炉","who":5,"place":4,"from_min":1020,
-  "activity":"给夜班的人烤餐包",
+  "id":"night-rolls","title":"One Last Batch","who":5,"place":4,"from_min":1020,
+  "activity":"Bake rolls for the night crew",
   "en":"I'm baking rolls for the night shift. What should I put inside?",
-  "zh":"我要给上夜班的人烤餐包。里面放点什么好呢？",
+  "zh":"What filling should I use for the rolls?",
   "options":[
-   {"en":"How about some cheese?","zh":"放点奶酪怎么样？","hint":"some cheese",
+   {"en":"How about some cheese?","zh":"Try cheese.","hint":"some cheese",
     "reply":"Cheese it is! I'll mark each roll with a little moon.",
-    "translation":"那就放奶酪！我给每个餐包印个月亮。",
+    "translation":"I'll draw a moon on every cheese roll.",
     "diary":"I suggested cheese rolls for the night shift."},
-   {"en":"Let's fill them with jam.","zh":"我们给餐包夹点果酱吧。","hint":"with jam",
+   {"en":"Let's fill them with jam.","zh":"Try a sweet filling.","hint":"with jam",
     "reply":"Strawberry jam! I'll pack extra napkins for the bus drivers.",
-    "translation":"就用草莓酱！我给公交司机们多带点纸巾。",
+    "translation":"Strawberry jam! Drivers will need napkins.",
     "diary":"I picked jam for the night shift rolls."}
   ]
  },
  {
-  "id":"night-flowers","title":"夜里的小太阳","who":11,"place":10,"from_min":1140,
-  "activity":"为夜班餐桌挑花",
+  "id":"night-flowers","title":"Midnight Sunshine","who":11,"place":10,"from_min":1140,
+  "activity":"Pick flowers for the night crew",
   "en":"Which flowers would cheer up the night shift table outside the diner?",
-  "zh":"餐厅外有张给夜班人员留的桌子，放什么花能让大家开心？",
+  "zh":"What flowers would brighten their table?",
   "options":[
-   {"en":"I'd go with sunflowers.","zh":"我会选向日葵。","hint":"go with sunflowers",
+   {"en":"I'd go with sunflowers.","zh":"Sunflowers would cheer them up.","hint":"go with sunflowers",
     "reply":"A little sunshine at midnight! I'll turn them toward the street.",
-    "translation":"给午夜带点阳光！我把花朝着街道摆。",
+    "translation":"Sunlight at midnight! I'll face them toward the street.",
     "diary":"I chose sunflowers for the night shift table."},
-   {"en":"How about a few daisies?","zh":"放几朵雏菊怎么样？","hint":"a few daisies",
+   {"en":"How about a few daisies?","zh":"Maybe a few daisies?","hint":"a few daisies",
     "reply":"Daisies from Daisy. I won't even need to sign the card!",
-    "translation":"Daisy 送来的小雏菊。连卡片都不用签名啦！",
+    "translation":"Daisies from Daisy! No need to sign my card.",
     "diary":"I picked daisies for the table outside the diner."}
   ]
  },
  {
-  "id":"night-sign","title":"灯下的留言","who":3,"place":2,"from_min":1200,
-  "activity":"给夜班餐桌写招牌",
+  "id":"night-sign","title":"A Sign by the Light","who":3,"place":2,"from_min":1200,
+  "activity":"Write a sign for the night crew",
   "en":"The diner has free rolls under a lamp. What should I write on the sign?",
-  "zh":"餐厅门外的灯下放了免费餐包。牌子上写什么好？",
+  "zh":"What should the sign beside the free rolls say?",
   "options":[
-   {"en":"Help yourself to a roll!","zh":"自己拿个餐包吧！","hint":"help yourself",
+   {"en":"Help yourself to a roll!","zh":"Offer everyone a free roll.","hint":"help yourself",
     "reply":"Perfect. Last night a driver left a dollar and ran away!",
-    "translation":"正好。昨晚有位司机放下一美元就跑了！",
+    "translation":"Perfect! A driver left a dollar last night and ran.",
     "diary":"I helped Kai invite people to help themselves."},
-   {"en":"Thanks for working so late.","zh":"谢谢你工作到这么晚。","hint":"working so late",
+   {"en":"Thanks for working so late.","zh":"Thank people for working late.","hint":"working so late",
     "reply":"I'll write that in big letters. They can read it from the bus.",
-    "translation":"我用大字写，让他们坐在公交车里也看得见。",
+    "translation":"I'll make the letters big enough to read from the bus.",
     "diary":"I helped Kai thank the people on the late shift."}
   ]
  },
  {
-  "id":"night-lamp","title":"末班车的灯","who":12,"place":11,"from_min":1320,
-  "activity":"等末班车司机",
+  "id":"night-lamp","title":"Lights on the Last Bus","who":12,"place":11,"from_min":1320,
+  "activity":"Wait for the driver",
   "en":"The last bus is late. How can we help the driver find the rolls outside?",
-  "zh":"末班车晚点了。怎么让司机找到门外的餐包呢？",
+  "zh":"How will the late bus driver find the food?",
   "options":[
-   {"en":"Leave the light on for her.","zh":"给她留盏灯吧。","hint":"leave it on",
+   {"en":"Leave the light on for her.","zh":"Keep a light on for her.","hint":"leave it on",
     "reply":"Look, she flashed her headlights twice! That's her way of saying thanks.",
-    "translation":"看，她闪了两下车灯！这是她说谢谢的方式。",
+    "translation":"She blinked her headlights twice to thank us!",
     "diary":"We left a light on for the last bus driver."},
-   {"en":"I'll wait here and wave.","zh":"我在这儿等她，向她招手。","hint":"wait and wave",
+   {"en":"I'll wait here and wave.","zh":"I'll stay and wave.","hint":"wait and wave",
     "reply":"There she is! She's waving back with a roll in each hand.",
-    "translation":"她来了！她一手拿着一个餐包，正朝我们挥手呢。",
+    "translation":"Here she is! She's waving with a roll in each hand.",
     "diary":"I waved to the last bus driver outside the diner."}
   ]
  }

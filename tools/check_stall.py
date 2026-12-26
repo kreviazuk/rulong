@@ -20,8 +20,7 @@ FIELDS = set("tier who line basket ask reply thanks".split())
 LIMITS = {"line": 84, "ask": 55, "thanks": 55}
 MONEY = re.compile(
     r"[$¥￥£€]|\b(?:dollars?|cents?|cash|coins?|price|costs?|pay|payment|how much|"
-    r"(?:the|my|any|some) change|change (?:for|back))\b"
-    r"|美[元金]|多少钱|价钱|现金|付钱|付款|找零|找钱|零钱|找开", re.I)
+    r"(?:the|my|any|some) change|change (?:for|back))\b", re.I)
 # These cues flag requests that need interpretation. Review the final quantities
 # by hand when the customer revises an order or asks for a serving per person.
 CUE = re.compile(
@@ -30,8 +29,8 @@ CUE = re.compile(
 UNITS = {"bread": "(?:loaf|loaves) of ", "milk": "cartons? of ", "juice": "bottles? of "}
 
 
-def text(value, path, limit=None, chinese=False):
-    line(value, path, limit, chinese)
+def text(value, path, limit=None):
+    line(value, path, limit)
     require(not MONEY.search(value), path, "leave prices and payment to the cash register")
 
 
@@ -39,32 +38,41 @@ def check_dialogue(order, key):
     for field, limit in LIMITS.items():
         pair = order[field]
         path = f"{key}.{field}"
-        require(isinstance(pair, list) and len(pair) == 2, path, "expected [English, Chinese]")
+        require(isinstance(pair, list) and len(pair) == 2, path, "expected [English, hint]")
         text(pair[0], path + "[0]", limit)
-        text(pair[1], path + "[1]", chinese=True)
+        text(pair[1], path + "[1]", 48 if field == "line" else 32)
     require(order["ask"][0].endswith("?"), key + ".ask", "expected a customer question")
     reply = order["reply"]
     path = key + ".reply"
     require(isinstance(reply, list) and len(reply) == 4, path,
-            "expected [Chinese intent, correct English, distractor, distractor]")
-    text(reply[0], path + "[0]", chinese=True)
+            "expected [English hint, correct English, distractor, distractor]")
+    text(reply[0], path + "[0]", 32)
     for i in range(1, 4):
         text(reply[i], f"{path}[{i}]", 43)
     require(len({s.casefold().rstrip('.!?') for s in reply[1:]}) == 3, path,
             "the three replies must be distinct")
 
 
+def check_products(request, items, goods, path):
+    spoken, hint = request
+    expected = []
+    for item, count in items.items():
+        require(item in goods, path, f"unknown product {item!r}")
+        require(type(count) is int and count in (1, 2), f"{path}.{item}", "expected 1 or 2 units")
+        name = goods[item][0]
+        require(re.search(rf"\b{re.escape(name)}s?\b", spoken, re.I),
+                path, f"missing {item!r} in the request")
+        expected.append(f"{count}x {name}")
+    require(Counter(hint.split(" · ")) == Counter(expected), path,
+            "item names and quantities in the hint must match the packed order")
+
+
 def check_basket(order, key, goods):
     basket, tier = order["basket"], order["tier"]
     path = key + ".basket"
     require(isinstance(basket, dict) and basket, path, "expected a nonempty object")
-    en, zh = order["line"]
-    for item, count in basket.items():
-        require(item in goods, path, f"unknown product {item!r}")
-        require(type(count) is int and count in (1, 2), f"{path}.{item}", "expected 1 or 2 units")
-        name, translation = goods[item][:2]
-        mentioned = re.search(rf"\b{re.escape(name)}s?\b", en, re.I)
-        require(mentioned and translation in zh, path, f"check both translations of {item!r}")
+    check_products(order["line"], basket, goods, path)
+    en = order["line"][0]
     total = sum(basket.values())
     require(tier <= total <= tier + 1, path, f"tier {tier} needs {tier}–{tier+1} units, got {total}")
     if tier == 3:

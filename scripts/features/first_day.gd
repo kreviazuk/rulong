@@ -8,9 +8,9 @@ var origin=""
 func register(v):
  v.first_day=self
  v.add_screen("first_day",draw,back,command)
- v.add_app("first_day","初到小镇","planner",open,available)
+ v.add_app("first_day","New in Town","planner",open,available)
  for shop in ["market","bakery"]:
-  v.add_action(shop,"first_order","用英语购物",order,available,true)
+  v.add_action(shop,"first_order","Shop in English",order,available,true)
  v.occurred.connect(observe)
 
 func available(g):return Path.first_day(g.s)
@@ -53,20 +53,20 @@ func draw(g):
  var w=564
  g.origin=Vector2(g.view.x-g.margin-w,(g.view.y-430)*.5).round()
  g.card(g.rect(0,0,w,430),g.CREAM,25,6,g.PAPER,2)
- g.txt("初到枫叶湾",26,36,26)
+ g.txt("New in the Bay",26,36,26)
  g.txt("DAY  1     /     $"+str(g.s.cash),218,38,16,g.TEAL)
  g.close_btn(w-60,15)
- g.txt("今天想去哪儿？随时可以换个计划。",26,76,16,g.SLATE)
- var title="去"+g.Life.ZH[g.Life.KEY.find(job.place)]+"上一班" if hired else "找 Mia 聊聊咖啡师的工作"
- var info="工作结束，工资已经到账。" if working else ("也可以在手机的职业中心换份工作。" if hired else "进店后选「应聘店员」，参加英语面试。")
- row(g,106,"briefcase","上过班了" if working else title,info,working)
- g.button(402,127,123,48,job.title if hired else "咖啡馆",C+"job",g.MINT,"",16)
- row(g,206,"grocery","已买好食物" if picked else "用英语买点吃的","选「用英语购物」，发出订单后再确认。",picked)
- g.button(354,228,81,48,"面包房",C+"bakery",g.MINT,"",16)
- g.button(444,228,81,48,"超市",C+"market",g.MINT,"",16)
- row(g,306,"moon","回公寓休息" if housed else "找个落脚的地方","回家选「回家睡觉」，写下第一篇日记。" if housed else "旅舍前三晚免费，也可以去公寓谈房租。",false)
- g.button(354,328,81,48,"公寓",C+"home",g.GOLD if housed else g.MINT,"",16)
- g.button(444,328,81,48,"旅舍",C+"inn",g.MINT if housed else g.GOLD,"",16)
+ g.txt("Where to today? Change your plans anytime.",26,76,16,g.SLATE)
+ var title="Go to "+g.Life.ZH[g.Life.KEY.find(job.place)]+" for a shift" if hired else "Ask Mia about café work"
+ var info="Shift done. You've been paid." if working else ("Change jobs in Careers on your phone." if hired else "Choose Apply for job for an interview.")
+ row(g,106,"briefcase","Shift done" if working else title,info,working)
+ g.button(402,127,123,48,job.title if hired else "Café",C+"job",g.MINT,"",16)
+ row(g,206,"grocery","Food bought" if picked else "Buy something to eat","Choose Shop in English. Order, then confirm.",picked)
+ g.button(354,228,81,48,"Bakery",C+"bakery",g.MINT,"",16)
+ g.button(444,228,81,48,"Market",C+"market",g.MINT,"",16)
+ row(g,306,"moon","Rest at home" if housed else "Find a place to stay","Sleep at home to start your journal." if housed else "Three free nights at the inn, or rent a home.",false)
+ g.button(354,328,81,48,"Home",C+"home",g.GOLD if housed else g.MINT,"",16)
+ g.button(444,328,81,48,"Inn",C+"inn",g.MINT if housed else g.GOLD,"",16)
 
 func row(g,y,icon,title,info,done):
  g.card(g.rect(17,y,530,91),g.PAPER,17,1)

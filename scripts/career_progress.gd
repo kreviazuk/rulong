@@ -68,9 +68,9 @@ func hire(sim,key):
  sim.save()
  return true
 func blocked():
- if s.shift>=2:return "今天已经上过两班了，明天再来吧"
- if s.time>1200:return "最晚 20:00 开班，请明早再来"
- if s.energy<18:return "体力不足 18，吃点东西或休息一下"
+ if s.shift>=2:return "Two shifts done. Come back tomorrow."
+ if s.time>1200:return "Shifts start by 20:00. Come back tomorrow."
+ if s.energy<18:return "You need 18 energy. Eat or rest first."
  return ""
 func finish(sim,key,correct,total,before_save:Callable=Callable()):
  if not hired(key) or not blocked().is_empty() or total<1 or correct<0 or correct>total:return {}

@@ -3,8 +3,8 @@ extends RefCounted
 const Rules=preload("res://scripts/features/bay_mahjong_rules.gd")
 const UI=preload("res://scripts/features/bay_mahjong_ui.gd")
 const C="screen/bay_games/mj:"
-const NAMES=["你","南家","西家","北家"]
-const CALLS={"chi":"吃","pon":"碰","kan":"杠","hidden":"暗杠","add":"加杠","win":"胡"}
+const NAMES=["You","South","West","North"]
+const CALLS={"chi":"Chow","pon":"Pung","kan":"Kong","hidden":"Closed kong","add":"Add kong","win":"Win"}
 const PRIORITY={"win":3,"kan":2,"pon":2,"chi":1}
 
 var hands=[]
@@ -41,7 +41,7 @@ func start():
  source=-1
  winner=-1
  result=""
- message="你坐东家，先出牌"
+ message="You're East. Go first."
  _take(0)
 
 func draw(g):UI.draw(g,self)
@@ -61,7 +61,7 @@ func _take(p,supplement=false):
   _clear()
   phase="end"
   result="draw"
-  message="牌墙摸完，本局流局"
+  message="Wall empty. It's a draw."
   return
  var t=wall.pop_front() if supplement else wall.pop_back()
  hands[p].append(t)
@@ -85,15 +85,15 @@ func _discard(index):
  _clear()
  phase="discard"
  delay=.46
- message=NAMES[turn]+"打出"+Rules.label(last)
+ message=NAMES[turn]+" discarded "+Rules.label(last)
 
 func _win(p,from_seat):
  var self_draw=from_seat<0
  var tile=drawn if self_draw else rivers[from_seat].pop_back()
  if not self_draw:hands[p].append(tile)
  var style=Rules.winning(hands[p],melds[p].size())
- message=NAMES[p]+"自摸"+Rules.label(tile) if self_draw else NAMES[from_seat]+"点炮，"+NAMES[p]+"胡"+Rules.label(tile)
- if style!="胡牌":message+=" · "+style
+ message=NAMES[p]+" · Self-draw "+Rules.label(tile) if self_draw else NAMES[from_seat]+" dealt in. "+NAMES[p]+" · Win "+Rules.label(tile)
+ if style!="Mahjong":message+=" · "+style
  _clear()
  winner=p
  phase="end"
@@ -127,7 +127,7 @@ func _react():
   return
  phase="claim"
  var advice=Rules.ai_claim(options,hands[0],melds[0].size(),last)
- hint="建议"+("过" if advice.is_empty() else CALLS[advice.kind])
+ hint="Try "+("Pass" if advice.is_empty() else CALLS[advice.kind])
  if advice.get("kind")=="chi":hint+=" %d%d%d"%[advice.tiles[0]%9+1,advice.tiles[1]%9+1,advice.tiles[2]%9+1]
 
 func _claim(op):
@@ -141,7 +141,7 @@ func _claim(op):
  rivers[source].pop_back()
  hands[p]=Rules.after_claim(hands[p],op.tiles,last)
  melds[p].append({"kind":op.kind,"tiles":op.tiles,"source":source})
- message=NAMES[p]+CALLS[op.kind]+"了"+Rules.label(last)
+ message=NAMES[p]+" · "+CALLS[op.kind]+" "+Rules.label(last)
  source=-1
  last=-1
  if op.kind=="kan":_take(p,true)
@@ -158,7 +158,7 @@ func _kong(op):
   for i in 3:hands[turn].erase(t)
   melds[turn].append({"kind":"hidden","tiles":[t,t,t,t],"source":turn})
  hands[turn].sort()
- message=NAMES[turn]+CALLS[op.kind]+Rules.label(t)
+ message=NAMES[turn]+" · "+CALLS[op.kind]+" "+Rules.label(t)
  _take(turn,true)
 
 func visible(p):
@@ -179,16 +179,16 @@ func _select(i,advice={}):
  var seen=visible(0)
  var waits=advice.get("waits",[])
  if advice.is_empty():waits=Rules.waits(left,melds[0].size(),seen)
- hint=("建议打" if not advice.is_empty() else "已选")+Rules.label(t)
+ hint=("Discard " if not advice.is_empty() else "Selected ")+Rules.label(t)
  if not waits.is_empty():
   var copies=0
   var names=[]
   for u in waits:
    copies+=4-seen[u]
    if names.size()<4:names.append(Rules.label(u))
-  hint+="  ·  听"+("、".join(names) if waits.size()<=4 else "%d 种牌"%waits.size())+"，未见 %d 张"%copies
+  hint+="  ·  Waits "+(", ".join(names) if waits.size()<=4 else "%d types"%waits.size())+", %d unseen"%copies
  elif not advice.is_empty():
-  hint+="  ·  还差 %d 步听牌"%advice.distance if advice.distance>0 else "  ·  所听的牌已出完"
+  hint+="  ·  %d from ready"%advice.distance if advice.distance>0 else "  ·  No winning tiles left"
 
 func command(op:String):
  if phase in ["idle","end"]:return
@@ -205,7 +205,7 @@ func command(op:String):
  if phase!="play" or turn!=0:return
  if op=="win" and can_win:_win(0,-1)
  elif op=="hint":
-  if can_win:hint="可以自摸，点「自摸」胡牌"
+  if can_win:hint="Tap Self-draw to win"
   else:
    var advice=suggestion(0)
    _select(advice.index,advice)

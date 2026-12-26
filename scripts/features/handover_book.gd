@@ -5,13 +5,13 @@ const LifePath=preload("res://scripts/features/life_path.gd")
 const KEY="handover"
 const EMPTY={"started":false,"deli":false,"travel":false,"solved":false,"ending":-1,"day":0,"thanks":false}
 const ANSWERS={
- "start":["Got a minute after your shift?","你下班后有空聊聊吗？"],
- "deli":["He asked you to save six bento boxes.","他请你留六盒便当。"],
- "travel":["The last ferry gets in at 9:10 p.m.","末班渡轮晚上九点十分到。"],
- "solve":["To find out why your crew misses dinner.","为了弄清你的船员为什么总错过晚饭。"],
- "reserve":["Let's hold six meals at the counter.","我们在柜台给他们留六份饭吧。"],
- "deliver":["Let's take six meals to the pier.","我们把六份饭送到码头吧。"],
- "thanks":["I'll keep this little paper boat.","我会收好这只小纸船。"]}
+ "start":["Got a minute after your shift?","Got · minute · shift"],
+ "deli":["He asked you to save six bento boxes.","Asked · save · boxes"],
+ "travel":["The last ferry gets in at 9:10 p.m.","Last · ferry · m"],
+ "solve":["To find out why your crew misses dinner.","Find · out · dinner"],
+ "reserve":["Let's hold six meals at the counter.","Hold · six · counter"],
+ "deliver":["Let's take six meals to the pier.","Six · meals · pier"],
+ "thanks":["I'll keep this little paper boat.","Keep · little · boat"]}
 const JOURNAL={
  "start":"I met Reed at the counter at shift change.",
  "deli":"Reed asked Tess to save six bento boxes. The deli closes at 9 p.m.",

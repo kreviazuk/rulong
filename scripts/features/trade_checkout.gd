@@ -36,21 +36,21 @@ func revise(npc: int) -> Dictionary:
  return draft
 
 func commit(g, npc: int, from_menu: bool = false) -> String:
- if _busy: return "正在结账，请稍候。"
- if pending.is_empty() or _intent.is_empty() or _npc < 0: return "当前没有待确认的订单。"
- if g == null or typeof(g.s) != TYPE_DICTIONARY or g.sim == null or g.venues == null: return "商店状态异常，无法结账。"
- if not (npc in SHOPS) or npc != _npc or typeof(g.room) != TYPE_INT or g.room != npc: return "地点或店主不符，无法结账。"
+ if _busy: return "Checking out…"
+ if pending.is_empty() or _intent.is_empty() or _npc < 0: return "No pending order."
+ if g == null or typeof(g.s) != TYPE_DICTIONARY or g.sim == null or g.venues == null: return "Store unavailable."
+ if not (npc in SHOPS) or npc != _npc or typeof(g.room) != TYPE_INT or g.room != npc: return "Wrong store or owner."
  var closed=StoreHours.closed(g,npc)
  if closed!="":return closed
  var fresh: Dictionary = Catalog.quote(_npc, _intent)
- if not _valid_quote(fresh, _npc) or not _same_quote(pending, fresh): return "报价已失效或被修改，请取消后重试。"
+ if not _valid_quote(fresh, _npc) or not _same_quote(pending, fresh): return "Quote expired or changed. Cancel and retry."
  var qty: int = fresh["qty"]
  var cost: int = fresh["cost"]
- if npc == 7 and bool(g.s.get("bike", false)): return "你已经拥有自行车了。"
+ if npc == 7 and bool(g.s.get("bike", false)): return "Bicycle already owned."
  _busy = true
  if not g.sim.pay(cost):
   _busy = false
-  return "余额不足，无法支付。"
+  return "Not enough cash."
  var q: Dictionary = fresh.duplicate(true)
  cancel()
  _apply_purchase(g, npc, q, qty)

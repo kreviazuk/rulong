@@ -327,7 +327,7 @@ func pets_and_crops():
   for wait in i+1:
    check(House.plants(sim.s,h.data)==2 and not world.queue(h,"me",18,"sell"),"growing")
    command("sleep")
-  check(House.plants(sim.s,h.data)==3 and "菜园成熟" in h.data.log.front(),"ripe notice")
+  check(House.plants(sim.s,h.data)==3 and "ready to harvest" in h.data.log.front(),"ripe notice")
   restart()
   var cash=sim.s.cash
   var food=sim.s.meals
@@ -522,7 +522,7 @@ func malformed():
  var many=h.data.duplicate(true)
  for i in 7:many.actors.me.queue.append([49,"0",""])
  check(not House.valid(many,sim.s),"reject oversized queue")
- for i in 30:House.note(h,"记得 "+str(i))
+ for i in 30:House.note(h,"Remember "+str(i))
  check(h.data.log.size()==24 and h.data.log.front().ends_with("29"),"bounded memories")
  check(world.queue(h,"me",5,"2"),"old sofa")
  world.plan.cells[5][1]=13

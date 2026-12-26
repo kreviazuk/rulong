@@ -100,8 +100,8 @@ func _fork(s,hills,p):
    var turn=Basis(Vector3.BACK,-side*j*.74)
    boxes._piece(Vector3(side*1.035,y+j*.084,.307),Vector3(.272,.068,.053),MILK,turn)
  var node=_place(s,hills,"PassSigns",p,.09,2.54,3.)
- boxes._words(s,node,"云顶峰",Vector3(.173,2.09,.308),1.84,.37)
- boxes._words(s,node,"太阳金字塔",Vector3(-.173,1.45,.308),1.84,.37)
+ boxes._words(s,node,"Cloud Peak",Vector3(.173,2.09,.308),1.84,.37)
+ boxes._words(s,node,"Sun Pyramid",Vector3(-.173,1.45,.308),1.84,.37)
  s.bulb(node.position+Vector3(0,2.6,.92),"ffd198",4.,3.9)
 
 # A folded, swallow-tailed red pennant. The two tips and lower ribbon
@@ -140,7 +140,7 @@ func _summit(s,hills,p):
   boxes._box(side*1.02,1.61,.292,.084,.083,.043,BRASS)
   boxes._box(0,1.61+side*.363,.28,2.32,.051,.092,BRASS)
  var node=_place(s,hills,"SummitFlag",p,-PI*.55,2.33,4.92)
- boxes._words(s,node,"云顶峰",Vector3(0,1.61,.303),1.79,.53)
+ boxes._words(s,node,"Cloud Peak",Vector3(0,1.61,.303),1.79,.53)
  _pennant(node)
  s.bulb(node.position+Vector3(-.91,2.45,0.),"ffc371",4.1,4.21)
 

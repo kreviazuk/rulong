@@ -148,11 +148,11 @@ func input(h,kind,p):
 func target(h,id):
  var obj=int(world.plan.cells[id][1])
  if mode=="paint":
-  if brush<0:return h.toast("先选家具，再点摆放位置")
+  if brush<0:return h.toast("Pick furniture and tap a spot")
   place(h,id,brush)
   return
  if mode=="move":
-  if obj!=0:return h.toast("请选择没有家具的空地")
+  if obj!=0:return h.toast("Choose an empty spot")
   place(h,id,int(world.plan.cells[moving][1]))
   return
  pick=id
@@ -169,11 +169,11 @@ func snapshot(h):
  return [world.plan.cells.duplicate(true),d.turns.duplicate(),d.quality.duplicate(),d.locks.duplicate(),level]
 
 func place(h,id,furniture):
- if id%54==P.ENTRY:return h.toast("这里是楼梯口，请留出通道")
+ if id%54==P.ENTRY:return h.toast("Keep the stairs clear")
  var prev=snapshot(h)
  var cells=world.plan.cells.duplicate(true)
  if moving>=0:cells[moving][1]=0
- if furniture!=0 and cells[id][1]!=0:return h.toast("已有家具，请先移走")
+ if furniture!=0 and cells[id][1]!=0:return h.toast("Move the furniture first")
  cells[id][1]=furniture
  if not world.edit(h,level,cells):return
  for tag in ["turns","quality","locks"]:
@@ -189,7 +189,7 @@ func place(h,id,furniture):
  h.save()
 
 func undo_move(h):
- if undo.is_empty():return h.toast("没有需要撤销的摆放")
+ if undo.is_empty():return h.toast("Nothing to undo")
  var old=undo.back()
  if not world.edit(h,old[4],old[0]):return
  undo.pop_back()
@@ -217,8 +217,8 @@ func command(h,op,value=null):
     pick=-1
     moving=-1
   "pairs":
-   if h.s.time+20>1439 and d.play!=h.s.day:return h.toast("太晚了，明天再玩吧")
-   if world.members[k].age<3:return h.toast("满三岁就能一起翻牌啦")
+   if h.s.time+20>1439 and d.play!=h.s.day:return h.toast("It's late. Play tomorrow.")
+   if world.members[k].age<3:return h.toast("Play matching pairs from age three")
    if value!="" and (value==k or not world.members.has(value) or world.members[value].age<3):return
    pairs=Pairs.new()
    pairs.deal(h,world,k,value)
@@ -241,15 +241,15 @@ func command(h,op,value=null):
     level=int(r.cell)/54
     floor_follow=true
   "speed":
-   if h.s.time>=1439 and value!=0:return h.toast("今天结束啦，请过夜")
+   if h.s.time>=1439 and value!=0:return h.toast("Day over. Sleep overnight.")
    d.speed=value
    h.save()
   "buy":
-   if plan.owned or not h.sim.pay(P.SITES[plan.style][1]):return h.toast("现金不够，可以先试画设计图")
+   if plan.owned or not h.sim.pay(P.SITES[plan.style][1]):return h.toast("Short on cash? Try a floor plan.")
    plan.owned=true
    plan.clean=h.s.day
-   h.sim.event("搬进了"+P.SITES[plan.style][0])
-   B.note(h,"欢迎回家  ·  点地面走动，点家具互动")
+   h.sim.event("Moved into "+P.SITES[plan.style][0])
+   B.note(h,"Welcome home  ·  Tap to walk or use furniture")
    change("home")
    h.save()
   "queue":enqueue(h,pick,value)
@@ -257,7 +257,7 @@ func command(h,op,value=null):
   "switch":choose(h,partner)
   "auto":
    r.free=not r.free
-   h.toast("会自己找事做，仍可手动安排" if r.free else "完成已有安排后等待指令")
+   h.toast("Auto is on. You can still assign tasks." if r.free else "Auto is off. Waiting after the last task.")
    h.save()
   "cancel":world.cancel(h,k,value)
   "up":
@@ -269,7 +269,7 @@ func command(h,op,value=null):
   "first":
    priority=not priority
    change("home")
-   h.toast("点家具安排优先任务" if priority else "已取消插队")
+   h.toast("Tap furniture for a priority task" if priority else "Priority canceled")
   "clear":
    r.queue.clear()
    world.reset(h,k)
@@ -285,7 +285,7 @@ func command(h,op,value=null):
   "undo":undo_move(h)
   "brush":
    brush=value
-   h.toast("在空地摆放"+P.STUFF[brush])
+   h.toast(P.STUFF[brush]+"  ·  Place on an empty tile")
   "erase":place(h,pick,0)
   "move":
    moving=pick
@@ -301,7 +301,7 @@ func command(h,op,value=null):
   "upgrade":
    var quality=int(d.quality.get(str(pick),0))
    if quality>=2:return
-   if not h.sim.pay(15*(quality+1)):return h.toast("现金不足")
+   if not h.sim.pay(15*(quality+1)):return h.toast("Not enough cash")
    d.quality[str(pick)]=quality+1
    undo.clear()
    h.save()
@@ -322,7 +322,7 @@ func command(h,op,value=null):
      stage.set_zoom(false)
      change("use")
      return
-   h.toast("在布置页摆放"+P.STUFF[value[0]]+"就能用了")
+   h.toast("Place this in Decor first  ·  "+P.STUFF[value[0]])
   "sleep":
    if not plan.owned:return
    if h.sim.sleep_at(4):
@@ -330,9 +330,9 @@ func command(h,op,value=null):
     d.speed=1
     h.save()
     change("home")
-    h.toast("早安，看看今天谁来敲门")
+    h.toast("Good morning! Who's at the door?")
   "sell":
-   if not plan.owned or B.N.villa_visitor(h.s)>0:return h.toast("请先送走客人")
+   if not plan.owned or B.N.villa_visitor(h.s)>0:return h.toast("Say goodbye to your guest first")
    var value_out=sale_value()
    h.s.cash+=value_out
    var fresh=P.create(int(plan.style))
@@ -346,7 +346,7 @@ func command(h,op,value=null):
    undo.clear()
    world.prepare(h)
    change("welcome")
-   h.toast("卖出住宅，收回 $%d，保留户型草图"%value_out)
+   h.toast("Home sold for $%d. Floor plan kept."%value_out)
    h.save()
 
 func sale_value():return int(P.SITES[world.plan.style][1]*.65)

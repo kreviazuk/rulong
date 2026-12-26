@@ -283,7 +283,7 @@ func aftermath():
  check(f.dialogue.size()==12,"next-day line")
  await tap(C+"pause")
  for i in 11:await tap(C+"next")
- check(f.cursor==11 and f.dialogue.back()[0]=="次日","ending unlocked")
+ check(f.cursor==11 and f.dialogue.back()[0]=="Next day","ending unlocked")
  await tap(C+"switch")
  check(f.ending==1 and f.dialogue.size()==11 and f.playing,"other ending doesn't rewrite memory")
  await tap("back")
