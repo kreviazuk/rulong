@@ -8,7 +8,30 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 
 [新会话交接](HANDOFF.md) · [版本路线图](ROADMAP.md) · [扩展约定](EXTENSIONS.md)
 
-**海岸开发版**　去[白沙滩浮潜](#海底探索与海洋生物图鉴)，听英文线索拍海洋生物，或从[时间菜单](docs/screenshots/camp/menu.png)选[海岛露营](#海岛露营)，约街坊去岛上搭帐篷、[看星星](#海边观星与星座收藏)。这三项在 0.27.0 发布后加入，当前下载的 APK 尚未包含。
+**海岸开发版**　从[时间菜单](docs/screenshots/festival/menu.png)进入[海湾游乐节](#海湾游乐节)，也可以约街坊[海岛露营](#海岛露营)、[看星星](#海边观星与星座收藏)，或者去[白沙滩浮潜](#海底探索与海洋生物图鉴)。这些内容在 0.27.0 发布后加入，当前下载的 APK 尚未包含。
+
+## 海湾游乐节
+
+Mac 双击 [试玩海岸大道.command](试玩海岸大道.command)。在街上点左上角的时间，选 **海湾游乐节**，再点一张票就开玩。十款游戏都用中文提示，鼠标左键和单指触摸均可。右上角可暂停、重开或回到游乐节。下面是 Godot 桌面实渲。
+
+![海湾游乐节十张游戏票](docs/screenshots/festival/lobby.png)
+
+| 游戏 | 第一次怎么玩 |
+| --- | --- |
+| [迷你四驱车](docs/screenshots/festival/mini.png) | 从椰林公园起步，直道按住冲刺，急弯前松开。跑完[三圈](docs/screenshots/festival/racing.png)拿齿轮，换马达、轮胎、导轮、电池和配重。三座赛道各有奖杯。 |
+| [全镇躲猫猫](docs/screenshots/festival/hide.png) | 在五个街区找出十位街坊，认错扣两秒。也能自己躲，避开红光，必要时用一次变身。 |
+| [海鸥大盗](docs/screenshots/festival/gull.png) | 拖动海鸥掠过薯条、蛋糕或鲜鱼，躲开风筝和扫帚，把六份美食送回左边的巢。每送回两份就有同伴来帮忙。 |
+| [环岛卡丁车](docs/screenshots/festival/kart.png) | 按左右转向，在弯中蓄力，松手喷射。和三位对手跑[两圈](docs/screenshots/festival/island.png)，赚车票到[车库](docs/screenshots/festival/garage.png)解锁不同操控特性的车，也能选落日赛。 |
+| [赶海与水族馆](docs/screenshots/festival/tide.png) | 选礁石或水洼，白点进金色区时出手。每趟八次机会，找齐八种生物。去[私人水族馆](docs/screenshots/festival/aquarium.png)喂食、换景、拖动沉船。累计喂食三次后，同种凑齐两只便会出现一只金色宝宝。 |
+| [仓库寻宝](docs/screenshots/festival/unpack.png) | 先验一箱，再和两位买家竞拍整仓。开完五箱可一次卖掉，或带到[旧货铺](docs/screenshots/festival/shop.png)等高价收购。拍卖票不够时可以放弃竞拍，搬货赚票。 |
+| [疯狂购物车](docs/screenshots/festival/downhill.png) | 下坡时左右拖动，接街坊、收果汁、冲跳台。撞坏三次就翻车，冲过 420 米终点就能飞进海里。 |
+| [迷你高尔夫](docs/screenshots/festival/aim.png) | 按住球场看反弹路线，松手击球，拖回白球取消。避开水池，每洞最多七杆，五洞全通可刷最少杆数。 |
+| [夜市游乐场](docs/screenshots/festival/night.png) | 对准移动的兔子套圈，用会破的纸网捞鱼，趁烟花升空点亮花火。每个摊有三件纪念品，玩完一个摊就可以结算。 |
+| [鬼屋探险](docs/screenshots/festival/ghost.png) | 和街坊进老旅舍，在钟楼看准时机，点亮相邻的蜡烛，在阁楼重复闪光顺序。驱散黑影，带三只小幽灵回月光门。 |
+
+**把奖品带回家。** 在游乐节点「我的收藏柜」看[四驱车、奖杯、夜市纪念品和水族馆](docs/screenshots/festival/cabinet.png)。游乐节有了存档后，正式入住的公寓里也会出现「收藏柜」。白沙滩的「钓鱼与浮潜」里，收竿后能直接赶海。
+
+玩游戏时小镇时间暂停，齿轮、车票和拍卖票各自使用，人生存款不变。结算纪录、已解锁的物品和水族馆随家庭保留。一般对局离开后要重开，竞拍成交的仓库会保留开箱进度。
 
 ## 海岸大道 · 我的一生
 

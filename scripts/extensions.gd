@@ -48,6 +48,7 @@ static func configure(venues,sim,coast=false):
   venues.install(preload("res://scripts/features/picnic.gd").new())
   venues.install(preload("res://scripts/features/camp.gd").new())
   venues.install(preload("res://scripts/features/stars.gd").new())
+  venues.install(preload("res://scripts/features/festival/festival.gd").new())
   venues.install(preload("res://scripts/features/dive.gd").new())
   venues.install(preload("res://scripts/features/neighborhood.gd").new())
   venues.install(preload("res://scripts/features/pastimes.gd").new())

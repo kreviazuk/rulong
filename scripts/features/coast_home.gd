@@ -116,6 +116,7 @@ func command(g,op):
  if stage.furniture!=null and mode=="roam":
   if op=="furnish":editor.open(g,self)
   elif op=="words":words.open(g,self)
+  elif op=="cabinet":g.venues.festival.from_home(g)
   elif op=="use":use_item(g)
   elif op=="daily" and not editor.trial:
    cancel(g)

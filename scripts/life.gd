@@ -45,6 +45,7 @@ const SunBook=preload("res://scripts/features/sun_book.gd")
 const PoolBook=preload("res://scripts/features/pool_book.gd")
 const ClawPrize=preload("res://scripts/features/claw_prize.gd")
 const Daily=preload("res://scripts/features/daily_book.gd")
+const Festival=preload("res://scripts/features/festival/catalog.gd")
 const Camp=preload("res://scripts/features/camp_book.gd")
 const Dive=preload("res://scripts/features/dive_book.gd")
 const Stars=preload("res://scripts/features/stars_book.gd")
@@ -155,6 +156,7 @@ func valid(record):
  if not Camp.valid(record):return false
  if not Dive.valid(record):return false
  if not Stars.valid(record):return false
+ if not Festival.valid(record):return false
  if not Neighborhood.valid(record) or not Pastimes.valid(record):return false
  if not DartRecord.valid(ext.get(DartRecord.KEY,{}),record.day):return false
  if not WordParkBook.valid(ext.get(WordParkBook.KEY,{})):return false

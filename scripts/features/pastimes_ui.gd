@@ -155,8 +155,9 @@ static func fishing(g,f,r):
  if f.fishing:
   g.button(280,388,624,58,"提竿！" if bite else "提竿",C+"pull",g.GOLD if bite else g.MINT)
  else:
-  g.button(280,388,292,58,"浮潜探险",C+"dive",g.MINT,"compass")
-  g.button(586,388,318,58,"抛竿",C+"cast",g.GOLD)
+  g.button(280,388,206,58,"浮潜探险",C+"dive",g.MINT,"compass")
+  g.button(500,388,187,58,"赶海",C+"tide",g.PAPER)
+  g.button(701,388,203,58,"抛竿",C+"cast",g.GOLD)
 
 static func garden(g,f,r):
  var selected=r.get("plots",{}).get(str(f.plot))

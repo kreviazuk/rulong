@@ -29,6 +29,7 @@ var daily
 var picnic
 var camp
 var stars
+var festival
 var dive
 var neighborhood
 var pastimes

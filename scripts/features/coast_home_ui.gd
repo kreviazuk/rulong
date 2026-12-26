@@ -64,6 +64,8 @@ func explore(g,h):
    if h.pulse_id!="" and h.pulse_until>g.time:feedback(g,h)
    bar.pill(g,l+121,16,127,"我的生活","daily","house")
    bar.pill(g,l+257,16,126,"房屋改造","design","house")
+   if g.s.extensions.has("festival"):
+    bar.pill(g,l,69,126,"收藏柜","cabinet","parcel")
    if h.stage.guest_id>0:
     bar.pill(g,l+392,16,172,"和 "+g.Life.PEOPLE[h.stage.guest_id]+" 聊聊","guest","chat")
    if h.paths[0].is_empty():

@@ -4,6 +4,14 @@
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
 
+## 海湾游乐节
+
+- `scripts/features/festival/festival.gd` 只在海岸版注册 `screen/festival`。街头时间菜单进入大厅，正式公寓的收藏柜和白沙滩的赶海另有上下文入口。打开前暂停相应视口，返回时恢复原视口、位置和入口。不能在抛竿过程中开始赶海。
+- 游戏目录和永久键见 `festival/catalog.gd`。游戏脚本提供 `start(h)`、`tick(h, dt)`、`draw(h)`、`input(h, kind, p)` 和静态 `valid(d)`。公共工具栏高 50，下面的可玩区域为 1000 × 450。位置由 `festival/stage.gd` 和宿主按可见区域换算，单根手指从按下持续到抬起或取消。切后台、失焦、暂停会释放拖动。
+- `extensions.festival` 只属于人生档。每项仅含 `rounds`、`best` 和独立的 `data` 字典，数字允许 JSON 整值浮点。空旧档按需创建，游乐记录保留到下一代。对局使用副本，`h.save()` 写入收藏或交易进度，`h.finish(分数, 摘要)` 只结算一次。各游戏不动人生现金、时钟、学习记录和地图编号。
+- 仓库成交时把扣票结果、货品、地点和开箱位掩码一起保存，未结清前必须继续同一仓。赶海、水族馆和收藏柜读同一份 `tide`。柜中赛车和奖杯读 `mini`，摊位纪念品读 `night`，不复制发奖。
+- `build.sh` 在海岸构建时执行五个测试。无窗口传 `--headless --audio-driver Dummy -s tools/测试名.gd -- --smoke`，其中 `coast_festival_test` 追加 `--coast`。其余为 `festival_book_test`、`festival_physics_test`、`festival_races_test`、`festival_town_test`。图形验收去掉 headless，使用 `--disable-render-loop --fixed-fps 30 --rendering-method gl_compatibility` 和 `--visual`，平板组追加 `--tablet`。两组截图分别在 `output/festival/` 和 `output/festival_tablet/`。
+
 ## 海岸大道 · 自由探索小镇 0.21.4
 
 **一张地图，25 个目的地。** 海岸大道是唯一可玩的户外场景。`coast_guide.gd` 的 `NAMES` 依次对应地图上的 25 个标签，`coast_bay_map.gd` 的 `paper()` 把街道坐标投影到地图，`goal()` 返回带路的实际落点。点选地图只带路。首日、住宿和任务通过 `navigate()` 请求自动进门。

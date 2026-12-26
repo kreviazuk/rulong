@@ -139,6 +139,9 @@ func command(g,op):
  if op=="back":
   close(g)
   return
+ if op=="tide":
+  g.venues.festival.from_beach(g)
+  return
  if op=="dive":
   g.venues.dive.open(g)
   return

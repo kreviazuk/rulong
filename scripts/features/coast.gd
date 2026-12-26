@@ -340,6 +340,9 @@ func command(g,op):
    show(g,"walk")
    g.venues.friend_stories.open(g)
    return
+  if op=="festival":
+   g.venues.festival.open(g)
+   return
   if op=="camp":
    g.venues.camp.open(g)
    return
