@@ -14,7 +14,7 @@ case "${1:-}" in
   ""|--verify-apk) ;;
   --coast|--verify-coast)
     coast=true
-    apk="$PWD/dist/MapleBay-0.24.0-coast.apk"
+    apk="$PWD/dist/MapleBay-0.27.0-coast.apk"
     game="$PWD/.tools/voice/maple-coast-base.apk"
     preset="Android Coast"
     package_options=(--coast)

@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/Library/Android/sdk/platform-tools:$PATH"
 umask 077
 package=com.ubes.maplebay.coast
-version=0.24.0
+version=0.27.0
 apk="MapleBay-$version-coast.apk"
 function coast_stop() { print -u2 -- "$1"; exit 1; }
 mode="${1:-}"
@@ -86,8 +86,8 @@ if [[ "$mode" == --model-only ]]; then
  exit 0
 fi
 case "$current" in
-  0.17.0|0.17.1|0.18.0|0.19.0|0.20.0|0.21.0|0.21.1|0.21.2|0.21.3|0.21.4|0.22.0|0.23.0|"$version") ;;
-  *) coast_stop '此脚本只升级已有的 0.17.0 至 0.24.0 海岸版。';;
+  0.17.0|0.17.1|0.18.0|0.19.0|0.20.0|0.21.0|0.21.1|0.21.2|0.21.3|0.21.4|0.22.0|0.23.0|0.24.0|"$version") ;;
+  *) coast_stop '此脚本只升级已有的 0.17.0 至 0.24.0 海岸版或重装当前版本。';;
 esac
 coast_idle
 backup="$(mktemp -d "$PWD/.tools/before-coast-$version.XXXXXX")"

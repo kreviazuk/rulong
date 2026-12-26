@@ -33,6 +33,8 @@ def check_coast(app):
     sources.extend(Path("scripts/features").glob("trade*.gd"))
     sources.extend(Path("scripts/features").glob("cafe_*.gd"))
     sources.extend(Path("scripts/features").glob("short_ride*.gd"))
+    for feature in ("arcade", "claw", "pool", "legend", "picnic", "handover", "midnight", "dawn", "sun"):
+        sources.extend(Path("scripts/features").glob(feature + "*.gd"))
     sources.extend(Path("scripts/features", name + ".gd") for name in
                    ("street_dialogue", "save_recovery", "life_slots", "first_day", "life_path", "learning_solo"))
     require(Path("scripts/features/coast.gd") in sources, "missing coast entry point")
@@ -64,7 +66,7 @@ tool = Path(os.environ["ANDROID_HOME"]) / "build-tools/35.0.0"
 subprocess.run([tool / "zipalign", "-c", "-P", "16", "4", apk], check=True)
 badging = subprocess.check_output([tool / "aapt", "dump", "badging", apk], text=True)
 if args.coast:
-    package, code, version, label = "com.ubes.maplebay.coast", 30, "0.24.0", "枫叶湾·海岸"
+    package, code, version, label = "com.ubes.maplebay.coast", 31, "0.27.0", "枫叶湾·海岸"
 else:
     package, code, version, label = "com.ubes.maplebay", 17, "0.16.1", "枫叶湾"
 require(f"package: name='{package}' versionCode='{code}' versionName='{version}'" in badging,
