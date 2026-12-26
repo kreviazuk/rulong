@@ -22,7 +22,7 @@
 
 | 地点 | 地图上的目的地 |
 | --- | --- |
-| 可以进门的 17 个场所 | 咖啡馆、公寓、超市、旅舍、面包房、诊所、学校、车行、银行、图书馆、花店、餐厅、邮局、美术馆、[车站](#隐藏支线--午夜末班车)、唐吉诃德、[娱乐中心](#娱乐中心--抓娃娃) |
+| 可以进门的 17 个场所 | 咖啡馆、[公寓](#隐藏支线--神秘邻居)、超市、旅舍、面包房、诊所、学校、车行、银行、图书馆、花店、餐厅、邮局、美术馆、[车站](#隐藏支线--午夜末班车)、唐吉诃德、[娱乐中心](#娱乐中心--抓娃娃) |
 | 户外 8 处 | 枫叶公园、白沙滩、花屿公园、灯塔岛、海湾机场、云顶峰、太阳金字塔、单词游乐场 |
 
 **去娱乐中心**　点[街区地图](docs/screenshots/arcade/map.png)上的「娱乐中心」，到商业街邮局东侧的 [ARCADE 门口](docs/screenshots/arcade/door.png)进店。可以[抓只小狐带回家](#娱乐中心--抓娃娃)，或[约街坊打八球](#娱乐中心--街坊八球)。找不到店时，可以用英语问街坊 *Where can I play pool?*
@@ -133,6 +133,25 @@
 [月铃镇](docs/screenshots/midnight/town.png)的钟停在午夜。拖摇杆或点地面走动，也可以点建筑或英文地名让 Alex 走过去。走近后读[邮局的信](docs/screenshots/midnight/post.png)，听[咖啡馆的留言](docs/screenshots/midnight/cafe.png)。顺序随意，每次点「记下线索」都会保存。中途离开，回车站再点列车模型就能接着找。
 
 到[钟楼](docs/screenshots/midnight/clock.png)选邮戳，按留言提示敲钟，再点 **Call the train**。敲多了可以重置，答错不扣钱。坐上[返程列车](docs/screenshots/midnight/train.png)后，口袋里会多一张[纪念票](docs/screenshots/midnight/souvenir.png)。再点模型可以重游，沿用上次的线索。模型里的旅程不占用当天的班次，也不会让主游戏过夜。
+
+## 隐藏支线 · 神秘邻居
+
+新邻居总在天亮前背着同一个绿包出门。到[海景公寓门口](docs/screenshots/dawn/entry.png)，点穿红衣的 Nell 或她头上的 *A lost pin…*。走近后，听听她捡到了什么。点喇叭可以重听英文，点「中文」可看译文。想晚点再来，直接关掉对话就行。
+
+![Nell 举起捡到的飞鸟徽章，Godot 桌面实渲](docs/screenshots/dawn/pin.png)
+
+答应帮忙后，跟着 Nell 的指引去白沙滩找[戴遮阳帽的 Gus](docs/screenshots/dawn/gus.png)。把他手里的素描转到天空朝上，再从三个岛里选出画中的地方。拿到徽章、看到素描、认出地点都会保存。中途离开，点「时间 → 街区地图」上方的[金色地名](docs/screenshots/dawn/trail.png)就能继续找人。
+
+<details>
+<summary>查看素描的答案、观鸟玩法和两种结局</summary>
+
+[素描上的条纹塔](docs/screenshots/dawn/sketch.png)就在[灯塔岛](docs/screenshots/dawn/island.png)。把徽章还给 [Rowan](docs/screenshots/dawn/dawn.png)，听他讲为什么要早起。随时都可以看他的清晨录像，不用等到天亮。
+
+![清晨礁石上的海鸥，Godot 桌面实渲](docs/screenshots/dawn/flock.png)
+
+礁石上有三到五只海鸥。数不清可以点「提示」给它们标上序号，答错可以重试。数对后，选一句英文，帮 Rowan [画下海鸥](docs/screenshots/dawn/card.png)或[记下数量](docs/screenshots/dawn/tally.png)。他会送你一张观鸟卡。回来找他可以重看录像，卡片保留最初的选择。
+
+</details>
 
 ## 约朋友出门
 

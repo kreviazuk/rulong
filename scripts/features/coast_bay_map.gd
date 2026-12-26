@@ -130,6 +130,11 @@ static func draw(g,f,guide):
  g.pic("map",38,32,33)
  g.txt("枫叶湾",63,31,24)
  g.txt("点选地点开始带路，拨动摇杆可随时接手",192,32,16,g.SLATE)
+ var clue=g.venues.dawn.destination(g) if g.venues.get("dawn") else -1
+ if clue>=0:
+  g.card(g.rect(502,13,211,38),g.GOLD,18,1)
+  g.txt("神秘邻居  ·  "+guide.NAMES[clue],607,31,16,g.INK,1,191)
+  g.hit(g.rect(502,10,211,44),guide.C+"route:"+str(clue))
  g.ui.draw_circle(g.origin+Vector2(743,32),6,g.CORAL,true,-1,true)
  g.txt(d.name_at(f.point),759,31,18,g.TEAL)
  g.close_btn(910,11,guide.C+"back")

@@ -36,6 +36,7 @@ case "${1:-}" in
     extra_suites+=(picnic_book_test picnic_chat_test coast_picnic_test)
     extra_suites+=(handover_book_test coast_handover_test)
     extra_suites+=(midnight_book_test coast_midnight_test)
+    extra_suites+=(dawn_book_test dawn_flock_test coast_dawn_test)
     ;;
   *) echo "Usage: ./build.sh [--verify-apk|--coast|--verify-coast]" >&2; exit 2 ;;
 esac

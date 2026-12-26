@@ -287,6 +287,13 @@ python3 -B art/bicycle.py --coast
 - `midnight_book.gd` 只在第一次答对广播后写入人生档的 `extensions.midnight`。上车时用季节种子和游戏日确定邮戳 `stamp` 和敲钟次数 `rings`，重启和跨天不重抽。依次记录 `boarded`、任意顺序的 `post` 和 `cafe`、`called`、`home`。召车后重开直接乘车，返程后重开查看纪念票。每步首次完成才记日记和英语表达。写入失败回滚，交接下一代时归档，旧存档可无此字段。
 - 在隔离用户目录执行 `godot --headless --audio-driver Dummy -s tools/midnight_book_test.gd -- --smoke`。完整流程使用 `tools/coast_midnight_test.gd` 和用户参数 `-- --smoke --coast`。桌面实渲去掉 `--headless`，加入 `--disable-render-loop --fixed-fps 30 --resolution 1544x696` 和用户参数 `--visual`，输出到 `output/midnight/`。展品导览、棋牌室和司机班另用 `visit_test.gd`、`coast_bay_games_test.gd`、`coast_taxi_test.gd` 回归。
 
+## 隐藏支线 · 神秘邻居
+
+- 海岸版注册 `screen/dawn`。`dawn.gd` 在公寓 1、白沙滩 16 和灯塔岛 18 的导航终点旁按进度放置 Nell、Gus 或 Rowan，每次只放一人。三人独立于 `Life.PEOPLE`。换人时更新碰撞并清掉旧寻路网格。地图的金色地名复用 `route:`，对话的带路按钮复用 `guide.start`。仍需走近人物才能对话。
+- `dawn_people.gd` 复用店员的近景头部骨架，归还徽章时更换 Rowan 的身体网格。`dawn_ui.gd` 绘制对话、可转动的素描及观鸟卡。`dawn_flock.gd` 在独立的 SubViewport 中渲染清晨的海面、灯塔与海鸥，提示序号跟随海鸥的屏幕坐标。离开对话释放视口，户外时钟无需调到清晨。
+- 人生档可选字段 `extensions.dawn` 由 `dawn_book.gd` 校验。`stage` 从 0 到 5 依次表示未接、接下徽章、看到素描、认出灯塔岛、归还徽章、拿到观鸟卡。接下徽章时根据季节种子和游戏日确定 `birds`（3 至 5），跨天和重开保持不变。`choice` 完成前为 -1，结局 0 为素描，1 为记数。每步首次完成才写入日记和英语表达。存盘失败回滚，交接下一代时随个人记录归档。
+- 在隔离用户目录运行 `godot --headless --audio-driver Dummy -s tools/dawn_book_test.gd -- --smoke`，换用 `tools/dawn_flock_test.gd` 验证三种海鸥布局。完整流程使用 `tools/coast_dawn_test.gd` 和用户参数 `-- --smoke --coast`。桌面实渲去掉 `--headless`，加 `--disable-render-loop --fixed-fps 30 --resolution 1544x696` 和用户参数 `--visual`。改用 `1024x768` 验证另一结局。截图输出到 `output/dawn/`，再次运行会覆盖同名截图。
+
 ## Room English · 在家学英语
 
 - `coast_home.gd` 的 `words` 状态复用布置镜头、模型和目录图集。使用 `home_words.gd` 处理点击、翻页、听词、猜谜和复习，`home_words_ui.gd` 投影当前家具的包围盒并摆放字母标记。图卡保留为遮挡、小物件和未摆放物品的备选操作。退出练习时恢复房间镜头和光照。

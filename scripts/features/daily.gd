@@ -170,6 +170,7 @@ func command(g,op):
      message="暂时无法交接，请检查存档和家庭状态"
      return
     var coast=g.venues.coast
+    if not from_home:g.venues.dawn.refresh(g,coast)
     g.venues.wardrobe.apply_coast(g,coast.home.stage if from_home else coast.stage)
     resume(g)
     message=Book.name_of(g.s)+" 开始了新生活"

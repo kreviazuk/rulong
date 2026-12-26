@@ -1,7 +1,7 @@
 extends RefCounted
 
 const Book=preload("res://scripts/features/daily_book.gd")
-const PERSONAL=["neighborhood","first_date","friend_stories","friend_plans","neighbors","picnic","handover","midnight"]
+const PERSONAL=["neighborhood","first_date","friend_stories","friend_plans","neighbors","picnic","handover","midnight","dawn"]
 
 static func family(s):
  return s.extensions.get("neighborhood",{}).get("family",{})
