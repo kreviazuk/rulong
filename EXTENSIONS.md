@@ -4,6 +4,15 @@
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
 
+## 街坊和家人的邀请
+
+[街头与住宅的双人互动](STREET_LIFE.md)在现有人生档按需增加以下记录。所有 ID 沿用原街坊、时间和场所编号。
+
+- `extensions.lights.circles` 保存跨组友情。键为较小人物编号乘 100 再加较大编号的十进制字符串。原有九组继续使用 `residents.links` 的信任值。`living_town.gd` 在固定配对前检查次日聚会，在固定配对后运行 `circles.gd`，最后统一结算能量。用传入的时段判定行程，长时间跳转也要保持相同结果。
+- `extensions.lights.sidewalk` 保存当前或上次项目及十处印章。每处保留最近一次信息和累计场次。`street_events.gd` 管理资格、地点、角色、开场和奖励。`street_page.gd` 与 `sidewalk.gd` 分别处理入口和当面互动。`coast_duo.gd` 只存临时站位和动作。导航使用两人的会合点，沿用步行网格、门口和剧情优先级。收款复用故事托管逻辑，错过活动不补发奖励。
+- `extensions.lights.hearth.together` 保存住宅邀请和双方进度。重新进入住宅按当前户型寻路，保留玩家手动安排。过夜、交接家庭或出售房屋时清理邀请。街坊关系和印章保留。
+- 海岸回归新增 `tools/lights_circles_test.gd`、`tools/coast_duo_test.gd`、`tools/lights_sidewalk_test.gd`、`tools/lights_together_test.gd`、`tools/coast_sidewalk_test.gd`。最后一组使用隔离测试档，在 `--smoke --coast` 后追加 `--visual` 获取桌面实渲。加 `--tablet` 另存平板比例截图。
+
 ## 小镇里的每一天
 
 [十项试玩清单](LIFE_STORIES.md)对应 `scripts/features/lights/`。新增存档字段按需建立，分组通过 `book.gd` 的 `EXTRA` 校验。沿用原有角色、职业、住宅和家具编号。修改后一起复核 `daily_legacy.gd` 的代际交接与旧档读取。

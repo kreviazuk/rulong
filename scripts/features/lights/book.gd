@@ -8,6 +8,8 @@ const Residents=preload("res://scripts/features/lights/residents.gd")
 const Bonds=preload("res://scripts/features/lights/bonds.gd")
 const Town=preload("res://scripts/features/lights/living_town.gd")
 const Vitality=preload("res://scripts/features/lights/vitality.gd")
+const Circles=preload("res://scripts/features/lights/circles.gd")
+const Street=preload("res://scripts/features/lights/street_events.gd")
 const MODULES={
  "residents":Residents,
  "planner":Planner,
@@ -19,7 +21,7 @@ const MODULES={
  "town":preload("res://scripts/features/lights/town.gd")
 }
 
-const EXTRA={"bonds":Bonds,"vitality":Vitality,"stories":Town,"hearth":Hearth,"visits":Hearth.Visits,"walk":Walk}
+const EXTRA={"sidewalk":Street,"circles":Circles,"bonds":Bonds,"vitality":Vitality,"stories":Town,"hearth":Hearth,"visits":Hearth.Visits,"walk":Walk}
 
 static func valid(s):
  if not s.get("extensions",{}).has("lights"):return true

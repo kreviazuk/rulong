@@ -6,6 +6,7 @@ const Social=preload("res://scripts/features/social_chat.gd")
 const Life=preload("res://scripts/life.gd")
 const Portrait=preload("res://scripts/features/coast_neighbor_portrait.gd")
 const Bay=preload("res://scripts/features/coast_bay.gd")
+const Duo=preload("res://scripts/features/coast_duo.gd")
 const REACH=2.5
 const Clock=preload("res://scripts/features/neighborhood_clock.gd")
 const DISTANCE=[20.,30.,42.]
@@ -31,6 +32,8 @@ class Walker:
 
 # An in-world greeting is a caption only. Never interrupt a walk, open
 # the microphone, start inference, or replace an available doorway.
+var duo=Duo.new()
+var rendezvous=[]
 var greeted={}
 var hello=""
 var hello_until=0.
@@ -38,6 +41,7 @@ var hello_id=-1
 var paths={}
 var actors={}
 var stamp=-1
+var last_clock=-1
 var ben_stop=-1
 var trail_length=0.
 var crowd=preload("res://scripts/features/coast_crowd.gd").new()
@@ -47,6 +51,7 @@ func attach(g,c):
  update(g,c,0.)
 
 func detach():
+ duo.leave(self)
  actors.clear()
  crowd.detach()
 
@@ -58,7 +63,7 @@ func _nearest(values,x):
 
 # A shop has one clear lane to its nearest street. Leave the entrance free
 # and stand on the corresponding side of that street, facing passers-by.
-func _stop(p,district,place,slot):
+func _stop(p,district,place,slot,paired_stop=false):
  if place==0:
   p.anchor=Vector2(district.XS[0],-12.-slot*2.15)
   p.stroll=Vector2(0,-1.)
@@ -68,9 +73,9 @@ func _stop(p,district,place,slot):
  var lot=district.ENTRIES[place]
  var z=lot[1]
  var side=lot[2]
- var gap=GAPS[slot%GAPS.size()]
- p.anchor=Bay.along(Vector2(door.x+gap,z+side*1.12))
- p.stroll=Vector2(signf(gap)*1.02,0.)
+ var offset=Duo.offset(slot) if paired_stop else Vector2(GAPS[slot%GAPS.size()],1.12)
+ p.anchor=Bay.along(Vector2(door.x+offset.x,z+side*offset.y))
+ p.stroll=Vector2(signf(offset.x)*(.54 if paired_stop else 1.02),0.)
  p.facing=0. if side>0 else PI
 
 # Two horizontal streets need only one north/south leg. Mid-journey changes
@@ -83,7 +88,10 @@ func _route(d,p):
  var from_z=_nearest(d.ZS,at.y)
  var to_z=_nearest(d.ZS,end.y)
  var avenue=d.XS[0]
- var vertical=absf(from_z-at.y)>1.6
+ # On a busy corner some conversations sit behind the front row.
+ # Return to the lane before changing direction, just as at a doorway.
+ var deep=absf(from_z-at.y)>1.6 and absf(at.x-_nearest(d.XS,at.x))>1.6
+ var vertical=absf(from_z-at.y)>1.6 and not deep
  var x=_nearest(d.XS,at.x if vertical else (at.x+end.x)*.5)
  if end.x==avenue:
   if vertical and x==avenue:return [end]
@@ -91,11 +99,12 @@ func _route(d,p):
  elif vertical and x==avenue:from_z=to_z
  var lane=signf(end.x-at.x)*.59
  var route=[]
+ if deep:route.append(Vector2(at.x,from_z+lane))
  if from_z!=to_z or vertical:
   if not vertical:route.append(Vector2(x,from_z+lane))
   if x!=avenue:x+=signf(from_z-to_z)*.59
   route.append(Vector2(x,to_z+lane))
- if end.x==avenue:route.append(Vector2(avenue,to_z+lane))
+ if end.x==avenue or absf(end.y-to_z)>1.6:route.append(Vector2(end.x,to_z+lane))
  route.append(end)
  # Turn gently with the pavement. Vertical legs stay at one fixed X.
  var curved=[]
@@ -109,6 +118,11 @@ func _route(d,p):
 
 func _schedule(g,district,arriving=false):
  var agenda=g.venues.people.neighbors
+ # After a long wait indoors the neighbors have already had time to
+ # walk to their next activity. Normal street travel stays continuous.
+ var now=int(g.s.day)*1440+int(g.s.time)
+ if last_clock>=0 and now-last_clock>=30 and Clock.Residents.active(g.s):arriving=true
+ last_clock=now
  var evening=agenda.Night.current(g.s.time) if g.sim.is_solo() else -1
  var next=(g.s.day*3+agenda.slot(g))*5+evening+1
  var guest=Clock.Book.guest(g.s) if g.sim.is_solo() else -1
@@ -117,12 +131,22 @@ func _schedule(g,district,arriving=false):
  next=next*24+villa+1
  if Clock.Residents.active(g.s):
   var stories=Clock.Town.read(g.s)
-  if not stories.is_empty():next=next*8+int(stories.slot)+2
+  if not stories.is_empty():
+   next=next*8+int(stories.slot)+2
+   # A reservation can start or end without changing the town's time slot.
+   var date=Clock.Residents.Date.active(g.s)
+   var booked=int(date.get("who",-1)) if date.get("step")=="booked" and date.day==g.s.day and g.s.time<=Clock.Residents.Date.LAST else -1
+   var companion=int(Life.Lights.Walk.route(g.s).get("who",-1))
+   next=(next*24+booked+1)*24+companion+1
+   next=next*4+2*int(g.s.time>=480)+int(Duo.Events.Ride.target(g.s)>=0)
   var helped=Clock.Residents.world(g.s).help==g.s.day
   next=-(next*2+int(helped))*24-Clock.Residents.date_guest(g.s)-1
  if next==stamp:return
  stamp=next
- var used={}
+ rendezvous=[]
+ duo.leave(self)
+ var used=duo.arrange(g.s)
+ var grouped=used.keys()
  for key in agenda.catalog:
   var id=int(key)
   var place=Life.KEY.find(agenda.place(g,id))
@@ -138,9 +162,9 @@ func _schedule(g,district,arriving=false):
    p.pos=p.anchor
   p.indoors=g.sim.is_solo() and place==1 and (g.s.time>=Clock.home_time(id) or guest==id or villa==id)
   var old=p.anchor
-  var slot=used.get(place,0)
-  used[place]=slot+1
-  _stop(p,district,place,slot)
+  var slot=duo.seats.get(id,used.get(place,0))
+  if not duo.seats.has(id):used[place]=slot+1
+  _stop(p,district,place,slot,grouped.has(place))
   # Keep Ben's regular anchor current without replacing his escort route.
   if id==BEN and ben_stop!=-1:continue
   # Waiting until evening can move a resident across town in one frame.
@@ -149,7 +173,7 @@ func _schedule(g,district,arriving=false):
    p.aside=Vector2.ZERO
    p.yaw=p.facing
    p.route.clear()
-  elif p.anchor!=old:p.route=_route(district,p)
+  elif p.anchor!=old or (duo.seats.has(id) and not p.pos.is_equal_approx(p.anchor) and p.route.is_empty()):p.route=_route(district,p)
   p.pause=5.+fposmod(id*2.39,12.)
 
 func _place_ben(c):
@@ -216,20 +240,25 @@ func _advance(p,id,c,dt):
  p.pos-=p.aside
  var delta=c.point-p.pos
  var near=delta.length_squared()<9.
- if near and not p.greeting:p.wave=1.26
+ var meeting=duo.seats.has(id) and p.route.is_empty() and not (id==BEN and ben_stop!=-1)
+ if meeting:p.wave=0.
+ elif near and not p.greeting:p.wave=1.26
  p.greeting=near
  p.wave-=dt
  p.walking=false
  var yaw=p.facing
- if not near and p.route.is_empty():
+ if not near and p.route.is_empty() and not meeting:
   p.pause-=dt
   if p.pause<=0.:
    p.route=[p.anchor+p.stroll if p.pos==p.anchor else p.anchor]
    p.pause=6.+fposmod(id*3.74,10.)
  var stop=near and (p.route.is_empty() or p.wave>0.)
- if near and not stop and delta.length_squared()<.9:
+ # A waiting player can stand on a meeting point. Use the normal lateral
+ # sidestep there instead of halting the friends just short of each other.
+ if near and not stop and not duo.seats.has(id) and delta.length_squared()<.9:
   stop=delta.dot(p.route.front()-p.pos)>0.
- if stop:
+ if meeting:yaw=p.yaw if paired(id)>0 else p.facing
+ elif stop:
   if delta.length_squared()>.01:yaw=atan2(-delta.x,-delta.y)
  elif not p.route.is_empty():
   var target=p.route.front()
@@ -279,17 +308,21 @@ func update(g,c,dt):
  var lens=Vector2(stage.cam.position.x,stage.cam.position.z)
  var radius=DISTANCE[stage.quality]
  var portrait=c.mode in ["meet","heard","detail"]
- for id in paths:
-  var p=paths[id]
-  if id==c.stroll.who:
-   if actors.has(id):actors[id].body.visible=false
-   continue
-  if p.indoors and p.route.is_empty() and not (id==BEN and ben_stop!=-1):
-   if actors.has(id):actors[id].body.visible=false
-   continue
-  if dt>0. and c.mode in ["walk","photo","cross","wait"]:
+ var moving=dt>0. and c.mode in ["walk","photo","cross","wait"]
+ if moving:
+  for id in paths:
+   var p=paths[id]
+   if id==c.stroll.who:continue
+   if p.indoors and p.route.is_empty() and not (id==BEN and ben_stop!=-1):continue
    if id==BEN and ben_stop==ESCORT:_escort(p,c,dt)
    else:_advance(p,id,c,dt)
+ # Wait until both have moved before turning their heads toward one another.
+ duo.update(c,dt if moving else 0.)
+ for id in paths:
+  var p=paths[id]
+  if id==c.stroll.who or (p.indoors and p.route.is_empty() and not (id==BEN and ben_stop!=-1)):
+   if actors.has(id):actors[id].body.visible=false
+   continue
   var dist=lens.distance_squared_to(p.pos)
   var actor=actors.get(id)
   # No skeletal work beyond the visible street. Keep hidden models cached
@@ -305,10 +338,21 @@ func update(g,c,dt):
   if id==BEN and ben_stop==ESCORT:actor.body.position.y=stage.ground_height(p.pos)
   # The three coastal visitors carry gifts. Townsfolk have two free arms.
   stage.family._swing_arm(actor,stage.family.R_ARM,cos(TAU*(actor.phase-.03)) if p.walking else 0.,1.)
+  if p.gesture in ["talk","listen"] and paired(id)>0:duo.pose(stage.family,actor,p,id)
   p.elapsed=0.
  if g.sim.is_solo():crowd.update(g,c,dt)
 
 func nearby(c):
+ # Keep the guided group selectable if a passer-by is even closer.
+ if not rendezvous.is_empty():
+  var a=rendezvous[0]
+  var b=rendezvous[1]
+  if c.point.distance_squared_to(rendezvous[2])>4.:
+   rendezvous=[]
+  elif paired(a)==b:
+   var first=c.point.distance_squared_to(paths[a].pos)
+   var second=c.point.distance_squared_to(paths[b].pos)
+   if minf(first,second)<REACH*REACH:return a if first<second else b
  var nearest=-1
  var range_sq=REACH*REACH
  for id in paths:
@@ -323,9 +367,14 @@ func nearby(c):
 
 func greet(g,c):
  if c.mode!="walk" or c.guide.destination>=0:
+  duo.leave(self)
   hello=""
   return
  var id=1 if c.at_cafe() and not paths.has(1) else nearby(c)
+ if paired(id)>0 and c.primary(g)=="neighbor:"+str(id):
+  duo.caption(g,self,id)
+  return
+ duo.leave(self)
  if id!=hello_id or g.time>=hello_until:hello=""
  if id<1 or id>15 or greeted.get(id,-1)==g.s.day:return
  if id!=1 and c.nearby()!="neighbor:"+str(id):return
@@ -335,7 +384,12 @@ func greet(g,c):
  hello_until=g.time+5.
  hello=Life.PEOPLE[id]+"    ·    "+Social.opener(g,id-1)[0]
 
+func paired(id):
+ return duo.paired(id)
+
 func label(id):
+ var other=paired(id)
+ if other>0:return "Join "+Life.PEOPLE[mini(id,other)]+" & "+Life.PEOPLE[maxi(id,other)]
  return "Talk to "+Life.PEOPLE[id] if paths.has(id) else ""
 
 func _present(g,id):
@@ -344,4 +398,10 @@ func _present(g,id):
 
 func chat(g,c,id):
  if g.page!=c.PAGE or not _present(g,id) or nearby(c)!=id:return
+ var friend=paired(id)
+ if friend>0:Duo.Sidewalk.new().meet(g,c,id,friend)
+ else:solo_chat(g,c,id)
+
+func solo_chat(g,c,id):
+ if g.page!=c.PAGE or not _present(g,id):return
  g.venues.people.neighbors.profile(g,id,_present,Portrait.new())

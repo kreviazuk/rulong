@@ -574,7 +574,21 @@ func tick(g,dt):
   if guide.story_arrival!="":
    var story=guide.story_arrival
    guide.clear()
-   if story==stroll.CODE:stroll.arrive(g,self)
+   if story.begins_with("pair:"):
+    var id=int(story.get_slice(":",1))
+    var other=int(story.get_slice(":",2))
+    var site=int(story.get_slice(":",3))
+    var live=g.sim.Lights.Street
+    if live.live(g.s,id)!=other or live.T.person(live.T.read(g.s),id).at!=site:
+     g.notice("They've moved on. Check Street Life for the next group.")
+    else:
+     neighbors.rendezvous=[id,other,point]
+     stage.zoom=4.6
+     stage.elevation=.24
+     stage.orbit=0. if stage.district.ENTRIES[site][2]<0. else PI
+     heading=stage.orbit
+     if neighbors.paired(id)!=other:g.notice("Your friends are on their way.")
+   elif story==stroll.CODE:stroll.arrive(g,self)
    elif story=="ben":ride.meet(g,self)
    elif story=="first_date":g.venues.first_date.meet(g)
    elif story.begins_with("night:"):night_walk.meet(g,self,int(story.get_slice(":",1)))

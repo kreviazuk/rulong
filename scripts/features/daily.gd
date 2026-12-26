@@ -26,7 +26,7 @@ func menu(g,cmd):
  var y=124 if g.venues.first_date.candidates(g).is_empty() else 248
  var box=g.rect(612,y,248,113)
  g.card(box,Color("24566a"),19,4)
- var news_line=g.Life.Lights.Town.notice(g.s)
+ var news_line=g.Life.Lights.Street.notice(g.s)
  var route=g.Life.Lights.Walk.route(g.s)
  if not route.is_empty() or g.s.extensions.get("lights",{}).get("build",{}).get("owned",false):
   g.pic("house",645,y+27,34)

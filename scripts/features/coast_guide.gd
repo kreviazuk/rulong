@@ -100,6 +100,16 @@ func start(g,f,id,enter_room=false,story_route=""):
   return
  if not grid:_build(f.stage)
  var target=goal(f.stage.district,id)
+ if story_route.begins_with("pair:"):
+  var a=int(story_route.get_slice(":",1))
+  var b=int(story_route.get_slice(":",2))
+  var people=f.neighbors.paths
+  if people.has(a) and people.has(b):
+   # Meet beside the storefront. Stop far enough from the door that
+   # its inside action will not replace the invitation.
+   var midpoint=people[a].anchor.lerp(people[b].anchor,.5)
+   var plot=f.stage.district.ENTRIES[id]
+   target=f.stage.district.Bay.along(Vector2(midpoint.x,plot[1]-plot[2]*.31))
  crossing=target.x*f.point.x<0.
  if crossing:target=Vector2(signf(f.point.x)*CROSS.x,CROSS.y)
  var origin=_nearest(f.point)

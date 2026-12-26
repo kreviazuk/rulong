@@ -1,5 +1,6 @@
 extends RefCounted
 const B=preload("res://scripts/features/lights/hearth_book.gd")
+const Together=B.Together
 const P=B.P
 const A=B.A
 const D=B.Daily
@@ -62,6 +63,7 @@ func prepare(h):
  for s in d.locks.keys():
   var cell=plan.cells[int(s)]
   if not B.roster(h.sim,true).has(d.locks[s]) or (int(cell[1]) not in [1,29] and cell[2]!=2 and cell[3]!=2):d.locks.erase(s)
+ Together.restore(self,h)
  h.save()
 
 func reserve(h):
@@ -150,6 +152,7 @@ func queue(h,k,i,op,to="",front=false,automatic=false):
  if msg!="":
   if not automatic:h.toast(msg)
   return false
+ if Together.busy(h.data,k) or Together.busy(h.data,to):Together.release(self,h)
  if front:
   reset(h,k)
   r.queue.push_front(job)
@@ -181,7 +184,7 @@ func cancel(h,k,index):
 func auto(h,k):
  var d=h.data
  var r=d.actors[k]
- if not r.free or not r.queue.is_empty():return
+ if not r.free or not r.queue.is_empty() or Together.busy(d,k):return
  var stats=B.needs(h.s,r,k)
  var t=int(r.trait)
  var goal=int(r.goal)
@@ -204,9 +207,11 @@ func auto(h,k):
   var pressure=(60-int(stats[n]))*3
   candidates.append([pressure,priorities[n],D.LABELS[n],""])
  for who in members:
-  if who==k or who in caring:continue
+  if who==k or who in caring or Together.busy(d,who):continue
   var other=d.actors[who]
   if not other.queue.is_empty():continue
+  # A declined invitation must not immediately turn into an automatic hug.
+  if members[who].age>=3 and (who=="me" or not other.free) and d.get("together",{}).get("next",0)>h.s.time:continue
   var needs=B.needs(h.s,other,who)
   if members[who].age<3 and needs[0]<50:
    candidates.append([165,["feedbaby"],"Baby is hungry",who])
@@ -252,7 +257,18 @@ func auto(h,k):
      motive[k]=choice[2]
      return
 
+func walk(h,k,dt):
+ var obj=visual[k]
+ var goal=int(obj.route[1])
+ obj.at=obj.at.move_toward(point(goal),dt*2.6)
+ obj.pose="walk"
+ obj.target=goal%54
+ if obj.at==point(goal):
+  h.data.actors[k].cell=goal
+  obj.route.pop_front()
+
 func move(h,k,dt):
+ if Together.busy(h.data,k):return
  var r=h.data.actors[k]
  var obj=visual[k]
  if r.queue.is_empty():
@@ -260,7 +276,7 @@ func move(h,k,dt):
   wait[k]-=dt
   if wait[k]<=0:
    wait[k]=4.
-   auto(h,k)
+   if not Together.propose(self,h,k):auto(h,k)
   return
  var j=r.queue[0]
  var i=int(j[0])
@@ -282,13 +298,7 @@ func move(h,k,dt):
    h.toast(msg)
    return
  if obj.route.size()>1:
-  var goal=int(obj.route[1])
-  obj.at=obj.at.move_toward(point(goal),dt*2.6)
-  obj.pose="walk"
-  obj.target=goal%54
-  if obj.at==point(goal):
-   r.cell=goal
-   obj.route.pop_front()
+  walk(h,k,dt)
   return
  if j[2]=="" and busy.get(i,k)!=k:
   obj.pose="idle"
@@ -308,6 +318,7 @@ func step(h,dt):
   if not r.queue.is_empty() and r.queue[0][1] in ["1","29"] and r.progress>0 and k==h.data.selected:scale=4
  var elapsed=dt*scale
  for k in members:move(h,k,elapsed)
+ Together.travel(self,h,elapsed)
  minutes+=elapsed*4.
  while minutes>=1. and h.s.time<1439:
   minutes-=1.
@@ -329,6 +340,7 @@ func step(h,dt):
    if r.queue[0][1]=="0" and int(r.cell)!=int(r.queue[0][0]):continue
    r.progress+=1
    if r.progress>=A.cost(r.queue[0][1],int(r.trait)):finish(h,k)
+  Together.minute(self,h)
   saved_at+=1
   if saved_at>=30:
    saved_at=0
@@ -474,12 +486,16 @@ func finish(h,k):
 
 func people(h,level):
  var list=[]
+ var pair=Together.current(h.data)
+ var together=Together.ready(self,pair)
  for k in members:
   var r=h.data.actors[k]
   if int(r.cell)/54!=level:continue
   var v=visual[k]
+  var paired=together and (pair.by==k or pair.to==k)
   list.append({"key":k,"id":members[k].id,"age":members[k].age,"x":v.at.x,"y":v.at.y,
-   "pose":v.pose,"target":v.target,"active":h.data.selected==k})
+   "pose":v.pose,"target":v.target,"active":h.data.selected==k,
+   "paired":paired,"listener":paired and Together.speaker(pair)!=k})
  var guest=B.N.villa_visitor(h.s)
  if level==0 and guest>0 and not members.has("p"+str(guest)):
   var spot=P.ENTRY
@@ -507,6 +523,7 @@ func edit(h,level,proposed):
   if proposed[idx][1]!=0 or (idx/54==level and P.route(proposed,level,P.ENTRY,idx%54).is_empty()):
    h.toast("Someone's here. Move them first.")
    return false
+ Together.release(self,h)
  plan.cells=proposed
  for k in members:
   var r=h.data.actors[k]

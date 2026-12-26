@@ -1,4 +1,5 @@
 extends RefCounted
+const Together=preload("res://scripts/features/lights/hearth_together.gd")
 const A=preload("res://scripts/features/lights/hearth_actions.gd")
 const P=A.P
 const Visits=preload("res://scripts/features/lights/visit_book.gd")
@@ -37,6 +38,7 @@ static func valid(d,s):
  if not d is Dictionary:return false
  if d.is_empty():return true
  var sample=initial(s)
+ if d.has("together"):sample.together={}
  if d.size()!=sample.size() or not d.has_all(sample.keys()):return false
  if not Num.integer(d.day,1,s.day) or not Num.integer(d.speed,0,4) or int(d.speed) not in SPEED:return false
  if not d.cat is bool or not d.show_cat is bool or not _person(d.selected):return false
@@ -71,13 +73,14 @@ static func valid(d,s):
    if job[1] in A.FRIEND:
     if not _person(job[2]) or job[2]==k:return false
    elif job[2]!="":return false
- return true
+ return not d.has("together") or Together.valid(d)
 
 static func inherit_house(candidate,history):
  var ext=candidate.extensions.get("lights",{})
  var d=ext.get(KEY,{})
  if not d.is_empty():
   history.get_or_add("lights",{}).home={"log":d.log.duplicate(),"badges":d.actors.get("me",{}).get("badges",0),"works":d.works}
+  d.erase("together")
   d.actors={}
   d.locks={}
   d.selected="me"
@@ -155,6 +158,7 @@ static func overnight(sim):
  var d=sim.s.extensions.get("lights",{}).get(KEY,{})
  if d.is_empty():return
  d.day=sim.s.day
+ d.erase("together")
  for r in d.actors.values():
   r.queue.clear()
   r.progress=0

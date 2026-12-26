@@ -220,9 +220,11 @@ func command(h,op,value=null):
    if h.s.time+20>1439 and d.play!=h.s.day:return h.toast("It's late. Play tomorrow.")
    if world.members[k].age<3:return h.toast("Play matching pairs from age three")
    if value!="" and (value==k or not world.members.has(value) or world.members[value].age<3):return
+   if B.Together.busy(d,k) or B.Together.busy(d,value):B.Together.release(world,h)
    pairs=Pairs.new()
    pairs.deal(h,world,k,value)
    change("pairs")
+  "together":B.Together.reply(world,h,value)
   "mate":partner=value
   "incident":h.action.call("stories",-1)
   "visit":h.action.call("visits",value)
@@ -296,6 +298,7 @@ func command(h,op,value=null):
    d.turns[str(pick)]=(int(d.turns.get(str(pick),0))+1)%4
    h.save()
   "lock":
+   B.Together.release(world,h)
    if d.locks.get(str(pick))==k:d.locks.erase(str(pick))
    else:d.locks[str(pick)]=k
    for who in world.members:world.visual[who].route.clear()
@@ -340,6 +343,7 @@ func command(h,op,value=null):
    var fresh=P.create(int(plan.style))
    fresh.cells=plan.cells
    plan.merge(fresh,true)
+   d.erase("together")
    d.sale=h.s.day
    d.quality={}
    d.locks={}

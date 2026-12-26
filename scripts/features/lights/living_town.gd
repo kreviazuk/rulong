@@ -156,6 +156,7 @@ static func round_at(sim,d,index):
   elif index==5 and nature==1:
    p.action=8
    p.at=5
+ sim.Lights.Street.round_at(sim,d,s,index,locked)
  for n in 9:
   var a=int(w.order[n*2])
   var b=int(w.order[n*2+1])
@@ -190,6 +191,7 @@ static func round_at(sim,d,index):
    var share=clampi((int(ra.money)-int(rb.money))/3,-15,15)
    ra.money=clampi(ra.money-share-int(l.phase==3)*4,0,999999)
    rb.money=clampi(rb.money+share-int(l.phase==3)*4,0,999999)
+ sim.Lights.Circles.round_at(sim,d,index)
  for i in R.IDS.size():
   var p=d.people[i]
   var r=w.people[i]
@@ -401,6 +403,7 @@ static func household(sim,d,index):
  for key in h.actors:
   var r=h.actors[key]
   if key=="me" or not roster.has(key) or not r.free or not r.queue.is_empty():continue
+  if sim.Lights.Hearth.Together.busy(h,key):continue
   var activity=""
   var effects={}
   var cost=3

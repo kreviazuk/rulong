@@ -8,7 +8,7 @@ const Visits=preload("res://scripts/features/lights/visits.gd")
 const Stories=preload("res://scripts/features/lights/stories.gd")
 const SUB={"walk":WalkPage,"hearth":House,"visits":Visits,"stories":Stories,"bonds":Book.Bonds,"vitality":Book.Vitality}
 const MORE=["stories","bonds","vitality"]
-const TITLES={"walk":"Walks & Postcards","hearth":"Family Time","visits":"Visits & Memories","stories":"Life Stories","bonds":"Relationships","vitality":"Health & Work"}
+const TITLES={"sidewalk":"Street Life","walk":"Walks & Postcards","hearth":"Family Time","visits":"Visits & Memories","stories":"Life Stories","bonds":"Relationships","vitality":"Health & Work"}
 var trail=[]
 const PAGE="screen/lights"
 const C=PAGE+"/"
@@ -59,6 +59,24 @@ func push_page(g,key,who=-1):
 
 func jump(kind,id,g):
  if g.page!=PAGE:return
+ if kind in ["leave_pair","talk_alone"] and desk.key=="sidewalk":
+  var c=g.venues.coast
+  release(g)
+  c.show(g,"walk")
+  if kind=="talk_alone":c.neighbors.solo_chat(g,c,id)
+  return
+ if kind=="find_pair" and desk.key=="stories":
+  var c=g.venues.coast
+  var friend=Book.Street.live(g.s,id)
+  if friend<0:return desk.toast("They have moved on")
+  if not Book.Walk.route(g.s).is_empty():return desk.toast("Finish your walk together first")
+  var site=int(Book.Town.person(Book.Town.read(g.s),id).at)
+  release(g)
+  if c.mode=="home":c.leave_home(g)
+  else:c.show(g,"walk")
+  c.neighbors.update(g,c,0.)
+  c.guide.start(g,c,site,false,"pair:%d:%d:%d"%[id,friend,site])
+  return
  if kind in MORE and desk.key!=kind:return push_page(g,kind,id)
  if kind=="visits":return push_page(g,"visits",id)
  if kind=="visit_walk":return push_page(g,"walk",id)
@@ -109,6 +127,7 @@ func release(g):
 
 func back(g):
  if g.page!=PAGE:return
+ if desk.key=="sidewalk":return jump("leave_pair",0,g)
  if desk.key in ["hearth","stories"] and desk.game.back(desk):return
  if desk.key=="walk" and desk.game.full:
   desk.game.full=false
@@ -247,7 +266,7 @@ func draw(g):
   if desk.key in ["hearth","residents"]:desk.text(label,753,24,18,"ffdb8d",463)
   else:desk.text(label,666,24,18,"ffdb8d",634)
  if desk.key in ["hearth","residents"]:
-  var news=Book.Town.notice(g.s)
+  var news=Book.Street.notice(g.s)
   var color="ffcd6e" if not news.is_empty() else "c9eee0"
   desk.btn(344,2,168,44,"Life Stories" if news=="" else news,color,"183e49",17)
   g.hit(g.rect(344,2,168,44),C+"stories")
@@ -266,7 +285,7 @@ func directory(g,h):
   h.text(NAMES[i],x+116,y+139,21,"174e54",217)
   h.text(HINTS[i],x+116,y+164,15,"576b69",212)
   g.hit(g.rect(x,50+y,232,181),C+Book.MODULES.keys()[i])
- var notice=Book.Town.notice(g.s)
+ var notice=Book.Street.notice(g.s)
  var messages=g.s.extensions.get("lights",{}).get("bonds",{})
  var health=Book.Vitality.notice(g.s)
  var remind=Book.Bonds.offer(g.sim)>0 or messages.get("pact",{}).get("due",0)==g.s.day

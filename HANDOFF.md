@@ -4,6 +4,12 @@
 
 [版本路线图](ROADMAP.md) · [玩法与实渲截图](README.md) · [扩展接口](EXTENSIONS.md) · [场所图片归档](assets/venues/README.md) · [Gemini 协作](GEMINI.md)
 
+## 街坊和家人的邀请 · 海岸开发版
+
+2026 年 12 月 26 日，[试玩步骤和 14 张桌面截图](STREET_LIFE.md)。**My Life → Town Life → Life Stories → Street Life** 查看街坊的朋友圈和当前结伴，**Walk over** 自动带路到店外。两人都到场后才能加入。十处活动分两天筹备和开场，按分工改变关系与技能，选择帮助心愿或分账。**Home Life** 的家人能主动提出六种双人活动。旧档按需启用，保留单身开局、英文文案和原房屋布局。接口和测试见[扩展约定](EXTENSIONS.md#街坊和家人的邀请)。
+
+隔离目录、静音测试。累计 177 组无窗口回归通过，其中新增 5 组 5,926 项。无窗口日志有 macOS 读取系统证书的沙箱提示。Godot 4.5.1 桌面 OpenGL 在 1544×696 和 1024×768 各通过 115 项。覆盖实走到会合点、读档重聚、分账、查纪念卡和家人主动邀请。用 839f4cf 生成临时家庭档和人生档再升级读取，复核旧住宅、烘焙队列、约定及人物记忆。未使用玩家存档，未打包、安装或实测安卓。
+
 ## 小镇里的每一天 · 海岸开发版
 
 2026 年 12 月 26 日，已接入[十项生活玩法与试玩图解](LIFE_STORIES.md)。点时钟进入 **My Life → [Town Life](docs/screenshots/lifestories/directory.png)**。底部有 **Life Stories**、**Heart to Heart** 和 **Health & Work**。在 **Build a Home → Build → Rooms & Yard** 改造住宅。游戏内沿用英文，旧的人生存档可续玩。街坊按游戏时间行动，退出后停表。恋爱成家由玩家选择。
@@ -352,6 +358,8 @@ Mac 上已下载官方 Q4_K_M 文件并核对 SHA-256，保存在 `.tools/voice/
 实机截图只留本机，目录为 `output/coast_0214/`。初测有 `phone_portrait.png`、`phone_brunch.png`、`phone_flower.png`、`phone_florist.png`、`phone_return.png`、`phone_arch.png` 和 `phone_station.png`。修正版见 `phone_signal_1.png` 至 `phone_signal_5.png`、`phone_sand.png`、`phone_day_cafe.png`、`phone_rain_cafe.png` 和 `phone_final_map.png`。
 
 ## 下一步 · 海岸版生活体验验收
+
+新增[街头与住宅的双人互动](STREET_LIFE.md)。下次安卓实机检查密集人群带路到店外、双人动作和门口优先级。次日开场前切后台，检查重聚、奖励防重和印章回看。家中试接受、婉拒与中断，检查跟随镜头、手势和重启寻路。
 
 下一轮实机验收加入[两天试玩](LIFE_STORIES.md#先玩两天)。检查新入口和跨日邀请、家庭会议后在住宅兑现分工、灶台感叹号、职业提案、体型显示与房间拖框。先在隔离测试档验证，注意切后台和读档后不能重复结算。
 

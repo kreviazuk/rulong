@@ -14,6 +14,7 @@ const PEACH="ffd3b7"
 const GOLD="ffcd68"
 const MINT="bce9d6"
 const RED="ae4531"
+var street=preload("res://scripts/features/lights/street_page.gd").new()
 var tab=0
 var who=1
 var page=0
@@ -27,7 +28,10 @@ var seen={}
 func start(h):
  var d=T.open(h.sim)
  if not d.invite.is_empty():who=int(d.invite.who)
- if not Cases.ready(d,h.s.day).is_empty():tab=2
+ if street.E.opening(h.s) and T.notice(h.s)!="Kitchen fire":
+  tab=4
+  who=int(street.E.read(h.s).a)
+ elif not Cases.ready(d,h.s.day).is_empty():tab=2
  elif d.invite.is_empty():tab=1
  h.save()
 
@@ -44,6 +48,7 @@ func clear():
  pending={}
 
 func back(_h):
+ if tab==4 and street.back():return true
  if option<0 and result=="":return false
  clear()
  return true
@@ -56,6 +61,9 @@ func command(h,op,value):
    clear()
    tab=value
    page=0
+   street.album=false
+   street.offset=0
+   street.scroll=0
   "who":who=value
   "page":page=value
   "more":
@@ -94,6 +102,8 @@ func command(h,op,value):
    pending={}
    page=0
   "close":clear()
+  _:
+   if tab==4:street.command(h,self,op,value)
 
 func input(h,kind,p):
  if kind!="down":return
@@ -111,16 +121,18 @@ func draw(h):
  var d=h.data
  var ready=Cases.ready(d,h.s.day)
  h.box(0,0,1000,450,"f3e8d3")
- for i in 4:
-  var caption=["Invitations","Around Town","Turning Points","Journal"][i]
-  button(h,15+244*i,10,236,47,caption,"tab",i,GREEN if i==tab else PAPER,19)
+ for i in 5:
+  var caption=["Invitations","Around Town","Turning Points","Journal","Street Life"][i]
+  button(h,15+195*i,10,190,47,caption,"tab",i,GREEN if i==tab else PAPER,18)
   if (i==0 and not d.invite.is_empty()) or (i==2 and not ready.is_empty()):
-   h.dot(231+i*244,23,7,"f18b55")
+   h.dot(190+i*195,23,6,"f18b55")
+  if i==4 and street.E.pending(street.E.read(h.s)):h.dot(970,23,6,"f18b55")
  match tab:
   0:inbox(h,d)
   1:town(h,d)
   2:stories(h,d,ready)
   3:journal(h,d)
+  4:street.draw(h,self)
  if result!="" or option>=0:popup(h)
 
 func popup(h):

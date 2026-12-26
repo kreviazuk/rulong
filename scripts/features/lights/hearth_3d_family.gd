@@ -98,6 +98,10 @@ func _pose(actor,pose,moving,clock):
   var swing=.294
   var spread=-side*.105
   match pose:
+   "listen":
+    spread=-side*.19
+    swing=.24
+    bend=.51+.18*wave
    "talk":
     spread=-side*(.474+.471*wave)
     swing=.246
@@ -134,6 +138,17 @@ func _move(entry,p,decor,hour,dt):
   kind=int(cells[level*54+target][1])
   dest=_point(target)
   facing=-int(decor.get("turns",{}).get(str(level*54+target),0))*PI*.5
+ # Stagger the two bodies slightly when the floor grid would put
+ # one head behind another. Both turn toward their actual partner.
+ var offset=Vector3.ZERO
+ if p.get("paired",false):
+  var delta=dest-pos
+  if absf(delta.z)>1.:offset.x=.55*signf(delta.z)
+  else:offset.x=.2*signf(delta.x)
+  if pose=="talk" and p.listener:pose="listen"
+ entry.offset=entry.get("offset",Vector3.ZERO).lerp(offset,1.-exp(-dt*9.))
+ pos+=entry.offset
+ dest-=entry.offset
  if pose=="walk" and entry.last.is_finite():
   var diff=entry.last-pos
   if diff.length_squared()>.00001:
@@ -145,7 +160,7 @@ func _move(entry,p,decor,hour,dt):
  entry.last=pos
  entry.yaw=lerp_angle(entry.yaw,yaw,1.-exp(-dt*15.))
  yaw=entry.yaw
- var clock=animation.clock+a.phase
+ var clock=animation.clock+(0. if p.get("paired",false) and pose=="play" else a.phase)
  if pose=="sleep" and kind in [1,21,29]:
   yaw=facing+PI
   pitch=PI*.5
@@ -242,6 +257,9 @@ func _mark(room,pos):
 func update(room,people,decor,hour,dt):
  animation.clock+=dt
  var active=Vector3.INF
+ var pair_center=Vector3.ZERO
+ var pair_count=0
+ var in_pair=false
  var keep=[]
  for p in people:
   keep.append(p.key)
@@ -255,10 +273,15 @@ func update(room,people,decor,hour,dt):
   if p.id==0:Body.fit(entry.actor,decor.get("body",{}))
   _move(entry,p,decor,hour,dt)
   if p.active:active=(entry.head+entry.feet)*.5
+  if p.get("paired",false):
+   pair_count+=1
+   pair_center+=(entry.head+entry.feet)*.5
+   if p.active:in_pair=true
  for key in actors.keys():
   if key not in keep:
    actors[key].actor.body.free()
    actors.erase(key)
  _mark(room,Vector3(active.x,.085,active.z))
  _pet(room,int(decor.get("pet",0)),dt)
+ if in_pair and pair_count==2:return pair_center*.5
  return active if active.is_finite() else Vector3.ZERO

@@ -4,6 +4,8 @@
 
 [![Town Life](docs/screenshots/lifestories/directory.png)](docs/screenshots/lifestories/directory.png)
 
+**本轮更新**　[Street Life 和家庭邀请](STREET_LIFE.md)加入了街坊跨组结友、街头见面、两天合办活动和家人主动邀请。原有四页保留，点 **Life Stories** 顶部右侧第五页进入。
+
 ## 先玩两天
 
 第一天打开 **Life Stories → Invitations**。记下[今天来约你的人](docs/screenshots/lifestories/invite.png)，选 **Meet later**。到 **Around Town** 看看对方此时在哪里、想实现什么愿望。去上班或散步，17 点后回来点 **Join in**。临时改变主意可以打电话取消，当天一起完成散步也算赴约。

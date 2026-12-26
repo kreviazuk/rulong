@@ -82,6 +82,9 @@ func draw(h,g):
   h.text(person.name,x+width*.5+15,418,16,INK,width-42)
   var actor=d.actors[who]
   var caption="Auto" if actor.free else "Idle"
+  if B.Together.busy(d,who):
+   var pair=B.Together.current(d)
+   caption="Together" if pair.progress>=0 else "Invitation"
   if not actor.queue.is_empty():caption=A.info(actor.queue[0][1])[1]
   h.text(caption,x+width*.5+15,437,13,SEA,width-40)
   hot.append([Rect2(x,405,width-4,43),"select",who])
@@ -91,6 +94,8 @@ func draw(h,g):
  if g.mode=="paint" and g.brush>0:badge(h,"Tap floor to place  ·  "+P.STUFF[g.brush])
  elif g.mode=="move":badge(h,"Tap a spot to move  ·  "+P.STUFF[w.plan.cells[g.moving][1]])
  elif g.mode=="edit":badge(h,"Tap furniture to turn, move or upgrade")
+ elif g.mode in ["home","queue","family","use"] and B.Together.ready(w,B.Together.current(d)):
+  together(h,w,B.Together.current(d))
  elif g.priority:badge(h,"Tap furniture to put an action first")
 
  h.box(720,1,275,447,IVORY,19)
@@ -103,6 +108,27 @@ func draw(h,g):
   "edit","rotate","paint","move":edit(h,g)
   "trait","goal","profile","confirm":profile(h,g,r)
   "pet","garden","sleep","log":extras(h,g)
+
+func together(h,w,p):
+ var a=B.Together.ACTIVITIES[p.kind]
+ var asking=p.progress<0
+ var speaker=B.Together.speaker(p)
+ var line=a[1] if asking else (a[2] if speaker==p.by else a[3])
+ var span=334 if asking else 440
+ var center=98+span*.5
+ h.box(37,49,636,61,"123f49f5",16)
+ portrait(h,w.members[speaker],68,79,44)
+ var title=w.members[speaker].name+" to "+w.members[p.to if speaker==p.by else p.by].name
+ h.text(title+"   ·   "+a[0]+"   ·   %d min"%a[5],center,66,15,GOLD,span)
+ h.text(line,center,90,17,IVORY,span)
+ if asking:
+  button(h,446,57,103,45,"Join in","together",true,GOLD)
+  button(h,558,57,105,45,"Not now","together",false,MILK)
+ else:
+  h.box(100,104,436*float(p.progress)/a[5],3,MINT,1)
+  button(h,558,57,105,45,"Stop","together",false,MILK)
+ # Keep taps on a speech bubble from sending a person to the tile below.
+ hot.append([Rect2(37,49,636,61),"bubble",null])
 
 func badge(h,text):
  h.box(170,53,370,33,"113f49e4",16)
