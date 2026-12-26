@@ -280,6 +280,13 @@ python3 -B art/bicycle.py --coast
 - `handover_book.gd` 在接受调查后才写入单人档的 `extensions.handover`。证言 `deli` 和 `travel` 顺序不限，两者齐全才可推理。`ending` 为 -1 表示未选，0 为柜台留餐，1 为送到码头。游戏日期超过选择日 `day` 才能收下谢信和纸船。回看不重复记录，存盘失败时恢复原状态。交接时随当代个人记录归档。支线只记日记和英语表达，不改工资、工作次数和商品。
 - 使用隔离用户目录运行 `godot --headless --audio-driver Dummy -s tools/handover_book_test.gd -- --smoke`。海岸完整流程用 `tools/coast_handover_test.gd` 和 `-- --smoke --coast`，覆盖店内通行、两种收集顺序、重启续查和次日回信。桌面实渲去掉 `--headless`，加 `--disable-render-loop --fixed-fps 30` 和用户参数 `--visual`，输出到 `output/handover/`。商店原有功能另用 `tools/store_door_test.gd` 和 `tools/donki_test.gd` 验证。
 
+## 隐藏支线 · 午夜末班车
+
+- 海滨车站保留场所 14 和导览点 4，`art/visit_town.py` 与 `data/visits.json` 给列车模型增加 `activity=midnight`。与棋牌室共用 `venue_visit.at_activity` 检查场所、展品和距离。只有海岸版注册 `screen/midnight`。退出回到原展品旁。
+- `midnight.gd` 处理选票、步行、收集线索和召车。`midnight_ui.gd` 绘制车票、双语线索和钟楼。点地名只带路，走近后才能互动。模型内的坐标、寻路目标、灯光和时钟独立于车站。`midnight_stage.gd` 在独立的 SubViewport 中复用海岸角色骨架及衣着，`midnight_town.gd` 合并街景和亮窗网格，`midnight_train.gd` 按行驶距离转动车轮和连杆。结束或中途离开时释放视口。
+- `midnight_book.gd` 只在第一次答对广播后写入人生档的 `extensions.midnight`。上车时用季节种子和游戏日确定邮戳 `stamp` 和敲钟次数 `rings`，重启和跨天不重抽。依次记录 `boarded`、任意顺序的 `post` 和 `cafe`、`called`、`home`。召车后重开直接乘车，返程后重开查看纪念票。每步首次完成才记日记和英语表达。写入失败回滚，交接下一代时归档，旧存档可无此字段。
+- 在隔离用户目录执行 `godot --headless --audio-driver Dummy -s tools/midnight_book_test.gd -- --smoke`。完整流程使用 `tools/coast_midnight_test.gd` 和用户参数 `-- --smoke --coast`。桌面实渲去掉 `--headless`，加入 `--disable-render-loop --fixed-fps 30 --resolution 1544x696` 和用户参数 `--visual`，输出到 `output/midnight/`。展品导览、棋牌室和司机班另用 `visit_test.gd`、`coast_bay_games_test.gd`、`coast_taxi_test.gd` 回归。
+
 ## Room English · 在家学英语
 
 - `coast_home.gd` 的 `words` 状态复用布置镜头、模型和目录图集。使用 `home_words.gd` 处理点击、翻页、听词、猜谜和复习，`home_words_ui.gd` 投影当前家具的包围盒并摆放字母标记。图卡保留为遮挡、小物件和未摆放物品的备选操作。退出练习时恢复房间镜头和光照。

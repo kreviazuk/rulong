@@ -415,6 +415,7 @@ class Hall(Interior):
                 self.dot(u+k*.52,.939,z+.187,.131,INK,.28,9)
         self.stop((x,z,3.83,1.41,1.67),(x,6.95),'Model train','列车模型',
                   'Which train goes along the coast?','哪趟列车沿着海岸行驶？')
+        self.stops[-1]['activity']='midnight'
 
 # The three original exhibits per room. The last list, if present, holds
 # collision-only furnishings such as pots and queue rails.

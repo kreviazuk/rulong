@@ -82,5 +82,5 @@
 {"box":[-4.04,1.55,2.32,0.89,1.51],"stand":[-4.04,2.98],"en":"Waiting room","zh":"候车室","line":"Is this the waiting room for platform two?","cn":"这是二号站台的候车室吗？"},
 {"box":[4.04,1.55,2.32,0.89,1.51],"stand":[4.04,2.98],"en":"Suitcase","zh":"旅行箱","line":"Whose suitcase is this?","cn":"这个旅行箱是谁的？"},
 {"box":[-6.41,3.417,2.52,1.01,2.56],"stand":[-6.41,4.78],"en":"Luggage lockers","zh":"行李寄存柜","line":"Will my suitcase fit in this locker?","cn":"这个寄存柜放得下我的行李箱吗？"},
-{"box":[4.77,5.3,3.83,1.41,1.67],"stand":[4.77,6.95],"en":"Model train","zh":"列车模型","line":"Which train goes along the coast?","cn":"哪趟列车沿着海岸行驶？"}]
+{"box":[4.77,5.3,3.83,1.41,1.67],"stand":[4.77,6.95],"en":"Model train","zh":"列车模型","line":"Which train goes along the coast?","cn":"哪趟列车沿着海岸行驶？","activity":"midnight"}]
 }

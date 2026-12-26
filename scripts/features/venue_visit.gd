@@ -27,9 +27,12 @@ func register(v):
 func active():
  return is_instance_valid(hall) and hall.visible
 
-func at_game_table(g):
- if not active() or selected_room!=g.room or g.venues.key_at(g.room)!="inn" or focus<0:return false
- return floor_plan.stops[focus].get("activity")=="bay_games" and floor_plan.nearest(g.pos)==focus
+func at_activity(g,place,key):
+ if not active() or selected_room!=g.room or g.venues.key_at(g.room)!=place or focus<0:return false
+ return floor_plan.stops[focus].get("activity")==key and floor_plan.nearest(g.pos)==focus
+
+func at_game_table(g):return at_activity(g,"inn","bay_games")
+func at_train(g):return at_activity(g,"station","midnight")
 
 func enter(g,id):
  if not g.sim.is_solo() or id==0 or id==2:return
@@ -182,6 +185,7 @@ func command(g,op):
  if focus<0:return
  match op:
   "games":g.venues.bay_games.open(g)
+  "midnight":g.venues.midnight.open(g)
   "listen":g.say_english(floor_plan.stops[focus].line)
   "resume":resume_walk(g)
   "guide","next":
@@ -199,7 +203,7 @@ func camera(g,fade):
  var yaw=g.yaw
  var angle=floor_plan.elevation(g.pos,yaw)
  var radius=zoom
- if focus>=0 and g.page in [PAGE,g.venues.bay_games.PAGE]:
+ if focus>=0 and g.page in [PAGE,g.venues.bay_games.PAGE,g.venues.midnight.PAGE]:
   var box=floor_plan.boxes[focus]
   var h=floor_plan.heights[focus]
   var middle=box.get_center()
@@ -258,6 +262,7 @@ func draw(g):
    g.txt("%02d"%(i+1),x+35,y+34,16,g.WHITE if seen else g.INK,1,34)
    g.txt(item.zh,x+69,y+22,19,g.INK,0,262)
    g.txt(item.en,x+69,y+47,16,g.SLATE,0,262)
+   if item.get("activity")=="midnight":g.txt("午夜末班车",x+325,y+34,16,g.TEAL,2,115)
    g.txt("→",x+360,y+34,22,g.TEAL,1,33)
    g.hit(box,C+"go:"+str(i))
   g.txt("选一处带路，或在店里点地面走动、点物品近看",24,409,16,g.SLATE)
@@ -270,6 +275,8 @@ func draw(g):
  g.txt(item.zh+"   /   "+item.en,x+172,39,18,g.PAPER,1,310)
  if at_game_table(g):
   g.button(g.view.x-x-304,16,172,46,"坐下玩一局",C+"games",g.GOLD,"chat",17)
+ elif at_train(g):
+  g.button(g.view.x-x-304,16,172,46,"午夜末班车",C+"midnight",g.GOLD,"play_train",17)
  g.button(g.view.x-x-120,16,120,46,"继续逛",C+"resume",g.PAPER,"",17)
  var w=g.view.x-x*2
  g.card(g.rect(x,y,w,100),Color("fffaf0f7"),21,3)

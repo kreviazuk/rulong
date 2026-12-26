@@ -22,6 +22,7 @@ var friend_plans
 var friend_stories
 var first_date
 var bay_games
+var midnight
 var daily
 var picnic
 var neighborhood

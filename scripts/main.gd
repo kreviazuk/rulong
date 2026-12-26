@@ -313,11 +313,13 @@ func market_free():
  return room==2 and page in ["","site"] and not site_expanded and venues.market.active()
 func visit_free():
  return page in ["","site"] and not site_expanded and visiting()
+func midnight_free():return page=="screen/midnight" and venues.midnight.mode=="walk"
 func in_coast_hall():return page in ["screen/donki","screen/arcade","screen/pool"] or (page=="screen/legend" and not venues.coast.active)
 func arcade_free():return page=="screen/arcade" and venues.arcade.free_roam(self)
 func donki_free():return page=="screen/donki" and venues.donki.free_roam(self)
-func roam_controls():return page=="" or cafe_free() or market_free() or visit_free() or donki_free() or arcade_free()
+func roam_controls():return page=="" or cafe_free() or market_free() or visit_free() or donki_free() or arcade_free() or midnight_free()
 func adjust_zoom(amount):
+ if midnight_free():return
  if visit_free():venues.visit.zoom=clampf(venues.visit.zoom+amount,7.,17.)
  elif donki_free():venues.donki.zoom_by(amount)
  elif arcade_free():venues.arcade.zoom_by(amount)
@@ -553,6 +555,9 @@ func handle_press(id,p,down):
   if get_hit(p)==pressed_on:activate(pressed_on)
   return
  if quiet.dismiss_sheet(self,pressed_at,p):return
+ if midnight_free():
+  if pressed_at.distance_to(p)<=22:venues.midnight.tap(self,p)
+  return
  if visit_free():
   if pressed_at.distance_to(p)<=22:venues.visit.tap(self,p)
   return
@@ -594,7 +599,7 @@ func handle_drag(id,p):
   adjust_zoom((last_at.distance_to(pinch_last)-last_at.distance_to(p))*.027)
   pinch_last=p
  elif id==tap_id:
-  if (roam_controls() or scenic or sky.preview) and (pressed_on=="" or sky.preview and pressed_on=="screen/season/restore"):
+  if not midnight_free() and (roam_controls() or scenic or sky.preview) and (pressed_on=="" or sky.preview and pressed_on=="screen/season/restore"):
    if pinch_id>=0:adjust_zoom((last_at.distance_to(pinch_last)-p.distance_to(pinch_last))*.027)
    elif dragged or p.distance_to(pressed_at)>9:
     dragged=true
@@ -643,6 +648,7 @@ func pad(key,down):
   return
  if key=="confirm":
   if visit_free():activate("visit_use")
+  elif midnight_free():activate("screen/midnight/use")
   elif donki_free():activate("screen/donki/use")
   elif arcade_free():activate("screen/arcade/use")
   elif market_free():activate("market_use")

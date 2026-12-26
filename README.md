@@ -22,7 +22,7 @@
 
 | 地点 | 地图上的目的地 |
 | --- | --- |
-| 可以进门的 17 个场所 | 咖啡馆、公寓、超市、旅舍、面包房、诊所、学校、车行、银行、图书馆、花店、餐厅、邮局、美术馆、车站、唐吉诃德、[娱乐中心](#娱乐中心--抓娃娃) |
+| 可以进门的 17 个场所 | 咖啡馆、公寓、超市、旅舍、面包房、诊所、学校、车行、银行、图书馆、花店、餐厅、邮局、美术馆、[车站](#隐藏支线--午夜末班车)、唐吉诃德、[娱乐中心](#娱乐中心--抓娃娃) |
 | 户外 8 处 | 枫叶公园、白沙滩、花屿公园、灯塔岛、海湾机场、云顶峰、太阳金字塔、单词游乐场 |
 
 **去娱乐中心**　点[街区地图](docs/screenshots/arcade/map.png)上的「娱乐中心」，到商业街邮局东侧的 [ARCADE 门口](docs/screenshots/arcade/door.png)进店。可以[抓只小狐带回家](#娱乐中心--抓娃娃)，或[约街坊打八球](#娱乐中心--街坊八球)。找不到店时，可以用英语问街坊 *Where can I play pool?*
@@ -123,6 +123,16 @@
 [在柜台留餐](docs/screenshots/handover/reserve.png) · [柜台取餐后的信](docs/screenshots/handover/pickup_note.png) · [推车送到码头](docs/screenshots/handover/deliver.png) · [码头送餐后的信](docs/screenshots/handover/pier_note.png)
 
 </details>
+
+## 隐藏支线 · 午夜末班车
+
+从「时间 → 街区地图」走到**海滨车站**。进门打开导览，选[列车模型](docs/screenshots/midnight/entry.png)，走近后点「午夜末班车」。时刻表上没有这班车，广播里却念出了目的地 *Bellwick*。在[车票](docs/screenshots/midnight/ticket.png)上选好站台和时间，点 **Board**。喇叭可以重听，点「中文」可看译文。模型有自己的时钟，白天也能上车。
+
+![末班车驶进月铃镇，Godot 桌面实渲](docs/screenshots/midnight/arrival.png)
+
+[月铃镇](docs/screenshots/midnight/town.png)的钟停在午夜。拖摇杆或点地面走动，也可以点建筑或英文地名让 Alex 走过去。走近后读[邮局的信](docs/screenshots/midnight/post.png)，听[咖啡馆的留言](docs/screenshots/midnight/cafe.png)。顺序随意，每次点「记下线索」都会保存。中途离开，回车站再点列车模型就能接着找。
+
+到[钟楼](docs/screenshots/midnight/clock.png)选邮戳，按留言提示敲钟，再点 **Call the train**。敲多了可以重置，答错不扣钱。坐上[返程列车](docs/screenshots/midnight/train.png)后，口袋里会多一张[纪念票](docs/screenshots/midnight/souvenir.png)。再点模型可以重游，沿用上次的线索。模型里的旅程不占用当天的班次，也不会让主游戏过夜。
 
 ## 约朋友出门
 
