@@ -4,6 +4,7 @@ const PAGE="screen/pool"
 const Book=preload("res://scripts/features/pool_book.gd")
 const Rack=preload("res://scripts/features/pool_match.gd")
 const UI=preload("res://scripts/features/pool_ui.gd")
+const Shots=preload("res://scripts/features/legend_shots.gd")
 const FINE=PI/540.
 var mode=""
 var level=0
@@ -60,6 +61,12 @@ func start(g,who):
  g.say_english(Book.REPLIES[who][0])
  prepare()
 
+func lesson(g,index):
+ game=Shots.new(index)
+ aim=game.start_dir
+ power=game.start_power
+ show(g,"play")
+
 func prepare():
  drag=-1
  wait=0.
@@ -92,6 +99,12 @@ func tick(g,dt):
  if game.table.moving:
   game.tick(dt)
   if game.table.moving:return
+  if game is Shots:
+   var result=game
+   game=null
+   mode=""
+   g.venues.legend.settle(g,result)
+   return
   if game.winner>=0:
    show(g,"result")
    var who=Book.RIVALS[level]
@@ -120,6 +133,7 @@ func command(g,op):
  if g.page!=PAGE or not is_instance_valid(g.venues.arcade.hall):return
  if op=="translate":translated=not translated
  elif op=="listen" and mode in ["invite","result"]:g.say_english(line()[0])
+ elif mode=="lobby" and op=="walter":g.venues.legend.at_table(g)
  elif mode=="lobby" and op in ["pick0","pick1","pick2"]:invite(g,int(op.right(1)))
  elif mode=="invite" and op in ["me","you"]:start(g,0 if op=="me" else 1)
  elif mode=="result" and op=="again":invite(g,level)
@@ -138,6 +152,7 @@ func command(g,op):
   elif op in ["ccw","cw"]:aim=aim.rotated(PI/24.*(1 if op=="cw" else -1)).normalized()
   elif op=="left" or op=="right":aim=aim.rotated(FINE if op=="right" else -FINE).normalized()
   elif op=="up" or op=="down":power=clampf(power+(.05 if op=="up" else -.05),.05,1.)
+  elif op=="hint" and game is Shots:g.venues.legend.hint(g,self)
   elif op=="hint":
    var shot=game.ai_shot(2)
    aim=shot.dir
@@ -186,4 +201,5 @@ func capture_input(g,e):
  return true
 
 func draw(g):
- UI.draw(g,self)
+ if game is Shots:g.venues.legend.draw_lesson(g,self)
+ else:UI.draw(g,self)

@@ -313,7 +313,7 @@ func market_free():
  return room==2 and page in ["","site"] and not site_expanded and venues.market.active()
 func visit_free():
  return page in ["","site"] and not site_expanded and visiting()
-func in_coast_hall():return page in ["screen/donki","screen/arcade","screen/pool"]
+func in_coast_hall():return page in ["screen/donki","screen/arcade","screen/pool"] or (page=="screen/legend" and not venues.coast.active)
 func arcade_free():return page=="screen/arcade" and venues.arcade.free_roam(self)
 func donki_free():return page=="screen/donki" and venues.donki.free_roam(self)
 func roam_controls():return page=="" or cafe_free() or market_free() or visit_free() or donki_free() or arcade_free()

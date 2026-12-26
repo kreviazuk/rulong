@@ -51,6 +51,8 @@ func enter():
  if not await tap(A+"pool"):return false
  if not check(f.mode=="lobby" and g.in_coast_hall() and Places.locate(g).here==id,"at Maple Arcade"):return false
  await photo("rivals")
+ g.activate(C+"walter")
+ check(f.mode=="lobby" and not is_instance_valid(g.venues.legend.actor),"Walter only appears after the park invitation")
  return true
 
 func stroke(point,release):

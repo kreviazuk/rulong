@@ -14,6 +14,7 @@ const POOL_SEAT=Vector2(1.45,3.48)
 const POOL_BOX=Rect2(1.71,2.07,4.44,2.82)
 const DIR={"left":Vector2.LEFT,"right":Vector2.RIGHT,"far":Vector2.UP,"near":Vector2.DOWN}
 var hall
+var pool_box=POOL_BOX
 var mode=""
 var street_pos
 var old_orbit
@@ -39,6 +40,9 @@ func enter(g):
  hall=Stage.new()
  g.inside.add_child(hall)
  hall.compose()
+ # The narrow gap behind the table is occupied when Walter is here.
+ pool_box=POOL_BOX
+ if g.venues.legend.arcade(g,hall):pool_box=POOL_BOX.grow_side(SIDE_TOP,.25)
  g.inside.visible=true
  g.mount.visible=false
  mode="walk"
@@ -74,7 +78,7 @@ func nearby(g):
  return free_roam(g) and absf(g.pos.x)<1.96 and g.pos.y<2.96
 
 func at_pool(g):
- if not free_roam(g) or nearby(g) or POOL_BOX.has_point(g.pos):return false
+ if not free_roam(g) or nearby(g) or pool_box.has_point(g.pos):return false
  if g.pos!=g.pos.clamp(LIMITS.position,LIMITS.end):return false
  var table=Stage.Pool.FOOTPRINT
  return g.pos.distance_to(g.pos.clamp(table.position,table.end))<=1.12
@@ -101,7 +105,7 @@ func tap(g,p):
  if not free_roam(g):return
  var eye=g.cam.project_ray_origin(p)
  var dir=g.cam.project_ray_normal(p)
- if Stage.Pool.PICK.intersects_ray(eye,dir)!=null:
+ if Stage.Pool.PICK.intersects_ray(eye,dir)!=null or g.venues.legend.hit(eye,dir):
   route(g,POOL_SEAT)
   return
  if Stage.CABINET.intersects_ray(eye,dir)!=null:
@@ -110,26 +114,26 @@ func tap(g,p):
  var floor_point=Plane(Vector3.UP,.08).intersects_ray(eye,dir)
  if floor_point!=null:
   var dest=g.two(floor_point).clamp(LIMITS.position,LIMITS.end)
-  route(g,POOL_SEAT if POOL_BOX.has_point(dest) else dest)
+  route(g,POOL_SEAT if pool_box.has_point(dest) else dest)
 
 func route(g,dest):
  var path=PackedVector2Array()
- var a=POOL_BOX.position-Vector2(.02,.02)
- var b=Vector2(a.x,POOL_BOX.end.y+.02)
+ var a=pool_box.position-Vector2(.02,.02)
+ var b=Vector2(a.x,pool_box.end.y+.02)
  # A direct segment is safe within either aisle. Otherwise use the open end.
- if maxf(g.pos.y,dest.y)>=POOL_BOX.position.y and minf(g.pos.y,dest.y)<POOL_BOX.end.y:
-  if g.pos.x>=POOL_BOX.position.x:path.append(a if g.pos.y<POOL_BOX.position.y else b)
-  if dest.x>=POOL_BOX.position.x:path.append(a if dest.y<POOL_BOX.position.y else b)
+ if maxf(g.pos.y,dest.y)>=pool_box.position.y and minf(g.pos.y,dest.y)<pool_box.end.y:
+  if g.pos.x>=pool_box.position.x:path.append(a if g.pos.y<pool_box.position.y else b)
+  if dest.x>=pool_box.position.x:path.append(a if dest.y<pool_box.position.y else b)
  path.append(dest)
  g.path=path
 
 func slide(pos,step):
  var next=(pos+step).clamp(LIMITS.position,LIMITS.end)
- if pos.y>=POOL_BOX.position.y and pos.y<POOL_BOX.end.y:
-  next.x=minf(next.x,POOL_BOX.position.x-.001)
- elif maxf(pos.x,next.x)>=POOL_BOX.position.x:
-  if pos.y<POOL_BOX.position.y:next.y=minf(next.y,POOL_BOX.position.y-.001)
-  else:next.y=maxf(next.y,POOL_BOX.end.y)
+ if pos.y>=pool_box.position.y and pos.y<pool_box.end.y:
+  next.x=minf(next.x,pool_box.position.x-.001)
+ elif maxf(pos.x,next.x)>=pool_box.position.x:
+  if pos.y<pool_box.position.y:next.y=minf(next.y,pool_box.position.y-.001)
+  else:next.y=maxf(next.y,pool_box.end.y)
  return next
 
 func walk(g,dt):
@@ -157,6 +161,7 @@ func show(g,state):
  g.display(PAGE)
  g.hero.node.visible=mode=="walk"
  hall.table.visible=mode=="walk"
+ g.venues.legend.hall_visible(mode=="walk")
  camera(g,1.)
 
 func start(g):

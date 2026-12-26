@@ -62,6 +62,7 @@ static func locate(g)->Dictionary:
  if _read(g,"page")=="screen/donki":room=Guide.DONKI
  elif _read(g,"page") in ["screen/arcade","screen/pool"]:room=Guide.ARCADE
  var coast=_read(_read(g,"venues"),"coast")
+ if _read(g,"page")=="screen/legend" and _read(coast,"active")==false:room=Guide.ARCADE
  var point=_read(coast,"point")
  var district=_read(_read(coast,"stage"),"district")
  if not district is District:district=null

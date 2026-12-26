@@ -89,6 +89,24 @@
 
 键盘 Q / E 转动球杆，方向键左右微调、上下调力度，H 看提示，空格击球。手柄可用左摇杆瞄准、方向键微调和调力度、X 看提示、A 击球。自由球时方向键移动白球，空格或 A 确认摆放。
 
+## 隐藏支线 · 退休球王
+
+从时间菜单打开「街区地图」，选 **公园**。到喷泉前看看谁在说 *Watch the eight...* 点拿球杆的老人或他的气泡，走近后点「听老人聊球」。菜园仍在原来的位置。
+
+![枫叶公园里的 Walter 正在看比赛回放，Godot 桌面实渲](docs/screenshots/legend/park.png)
+
+问问 Walter 会怎么打，再选 [*Want to play pool at the arcade?*](docs/screenshots/legend/invite.png) 邀请他。点 **Walk to Maple Arcade** 可以跟着路线走到门口，也可以改天再去。进店后点右侧球桌，走近点 **8-Ball**，再点[对手名单上方的 Walter](docs/screenshots/legend/lobby.png)。
+
+| Walter 的三杆球 | 怎么打 |
+| --- | --- |
+| [Straight shot · 直球](docs/screenshots/legend/straight.png) | 让白球正面碰 1 号球，把它送进右上角袋。 |
+| [Cut shot · 切球](docs/screenshots/legend/cut.png) | 擦着 3 号球右上侧打，让它转向左下角袋。 |
+| [Bank shot · 翻袋球](docs/screenshots/legend/bank.png) | 让 8 号球只碰一次上方长库，再进右下角袋。 |
+
+每次只有一杆，先碰指定球，白球不能落袋。金圈标出目标球和袋口。卡住时点 **Hint** 听建议，再点 **Line up** 辅助瞄准，最后自己点 Shoot。右上角可以切换中文。失手能重试，过关自动保存，离开后从未完成的一关继续。
+
+打完第三杆，听 Walter 讲海湾杯决赛的往事。以后再找他，点[蓝色巧粉](docs/screenshots/legend/chalk.png)可以重听故事、看首次过关的记录或重练任一杆。练习不计入普通八球战绩。
+
 ## 约朋友出门
 
 打开左上角时间菜单，点「约朋友」，从 [19 位街坊](docs/screenshots/friend_plans/friends.png)里挑一个人。也可以从「找人闲聊」的名单或街坊个人资料进入。比如 [Lily 想给下一幅画找配色](docs/screenshots/friend_plans/invite.png)，你可以约她去花艺小铺，也可以提议别的活动。选今天或明天，听听英文怎么说，再发出邀请。

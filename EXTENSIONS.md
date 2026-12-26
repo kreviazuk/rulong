@@ -258,6 +258,13 @@ python3 -B art/bicycle.py --coast
 - `pool_book.gd` 仅在完整结算后写入 `extensions.pool_matches`。键为街坊 ID 字符串（Lily 20、Kai 3、Ben 15），记录最近比赛日 `day`、总场次 `played`、胜场 `wins` 和最快获胜的双方总杆数 `best`（未胜为 0）。旧档可缺此项，家庭档不写入。每人每天首次完赛给好感并写日记。英语问句和所选答句用 `pool-ask`、`pool-break-0` 或 `pool-break-1` 去重。未完局只存在内存。
 - 在隔离目录用 `godot --headless --audio-driver Dummy -s tools/coast_pool_test.gd -- --smoke --coast` 检查进出门、触控、整局、自由球和读档。物理、规则与对手、存档分别运行 `pool_table_test.gd`、`pool_match_test.gd`、`pool_book_test.gd`，加 `-- --smoke`。四组均已加入海岸版构建检查。图形模式在用户参数追加 `--visual`，图像写入 `output/pool/`。
 
+## 隐藏支线 · 退休球王
+
+- `legend.gd` 控制相遇、邀约、带路和决赛回忆。`legend_actor.gd` 生成两张可复用网格，头部能独立转动。原有公园 ID 15 和娱乐中心 ID 24 不变。导航到公园仍可照看菜园。点老人或台词后走近，距离不足 1.46 米才可交谈。邀请后离开对话会移除公园障碍并清除寻路缓存，下一次进入娱乐中心时 Walter 在球桌旁等候。
+- `screen/legend` 在公园复用海岸视口，在大厅复用室内镜头。玩家走近球桌后从 `screen/pool` 的名单进入支线。`legend_shots.gd` 提供三套单杆题面，沿用八球的击球、触控与固定步长物理。`pool_table.rails` 每杆清空，逐次记录球号和库边方向。按白球是否落袋、首次碰球、目标袋口和指定碰库顺序判定结果。辅助瞄准仍需玩家亲自出杆。
+- `legend_book.gd` 在 `extensions.pool_legend` 保存最近推进日 `day` 和按顺序通关的 `cleared`。缺字段为尚未邀约，空数组为已相邀。每关记录首次通关那轮的尝试数 `shots` 和提示标记 `assisted`。未完的一杆不写入存档。三条记录即解锁蓝色巧粉、复练与故事回看。仅首次通关增加运动技能和纪念日记。邀请和三条击球提示分别用 `legend-invite`、`legend-shot-0` 至 `legend-shot-2` 收录，普通八球的 `pool_matches` 独立。
+- 隔离用户目录下，运行 `godot --headless --audio-driver Dummy -s tools/coast_legend_test.gd -- --smoke --coast` 验证从公园到结局的实际交互，包括中途退出、重启后续关和重温。存档和物理分别跑 `legend_book_test.gd`、`legend_shots_test.gd`，加 `-- --smoke`。图形模式去掉 `--headless`，在用户参数追加 `--visual`，输出在 `output/legend/`。
+
 ## Room English · 在家学英语
 
 - `coast_home.gd` 的 `words` 状态复用布置镜头、模型和目录图集。使用 `home_words.gd` 处理点击、翻页、听词、猜谜和复习，`home_words_ui.gd` 投影当前家具的包围盒并摆放字母标记。图卡保留为遮挡、小物件和未摆放物品的备选操作。退出练习时恢复房间镜头和光照。

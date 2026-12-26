@@ -116,6 +116,7 @@ func rebuild(g):
  if not g.sim.with_ruby():
   ben_stop=ride.location(g,self)
   neighbors.attach(g,self)
+  g.venues.legend.park(g,self)
  held_time=0.
  frame_count=0
  fps=0
@@ -288,6 +289,7 @@ func nearby():
 func primary(g):
  if g.sim.with_ruby():return "cafe" if at_cafe() else "ruby"
  if guide.destination<0 and g.venues.first_date.near(g):return "beach_date"
+ if g.venues.legend.near(g,self):return "walter"
  if g.sim.is_solo() and guide.destination<0 and g.venues.pastimes.near(self)!="":return "pastime"
  return nearby()
 
@@ -400,6 +402,9 @@ func command(g,op):
   if op in ["answer:0","answer:1","answer:2"]:answer(g,int(op.right(1)))
   return
  if mode!="walk":return
+ if op=="walter":
+  if primary(g)==op:g.venues.legend.meet(g)
+  return
  if op=="pastime":
   if primary(g)==op:g.venues.pastimes.at_spot(g)
   return
@@ -585,6 +590,7 @@ func press(g,id,p,down):
   else:
    if mode=="walk":guide.clear()
    var px=p*Vector2(stage.viewport.size)/g.view
+   if mode=="walk" and g.venues.legend.pick(g,self,px):return
    if mode=="walk" and closeup.pick(self,px):
     show(g,"detail")
     return

@@ -19,6 +19,7 @@ var moving=false
 var first=-1
 var potted=[]
 var rail=false
+var rails=[]
 var accumulator=0.
 
 func _init():
@@ -42,6 +43,7 @@ func rack():
 func _clear_shot():
  first=-1
  rail=false
+ rails.clear()
  potted.clear()
  accumulator=0.
 
@@ -153,8 +155,12 @@ func _step():
   else:
    if first>=0:rail=true
    var v=vel[striker]
-   if other==-1:v.x*=-CUSHION
-   else:v.y*=-CUSHION
+   if other==-1:
+    rails.append([striker,Vector2.LEFT if v.x<0. else Vector2.RIGHT])
+    v.x*=-CUSHION
+   else:
+    rails.append([striker,Vector2.UP if v.y<0. else Vector2.DOWN])
+    v.y*=-CUSHION
    vel[striker]=v
  moving=false
  for i in 16:

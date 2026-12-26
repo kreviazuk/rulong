@@ -37,6 +37,7 @@ var market_pantry
 var donki
 var arcade
 var pool
+var legend
 var word_park
 var visit
 var estate

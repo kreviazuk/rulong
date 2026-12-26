@@ -36,6 +36,7 @@ static func lobby(g,f):
  var zh=f.translated
  g.panel(814,418,"八球  ·  邀请街坊" if zh else "8-Ball  ·  Choose a rival")
  translate(g,f,674,13)
+ g.venues.legend.lobby(g,f)
  var available=Book.available(g.s)
  for i in 3:
   var x=22+i*261
@@ -104,7 +105,7 @@ static func cloth(g):
 static func gauge(g):
  return Rect2(cloth(g).end.x+62.,g.view.y*.5-65.,148.,14.)
 
-static func side(g,f,box):
+static func side(g,f,box,hint_text=""):
  var game=f.game
  var zh=f.translated
  var x=box.end.x+45.
@@ -140,7 +141,8 @@ static func side(g,f,box):
   g.txt("微调角度" if zh else "Fine aim",mid,y+155,16,LIGHT,1)
   g.button(x+13,y+173,73,47,"←",C+"left")
   g.button(x+96,y+173,73,47,"→",C+"right")
-  g.button(x+13,y+232,156,48,"瞄准提示" if zh else "Hint",C+"hint",g.MINT)
+  if hint_text=="":hint_text="瞄准提示" if zh else "Hint"
+  g.button(x+13,y+232,156,48,hint_text,C+"hint",g.MINT)
   g.button(x+13,y+294,156,62,"击球" if zh else "Shoot",C+"shoot",g.GOLD,"",23)
  elif not game.table.moving:
   Faces.portrait(g,Book.RIVALS[f.level],mid-56,y+148,112)
