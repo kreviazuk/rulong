@@ -32,7 +32,7 @@ func register(v):
 func label(g):
  var p=Book.pending(g.s)
  if not p.is_empty():return "露营  ·  "+Book.SITES[p.site][1]
- return "海岛露营" if Book.today(g.s).is_empty() else "露营  ·  四季相册"
+ return "海岛露营" if Book.today(g.s).is_empty() else "露营  ·  观星与相册"
 
 func here(c,id):
  if not c.active or c.mode!="walk" or c.guide.destination>=0 or not is_instance_valid(c.stage):return false
@@ -193,6 +193,11 @@ func command(g,op):
  if op=="back":
   back(g)
   return
+ if op=="stars" and mode in ["done","album"]:
+  stage.release()
+  mode="stars"
+  g.venues.stars.open(g)
+  return
  if op=="album" and mode in ["friends","booked","done"]:
   stage.release()
   show(g,"album")
@@ -232,6 +237,7 @@ func command(g,op):
 
 func tick(g,dt):
  if mode=="":return
+ if mode=="stars" and g.page==g.venues.stars.PAGE:return
  if g.page!=PAGE:
   release(g)
   return

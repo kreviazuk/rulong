@@ -302,6 +302,14 @@ python3 -B art/bicycle.py --coast
 - `sun_book.gd` 校验人生档可选字段 `extensions.sun`。`stage` 从 0 到 5 依次为未接、读到提示、补全照片、打开石门、交出明信片、收到邮戳。阶段 2 保存 `left` 和 `right` 的四分之一圈数，初值为 1 和 3，两边为 0 方可开门。确认收件人后写入 `day` 和 `choice`，0 为咖啡馆，1 为登山客。游戏日大于投递日且来到对应地点才能首次领取。阶段推进才记日记与英语表达，转动与重读不重复记。保存失败回滚，交接时归档。
 - 在隔离用户目录执行 `godot --headless --audio-driver Dummy -s tools/sun_book_test.gd -- --smoke`，再换成 `tools/sun_room_test.gd`。完整流程用 `tools/coast_sun_test.gd` 和用户参数 `-- --smoke --coast`。桌面实渲去掉 `--headless`，加 `--disable-render-loop --fixed-fps 30 --resolution 1544x696` 和用户参数 `--visual`。宽屏从石门回山顶，寄回咖啡馆。换为 `1024x768` 从咖啡馆直接出发，留给登山客。截图写入 `output/sun/`，两条路线共用文件名。
 
+## 海边观星与星座收藏
+
+- `stars.gd` 注册海岸版 `screen/stars`。只能从露营合影或四季相册进入。沿用 `Camp.today`、营地编号 17 和 18、`camp.here` 的 2.25 米范围。露营界面释放营地视口，在星图打开时继续暂停街景与倒影。回到相册仍暂停，退出或带路时恢复。
+- `stars_patterns.gd` 用编号 0–2 表示风筝、茶杯、郁金香，3–5 表示帆船、鲸鱼、灯塔。路径按连线顺序排列，完成时再补轮廓。相对方向分八种，下一颗星的方向与颜色组合在所有未连星及三颗干扰星中必须唯一。触屏、鼠标和手柄共用 52 × 52 的选区。`stars_scenery.gd` 缓存天空、海岸和营地三层网格，`stars_ui.gd` 叠加亮星、连线和流星雨。
+- `stars_book.gd` 校验人生档的可选 `extensions.stars.entries`。按发现顺序保存 `{who,id,day}`，同一天限同伴和岛屿各一。每对同伴与星图只记第一次，最多 114 条。相册会换照片，星图独立保留，交接时不归入 `DailyLegacy.PERSONAL`。按星图和同伴分别取第一条记录，英语足迹使用 `stars-shape-<id>`、`stars-tale-<who>` 去重。
+- 当日营地内可以主动等待到 19:30。在 19:30 至午夜前或清晨 6 点前完成。新组合在连完最后一点时结算 10 分钟，存盘失败回滚。重复连线、回看、流星雨均免费。未完成的连线只保存在当前界面。流星雨按六幅星图是否收齐解锁，不新增存档字段。
+- Godot 4.5.1 隔离用户目录下执行 `godot --headless --audio-driver Dummy -s tools/stars_book_test.gd -- --smoke` 和 `godot --headless --audio-driver Dummy -s tools/coast_stars_test.gd -- --smoke --coast`，后者加 `--winter` 换灯塔岛。桌面实渲去掉 `--headless`，加 `--disable-render-loop --fixed-fps 30 --resolution 1544x696 --rendering-method gl_compatibility` 及用户参数 `--visual`。冬夜组使用 `1024x768`。截图在 `output/stars/` 与 `output/stars_winter/`。从围炉合影直接进入观星的路径在 `coast_camp_test.gd -- --smoke --coast --winter` 覆盖。
+
 ## 海底探索与海洋生物图鉴
 
 - `dive.gd` 注册海岸版 `screen/dive`。从兴趣爱好进图鉴，或从白沙滩的钓鱼面板直接下水。沿用 `CoastGuide.BEACH`（16）和钓鱼的地点判定，带路时、抛竿后都不能下水。从公寓出发时先退出房间，再走海岸路线。

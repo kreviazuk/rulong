@@ -31,7 +31,7 @@ static func friends(g):
  var last=g.rect(735,356,171,88)
  g.card(last,DUSK,16,2)
  g.pic("book",766,400,37)
- g.txt("四季相册",836,383,18,g.WHITE,1)
+ g.txt("相册与星图",836,383,18,g.WHITE,1)
  g.txt("%d / 8"%Book.album(g.s).size(),836,415,19,g.GOLD,1)
  g.hit(last,C+"album")
 
@@ -113,8 +113,9 @@ static func invite(g,f):
 static func album(g):
  g.panel(926,466,"四季相册    %d / 8"%Book.album(g.s).size(),"book")
  var hint="每座岛每季保留最近一张合影"
- if not Book.today(g.s).is_empty():hint="今天已露营，明天再出发。点合影重温故事"
- g.txt(hint,842,34,17,LEAF,2,547)
+ if not Book.today(g.s).is_empty():hint="今天已露营，夜里还能一起看星星"
+ g.txt(hint,620,34,17,LEAF,2,333)
+ g.button(641,12,200,46,"海边观星",C+"stars",g.GOLD,"moon",18)
  for i in 8:
   var site=Book.PARK+i/4
   var season=i%4
@@ -248,4 +249,4 @@ static func chat(g,f,x,cy):
   g.button(x-168,cy+143,336,61,label,C+"replay",g.GOLD)
  else:
   g.button(x-168,cy+143,161,61,"四季相册" if zh else "Album",C+"album",g.MINT,"book")
-  g.button(x+4,cy+143,164,61,"回到岛上" if zh else "Back",C+"back",g.GOLD)
+  g.button(x+4,cy+143,164,61,"海边观星" if zh else "Stargaze",C+"stars",g.GOLD,"moon",18)

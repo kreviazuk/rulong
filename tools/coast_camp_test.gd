@@ -168,7 +168,11 @@ func talk():
  var paid=g.s.duplicate(true)
  g.activate(C+"finish")
  await photo("photo")
- if not await actions([C+"album","back"]):return false
+ if winter:
+  if not await actions([C+"stars","back"]):return false
+  if not check(f.mode=="album" and f.stage.viewport==null and rendering(false),"direct from photo to stars and album"):return false
+ elif not await tap(C+"album"):return false
+ if not await tap("back"):return false
  if not check(g.page==c.PAGE and c.primary(g)!="camp" and g.s==paid,"leave with photo"):return false
  if not await restart() or not await actions([H+"menu",H+"camp"]):return false
  if not check(f.mode=="album" and Book.today(g.s)==result,"daily limit and saved photo"):return false

@@ -8,7 +8,7 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 
 [新会话交接](HANDOFF.md) · [版本路线图](ROADMAP.md) · [扩展约定](EXTENSIONS.md)
 
-**海岸开发版**　去[白沙滩浮潜](#海底探索与海洋生物图鉴)，听英文线索拍海洋生物，或从[时间菜单](docs/screenshots/camp/menu.png)选[海岛露营](#海岛露营)，约街坊去岛上搭帐篷。这两项在 0.27.0 发布后加入，当前下载的 APK 尚未包含。
+**海岸开发版**　去[白沙滩浮潜](#海底探索与海洋生物图鉴)，听英文线索拍海洋生物，或从[时间菜单](docs/screenshots/camp/menu.png)选[海岛露营](#海岛露营)，约街坊去岛上搭帐篷、[看星星](#海边观星与星座收藏)。这三项在 0.27.0 发布后加入，当前下载的 APK 尚未包含。
 
 ## 海岸大道 · 我的一生
 
@@ -106,6 +106,19 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 中途离开或重启后，点[街区地图上的金色岛名](docs/screenshots/camp/map.png)就能回去继续。太晚了可以隔天再去。想换个伴或换座岛，就从时间菜单回到邀请页，点「取消露营」再确认，已有合影会保留。
 
 [花屿公园的春夜](docs/screenshots/camp/photo.png) · [灯塔岛的冬日](docs/screenshots/camp/winter.png) · [回看当时的回答](docs/screenshots/camp/memory.png)（Godot 桌面实渲）
+
+## 海边观星与星座收藏
+
+[海岛露营](#海岛露营)围炉聊完天，点[合影](docs/screenshots/camp/photo.png)旁的 **Stargaze（海边观星）**。已经离岛也没关系，当天再从时间菜单打开「露营 · 观星与相册」，点[海边观星](docs/screenshots/camp/album.png)就能[找回营地](docs/screenshots/stars/route.png)。天还亮时可以先去做别的事，也可以看清[要等多久](docs/screenshots/stars/daylight.png)，再点「等到 19:30」。
+
+![花屿公园的春夜，和 Mia 在星空里找一只风筝。Godot 桌面实渲](docs/screenshots/stars/kite.png)
+
+这是街坊们给枫叶湾编的[六幅星图](docs/screenshots/stars/atlas.png)。花屿公园有风筝、[茶杯](docs/screenshots/stars/teacup.png)、[郁金香](docs/screenshots/stars/tulip.png)，灯塔岛有[帆船](docs/screenshots/stars/sailboat.png)、[鲸鱼](docs/screenshots/stars/whale.png)、[灯塔](docs/screenshots/stars/lighthouse.png)。
+
+- **找星星**　从金色星星开始。听到 *Go right to the white star.* 就从刚连好的那颗向右找白星。可以逐颗点，也可以划过去。连错不会丢进度，能退一步或点[提示](docs/screenshots/stars/hint.png)看光圈。
+- **听故事**　连成图案后，听同行街坊讲一段往事。点小喇叭练习 *I can see a kite in the stars.* 星图例句与街坊故事会自动收入英语足迹。和同一位朋友首次连成一幅用时 10 分钟，重玩免费。要在午夜或清晨 6 点前完成。
+- **收藏**　从「海岛露营 → 相册与星图 → 海边观星」可以重看第一次点亮星图的日期和同行人。19 位朋友各有一段[星空故事](docs/screenshots/stars/friends.png)。合影换新后记录仍在，下一代也能看。
+- **看流星雨**　[六幅集齐](docs/screenshots/stars/complete.png)后，点「看流星雨」，可随时切换[花屿公园](docs/screenshots/stars/shower.png)和[灯塔岛](docs/screenshots/stars/beacon.png)的夜景。欣赏夜景不会改变所在地点或游戏时间。
 
 ## 娱乐中心 · 抓娃娃
 
