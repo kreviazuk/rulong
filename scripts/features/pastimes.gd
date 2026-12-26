@@ -7,6 +7,7 @@ const UI=preload("res://scripts/features/pastimes_ui.gd")
 const Walk=preload("res://scripts/features/pastimes_walk.gd")
 const KEY="pastimes"
 const PAGE="screen/pastimes"
+const BEACH_ACTION="钓鱼与浮潜"
 const C=PAGE+"/"
 const FISH=["沙丁鱼","鲷鱼","鲈鱼","金枪鱼"]
 const CROPS=["小萝卜","番茄","南瓜"]
@@ -80,7 +81,7 @@ static func valid(s):
 
 func near(c):
  if not c.active or c.mode!="walk" or not is_instance_valid(c.stage):return ""
- if c.point.distance_squared_to(c.stage.district.BEACH)<12.25:return "海边钓鱼"
+ if c.point.distance_squared_to(c.stage.district.BEACH)<12.25:return BEACH_ACTION
  if c.point.distance_squared_to(c.guide.goal(c.stage.district,c.guide.PARK))<9.:return "照看菜园"
  return ""
 
@@ -94,7 +95,7 @@ func at_spot(g):
  if not g.sim.is_solo() or g.page!=c.PAGE or near(c)=="" or c.guide.destination>=0:return
  outside=true
  c.next_point=null
- show(g,"fish" if near(c)=="海边钓鱼" else "garden")
+ show(g,"fish" if near(c)==BEACH_ACTION else "garden")
 
 func show(g,next):
  mode=next
@@ -115,7 +116,7 @@ func close(g):
 func location(g,activity):
  var c=g.venues.coast
  if not c.active or c.mode!="walk" or g.room>=0:return false
- return near(c)==("海边钓鱼" if activity=="fish" else "照看菜园")
+ return near(c)==(BEACH_ACTION if activity=="fish" else "照看菜园")
 
 func available(g,minutes):
  if g.s.time+minutes>1439:
@@ -137,6 +138,9 @@ func command(g,op):
  if g.page!=PAGE or not g.sim.is_solo():return
  if op=="back":
   close(g)
+  return
+ if op=="dive":
+  g.venues.dive.open(g)
   return
  if mode=="hub":
   if op in KEYS:show(g,op)

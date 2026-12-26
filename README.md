@@ -8,7 +8,7 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 
 [新会话交接](HANDOFF.md) · [版本路线图](ROADMAP.md) · [扩展约定](EXTENSIONS.md)
 
-**海岸开发版**　从[时间菜单](docs/screenshots/camp/menu.png)选[海岛露营](#海岛露营)，约一位街坊去花屿公园或灯塔岛搭帐篷。这个玩法在 0.27.0 发布后加入，当前下载的 APK 尚未包含。
+**海岸开发版**　去[白沙滩浮潜](#海底探索与海洋生物图鉴)，听英文线索拍海洋生物，或从[时间菜单](docs/screenshots/camp/menu.png)选[海岛露营](#海岛露营)，约街坊去岛上搭帐篷。这两项在 0.27.0 发布后加入，当前下载的 APK 尚未包含。
 
 ## 海岸大道 · 我的一生
 
@@ -73,6 +73,24 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 - 进店后点「更多」→「逛逛」，再点时间可使用职业中心、英语足迹、背包和设置。
 
 **旧版升级**会自动接着已有的人生档玩。原来只玩过家庭模式的玩家会从独立的新人生开始。旧家庭进度和备份保留在本机，海岸版不再提供切换入口。遇到无法读取的进度会暂停保存，请检查存储空间或恢复备份后重试。
+
+## 海底探索与海洋生物图鉴
+
+点时间 → 我的生活 → [兴趣爱好](docs/screenshots/dive/hub.png) → **白沙滩浮潜 · 海洋图鉴**。点「带我去白沙滩」，到海边选「钓鱼与浮潜」→ [浮潜探险](docs/screenshots/dive/beach.png)。如果已经抛竿，先提竿再下水。
+
+![珊瑚花园的英文寻找线索，Godot 桌面实渲](docs/screenshots/dive/coral.png)
+
+*Find the orange one with white stripes.* 先找橙色，再看谁身上有白条纹。点一下它，等[金色取景框](docs/screenshots/dive/focus.png)出现后点「拍照收录」，就能看[小丑鱼特写](docs/screenshots/dive/photo.png)。点错了可以再试，点「听英文」可重听，想看翻译再展开中文。
+
+| 海域 | 能拍到的生物 |
+| --- | --- |
+| [Coral Garden · 珊瑚花园](docs/screenshots/dive/coral.png) | 小丑鱼、蝴蝶鱼、海星 |
+| [Kelp Forest · 海草林](docs/screenshots/dive/kelp.png) | 海龟、章鱼、海马 |
+| [Shipwreck Cove · 沉船湾](docs/screenshots/dive/wreck.png) | 鳐鱼、水母、螃蟹 |
+
+在水里左右滑动，或点上方的海域名，随时换地方找。首次拍到一种生物用时 5 分钟，照片和英语例句随即保存。中途离开可以再回来，快到午夜就明天继续。在家也能打开[图鉴](docs/screenshots/dive/album.png)，点照片看[动态特写](docs/screenshots/dive/memory.png)和第一次拍到它的日期。把家交给下一代，图鉴也会传下去。
+
+集齐九张照片，回到沉船湾，点右下角的[宝箱](docs/screenshots/dive/chest.png)。收好[黄铜罗盘](docs/screenshots/dive/relic.png)和那张小便笺后，三片海域都能玩[听音练习](docs/screenshots/dive/practice.png)。这次先听声音找，遇到难题可以展开提示。回看和练习都不花游戏时间。
 
 ## 海岛露营
 
@@ -299,13 +317,13 @@ Mia 在旧咖啡罐里找到一张缺角的明信片。背面只写着一句话�
 
 ### 兴趣爱好与衣帽间
 
-点时间 →「我的生活」→「兴趣爱好」。出门后，选钓鱼或菜园可开启路线指引。到白沙滩点「海边钓鱼」，抛竿后等浮标下沉再提竿。每尾鱼可换一份食材，四种鱼各记最长纪录。枫叶公园有三块菜地，小萝卜、番茄、南瓜分别要浇水一、二、三次，每天浇一次，最后一次浇水的次日收获。
+点时间 →「我的生活」→「兴趣爱好」。出门后，选钓鱼或菜园可开启路线指引。到白沙滩点「钓鱼与浮潜」（0.27.0 叫「海边钓鱼」），抛竿后等浮标下沉再提竿。开发版还可以[下水找海洋生物](#海底探索与海洋生物图鉴)。每尾鱼可换一份食材，四种鱼各记最长纪录。枫叶公园有三块菜地，小萝卜、番茄、南瓜分别要浇水一、二、三次，每天浇一次，最后一次浇水的次日收获。
 
 「跟着节拍唱」里，金点经过英文单词时点「打拍子」。六拍中命中三拍就能练习音乐，按键计分，不录音。选「我的小狗」可[领养栗子或奶油](docs/screenshots/pastimes/puppy.png)。每天喂食、摸摸、带它步行或慢跑 50 米都能增加亲密度，骑车时暂停计步。
 
 回到「我的生活」点「角色、心愿与穿搭」，进衣帽间试穿。点「穿上这套」，衣服、发型、发色和配饰会一起带到街上和[家里](docs/screenshots/coast_wardrobe/home.png)。
 
-[衣帽间](docs/screenshots/coast_wardrobe/studio.png) · [街上穿搭](docs/screenshots/coast_wardrobe/glasses.png) · [银发](docs/screenshots/coast_wardrobe/silver.png) · [兴趣爱好](docs/screenshots/pastimes/hub.png) · [钓鱼](docs/screenshots/pastimes/bite.png) · [菜园](docs/screenshots/pastimes/garden.png) · [跟着节拍唱](docs/screenshots/pastimes/verse.png) · [遛狗](docs/screenshots/pastimes/walk.png)
+[衣帽间](docs/screenshots/coast_wardrobe/studio.png) · [街上穿搭](docs/screenshots/coast_wardrobe/glasses.png) · [银发](docs/screenshots/coast_wardrobe/silver.png) · [兴趣爱好](docs/screenshots/dive/hub.png) · [钓鱼](docs/screenshots/pastimes/bite.png) · [菜园](docs/screenshots/pastimes/garden.png) · [跟着节拍唱](docs/screenshots/pastimes/verse.png) · [遛狗](docs/screenshots/pastimes/walk.png)
 
 ## Room English · 在家学英语
 

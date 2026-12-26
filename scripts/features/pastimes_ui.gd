@@ -78,6 +78,7 @@ static func draw(g,f):
  var r=f.read(g.s)
  if i<0:
   g.panel(926,466,"兴趣爱好")
+  g.button(553,12,286,46,"白沙滩浮潜  ·  海洋图鉴",C+"dive",g.MINT,"book",18)
   var pet=r.get("dog",{})
   var summaries=[
    "钓到 %d 条    ·    图鉴 %d / 4"%[r.get("landed",0),r.get("fish",{}).size()],
@@ -110,7 +111,7 @@ static func draw(g,f):
   g.card(g.rect(20,150,884,222),TINT[i],17)
   illustration(g,Vector2(174,263),i,f)
   g.txt("等鱼咬钩时提竿，钓到的鱼能带回家做饭。" if i==0 else "种下蔬菜，浇水后睡一晚再来看看。",290,220,21,g.INK,0,574)
-  g.txt("到了白沙滩，点「海边钓鱼」。" if i==0 else "到了枫叶公园，点「照看菜园」。",290,277,18,g.SLATE)
+  g.txt("到了白沙滩，点「钓鱼与浮潜」。" if i==0 else "到了枫叶公园，点「照看菜园」。",290,277,18,g.SLATE)
   g.button(21,386,286,59,"返回",C+"back",g.PAPER)
   g.button(322,386,582,59,"带我去白沙滩" if i==0 else "带我去枫叶公园",C+"go",g.GOLD,"compass")
   return
@@ -151,7 +152,11 @@ static func fishing(g,f,r):
   g.txt(f.FISH[i],x+100,326,17,g.INK)
   g.txt("未钓到" if n==0 else "最长 %d 厘米"%n,x+100,352,15,g.SLATE)
  g.button(21,388,245,58,"收竿离开",C+"back",g.PALE)
- g.button(280,388,624,58,("提竿！" if bite else "提竿") if f.fishing else "抛竿",C+("pull" if f.fishing else "cast"),g.MINT if f.fishing and not bite else g.GOLD)
+ if f.fishing:
+  g.button(280,388,624,58,"提竿！" if bite else "提竿",C+"pull",g.GOLD if bite else g.MINT)
+ else:
+  g.button(280,388,292,58,"浮潜探险",C+"dive",g.MINT,"compass")
+  g.button(586,388,318,58,"抛竿",C+"cast",g.GOLD)
 
 static func garden(g,f,r):
  var selected=r.get("plots",{}).get(str(f.plot))

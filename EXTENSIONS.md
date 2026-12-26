@@ -302,6 +302,14 @@ python3 -B art/bicycle.py --coast
 - `sun_book.gd` 校验人生档可选字段 `extensions.sun`。`stage` 从 0 到 5 依次为未接、读到提示、补全照片、打开石门、交出明信片、收到邮戳。阶段 2 保存 `left` 和 `right` 的四分之一圈数，初值为 1 和 3，两边为 0 方可开门。确认收件人后写入 `day` 和 `choice`，0 为咖啡馆，1 为登山客。游戏日大于投递日且来到对应地点才能首次领取。阶段推进才记日记与英语表达，转动与重读不重复记。保存失败回滚，交接时归档。
 - 在隔离用户目录执行 `godot --headless --audio-driver Dummy -s tools/sun_book_test.gd -- --smoke`，再换成 `tools/sun_room_test.gd`。完整流程用 `tools/coast_sun_test.gd` 和用户参数 `-- --smoke --coast`。桌面实渲去掉 `--headless`，加 `--disable-render-loop --fixed-fps 30 --resolution 1544x696` 和用户参数 `--visual`。宽屏从石门回山顶，寄回咖啡馆。换为 `1024x768` 从咖啡馆直接出发，留给登山客。截图写入 `output/sun/`，两条路线共用文件名。
 
+## 海底探索与海洋生物图鉴
+
+- `dive.gd` 注册海岸版 `screen/dive`。从兴趣爱好进图鉴，或从白沙滩的钓鱼面板直接下水。沿用 `CoastGuide.BEACH`（16）和钓鱼的地点判定，带路时、抛竿后都不能下水。从公寓出发时先退出房间，再走海岸路线。
+- `dive_book.gd` 的 `ZONES`、`ROWS` 与 `dive_animals.gd` 的模型编号一一对应。0–2 在珊瑚花园，3–5 在海草林，6–8 在沉船湾。可自由换区，每区按编号找下一种。线索只描述外观，拍摄后才按 `dive-photo-<id>` 把带名称的完整例句写入英语足迹。
+- 人生档的 `extensions.dive` 可缺省。`dates` 是九个首次拍摄日，`compass` 是领取罗盘的日期，0 表示未取得。同一区的日期按拍摄顺序递增或相同，领取日不早于任何照片。每张新照片用时 5 分钟，最晚于 23:59 拍完。开箱免费，存盘失败回滚。交接时保留全家图鉴，勿加入 `DailyLegacy.PERSONAL`。已领罗盘可重听练习，切换海域即结束，练习状态不存盘。
+- `dive_stage.gd` 使用独立的正交视口，鱼群位置、触点和取景框使用同一坐标换算。`dive_decor.gd` 生成海床、水光、珊瑚、沉船和宝箱动画。`dive_ui.gd` 绘制双语线索、图鉴和罗盘。查看图鉴时只渲染一次透明缩略图，退出时恢复街景与水面倒影或公寓视口。
+- 隔离用户目录下用 Godot 4.5.1 跑 `godot --headless --audio-driver Dummy -s tools/dive_book_test.gd -- --smoke` 和 `godot --headless --audio-driver Dummy -s tools/coast_dive_test.gd -- --smoke --coast`。完整流程实渲去掉 `--headless`，加 `--disable-render-loop --fixed-fps 30 --resolution 1544x696 --rendering-method gl_compatibility` 与用户参数 `--visual`。换成 `1024x768` 并追加 `--tablet` 检查平板。截图分别写入 `output/dive/` 和 `output/dive_tablet/`。
+
 ## 海岛露营
 
 - `camp.gd` 注册海岸版 `screen/camp`。从时间菜单约人，预览不写进度。两个营地沿用地图编号 17 和 18，通过 `guide.start` 走到原有落点。带路结束后，在约定落点 2.25 米内才可操作。灯塔岛的 Rowan 在近身时优先，地图上的故事按钮保持原位。
