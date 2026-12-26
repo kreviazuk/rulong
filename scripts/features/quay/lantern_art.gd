@@ -2,7 +2,7 @@ extends "res://scripts/features/quay/pier_art.gd"
 
 const Pier=preload("res://scripts/features/quay/pier_art.gd")
 const Booths=preload("res://scripts/features/quay/booth_art.gd")
-const Wheel=preload("res://scripts/features/quay/wheel_art.gd")
+const Wheel=preload("res://scripts/features/quay/wheel_exterior.gd")
 var wheel=Wheel.new()
 var hub:Vector2
 var doors=[]
