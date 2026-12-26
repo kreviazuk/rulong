@@ -50,7 +50,10 @@ func contents():
   sim.sleep_at(3)
  check(sites.size()==25 and who.size()==19 and not who.has(16),"rotate invitations")
  for id in Walk.IDS:check(fits(Words.NOTES[id],204,17),"personal message "+Words.NOTES[id])
- check(Page.Guide.NAMES.size()==25 and Page.Places.DESTINATIONS==[17,16,1,14,9,2],"existing map IDs")
+ sites.sort()
+ check(sites==range(25) and Words.ROWS.size()==25,"only the original 25 stops issue postcards")
+ check(Page.Guide.BASE_NAMES.size()==25 and Page.Guide.NAMES.slice(0,25)==Page.Guide.BASE_NAMES and Page.Places.DESTINATIONS==[17,16,1,14,9,2],"existing map IDs")
+ check(Page.Guide.NAMES.size() in [25,33],"optional quay is a separate map")
  check(not sim.s.extensions.has("lights"),"viewing time never enrolls player")
 
 func menu():
@@ -87,6 +90,11 @@ func menu():
  sim.s.time=480
  for id in [-1,0,16,21]:check(not Walk.begin(sim,id,1,""),"adult resident required")
  for site in [-1,3.1,25]:check(not Walk.begin(sim,1,site,""),"site range")
+ for site in range(25,33):
+  check(not Walk.begin(sim,1,site,"") and Walk.route(sim.s).is_empty(),"no postcard trip to quay "+str(site))
+  var bad=Walk.read(sim.s).duplicate(true)
+  bad.route={"day":sim.s.day,"site":site,"who":1,"kid":""}
+  check(not Walk.valid(bad,sim.s),"reject saved invitation to quay "+str(site))
  check(not Walk.begin(sim,1,1,"Sky"),"cannot invent a child")
  sim.s.extensions.neighborhood={"invited":2,"guest":2,"until":650}
  check(not Walk.begin(sim,2,1,""),"visiting friend stays at home")
@@ -133,6 +141,12 @@ func collect():
  s.day+=120
  check(Walk.begin(sim,2,15,"") and Legacy.inherit_home(sim),"handover during plans")
  check(Walk.route(s).is_empty() and Walk.read(s).cards.size()==25 and sim.valid(s),"album inherited alone")
+ for site in range(25,33):
+  var forged=Walk.read(s).duplicate(true)
+  forged.photos=[]
+  forged.cards[str(site)]=forged.cards["15"]
+  forged.cards.erase("15")
+  check(not Walk.valid(forged,s),"reject quay ID in inherited album "+str(site))
  var bad=Walk.read(s).duplicate(true)
  bad.cards["15"].seen=0
  check(not Walk.valid(bad,s),"invalid branch")
@@ -184,5 +198,5 @@ func _init():
  memories()
  menu()
  collect()
- print("Lights walk: ",checks," checks, failures=",failures)
+ print("Lights walk: ",checks," checks, passed=",checks-failures,", failures=",failures)
  quit(mini(failures,1))

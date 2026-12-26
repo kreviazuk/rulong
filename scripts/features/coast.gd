@@ -110,6 +110,7 @@ func rebuild(g):
  if is_instance_valid(stage):release()
  stage=Stage.new()
  stage.compose(g,quality)
+ guide.bind_district(stage.district)
  if lens_state.is_empty():reset_lens(0)
  else:
   stage.orbit=lens_state[0]
@@ -156,6 +157,7 @@ func close(g):
 # Street entry preserves the precise pose. Direct travel and transfers use
 # the destination door, never the previous room or the legacy map coordinates.
 func at_door(id):
+ if id<0 or id>=guide.FIRST_QUAY:return
  var d=preload("res://scripts/features/coast_district.gd").new()
  point=d.door(id)
  heading=-PI*.5 if id==0 else (0. if d.ENTRIES[id][2]<0. else PI)
@@ -208,6 +210,7 @@ func sync_light(g):
 
 func show(g,state):
  if mode=="detail":closeup.leave(stage)
+ if state=="guide":guide.quay_page=false
  next_point=null
  mode=state
  stage.family.set_visible(mode!="photo" and (mode!="detail" or closeup.table<0))
@@ -220,6 +223,10 @@ func leave_home(g):
  rebuild(g)
 
 func back(g):
+ if mode=="guide" and guide.quay_page:
+  guide.quay_page=false
+  g.display(PAGE)
+  return
  if mode=="motor":
   motor.park(g,self)
   return
@@ -315,6 +322,14 @@ func primary(g):
   if stroll.near(self):return "walk_scene"
   return "cross" if town.curb(self) else "walk_resume"
  if g.sim.with_ruby():return "cafe" if at_cafe() else "ruby"
+ # Only a playable attraction at the current door gets a street action.
+ if mode=="walk" and guide.destination<0 and g.sim.is_solo():
+  var quay=guide.quay(stage.district)
+  if quay:
+   var stop=quay.nearby(point)
+   if stop is int and stop>=0 and stop<quay.GOALS.size():
+    var id=guide.FIRST_QUAY+stop
+    if g.venues.lights.quay_available(id):return "quay:"+str(id)
  # Active booths overlap the larger White Beach date area.
  if commons.nearby(g,self)>=0:return "fair"
  if bulletin.site(g,self)>=0:return "news"
@@ -363,7 +378,12 @@ func command(g,op):
    g.navigate(3 if op=="inn" else 1)
   return
  if mode=="guide":
-  if op.begins_with("route:") and op.substr(6).is_valid_int():guide.start(g,self,int(op.substr(6)))
+  if op=="quay_map" and not guide.quay_page and guide.quay(stage.district):
+   guide.quay_page=true
+   g.display(PAGE)
+  elif op.begins_with("route:") and op.substr(6).is_valid_int():
+   var id=int(op.substr(6))
+   if guide.quay_page==(id>=guide.FIRST_QUAY):guide.start(g,self,id)
   return
  if mode=="menu":
   if op=="walk_continue" and g.sim.is_solo():
@@ -502,6 +522,9 @@ func command(g,op):
  if op=="beach_date":
   if primary(g)==op:g.venues.first_date.meet(g)
   return
+ if op.begins_with("quay:"):
+  if primary(g)==op:g.venues.lights.from_quay(g,int(op.substr(5)))
+  return
  if op=="word_park":
   if g.sim.is_solo() and nearby()==op:
    next_point=null
@@ -545,6 +568,7 @@ func command(g,op):
    if op=="order":g.venues.learning.chat_here(g,0)
 
 func _enter(g,id):
+ if id<0 or id>=guide.FIRST_QUAY:return
  if id==guide.ARCADE:
   g.venues.arcade.enter(g)
   return
@@ -742,6 +766,14 @@ func drag(g,id,p):
 
 func capture_input(g,e):
  if not active or g.page!=PAGE:return false
+ if mode in ["walk","menu","guide"] and e is InputEventScreenTouch and e.canceled:
+  if e.index==g.joystick_id:
+   g.joystick_id=-1
+   g.finger_axis=Vector2.ZERO
+  if e.index==g.tap_id or e.index==g.pinch_id:
+   g.tap_id=-1
+   g.pinch_id=-1
+  return true
  if mode=="home":return home.capture_input(g,e)
  if mode=="motor":return motor.capture(g,self,e)
  if mode=="menu":

@@ -16,6 +16,9 @@ var browsing=false
 var city=false
 var from_event=false
 var in_arcade=false
+var quay_id=-1
+var quay_directory="res://scripts/features/quay/"
+var cabinet_press=Rect2()
 const TITLES={"gazette":"Bay Gazette","phone":"Pocket Phone","chapters":"Life Chapters","parcels":"Bay Realty","metro":"Metro Market","drive":"Coast Motors","trips":"Sky Tickets","letters":"Seven Letters","league":"Bay League","ranch":"Pony Club","marina":"Offshore Club","craft":"Pier Workshop","ties":"Bay Ties","childhood":"Growing Together","lanes":"Pier Arcade","cinema":"Star Cinema","cases":"Case Files","islet":"Pearl Island","pets":"Pet Families","forecast":"Bay Weather","shopfront":"Shop Counter","moving":"Moving Day","bequest":"Family Fund","commons":"Bay Commons","roots":"Family Roots","tensions":"Family Matters","routines":"Daily Routines","calls":"House Visit","sidewalk":"Street Life","walk":"Walks & Postcards","hearth":"Family Time","visits":"Visits & Memories","stories":"Life Stories","bonds":"Relationships","vitality":"Health & Work"}
 var trail=[]
 const PAGE="screen/lights"
@@ -48,6 +51,45 @@ func from_arcade(g):
  in_arcade=true
  g.path.clear()
  push_page(g,"lanes")
+
+func quay_available(id):
+ return Book.Hall.available(id,quay_directory)
+
+func from_quay(g,id):
+ var c=g.venues.coast
+ if opened or not c.active or g.room>=0 or g.page!=c.PAGE or c.mode!="walk" or not g.sim.is_solo():return
+ if not id is int or c.primary(g)!="quay:"+str(id):return
+ # Keep the exact street pose and lens. The game owns the only rendering
+ # viewport until it gives control back to this same door.
+ c.guide.clear()
+ c.next_point=null
+ g.dragged=false
+ g.pressed_on=""
+ c.stage.set_rendering(false)
+ opened=true
+ quay_id=id
+ desk=Desk.new()
+ if id in [28,29,30]:
+  desk.open(g.sim,"lanes",Book.EXPLORE.lanes)
+  desk.game.mount(desk,g)
+  desk.game.game_id=id-28
+  match id:
+   28:desk.game.mode="guests"
+   29:desk.game.launch(desk)
+   30:desk.game.mode="ready"
+ else:
+  desk.open(g.sim,"quay",Book.Hall)
+  if not desk.game.mount(desk,g,id,quay_directory):
+   street(g)
+   g.notice("This attraction is closed.")
+   return
+ g.display(PAGE)
+
+func _check_quay_exit(g):
+ if quay_id<0:return
+ # A cabinet's existing "Arcade" action leads out to its own door here.
+ if (desk.key=="lanes" and desk.game.mode=="lobby") or (desk.key=="quay" and desk.game.leaving):
+  street(g)
 
 func push_page(g,key,who=-1):
  suspend()
@@ -211,9 +253,14 @@ func jump(kind,id,g):
  suspend()
  g.venues.festival.from_club(g,id)
 
-func suspend():
+func _cancel_touch():
+ cabinet_press=Rect2()
  if finger>=0:desk.event("cancel",Vector2.ZERO)
  finger=-1
+
+func suspend():
+ _cancel_touch()
+ if desk.key=="quay":desk.game.suspend()
  if desk.key=="planner":desk.game.running=false
  if desk.key in ["lanes","league","drive","ranch","marina","craft","trips","islet"] and desk.game.has_method("suspend"):desk.game.suspend()
  if desk.key=="hearth":desk.game.suspend(desk)
@@ -235,6 +282,7 @@ func release(g):
  trail.clear()
  close_page()
  opened=false
+ quay_id=-1
  browsing=false
  city=false
  from_event=false
@@ -249,6 +297,11 @@ func release(g):
 
 func back(g):
  if g.page!=PAGE:return
+ if quay_id>=0:
+  _cancel_touch()
+  if not desk.game.back(desk):street(g)
+  else:_check_quay_exit(g)
+  return
  if (desk.key in Book.EXPLORE or desk.key in Book.CITY) and desk.game.back(desk):return
  if from_event:
   street(g)
@@ -330,6 +383,8 @@ func return_game(completed):
 func tick(g,dt):
  if not opened:return
  if g.page==PAGE:
+  # Desk time also drives the 3D bowling partners and game animations.
+  if quay_id>=0 and desk.game.mode=="paused":return
   if desk.key=="hearth" and desk.game.suspended and g.get_window().has_focus():desk.game.refocus()
   desk.step(dt)
  elif g.page!=g.venues.festival.PAGE or g.venues.festival.source!="club":release(g)
@@ -337,21 +392,41 @@ func tick(g,dt):
 func origin(g):
  return ((g.view-Vector2(1000,500))*.5).round()
 
+func _cabinet_button(p):
+ var lanes=desk.game
+ if lanes.mode=="guests":
+  # Match the player cards and invitation in lanes.guests().
+  for i in 20:
+   var card=Rect2(29+190*(i%5),63+78*(i/5),179,70)
+   if card.has_point(p):return card
+  return Rect2(695,382,277,58)
+ return lanes.LEAVE if lanes.LEAVE.has_point(p) else lanes.REPLAY
+
 func touch(g,pointer,kind,pos):
  var p=pos-origin(g)-Vector2(0,50)
- if finger>=0:
-  if pointer==finger:
-   if kind in ["up","cancel"]:finger=-1
-   desk.event(kind,p)
-  return true
- if g.tap_id>=0 or kind!="down" or not Desk.FIELD.has_point(p):return false
- finger=pointer
- desk.event(kind,p)
+ if finger<0:
+  if g.tap_id>=0 or kind!="down" or not Desk.FIELD.has_point(p):return false
+  finger=pointer
+ elif pointer!=finger:return true
+ if kind in ["up","cancel"]:finger=-1
+ if quay_id>=0 and desk.key=="lanes" and desk.game.mode!="play":
+  # Commit a cabinet menu tap on release. In-game shots and mole hits
+  # still go straight to the original real-time controls.
+  if kind=="down":cabinet_press=_cabinet_button(p)
+  if kind=="cancel" or not cabinet_press.has_point(p):cabinet_press=Rect2()
+  elif kind=="up":
+   cabinet_press=Rect2()
+   desk.event("down",p)
+ else:desk.event(kind,p)
+ _check_quay_exit(g)
  return true
 
 func capture_input(g,e):
  if g.page!=PAGE or desk.key=="":return false
  if e is InputEventScreenTouch:
+  if e.canceled and e.index==g.tap_id:
+   g.tap_id=-1
+   return true
   return touch(g,e.index,"cancel" if e.canceled else ("down" if e.pressed else "up"),e.position)
  if e is InputEventScreenDrag:return touch(g,e.index,"move",e.position)
  if e is InputEventMouseButton and e.device!=-1 and e.button_index==MOUSE_BUTTON_LEFT:
@@ -388,13 +463,21 @@ func draw(g):
  desk.ui=g.ui
  g.ui.draw_set_transform(o+Vector2(0,50))
  var title="Town Life"
+ var back_label="My Life" if desk.key=="" and not browsing else "Back"
  if desk.key=="":
   if city:City.draw(g,desk,TITLES,C,Book.CITY.keys())
   elif browsing:Explore.draw(g,desk,TITLES,C)
   else:directory(g,desk)
  else:
   desk.game.draw(desk)
-  title=TITLES.get(desk.key,NAMES[Book.MODULES.keys().find(desk.key)])
+  if quay_id>=0:
+   title=desk.game.title() if desk.key=="quay" else desk.game.GAMES[desk.game.game_id]
+   if desk.game.mode=="play":back_label="Pause"
+   elif desk.game.mode=="paused":back_label="Resume"
+   if desk.key=="lanes" and desk.game.mode in ["ready","result"]:
+    var r=desk.game.LEAVE
+    desk.btn(r.position.x,r.position.y,r.size.x,r.size.y,"Leave","e7e2e4","2b3753",20)
+  else:title=TITLES.get(desk.key,NAMES[Book.MODULES.keys().find(desk.key)])
  g.ui.draw_set_transform(o)
  # Trees and hills in the seasonal scenes extend beyond the playfield.
  if o.x>0:
@@ -404,7 +487,7 @@ func draw(g):
   desk.box(0,-o.y,1000,o.y,"153849")
   desk.box(0,500,1000,o.y+1,"153849")
  desk.box(0,0,1000,50,"153849")
- desk.btn(12,2,112,44,"My Life" if desk.key=="" and not browsing else "Back","fff3d5","234553",17)
+ desk.btn(12,2,112,44,back_label,"fff3d5","234553",17)
  g.hit(g.rect(12,2,112,44),C+"back")
  if desk.key=="":
   desk.btn(134,2,197,44,"<  Town Life" if browsing else "More in town  >","ffcf73","183e49",19)
