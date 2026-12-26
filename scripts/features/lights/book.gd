@@ -22,7 +22,11 @@ const MODULES={
 }
 
 const Calls=preload("res://scripts/features/lights/call_book.gd")
-const EXTRA={"calls":Calls,"sidewalk":Street,"circles":Circles,"bonds":Bonds,"vitality":Vitality,"stories":Town,"hearth":Hearth,"visits":Hearth.Visits,"walk":Walk}
+const Roots=preload("res://scripts/features/lights/roots.gd")
+const Tensions=preload("res://scripts/features/lights/tensions.gd")
+const Routines=preload("res://scripts/features/lights/routines.gd")
+const Commons=preload("res://scripts/features/lights/commons.gd")
+const EXTRA={"commons":Commons,"roots":Roots,"tensions":Tensions,"routines":Routines,"calls":Calls,"sidewalk":Street,"circles":Circles,"bonds":Bonds,"vitality":Vitality,"stories":Town,"hearth":Hearth,"visits":Hearth.Visits,"walk":Walk}
 
 static func valid(s):
  if not s.get("extensions",{}).has("lights"):return true

@@ -411,6 +411,11 @@ static func household(sim,d,index):
   var partner=key.begins_with("p")
   var roles=sim.Lights.Bonds.family_state(s)
   var school_day=(int(s.day)-1)%7<5 and index in [1,2]
+  var schedule=sim.Lights.Routines
+  var focus=0
+  var planned=schedule.due(s,key,index)
+  var row=schedule.row_for(s,key)
+  if not row.is_empty() and row.stamp>=schedule.stamp(s,index):continue
   if partner and person(d,roster[key].id).action==1:
    activity="went to work"
    cost=8
@@ -432,6 +437,14 @@ static func household(sim,d,index):
    plan.clean=s.day
    activity="cleaned the house"
    effects.hygiene=12
+  elif planned>0:
+   focus=planned
+   var item=schedule.away(sim,key,roster[key],r,focus)
+   if item.is_empty():continue
+   activity=item[0]
+   effects=item[1]
+   cost=item[2]
+   goal=item[3]
   elif r.needs[4]<42 or index==5:
    activity="called a friend"
    effects.social=26
@@ -449,6 +462,7 @@ static func household(sim,d,index):
    goal=target
   sim.Lights.Hearth.benefit(sim,key,r,effects,cost)
   if goal>=0 and r.counts[goal]<4:r.counts[goal]+=1
+  schedule.save_note(sim,key,index,activity,true,focus)
   var text=roster[key].name+" "+activity
   if goal>=0:text+="  ·  "+a.GOALS[goal]
   h.log.push_front("Day %d  %02d:00   "%[s.day,HOURS[index]/60]+text)

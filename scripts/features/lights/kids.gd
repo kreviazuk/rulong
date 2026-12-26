@@ -226,6 +226,7 @@ func _resolve(h,op):
   h.sim.advance(30)
   selected=d.more.size()
   tab=0
+  h.sim.Lights.Roots.welcome(h.sim)
   _save(h,d,"Welcome home, "+names)
  elif op in ["one","two"] and not d.due:
   var count=1 if op=="one" else 2
@@ -282,7 +283,8 @@ func _play(h,k,slot):
   var age=Years.age(h.s,k.born)
   var wage=pay_for(k,age,lesson)
   var before=int(k.marks[lesson])
-  var points=mini(100-before,2 if lesson==talent(h.s,k) else 1)
+  var bonus=int(h.sim.Lights.Roots.lesson(h.s,k.name,lesson))
+  var points=mini(100-before,1+int(lesson==talent(h.s,k))+bonus)
   k.marks[lesson]=before+points
   k.bond=mini(100,int(k.bond)+5)
   k.last=h.s.day
@@ -465,6 +467,7 @@ func _class(h,k,age):
  for i in 3:
   var text=SKILLS[i]+" Basics" if k.is_empty() else STUDY[stage(age)][i]
   if age>=22:text+="   ·   Bank +$%d"%pay_for(k,age,i)
+  if not k.is_empty() and h.sim.Lights.Roots.lesson(h.s,k.name,i):text+="  ·  Roots +1"
   h.btn(521,162+73*i,411,59,text,["fad5ad","bce5ca","c9e7f1"][i])
  var guide="One class per day   ·   30 min"
  if age>=22:guide="One shift a day. More skill means higher pay."

@@ -100,6 +100,8 @@ func start(g,f,id,enter_room=false,story_route=""):
   return
  if not grid:_build(f.stage)
  var target=goal(f.stage.district,id)
+ if story_route.begins_with("commons:"):
+  target=f.commons.approach(f,f.commons.B.read(g.s),int(story_route.get_slice(":",1)))
  if story_route.begins_with("pair:"):
   var a=int(story_route.get_slice(":",1))
   var b=int(story_route.get_slice(":",2))

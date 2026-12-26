@@ -320,7 +320,7 @@ func update(g,c,dt):
  duo.update(c,dt if moving else 0.)
  for id in paths:
   var p=paths[id]
-  if id==c.stroll.who or (p.indoors and p.route.is_empty() and not (id==BEN and ben_stop!=-1)):
+  if id in c.commons.crew or id==c.stroll.who or (p.indoors and p.route.is_empty() and not (id==BEN and ben_stop!=-1)):
    if actors.has(id):actors[id].body.visible=false
    continue
   var dist=lens.distance_squared_to(p.pos)
@@ -356,7 +356,7 @@ func nearby(c):
  var nearest=-1
  var range_sq=REACH*REACH
  for id in paths:
-  if id==c.stroll.who:continue
+  if id==c.stroll.who or id in c.commons.crew:continue
   if id==BEN and ben_stop==ESCORT:continue
   if paths[id].indoors and paths[id].route.is_empty() and not (id==BEN and ben_stop!=-1):continue
   var dist=c.point.distance_squared_to(paths[id].pos)

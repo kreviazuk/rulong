@@ -7,9 +7,10 @@ const House=preload("res://scripts/features/lights/hearth.gd")
 const Calls=preload("res://scripts/features/lights/open_house.gd")
 const Visits=preload("res://scripts/features/lights/visits.gd")
 const Stories=preload("res://scripts/features/lights/stories.gd")
-const SUB={"calls":Calls,"walk":WalkPage,"hearth":House,"visits":Visits,"stories":Stories,"bonds":Book.Bonds,"vitality":Book.Vitality}
+const PERSONAL=["roots","routines","tensions"]
+const SUB={"commons":Book.Commons,"roots":Book.Roots,"tensions":Book.Tensions,"routines":Book.Routines,"calls":Calls,"walk":WalkPage,"hearth":House,"visits":Visits,"stories":Stories,"bonds":Book.Bonds,"vitality":Book.Vitality}
 const MORE=["stories","bonds","vitality"]
-const TITLES={"calls":"House Visit","sidewalk":"Street Life","walk":"Walks & Postcards","hearth":"Family Time","visits":"Visits & Memories","stories":"Life Stories","bonds":"Relationships","vitality":"Health & Work"}
+const TITLES={"commons":"Bay Commons","roots":"Family Roots","tensions":"Family Matters","routines":"Daily Routines","calls":"House Visit","sidewalk":"Street Life","walk":"Walks & Postcards","hearth":"Family Time","visits":"Visits & Memories","stories":"Life Stories","bonds":"Relationships","vitality":"Health & Work"}
 var trail=[]
 const PAGE="screen/lights"
 const C=PAGE+"/"
@@ -66,6 +67,13 @@ func jump(kind,id,g):
   c.show(g,"walk")
   if kind=="talk_alone":c.neighbors.solo_chat(g,c,id)
   return
+ if kind=="commons_walk" and desk.key=="commons":
+  var c=g.venues.coast
+  release(g)
+  if c.mode=="home":c.leave_home(g)
+  else:c.show(g,"walk")
+  c.commons.guide_to(g,c,3)
+  return
  if kind=="find_pair" and desk.key=="stories":
   var c=g.venues.coast
   var friend=Book.Street.live(g.s,id)
@@ -77,6 +85,15 @@ func jump(kind,id,g):
   else:c.show(g,"walk")
   c.neighbors.update(g,c,0.)
   c.guide.start(g,c,site,false,"pair:%d:%d:%d"%[id,friend,site])
+  return
+ if kind=="routine_follow" and desk.key=="routines":
+  var back_home=not trail.is_empty() and trail.back().key=="hearth"
+  if back_home:back(g)
+  else:push_page(g,"hearth")
+  var scene=desk.game
+  if not scene.world.plan.owned or not scene.world.members.has(id):return desk.toast("This person is away")
+  scene.choose(desk,id)
+  scene.stage.set_zoom(true)
   return
  if kind in MORE and desk.key!=kind:return push_page(g,kind,id)
  if kind=="end_visit" and desk.key=="calls" and Book.Calls.leave_now(g.sim):return back(g)
@@ -155,6 +172,13 @@ func back(g):
 func command(g,op):
  if g.page!=PAGE or not g.sim.is_solo():return
  if op=="back":back(g)
+ elif op=="commons" and desk.key=="":push_page(g,op)
+ elif op in PERSONAL and desk.key in ["","hearth","roots","routines","tensions"]:
+  if op==desk.key:return
+  if desk.key in PERSONAL:
+   close_page()
+   desk=trail.pop_back()
+  push_page(g,op)
  elif op in MORE and desk.key=="":push_page(g,op)
  elif op=="stories" and desk.key in ["hearth","residents"]:
   push_page(g,"stories",Book.Residents.IDS[desk.game.index] if desk.key=="residents" and not desk.game.logs else -1)
@@ -257,6 +281,17 @@ func draw(g):
  if desk.key!="" and desk.time<desk.until:
   label=(g.sim.time_label()+"    " if desk.key=="hearth" else "")+desk.message
  var shortcut=walk_label(g)
+ if desk.key in PERSONAL:
+  desk.text(label,444,24,17,"ffdb8d",194)
+  for i in 3:
+   var x=551+i*147
+   var key=PERSONAL[i]
+   desk.btn(x,2,139,44,["Roots","Routines","Family talks"][i],"ffcc6a" if desk.key==key else "c9eee0","173f48",17)
+   g.hit(g.rect(x,2,139,44),C+key)
+   if i==2 and Book.Tensions.notice(g.s)!="":desk.dot(x+128,9,5,"dc5a40")
+  g.ui.draw_set_transform(Vector2.ZERO)
+  desk.ui=null
+  return
  if can_live():
   desk.btn(341,2,202,44,"Home Life","a4e1cf","173f48",19)
   g.hit(g.rect(341,2,202,44),C+"hearth")
@@ -265,13 +300,20 @@ func draw(g):
    desk.btn(550,2,236,44,("Visits & Memories" if msg=="" else msg+"  ·  Visits & Memories"),"fff1d2","264852",17)
    g.hit(g.rect(550,2,236,44),C+"visits")
   else:desk.text(label,776,24,18,"ffdb8d",426)
+ var home_tools=desk.key=="hearth" and desk.game.mode in ["home","welcome"]
+ if home_tools:
+  var alert=Book.Tensions.notice(g.s)
+  desk.btn(520,2,132,44,"Household" if alert=="" else alert,"c9eee0" if alert=="" else "ffc5b6","173f48",17)
+  g.hit(g.rect(520,2,132,44),C+("roots" if alert=="" else "tensions"))
+  desk.text(label if shortcut=="" or desk.time<desk.until else g.sim.time_label(),822 if shortcut=="" else 728,24,17,"ffdb8d",321 if shortcut=="" else 132)
  if shortcut!="":
   desk.btn(803,2,185,44,shortcut,"ffcc6a","244752",18)
   g.hit(g.rect(803,2,185,44),C+"walk")
   if shortcut=="Walk invites":desk.dot(963,15,5,"ce5532")
-  if desk.key in ["hearth","residents"]:desk.text(label,657,24,18,"ffdb8d",272)
+  if home_tools:pass
+  elif desk.key in ["hearth","residents"]:desk.text(label,657,24,18,"ffdb8d",272)
   elif not can_live():desk.text(label,562,24,18,"ffdb8d",450)
- elif not can_live():
+ elif not can_live() and not home_tools:
   if desk.key in ["hearth","residents"]:desk.text(label,753,24,18,"ffdb8d",463)
   else:desk.text(label,666,24,18,"ffdb8d",634)
  if desk.key in ["hearth","residents"]:
@@ -298,12 +340,14 @@ func directory(g,h):
  var messages=g.s.extensions.get("lights",{}).get("bonds",{})
  var health=Book.Vitality.notice(g.s)
  var remind=Book.Bonds.offer(g.sim)>0 or messages.get("pact",{}).get("due",0)==g.s.day
- for i in MORE.size():
-  var x=16+i*326
-  var label=["Life Stories"+("  ·  "+notice if notice!="" else ""),"Heart to Heart","Health & Work"+("  ·  "+health if health!="" else "")][i]
-  h.btn(x,387,316,54,label,["ffca68","ffc5b6","b5e3d4"][i],"173f49",20)
-  if i==1 and remind:h.dot(x+287,403,7,"d45138")
-  g.hit(g.rect(x,437,316,54),C+MORE[i])
+ var alerts=[notice!="",remind,health!="",Book.Tensions.notice(g.s)!="",Book.Commons.pending(Book.Commons.read(g.s))]
+ var keys=MORE+["roots","commons"]
+ for i in keys.size():
+  var x=16+i*196
+  var label=["Life Stories","Heart to Heart","Health & Work","Household","Bay Commons"][i]
+  h.btn(x,387,185,54,label,["ffca68","ffc5b6","b5e3d4","ffe2a8","afddef"][i],"173f49",19)
+  if alerts[i]:h.dot(x+171,399,6,"d45138")
+  g.hit(g.rect(x,437,185,54),C+keys[i])
 
 func scene(h,x,y,i,t):
  var paint=PAINT[i]

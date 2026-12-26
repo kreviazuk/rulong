@@ -4,6 +4,17 @@
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
 
+## 家族与社区
+
+[试玩路线](COMMONS.md)有两个入口。`lights.gd` 负责从生活目录和住宅打开家庭页、切换跟随对象、交给海岸向导带路。四个可选存档区由 `scripts/features/lights/book.gd` 的 `EXTRA` 校验，均在 `extensions.lights` 下，缺省不要求补全。
+
+- `roots` 沿用住宅成员键。首次打开时为已有家人建立资料，启用后从 `neighborhood_book.gd` 和 `kids.gd` 的出生流程调用 `Roots.welcome`。三项 `base` 和 `source` 在生成时确定，日常只改变 `now`、三项练习和最近六次选择等。居家练习与情境选择分别按日计次。接班时旧家谱归档，继承人资料转为 `me`，原住宅性格字段仍独立。
+- `routines.people` 按成员保存十二个活动编号、最后时段及完成次数。前六项是工作日，后六项是周末。住宅的 `hearth_sim.gd` 和外出的 `living_town.gd` 共用游戏日与时段戳，每人每时段最多记一次，日志上限 24 条。离家活动不替主角操作，不发薪或扣库存。
+- `tensions` 按伴侣编号和同住起始日区分家庭。住宅每分钟检查冲突，完成动作时检查承诺。过夜在原有关系结算后调用 `Tensions.overnight`，日志保留最近九条。换代清除上一户的作息与分歧。
+- `commons` 使用地点编号 15、16、18，顺序与 `levels`、`design` 一致。每项工作保存三位街坊、三个愿望的位掩码、三份材料、手持篮子和开场状态。`carry` 为 -1 或两倍的摊位序号加选项号。`end` 为 0 进行中、1 免费、2 营业、3 已取消。以开场日判断每日上限。取消保留各处等级和最近一次完工的设计。`commons_stage.gd` 复用海岸寻路、街坊模型与碰撞区域，海滩交货点与约会区域重叠时，只有在可操作的摊位附近才优先显示集市按钮。玩家脚下出现摊位时，先将其移到摊前可站立的交货点。关闭海岸场景时释放临时道具和引用。勿将渲染对象写进存档。
+
+`build.sh` 增加 `lights_roots_test`、`lights_routines_test`、`lights_tensions_test`、`lights_commons_test` 和 `coast_commons_test`。最后一组使用隔离目录和 `--smoke --coast`，覆盖实际入口、配送途中重启、摊位占位、约会区域重叠、三处开场和家人连续互动。桌面加 `--visual` 输出到 `output/commons/`，加 `--tablet` 区分平板比例。
+
 ## 一起过周末
 
 [玩法和入口](OPEN_HOUSE.md)沿用海岸版单身开局，新增状态均按需创建。

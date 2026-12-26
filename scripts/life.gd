@@ -386,6 +386,7 @@ func sleep_at(which):
   Lights.MODULES.business.overnight(self)
   Lights.Vitality.overnight(self)
   Lights.Bonds.overnight(self)
+  Lights.Tensions.overnight(self)
   Lights.Town.overnight(self)
  save()
  return true

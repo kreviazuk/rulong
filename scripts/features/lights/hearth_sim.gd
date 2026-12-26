@@ -229,6 +229,12 @@ func auto(h,k):
  var t=int(r.trait)
  var goal=int(r.goal)
  var candidates=[]
+ var routine=h.sim.Lights.Routines.preference(h,k)
+ if not routine.is_empty():candidates.append(routine)
+ var personality=h.sim.Lights.Roots.preference(h.s,k)
+ if not personality.is_empty():candidates.append(personality)
+ var promise=h.sim.Lights.Tensions.request(h.s,k)
+ if not promise.is_empty():candidates.append([86,promise,"Keep my promise",""])
  var spare=int(h.s.meals)
  var taken=busy.duplicate()
  var caring=[]
@@ -315,7 +321,8 @@ func move(h,k,dt):
   wait[k]-=dt
   if wait[k]<=0:
    wait[k]=4.
-   if not Together.propose(self,h,k):auto(h,k)
+   var requested=not h.sim.Lights.Routines.preference(h,k).is_empty() or not h.sim.Lights.Tensions.request(h.s,k).is_empty()
+   if requested or not Together.propose(self,h,k):auto(h,k)
   return
  var j=r.queue[0]
  var i=int(j[0])
@@ -380,6 +387,7 @@ func step(h,dt):
    r.progress+=1
    if r.progress>=A.cost(r.queue[0][1],int(r.trait)):finish(h,k)
   Together.minute(self,h)
+  h.sim.Lights.Tensions.minute(h)
   saved_at+=1
   if saved_at>=30:
    saved_at=0
@@ -506,6 +514,8 @@ func finish(h,k):
  if quality>0:change.fun=change.get("fun",0)+4*quality
  if h.s.day-plan.clean>=3:change.fun=change.get("fun",0)-5
  B.benefit(h.sim,k,r,change,cost,skill)
+ var growth=h.sim.Lights.Roots.home(h.sim,k,op)
+ h.sim.Lights.Routines.finished(h,k,op)
  h.sim.Lights.Vitality.home(h.sim,k,op,change)
  if op=="26":h.sim.Lights.Bonds.chore(h.sim,k,0)
  if op=="tidy":h.sim.Lights.Bonds.chore(h.sim,k,1)
@@ -520,7 +530,9 @@ func finish(h,k):
    result="Wish granted! "+A.GOALS[idx]+"  +$30"
    h.sim.event(members[k].name+" "+result)
  B.feel(h.s,r,emotion)
+ if growth!="":result+="  ·  "+growth
  B.note(h,members[k].name+"  ·  "+result)
+ h.sim.Lights.Tensions.finished(h,k,op,to)
  h.save()
 
 func people(h,level):

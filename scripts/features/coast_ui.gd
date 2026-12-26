@@ -18,6 +18,7 @@ func pill(g,x,y,w,text,id,icon="",gold=false):
  g.hit(box,C+id)
 
 func draw(g,f):
+ if f.mode=="commons":return f.commons.draw(g,f)
  g.ui.draw_texture_rect(f.stage.viewport.get_texture(),Rect2(Vector2.ZERO,g.view),false)
  if f.mode in ["photo","detail"]:return
  if District.overlay(g,f):return
@@ -42,6 +43,7 @@ func draw(g,f):
  if not g.sim.with_ruby():
   g.quiet.clock_button(g,C+"menu")
   if f.stroll.active():f.stroll.controls(g,f)
+  elif f.commons.on_site:f.commons.controls(g,f)
   if f.show_fps:
    g.card(g.rect(g.margin+126,23,79,32),SEA,16,0)
    g.txt(f.fps_label(),g.margin+165,38,14,g.PAPER,1,65)
@@ -65,6 +67,7 @@ func draw(g,f):
   elif action=="sun":g.quiet.action_button(g,g.venues.sun.label(g,f),C+action,"compass")
   elif action=="camp":g.quiet.action_button(g,"Go to camp",C+action,"moon")
   elif action=="picnic":g.quiet.action_button(g,"Join picnic",C+action,"cupcake")
+  elif action=="fair":g.quiet.action_button(g,f.commons.label(g,f),C+action,"chat")
   elif action=="pastime":g.quiet.action_button(g,g.venues.pastimes.near(f),C+action,"compass")
   elif action=="night_meet":
    var row=f.night_walk.Lines.ROWS[f.night_walk.active]

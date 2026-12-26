@@ -176,6 +176,7 @@ static func finish(sim,id,op,child=""):
    note="We chose the name %s for our baby."%child
   "birth":
    f.born=s.day
+   sim.Lights.Roots.welcome(sim)
    note="Welcome to the family, %s!"%f.name
   _:
    f.care=s.day

@@ -51,10 +51,13 @@ static func inherit_home(sim):
    s.extensions.get("lights",{}).get("walk",{}).get("cards",{}).size()],
   "story":story}
  Kids.archive(candidate,history)
+ sim.Lights.Roots.inherit_home(s,candidate,history,heir(s))
  House.inherit_house(candidate,history)
  # Keep household competitions and daily limits. A new heir chooses
  # their own traits and actions, keeping the player's time settings.
  var town=candidate.extensions.get("lights",{})
+ town.erase("routines")
+ town.erase("tensions")
  sim.Lights.Vitality.inherit_home(candidate,history)
  sim.Lights.Town.inherit(candidate,history)
  if town.has("bonds"):

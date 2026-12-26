@@ -22,6 +22,7 @@ const SOLO_LESSONS=[
  [1,[1,6,5]],    # Apartment viewing
 ]
 var stage
+var commons=preload("res://scripts/features/lights/commons_stage.gd").new()
 var landmarks=preload("res://scripts/features/lights/landmarks.gd").new()
 var stroll=preload("res://scripts/features/lights/walk_trip.gd").new()
 var home=preload("res://scripts/features/coast_home.gd").new()
@@ -132,6 +133,7 @@ func release():
  lens_state=[stage.orbit,stage.elevation,stage.zoom]
  stroll.pause()
  landmarks.clear()
+ commons.clear(self)
  neighbors.detach()
  town.detach()
  stage.release()
@@ -301,6 +303,8 @@ func primary(g):
   if stroll.near(self):return "walk_scene"
   return "cross" if town.curb(self) else "walk_resume"
  if g.sim.with_ruby():return "cafe" if at_cafe() else "ruby"
+ # Active booths overlap the larger White Beach date area.
+ if commons.nearby(g,self)>=0:return "fair"
  if guide.destination<0 and g.venues.first_date.near(g):return "beach_date"
  if g.venues.legend.near(g,self):return "walter"
  if g.venues.picnic.near(g,self):return "picnic"
@@ -320,6 +324,9 @@ func command(g,op):
  if not active:return
  if op=="back":
   back(g)
+  return
+ if mode=="commons" or (mode=="walk" and op.begins_with("fair")):
+  commons.command(g,self,op)
   return
  if mode=="stroll":
   stroll.command(g,self,op)
@@ -529,7 +536,7 @@ func _enter(g,id):
 func _travel(g):
  var style="walk"
  if not g.sim.with_ruby() and mode not in ["detail","wait","cross"] and not (guide.story=="ben" and guide.destination==ride.Book.FLOWERS):
-  if g.cycling() and not stroll.active():style="bike" if guide.dismount<=0. else "walk"
+  if g.cycling() and not stroll.active() and not commons.on_site:style="bike" if guide.dismount<=0. else "walk"
   elif running:style="run"
  stage.travel=style
  stage.family.set_travel(style)
@@ -591,6 +598,7 @@ func tick(g,dt):
      stage.orbit=0. if stage.district.ENTRIES[site][2]<0. else PI
      heading=stage.orbit
      if neighbors.paired(id)!=other:g.notice("Your friends are on their way.")
+   elif story.begins_with(commons.ROUTE):commons.arrive(g,self,int(story.get_slice(":",1)))
    elif story==stroll.CODE:stroll.arrive(g,self)
    elif story=="ben":ride.meet(g,self)
    elif story=="first_date":g.venues.first_date.meet(g)
@@ -623,7 +631,9 @@ func tick(g,dt):
  town.update(g,self,dt)
  if not g.sim.with_ruby():
   ben_stop=ride.location(g,self)
+  if g.sim.is_solo():commons.sync(g,self)
   neighbors.update(g,self,dt)
+  commons.animate(g,self,dt)
   if stroll.active():stroll.tick(g,self,dt)
   elif g.sim.is_solo():neighbors.greet(g,self)
  if mode=="detail":closeup.update(self,dt)
@@ -664,6 +674,7 @@ func press(g,id,p,down):
   if g.dragged or p.distance_to(g.pressed_at)>20.:return
   if g.pressed_on!="":
    if g.pressed_on==g.get_hit(p):g.activate(g.pressed_on)
+  elif mode=="commons":return
   elif mode in ["photo","detail"]:back(g)
   else:
    if mode=="walk":guide.clear()
