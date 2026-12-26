@@ -121,6 +121,8 @@ static func respond(g,f,points):
  var chosen=f.preview>=0
  if f.mode=="ready":
   if points<Book.MIN_BOND:hint="好感达到 %d，对方才准备好约会"%Book.MIN_BOND
+  var other=g.Life.Lights.Residents.attached(g.s,f.who)
+  if points>=Book.MIN_BOND and other>0 and f.preview==0:hint="接受后将结束与 "+g.Life.PEOPLE[other]+" 的伴侣关系"
   if chosen:label="表达心意" if f.preview==0 else "继续做朋友"
  elif f.mode=="beach":
   hint="两种玩法都可以，选你喜欢的"

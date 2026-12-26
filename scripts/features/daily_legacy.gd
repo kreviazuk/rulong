@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Kids=preload("res://scripts/features/lights/kids.gd")
 const Book=preload("res://scripts/features/daily_book.gd")
 const PERSONAL=["neighborhood","first_date","friend_stories","friend_plans","neighbors","picnic","handover","midnight","dawn","sun","camp"]
 
@@ -15,8 +16,8 @@ static func blocked(s):
  var f=family(s)
  if f.get("due",0)>0:
   if not f.born:return "先迎接宝宝，再陪伴孩子长大"
-  if s.day-f.born<36:return "等孩子满 18 岁后再交接"
- return ""
+  if Book.Years.age(s,f.born)<18:return "等孩子满 18 岁后再交接"
+ return Kids.blocked(s)
 
 static func heir(s):
  var child=family(s).get("name","")
@@ -35,6 +36,15 @@ static func inherit_home(sim):
  var history={"friends":s.friends.duplicate(),"skills":current.skills.duplicate(),"goals":current.earned.duplicate()}
  var stars=0
  for skill in Book.SKILLS:stars+=Book.level(s,skill)
+ Kids.archive(candidate,history)
+ # Keep household competitions and daily limits. A new heir chooses
+ # their own traits and actions, keeping the player's time settings.
+ var town=candidate.extensions.get("lights",{})
+ if not town.get("planner",{}).is_empty():
+  history.get_or_add("lights",{}).planner=town.planner.duplicate(true)
+  town.planner.traits=[]
+  town.planner.queue=[]
+  town.planner.last=-1
  for key in PERSONAL:
   if candidate.extensions.has(key):
    history[key]=candidate.extensions[key]

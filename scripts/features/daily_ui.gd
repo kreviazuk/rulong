@@ -65,9 +65,9 @@ static func home(g,f):
  g.txt(g.venues.picnic.summary(g) if booked else Events.ROWS[event[0]][2],445,321,16,g.SLATE,0,327)
  g.button(777,277,112,57,"查看" if booked else ("回看" if replied else "回信"),C+"event",MILK if replied else g.GOLD,"",18)
  g.hit(g.rect(333,254,432,105),C+"event")
- for i in 4:
-  var x=19+224*i
-  g.button(x,376,215,68,["生活技能","街坊与家庭","兴趣爱好","家庭相册"][i],C+["skills","people","hobbies","legacy"][i],[BLUE,PINK,MINT,LILAC][i],["terminal","chat","play_meadow","stories"][i],19)
+ for i in 5:
+  var x=19+179*i
+  g.button(x,376,170,68,["生活技能","街坊与家庭","兴趣爱好","家庭相册","万家灯火"][i],C+["skills","people","hobbies","legacy","lights"][i],[BLUE,PINK,MINT,LILAC,g.GOLD][i],["terminal","chat","play_meadow","stories","house"][i],18)
 
 static func draw(g,f):
  g.panel(926,466,TITLES[f.mode],"house")
@@ -192,7 +192,7 @@ static func history(g,f):
  g.card(g.rect(20,72,885,122),DEEP,19,3)
  Face.portrait(g,0,34,81,101)
  g.txt("第 %d 代    %s   ·   %d 岁   %s"%[past.size()+1,Book.name_of(g.s),Book.age(g.s),Legacy.stage(g.s)],151,107,21,MILK)
- g.txt("每两个游戏日长一岁。60 岁后头发会渐渐变白。",151,154,16,MINT,0,461)
+ g.txt(Book.Years.NAMES[Book.Years.choice(g.s)]+"。60 岁后头发会渐渐变白。",151,154,16,MINT,0,461)
  if not family.is_empty():
   Face.portrait(g,int(family.who),620,88,86)
   g.txt(g.Life.PEOPLE[int(family.who)],719,108,19,GOLD)

@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Years=preload("res://scripts/features/lights/years.gd")
+
 const KEY="neighborhood"
 const Daily=preload("res://scripts/features/daily_book.gd")
 const Date=preload("res://scripts/features/first_date_book.gd")
@@ -10,7 +12,7 @@ static func family(s):return data(s).get("family",{})
 
 static func child_age(s):
  var born=int(family(s).get("born",0))
- return -1 if not born else mini(18,(int(s.day)-born)/2)
+ return -1 if not born else mini(18,Years.age(s,born))
 
 static func guest(s):
  var friend=visitor(s)
@@ -66,6 +68,10 @@ static func visitor(s):
  var n=data(s)
  return int(n.guest) if n.get("invited",0)==s.day and s.time<n.get("until",0) else -1
 
+static func villa_visitor(s):
+ var home=s.extensions.get("lights",{}).get("build",{})
+ return int(home.host) if home.get("owned",false) and home.invite==s.day and s.time<home.until else -1
+
 static func blocked(sim,id,op):
  var s=sim.s
  var n=data(s)
@@ -74,6 +80,7 @@ static func blocked(sim,id,op):
  if s.time+ACTIVITIES[op][1]>1439:return "今天太晚了，明天再来吧"
  if op in ["invite","visit"]:
   if id==f.get("who"):return "你们已经住在一起了"
+  if villa_visitor(s)>0:return "海边新家还有客人呢"
   if visitor(s)>0:return "你家里还有客人呢"
   if s.time<480 or s.time>=1260:return "适合串门的时间是 08:00 – 21:00"
   if n.get("invited" if op=="invite" else "visited",0)==s.day:return "今天已经安排过了，明天再约"

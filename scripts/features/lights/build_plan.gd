@@ -1,0 +1,152 @@
+extends RefCounted
+
+const Num=preload("res://scripts/features/learning_book.gd")
+const SIZE=54
+const ENTRY=49
+const SITES=[
+ ["海滩木屋",180,"e1b678","fbdbad"],["花园别墅",270,"83bd82","b8d891"],
+ ["水上人家",350,"63c1ce","85d3d7"],["山顶庄园",440,"7c9e86","bad596"],
+ ["枫叶农场",250,"c4965d","e5b46c"],["海景大平层",380,"6299b3","a5cfdf"],
+ ["单身小屋",125,"69ad95","94d2a9"],["私人岛屿",800,"45bcb0","95e3ce"]]
+const FLOORS=["一层","二层","地下室"]
+const GROUPS=["地面","门窗","起居","爱好","花园"]
+const TILES=["草地","客厅","卧室","厨房","浴室","露台","车库","石径"]
+const EDGES=["拆除","木墙","房门","海景窗","花篱笆","栏杆","暖灯窗","彩砖墙"]
+const STUFF=["移除","床铺","沙发","灶台","浴缸","马桶","冰箱","餐桌","落地灯",
+ "影院","跑步机","游戏机","钢琴","画板","电脑","鱼缸","书架",
+ "花圃","果树","鱼塘","泳池","躺椅","狗屋","小汽车","喷泉"]
+# Caption, minutes, drain, need changes, skill and shared wear group.
+const USE=[
+ ["散步",10,1,{"fun":3},"",0],["小睡",45,-28,{"fun":6},"",0],
+ ["追剧",25,-8,{"fun":22},"",0],["做一顿饭",30,-15,{"hunger":56},"cooking",1],
+ ["泡澡",25,-4,{"hygiene":85,"fun":12},"",0],["如厕",5,0,{"bladder":100},"",0],
+ ["吃点心",10,-8,{"hunger":34},"",2],["喝下午茶",20,-4,{"fun":14,"hunger":6},"",0],
+ ["夜读",15,1,{"fun":10},"",0],["看电影",70,-5,{"fun":53},"",3],
+ ["健身",25,8,{"fun":15,"hygiene":-15},"sport",4],["打游戏",30,3,{"fun":33},"",5],
+ ["弹一曲",30,3,{"fun":19},"music",0],["画风景",35,3,{"fun":17},"painting",0],
+ ["写程序",45,5,{"fun":12},"coding",6],["喂小鱼",10,1,{"fun":12},"",0],
+ ["读小说",20,1,{"fun":16},"",0],["修剪花枝",15,2,{"fun":17},"",0],
+ ["浇水",15,3,{"fun":15},"",0],["赏锦鲤",15,-2,{"fun":12},"",0],
+ ["游泳",30,7,{"fun":27,"hygiene":13},"sport",0],["晒太阳",20,-11,{"fun":6},"",0],
+ ["逗狗",15,2,{"fun":18},"",0],["保养爱车",30,4,{"fun":14},"",0],
+ ["听水声",10,-2,{"fun":12},"",7]]
+const FRIENDS=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,18,19,20]
+const FIELDS=["owned","style","cells","wear","clean","invite","host","until","water","harvest","bond"]
+const LIMITS=[7,24,7,7]
+
+# Cells hold surface, furniture, north edge, west edge. The remaining
+# two edges belong to adjacent cells and can never disagree with these.
+static func create(style):
+ var cells=[]
+ for level in 3:
+  for i in SIZE:
+   var x=i%9
+   var y=i/9
+   var t=0
+   if x>0 and x<8 and y<4:
+    if x<4:t=2 if y<2 else 4
+    else:t=3 if x>5 and y<2 else 1
+   elif y>=4 and (x==4 or x==5):t=7
+   if level==1:t=5 if x==0 or x==8 or y==5 else 2
+   if level==2:t=6 if x<4 else 1
+   if level==0 and x>4 and y==4:t=5
+   var north=(6 if x%3==2 else (3 if x%3==1 else 1)) if y==0 and t!=0 else 0
+   var west=0
+   if level==0:
+    if y==2 and x>0 and x<4:north=1
+    if y==4 and x>0 and x<8:north=2 if x==4 else 3
+    if y<4 and x in [1,4,8]:west=2 if y%2==1 else 1
+    if y==4 and x!=0 and x!=8 and x!=4:north=5
+   if level==1 and y==5:north=5 if x!=4 else 2
+   if level==2 and x==4:west=2 if y==3 else 7
+   cells.append([t,0,north,west])
+ var objects=[
+  {0:18,1:1,2:8,5:2,6:3,7:6,8:18,18:17,19:4,20:5,24:7,26:17,27:18,35:18,36:19,42:21,43:20,44:17,46:22,32:24},
+  {1:16,2:1,5:12,7:8,9:17,16:8,19:14,22:13,26:18,29:15,34:2,37:16,45:21,52:17},
+  {1:23,2:23,5:9,6:11,7:10,24:2,28:15,32:10,35:8,43:11}]
+ match style:
+  1:
+   for k in [8,27,35,46]:objects[0][k]=17
+   objects[0][43]=19
+  2:
+   objects[0][36]=20
+   objects[0][43]=19
+   objects[1][29]=19
+  3:
+   objects[0][5]=12
+   objects[0][43]=17
+   objects[1][5]=9
+  4:
+   objects[0][43]=18
+   objects[0][46]=18
+  5:
+   objects[0][5]=14
+   objects[0][42]=2
+   objects[0][32]=15
+  6:
+   for k in [2,8,18,26,32,35,43,46]:objects[0].erase(k)
+  7:
+   objects[0][36]=20
+   objects[0][35]=21
+   objects[0][46]=21
+ for z in 3:
+  for k in objects[z]:cells[SIZE*z+k][1]=objects[z][k]
+ return {"owned":false,"style":style,"cells":cells,"wear":[0,0,0,0,0,0,0,0],"clean":0,
+ "invite":0,"host":0,"until":0,"water":0,"harvest":0,"bond":false}
+
+static func valid(d,s):
+ if not d is Dictionary:return false
+ if d.is_empty():return true
+ if d.size()!=FIELDS.size() or not d.get("owned") is bool:return false
+ if not Num.integer(d.get("style"),0,7) or not d.get("cells") is Array or d.cells.size()!=SIZE*3:return false
+ for i in d.cells.size():
+  var row=d.cells[i]
+  if not row is Array or row.size()!=4:return false
+  for j in 4:
+   if not Num.integer(row[j],0,LIMITS[j]):return false
+  if i%SIZE==ENTRY and row[1]!=0:return false
+ if not d.get("wear") is Array or d.wear.size()!=8:return false
+ for n in d.wear:
+  if not Num.integer(n,0,4):return false
+  if not d.owned and n>0:return false
+ if d.wear[0]!=0:return false
+ for k in ["clean","invite","water","harvest"]:
+  if not Num.integer(d.get(k),0,s.day):return false
+  if not d.owned and d[k]>0:return false
+ if d.harvest>d.water or (d.owned and d.clean==0):return false
+ if not Num.integer(d.get("until"),0,1439) or not Num.integer(d.get("host"),0,20):return false
+ if not d.get("bond") is bool:return false
+ if d.invite==0:return d.host==0 and d.until==0 and not d.bond
+ return int(d.host) in FRIENDS and d.until>0
+
+static func closed(a,b,i,j):
+ if j<0 or j>=SIZE or (abs(i-j)==1 and i/9!=j/9):return true
+ var edge=b[3] if j==i+1 else (a[3] if j==i-1 else (b[2] if j>i else a[2]))
+ return edge!=0 and edge!=2
+
+# Furniture is approached from a free side. Doors are traversable both ways.
+static func route(cells,level,from,to):
+ var base=level*SIZE
+ var prev={from:-1}
+ var todo=[from]
+ var found=-1
+ while not todo.is_empty():
+  var i=int(todo.pop_front())
+  if i==to:
+   found=i
+   break
+  for j in [i-9,i+9,i-1,i+1]:
+   if j<0 or j>=SIZE or prev.has(j):continue
+   var next=cells[base+j]
+   if closed(cells[base+i],next,i,j):continue
+   if next[1]!=0:
+    if j==to:found=i
+    continue
+   prev[j]=i
+   todo.append(j)
+  if found>=0:break
+ var result=[]
+ while found>=0:
+  result.push_front(found)
+  found=prev[found]
+ return result

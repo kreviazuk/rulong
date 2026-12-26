@@ -113,6 +113,11 @@ func _schedule(g,district,arriving=false):
  var next=(g.s.day*3+agenda.slot(g))*5+evening+1
  var guest=Clock.Book.guest(g.s) if g.sim.is_solo() else -1
  if g.sim.is_solo():next=(next*12+Clock.period(g.s.time))*24+guest+1
+ var villa=Clock.Book.villa_visitor(g.s)
+ next=next*24+villa+1
+ if Clock.Residents.active(g.s):
+  var helped=Clock.Residents.world(g.s).help==g.s.day
+  next=-(next*2+int(helped))*24-Clock.Residents.date_guest(g.s)-1
  if next==stamp:return
  stamp=next
  var used={}
@@ -129,7 +134,7 @@ func _schedule(g,district,arriving=false):
   if leaving_terrace:
    _stop(p,district,0,0)
    p.pos=p.anchor
-  p.indoors=g.sim.is_solo() and place==1 and (g.s.time>=Clock.home_time(id) or guest==id)
+  p.indoors=g.sim.is_solo() and place==1 and (g.s.time>=Clock.home_time(id) or guest==id or villa==id)
   var old=p.anchor
   var slot=used.get(place,0)
   used[place]=slot+1

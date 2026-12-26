@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Years=preload("res://scripts/features/lights/years.gd")
+const Pace=preload("res://scripts/features/lights/pace.gd")
 const Path=preload("res://scripts/features/life_path.gd")
 const Learning=preload("res://scripts/features/learning_book.gd")
 const KEY="daily"
@@ -88,7 +90,7 @@ static func level(s,skill):
 static func age(s):
  var a=read(s)
  var base=22 if a.get("archive",[]).is_empty() else 18
- return clampi(base+int((s.day-a.get("start",s.day))/2),base,100)
+ return clampi(base+Years.age(s,a.get("start",s.day)),base,100)
 static func mood(s):
  var lowest=101
  var index=0
@@ -107,9 +109,11 @@ static func mood(s):
 # Cross whole-minute boundaries instead of rounding down every small walking frame.
 static func elapse(sim,before,after):
  if before>=after or not sim.is_solo():return
+ var decay=Pace.decay(sim.s)
+ if not decay:return
  var a=state(sim)
  for k in INTERVAL:
-  var rate=INTERVAL[k]
+  var rate=INTERVAL[k]*decay
   var loss=int(after/rate)-int(before/rate)
   a.needs[k]=maxi(0,int(a.needs[k])-loss)
 
@@ -132,8 +136,10 @@ static func rested(sim):
  if not sim.is_solo():return
  var a=state(sim)
  a.needs.bladder=90
- a.needs.hunger=clampi(int(a.needs.hunger)-12,32,86)
- a.needs.hygiene=maxi(0,int(a.needs.hygiene)-6)
+ var decay=Pace.decay(sim.s)
+ if decay:
+  a.needs.hunger=clampi(int(a.needs.hunger)-12/decay,32,100-14/decay)
+  a.needs.hygiene=maxi(0,int(a.needs.hygiene)-6/decay)
  benefit(sim,{"fun":18 if a.nature==0 else 10})
 
 static func exercise(sim,metres):

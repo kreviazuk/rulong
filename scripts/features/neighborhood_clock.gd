@@ -2,6 +2,7 @@ extends RefCounted
 
 # Deterministic rounds keep the same pairs after a reload or a time jump.
 # Nineteen people make nine pairs with one person taking a day to themselves.
+const Residents=preload("res://scripts/features/lights/residents.gd")
 const Book=preload("res://scripts/features/neighborhood_book.gd")
 const ADULTS=Book.Date.ADULTS
 const AFTERNOON=[
@@ -16,6 +17,7 @@ static func partner(day,id):
  return -1 if i<0 or i==j else ADULTS[j]
 
 static func friendship(s,id):
+ if Residents.active(s):return Residents.status(s,id)
  var mate=partner(s.day,id)
  if mate<0:return "今天自己逛逛"
  var count=(int(s.day)-1)/4+int(s.time>=900)
@@ -34,10 +36,14 @@ static func home_time(id):return 1260+(id%6)*10
 static func at(g,id):
  if id not in ADULTS:return []
  var t=g.s.time
+ if Book.villa_visitor(g.s)==id:return ["home","在海边新家做客"]
  if Book.visitor(g.s)==id:return ["home","来你家做客"]
  if Book.guest(g.s)==id:return ["home","在家等你"]
+ if Residents.active(g.s) and Residents.date_guest(g.s)==id:return ["station","准备去白沙滩赴约"]
  if t>=home_time(id) or t<420:return ["home","回家休息"]
  if t>=1200:return NIGHT[(id+int(g.s.day))%NIGHT.size()]
+ var custom=Residents.outing(g,id)
+ if not custom.is_empty():return custom
  if t>=900 and t<1020:
   var pos=posmod(ADULTS.find(id)-(int(g.s.day)-1)%4,ADULTS.size())
   var pair=mini(pos,ADULTS.size()-pos)

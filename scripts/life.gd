@@ -1,6 +1,9 @@
 extends RefCounted
 
 # This game has its own save file. No changes to any other game's data.
+const Lights=preload("res://scripts/features/lights/book.gd")
+const Years=preload("res://scripts/features/lights/years.gd")
+const Pace=preload("res://scripts/features/lights/pace.gd")
 const StallLedger=preload("res://scripts/features/stall_ledger.gd")
 const DeliveryBook=preload("res://scripts/features/delivery_book.gd")
 const RubyBook=preload("res://scripts/features/ruby_book.gd")
@@ -130,6 +133,7 @@ func valid(record):
  var ext=record.get("extensions",{})
  if not ext is Dictionary or not LifePath.valid(ext) or not RubyBook.valid(ext.get("ruby",{}),record.get("day",0)):return false
  if not _natural(record.get("day")) or not SeasonBook.valid(ext.get("seasons",{}),record.get("day",0)):return false
+ if not Years.valid(record):return false
  if not GrowthBook.valid(ext.get("growth",{}),record.get("day",0)):return false
  if not Market.valid(ext.get(Market.KEY,{}),record.day):return false
  if not CafeItems.valid(ext.get(CafeItems.KEY,{})):return false
@@ -158,6 +162,7 @@ func valid(record):
  if not Stars.valid(record):return false
  if not Festival.valid(record):return false
  if not Neighborhood.valid(record) or not Pastimes.valid(record):return false
+ if not Lights.valid(record):return false
  if not DartRecord.valid(ext.get(DartRecord.KEY,{}),record.day):return false
  if not WordParkBook.valid(ext.get(WordParkBook.KEY,{})):return false
  if not NightBook.valid(ext.get(NightBook.KEY,{}),record.day):return false
@@ -277,9 +282,12 @@ func advance(minutes,drain=0):
  dirty=true
 func passive(dt):
  if not s.pace or late():return
+ var speed=Pace.speed(s) if is_solo() else 1
+ if speed==0:return
  var start=int(s.time/60)
- advance(dt*.83)
- if int(s.time/60)>start:s.energy=maxi(0,s.energy-2)
+ advance(dt*.83*speed)
+ var decay=Pace.decay(s) if is_solo() else 1
+ if decay and int(s.time/60)>start:s.energy=maxi(0,s.energy-2/decay)
 func event(text):
  if not text in s.today:s.today.append(text)
  if not text in s.done:s.done.append(text)
@@ -347,6 +355,7 @@ func hire(key="barista"):
 func shift(correct,total):
  return careers.finish(self,"barista",correct,total).get("wage",0)
 func sleep_at(which):
+ if which==4 and not s.extensions.get("lights",{}).get("build",{}).get("owned",false):return false
  if which==1 and not housed():return false
  if is_solo():Daily.state(self)
  if which==3 and s.day>3 and not pay(24):
@@ -367,5 +376,7 @@ func sleep_at(which):
  s.energy=100
  s.today=[]
  Daily.rested(self)
+ Lights.Planner.rested(s)
+ Lights.Residents.checkin(self)
  save()
  return true

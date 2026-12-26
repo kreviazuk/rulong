@@ -30,6 +30,7 @@ var picnic
 var camp
 var stars
 var festival
+var lights
 var dive
 var neighborhood
 var pastimes

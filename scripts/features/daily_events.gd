@@ -30,7 +30,7 @@ static func today(s):
  var day=int(s.day)
  var data=Book.read(s)
  var start=int(data.get("start",day))
- var birthday=day>start and (day-start)%2==0 and Book.age(s)%5==0 and Book.age(s)<100
+ var birthday=day>start and Book.Years.age(s,start)>Book.Years.age(s,start,day-1) and Book.age(s)%5==0 and Book.age(s)<100
  var ticket=posmod(hash("bay:%d:%d"%[seed_value,day]),2147483647)
  var row=8 if birthday else ticket%8
  # Keep yesterday's rescheduled party and a separate letter today. A

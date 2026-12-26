@@ -1,0 +1,183 @@
+extends RefCounted
+
+const Book=preload("res://scripts/features/lights/book.gd")
+const Desk=preload("res://scripts/features/lights/desk.gd")
+const PAGE="screen/lights"
+const C=PAGE+"/"
+const NAMES=["街坊人生","我的一天","社团与趣事","海边造家","相伴与家务","成长与家谱","工作与开店","节庆与建设"]
+const HINTS=["牵线调解，打听街坊新鲜事","性格、心愿、行动和时间","办聚会，挑战十项小游戏","挑地皮，设计自己的小楼","邀请出游，分担家务与开销","参加兴趣课，陪孩子长大","换职业，开店做生意","建小镇，迎接新邻居"]
+const SKIES=["c1e5e2","ffd9aa","81d3cd","b6e2e8","ffc5ae","cce6bc","f7d3a3","5a5485"]
+const PAINT=["e37854","458c86","cf6650","2e8190","d7696c","50946e","397385","dd8153"]
+const SIGNS=[preload("res://assets/chat.png"),preload("res://assets/planner.svg"),preload("res://assets/play_stars.svg"),preload("res://assets/keyring.svg"),preload("res://assets/cupcake.svg"),preload("res://assets/stories.svg"),preload("res://assets/briefcase.svg"),preload("res://assets/moon.png")]
+var desk=Desk.new()
+var opened=false
+var finger=-1
+
+func register(v):
+ v.lights=self
+ v.add_screen("lights",draw,back,command)
+
+func open(g):
+ var daily=g.venues.daily
+ if g.page!=daily.PAGE or daily.mode!="home" or not g.sim.is_solo():return
+ opened=true
+ var c=g.venues.coast
+ if c.mode=="home":c.home.stage.viewport.render_target_update_mode=SubViewport.UPDATE_DISABLED
+ else:c.stage.set_rendering(false)
+ g.display(PAGE)
+
+func jump(kind,id,g):
+ if g.page!=PAGE or desk.key!="clubs" or kind!="game":return
+ suspend()
+ g.venues.festival.from_club(g,id)
+
+func suspend():
+ if finger>=0:desk.event("cancel",Vector2.ZERO)
+ finger=-1
+ if desk.key=="planner":desk.game.running=false
+
+func close_page():
+ suspend()
+ desk.action=Callable()
+ desk.game=null
+ desk.key=""
+ desk.data={}
+ desk.sim=null
+ desk.s=null
+
+func release(g):
+ close_page()
+ opened=false
+ var c=g.venues.coast
+ if c.mode=="home" and is_instance_valid(c.home.stage):c.home.stage.viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+ elif is_instance_valid(c.stage):c.stage.set_rendering(true)
+
+func back(g):
+ if g.page!=PAGE:return
+ if desk.key!="":
+  close_page()
+  g.display(PAGE)
+ else:
+  release(g)
+  g.venues.daily.resume(g)
+
+func command(g,op):
+ if g.page!=PAGE or not g.sim.is_solo():return
+ if op=="back":back(g)
+ elif desk.key=="" and Book.MODULES.has(op):
+  desk.action=jump.bind(g)
+  desk.open(g.sim,op,Book.MODULES[op])
+  g.display(PAGE)
+
+func tick(g,dt):
+ if not opened:return
+ if g.page==PAGE:desk.step(dt)
+ elif g.page!=g.venues.festival.PAGE or g.venues.festival.source!="club":release(g)
+
+func origin(g):
+ return ((g.view-Vector2(1000,500))*.5).round()
+
+func touch(g,pointer,kind,pos):
+ var p=pos-origin(g)-Vector2(0,50)
+ if finger>=0:
+  if pointer==finger:
+   if kind in ["up","cancel"]:finger=-1
+   desk.event(kind,p)
+  return true
+ if g.tap_id>=0 or kind!="down" or not Desk.FIELD.has_point(p):return false
+ finger=pointer
+ desk.event(kind,p)
+ return true
+
+func capture_input(g,e):
+ if g.page!=PAGE or desk.key=="":return false
+ if e is InputEventScreenTouch:
+  return touch(g,e.index,"cancel" if e.canceled else ("down" if e.pressed else "up"),e.position)
+ if e is InputEventScreenDrag:return touch(g,e.index,"move",e.position)
+ if e is InputEventMouseButton and e.device!=-1 and e.button_index==MOUSE_BUTTON_LEFT:
+  return touch(g,99,"down" if e.pressed else "up",e.position)
+ if e is InputEventMouseMotion and e.device!=-1:return touch(g,99,"move",e.position)
+ return false
+
+func draw(g):
+ var o=origin(g)
+ g.origin=o
+ g.ui.draw_rect(Rect2(Vector2.ZERO,g.view),Color("153849"))
+ desk.ui=g.ui
+ g.ui.draw_set_transform(o+Vector2(0,50))
+ var title="万家灯火"
+ if desk.key=="":
+  directory(g,desk)
+ else:
+  desk.game.draw(desk)
+  title=NAMES[Book.MODULES.keys().find(desk.key)]
+ g.ui.draw_set_transform(o)
+ # Trees and hills in the seasonal scenes extend beyond the playfield.
+ if o.x>0:
+  desk.box(-o.x,-o.y,o.x,g.view.y,"153849")
+  desk.box(1000,-o.y,o.x+1,g.view.y,"153849")
+ if o.y>0:
+  desk.box(0,-o.y,1000,o.y,"153849")
+  desk.box(0,500,1000,o.y+1,"153849")
+ desk.box(0,0,1000,50,"153849")
+ desk.btn(12,2,112,44,"我的生活" if desk.key=="" else "返回","fff3d5","234553",17)
+ g.hit(g.rect(12,2,112,44),C+"back")
+ desk.text(title,237,24,22,"fff2c8",202)
+ var label=g.sim.day_label()+"    "+g.sim.time_label()+"      $%d"%g.s.cash
+ if desk.key!="" and desk.time<desk.until:label=desk.message
+ desk.text(label,666,24,18,"ffdb8d",634)
+ g.ui.draw_set_transform(Vector2.ZERO)
+ desk.ui=null
+
+func directory(g,h):
+ h.box(0,0,1000,450,"153849")
+ for i in 8:
+  var x=16+(i%4)*245
+  var y=6+(i/4)*220
+  h.box(x,y+4,232,207,"0b2d3f",19)
+  h.box(x,y,232,207,"fff8e9",19)
+  h.box(x+6,y+6,220,122,SKIES[i],16)
+  scene(h,x+116,y+66,i,g.time)
+  h.text(NAMES[i],x+116,y+152,22,"174e54")
+  h.text(HINTS[i],x+116,y+183,15,"576b69",212)
+  g.hit(g.rect(x,50+y,232,207),C+Book.MODULES.keys()[i])
+
+func scene(h,x,y,i,t):
+ var paint=PAINT[i]
+ var cx=x-10 if i%2 else x+20
+ h.dot(x+76,y-33,15,"fff0ba")
+ for j in 10:
+  var px=x-88+19*j
+  var py=y-32-13*sin(j*.94+i)
+  h.dot(px,py,1.9,"fff9ce")
+ h.box(x-110,y+26,220,36,"679d7c" if i!=7 else "405477",15)
+ for k in 2:
+  var tx=x+86-k*170
+  h.box(tx-3,y+15,6,33,"955a3d")
+  for l in 3:h.dot(tx-9+l*9,y+14-13*(l%2),12,["4f9375","8abb73","d58758"][(i+k)%3])
+ h.oval(cx,y+49,58,8,"18292538")
+ h.box(cx-48,y-13,96,63,"fff0cb",5)
+ if i in [2,6]:
+  for j in 7:
+   var left=cx-56+j*16
+   var c=paint if j%2==0 else "fff7da"
+   h.box(left,y-27,16,26,c,3)
+   h.dot(left+8,y-1,8,c)
+ else:
+  h.box(cx+21,y-39,13,24,paint,2)
+  h.poly([Vector2(cx-60,y-8),Vector2(cx,y-52),Vector2(cx+60,y-8)],paint)
+  h.line(cx-60,y-8,cx+60,y-8,paint,6)
+  h.dot(cx,y-25,8,"ffdc88")
+ h.box(cx-11,y+13,22,37,paint,8)
+ h.dot(cx+4,y+34,2,"fff0bc")
+ for side in [-1,1]:
+  var wx=cx+side*31
+  h.box(wx-11,y+12,22,22,paint,5)
+  for j in 4:h.box(wx-8+j%2*9,y+15+j/2*9,7,7,"ffe089",1)
+ var bx=x+59 if i%2 else x-59
+ var by=y+13+2*sin(t*2+i)
+ h.dot(bx,by,37,"fff5d7")
+ if i in [0,4]:
+  h.face(i+1,bx-15,by,60)
+  h.face(i+2,bx+18,by,56)
+ else:h.ui.draw_texture_rect(SIGNS[i],Rect2(bx-28,by-28,56,56),false)

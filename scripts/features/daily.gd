@@ -124,6 +124,7 @@ func command(g,op):
  match mode:
   "home":
    match op:
+    "lights":g.venues.lights.open(g)
     "people":g.venues.neighborhood.open(g)
     "hobbies":g.venues.pastimes.open(g)
     "profile":select_profile(g)

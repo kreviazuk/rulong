@@ -4,6 +4,15 @@
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
 
+## 万家灯火
+
+- 海岸注册 `scripts/features/lights/lights.gd`，仅从人生档的 `screen/daily` 首页进入 `screen/lights`。街头和公寓分别停绘对应视口，返回时恢复。社团调用 `festival.from_club`，经游乐节暂停或结算回到原社团，视口一直暂停到退出万家灯火。
+- `lights/book.gd` 的 `MODULES` 按入口顺序注册八个永久键。各模块提供 `start(h)`、`tick(h, dt)`、`draw(h)`、`input(h, kind, p)` 和静态 `valid(d, s)`。`desk.gd` 复用游乐节绘图工具。标题栏高 50，内容坐标 1000 × 450。宿主一次接收一个触点，切后台时取消拖动和队列执行。
+- `extensions.lights` 仅允许人生档使用。缺少记录表示尚未进入。每页持有自己的字典，修改完成后调用 `h.save()`。读档先由 `years.gd` 检查成长速度时间表，再检查模块。年龄只按变更后的时间段换算，过夜更新街坊通讯、清空未执行的行动。重新打开页面不会自动消费。
+- 街坊日程读取原成年 ID、约会和访客。公寓与造家访客互斥。额外住宅由 `build` 记录，床铺过夜走 `sleep_at(4)`。家庭和首胎仍用 `neighborhood.family`，其余子女进 `kids`。交接时先在候选副本归档家庭、子女和主角安排。保留成长设置、街坊、游乐节与社团奖、住宅、经营和小镇记录。
+- 社团报名读取 `extensions.festival` 已结算的局数和历史纪录。只在社团领奖时增加人生现金。新住户独立使用短租编号，不能拿来索引原居民或替换主街对象。
+- 海岸构建增加 `lights_life_test`、`lights_build_test`、`lights_family_test`、`lights_town_test` 和 `coast_lights_test`。均传 `--headless --audio-driver Dummy -s tools/测试名.gd -- --smoke`，最后一组追加 `--coast`。图形验证将无窗口参数换为 `--disable-render-loop --fixed-fps 30` 并追加 `--visual`，平板另加 `--tablet`。
+
 ## 海湾游乐节
 
 - `scripts/features/festival/festival.gd` 只在海岸版注册 `screen/festival`。街头时间菜单进入大厅，正式公寓的收藏柜和白沙滩的赶海另有上下文入口。打开前暂停相应视口，返回时恢复原视口、位置和入口。不能在抛竿过程中开始赶海。

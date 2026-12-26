@@ -136,10 +136,11 @@ func overview(g):
  var title=g.Life.ZH[g.Life.KEY.find(n.place(g,who))]+"   ·   "+n.activity(g,who)
  g.card(g.rect(383,68,524,132),JADE,17,2)
  g.txt(title,402,94,20,g.WHITE,0,485)
- var other=Clock.partner(s.day,who)
+ var other=Clock.Residents.peer(s,who) if Clock.Residents.active(s) else Clock.partner(s.day,who)
  var status="15:00   "+Clock.friendship(s,who)
  if other>0:status+="   ·   "+g.Life.PEOPLE[other]
  if Book.visitor(s)>0 and Book.visitor(s) in [other,who]:status="今天有朋友来家里做客"
+ if Book.villa_visitor(s)==who:status="正在你的海边新家做客"
  g.txt(status,402,135,17,g.MINT,0,480)
  var hint="晚上 "+n.Night.clock(Clock.home_time(who))+" 回家"
  if f.get("who")==who:
@@ -173,7 +174,7 @@ func dialogue(g):
  var text="用时 %d 分钟    ·    心情更愉快了"%row[1] if done else "确定要"+row[0]+"吗？将用时 %d 分钟。"%row[1]
  if done and action=="invite":text="对方已到你家，做客三小时。回去招待一下吧！"
  if done and action=="baby":text="第 %d 天可以迎接 %s。"%[Book.family(g.s).due,Book.family(g.s).name]
- if done and action=="birth":text="欢迎 "+Book.family(g.s).name+"！每两天长大一岁。"
+ if done and action=="birth":text="欢迎 "+Book.family(g.s).name+"！成长设置  ·  "+Book.Years.NAMES[Book.Years.choice(g.s)]
  g.txt(text,386,240,18,g.INK,0,514)
  if action=="baby" and not done:
   for i in Book.CHILDREN.size():

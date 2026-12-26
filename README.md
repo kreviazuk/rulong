@@ -8,7 +8,21 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 
 [新会话交接](HANDOFF.md) · [版本路线图](ROADMAP.md) · [扩展约定](EXTENSIONS.md)
 
-**海岸开发版**　从[时间菜单](docs/screenshots/festival/menu.png)进入[海湾游乐节](#海湾游乐节)，也可以约街坊[海岛露营](#海岛露营)、[看星星](#海边观星与星座收藏)，或者去[白沙滩浮潜](#海底探索与海洋生物图鉴)。这些内容在 0.27.0 发布后加入，当前下载的 APK 尚未包含。
+**海岸开发版**　打开「我的生活」可以进入[万家灯火](#万家灯火)。从[时间菜单](docs/screenshots/festival/menu.png)进入[海湾游乐节](#海湾游乐节)，也可以约街坊[海岛露营](#海岛露营)、[看星星](#海边观星与星座收藏)，或者去[白沙滩浮潜](#海底探索与海洋生物图鉴)。这些内容在 0.27.0 发布后加入，当前下载的 APK 尚未包含。
+
+## 万家灯火
+
+在海岸大道点 **时间 → 我的生活 → 万家灯火**，或从公寓里的「我的生活」进入。八项玩法可以自由选择。详见[逐项试玩清单和验收记录](LIGHTS.md)。
+
+[![万家灯火入口，Godot 桌面实渲](docs/screenshots/lights/directory.png)](LIGHTS.md)
+
+第一次玩可以在「我的一天」选“快手”和“艺术家”，排好午睡与写生。去社团跑一场四驱车，带着奖金挑块地。到「海边造家」改门窗和花园，入住后请朋友来喝茶。想先赚钱可以选一份兼职或开店，攒下贝壳能帮小镇修码头。当天过夜后，记得看看街坊通讯。
+
+| [自己造家](docs/screenshots/lights/build.png) | [一起画晚霞](docs/screenshots/lights/evening.png) |
+| --- | --- |
+| ![在新家待客](docs/screenshots/lights/villa.png) | ![和朋友去海边](docs/screenshots/lights/evening.png) |
+| [经营咖啡馆](docs/screenshots/lights/cafe.png) | [春季花雨接力](docs/screenshots/lights/spring.png) |
+| ![咖啡店经营](docs/screenshots/lights/cafe.png) | ![春季接花游戏](docs/screenshots/lights/spring.png) |
 
 ## 海湾游乐节
 

@@ -50,6 +50,8 @@ static func express(sim,who,romantic):
  if data.is_empty():data.merge({"active":{},"friends":{},"memories":{}})
  if romantic and sim.greet(id)>=MIN_BOND:
   data.active={"who":id,"step":"accepted","asked":sim.s.day,"day":0,"choice":-1}
+  # Commit both relationships in one save from either proposal screen.
+  if sim.s.extensions.get("lights",{}).has("residents"):sim.Lights.Residents.new_date(sim,id)
  else:data.friends[str(id)]=sim.s.day
  sim.save()
  return true

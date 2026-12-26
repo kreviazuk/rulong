@@ -29,6 +29,13 @@ func open(g):
  source="street"
  lobby(g)
 
+func from_club(g,key):
+ var lights=g.venues.lights
+ if g.page!=lights.PAGE or lights.desk.key!="clubs" or not g.sim.is_solo():return
+ source="club"
+ sim=g.sim
+ play(g,key)
+
 func from_beach(g):
  var f=g.venues.pastimes
  if g.page!=f.PAGE or f.mode!="fish" or f.fishing or not f.location(g,"fish") or not g.sim.is_solo():return
@@ -52,6 +59,7 @@ func exit_to_world(g):
  release(g)
  match route:
   "beach":g.venues.pastimes.show(g,"fish")
+  "club":g.display(g.venues.lights.PAGE)
   "home":g.venues.coast.home.cancel(g)
   _:g.venues.coast.show(g,"walk")
 
@@ -80,11 +88,11 @@ func release(g):
  cabinet=false
  if source=="home" and is_instance_valid(g.venues.coast.home.stage):
   g.venues.coast.home.stage.viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+ if source!="club" and is_instance_valid(g.venues.coast.stage):g.venues.coast.stage.set_rendering(true)
  source="street"
- if is_instance_valid(g.venues.coast.stage):g.venues.coast.stage.set_rendering(true)
 
 func lobby(g):
- if source=="beach":
+ if source in ["beach","club"]:
   exit_to_world(g)
   return
  reset()
@@ -227,7 +235,7 @@ func draw(g):
  g.txt(title,500,164,28,g.TEAL,1)
  g.txt("游乐节  ·  "+Catalog.TICKETS[id][0] if paused else stage.summary,500,209,20,g.INK,1,566)
  g.txt("已收下的藏品和已结算的纪录都会保留" if paused else "本局  %d     /     最高  %d"%[stage.score,record.best],500,251,18,g.SLATE,1,555)
- g.button(220,294,166,56,"回白沙滩" if source=="beach" else "回游乐节",C+"lobby",g.PALE)
+ g.button(220,294,166,56,{"beach":"回白沙滩","club":"回社团"}.get(source,"回游乐节"),C+"lobby",g.PALE)
  if paused:
   g.button(409,294,166,56,"重新开始",C+"retry",g.MINT)
   g.button(598,294,180,56,"继续玩",C+"resume",g.GOLD)
