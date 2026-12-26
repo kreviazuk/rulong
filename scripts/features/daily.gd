@@ -28,7 +28,8 @@ func menu(g,cmd):
  g.card(box,Color("24566a"),19,4)
  g.txt(Book.name_of(g.s)+"   /   "+Book.mood(g.s),631,y+22,15,g.MINT,0,169)
  g.txt("我的生活",631,y+51,22,g.WHITE)
- g.txt("需求 · 技能 · 家人 · 兴趣",631,y+86,16,g.CREAM)
+ var invite=g.venues.picnic.summary(g)
+ g.txt(invite if invite!="" else "需求 · 技能 · 家人 · 兴趣",631,y+86,16,g.GOLD if invite!="" else g.CREAM,0,211)
  g.pic("house",811,y+46,44)
  if Book.read(g.s).get("response",0)!=g.s.day:g.ui.draw_circle(g.origin+Vector2(835,y+22),6.,g.CORAL)
  g.hit(box,cmd)
@@ -129,7 +130,10 @@ func command(g,op):
     "legacy":
      album=Book.read(g.s).get("archive",[]).size()-1
      show(g,"legacy")
-    "event":show(g,"event")
+    "picnic":g.venues.picnic.open(g)
+    "event":
+     if Events.today(g.s)[0]==Events.BIRTHDAY_PICNIC and not g.Life.Picnic.current(g.s).is_empty():g.venues.picnic.open(g)
+     else:show(g,"event")
     "skills":
      selected=0
      show(g,"skills")

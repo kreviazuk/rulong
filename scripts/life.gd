@@ -41,6 +41,7 @@ const LegendBook=preload("res://scripts/features/legend_book.gd")
 const PoolBook=preload("res://scripts/features/pool_book.gd")
 const ClawPrize=preload("res://scripts/features/claw_prize.gd")
 const Daily=preload("res://scripts/features/daily_book.gd")
+const Picnic=preload("res://scripts/features/picnic_book.gd")
 const Neighborhood=preload("res://scripts/features/neighborhood.gd")
 const Pastimes=preload("res://scripts/features/pastimes.gd")
 const Estate=preload("res://scripts/features/estate.gd")
@@ -139,6 +140,7 @@ func valid(record):
  if not HomeWords.valid(record):return false
  if not BayGames.valid(record):return false
  if not Daily.valid(record):return false
+ if not Picnic.valid(record):return false
  if not Neighborhood.valid(record) or not Pastimes.valid(record):return false
  if not DartRecord.valid(ext.get(DartRecord.KEY,{}),record.day):return false
  if not WordParkBook.valid(ext.get(WordParkBook.KEY,{})):return false

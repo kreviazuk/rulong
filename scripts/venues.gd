@@ -23,6 +23,7 @@ var friend_stories
 var first_date
 var bay_games
 var daily
+var picnic
 var neighborhood
 var pastimes
 var seasons

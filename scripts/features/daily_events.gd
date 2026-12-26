@@ -2,6 +2,7 @@ extends RefCounted
 
 const Book=preload("res://scripts/features/daily_book.gd")
 const Learning=preload("res://scripts/features/learning_book.gd")
+const BIRTHDAY_PICNIC=4
 # Ids are stable within a save. The same invitation must survive closing the
 # page, changing outfits, meeting a new resident, and reopening the game.
 const ROWS=[
@@ -32,6 +33,10 @@ static func today(s):
  var birthday=day>start and (day-start)%2==0 and Book.age(s)%5==0 and Book.age(s)<100
  var ticket=posmod(hash("bay:%d:%d"%[seed_value,day]),2147483647)
  var row=8 if birthday else ticket%8
+ # Keep yesterday's rescheduled party and a separate letter today. A
+ # second birthday on the same date becomes a neighbour sharing bread.
+ var picnic=s.extensions.get("picnic",{})
+ if row==BIRTHDAY_PICNIC and picnic.get("sent")==day-1 and picnic.get("day")==day:row=7
  # An answered birthday letter stays the same on the day of succession.
  if data.get("response",0)==day:row=int(data.get("letter",row))
  return [row,PEOPLE[(ticket/8)%PEOPLE.size()]]
@@ -40,6 +45,7 @@ static func respond(sim,yes):
  var s=sim.s
  if not sim.is_solo() or Book.read(s).get("response",0)==s.day:return "今天已经回复过了"
  var pick=today(s)
+ if pick[0]==BIRTHDAY_PICNIC:return "请打开生日请柬回信"
  var item=ROWS[pick[0]]
  if yes:
   if s.time+item[7]>=1440:return "今天时间不够了，可以婉拒"

@@ -230,6 +230,14 @@ python3 -B art/bicycle.py --coast
 - `daily_legacy.gd` 保留上一代关系与技能的快照。70 岁且没有未成年孩子或待迎接的宝宝，二次确认后才可交接。先验证候选状态，再修改现有字典，存盘失败时还原。保留 `life_path.start=solo`，重置 `partner`。在 `first_date_book.gd` 入口和读档时均核对亲缘编号。JSON 会将数字解析为浮点数，亲缘和心愿判定要同时覆盖两种数字类型。
 - `tools/coast_daily_test.gd` 使用 `-- --coast --smoke` 检查角色、需求、事件、委托、主动交接、拒绝交接、无子女家庭以及读档。加 `--visual` 输出到 `output/daily/`。测试须使用独立用户目录。
 
+### 街坊生日野餐
+
+- `daily_events.gd` 沿用来信编号 4，已答复的旧信仍能回看。新信从 `daily.gd` 转到 `picnic.gd`，原来的单击结算入口关闭。改到次日的请柬通过单独的按钮进入。若次日又抽中街坊生日，当天普通信改为分享面包，玩家本人的生日仍优先。
+- `picnic_book.gd` 只在回复后创建 `extensions.picnic`。用 `sent` 限定最迟可约到次日，`day` 保存约定日，`who` 沿用 1 至 15、17 至 20。礼物编号依次为手写卡片 0、向日葵 1、草莓蛋糕 2，未选为 -1。改约次日不得覆盖当天的普通信。过期后保留各人最近一次收礼记录。代际交接时归档。
+- `coast_guide.gd` 的 `PARK` 仍为公园导航终点。只有到达后才可开始，现场能切换到菜园。`picnic_stage.gd` 在独立视口内复用街坊模型、主角穿搭和动作，`picnic_decor.gd` 生成桌面、草地与礼物。`picnic_ui.gd` 用相机投影换算三支蜡烛的触点。吹到最后一支时复核日期、时间和现金，统一结算。当天回看合照时用已存的寿星和礼物重建场景。
+- `neighbors.gd` 的 19 位街坊和 `social_chat.gd` 的 15 位闲聊对象共用礼物记忆。已有外出安排与昨日对话优先。仅打开档案或听英文不会消耗记忆，聊完才标记 `recalled`。
+- 隔离用户目录下用 `--headless --audio-driver Dummy` 运行 `tools/picnic_book_test.gd` 和 `tools/picnic_chat_test.gd`，用户参数为 `-- --smoke`。`tools/coast_picnic_test.gd` 用 `-- --coast --smoke`，测试档种子 6 可在首日收到 Lily 的邀请。图形模式去掉 `--headless`，加 `--disable-render-loop --fixed-fps 30` 和用户参数 `--visual`，截图保存在 `output/picnic/`。
+
 ### 街坊与家庭
 
 单人档新增可选 `extensions.neighborhood`，保存访客、离开时间和每日互动记录。`family` 以 `who` 关联原约会对象，阶段依次为 `living`、`engaged`、`married`，记录婚期、预产日、生日、姓名和亲密度。保留 `life_path.partner=dating` 与旧合影，继承后禁止和父母约会。未写入此扩展的旧档仍有效。街坊外出结伴和熟悉程度按日期、时间推演。配偶通常 19:00 至次日 09:00 在家，共同活动后留家两小时，临时访客优先显示。

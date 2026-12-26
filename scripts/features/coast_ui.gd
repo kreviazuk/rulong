@@ -57,6 +57,7 @@ func draw(g,f):
   if action=="stop":g.quiet.action_button(g,"停止前往"+f.guide.NAMES[f.guide.destination],C+action,"compass")
   elif action=="beach_date":g.quiet.action_button(g,"和 "+g.Life.PEOPLE[g.Life.FirstDate.active(g.s).who]+" 约会",C+action,"chat")
   elif action=="walter":g.quiet.action_button(g,"听老人聊球",C+action,"chat")
+  elif action=="picnic":g.quiet.action_button(g,"参加生日野餐",C+action,"cupcake")
   elif action=="pastime":g.quiet.action_button(g,g.venues.pastimes.near(f),C+action,"compass")
   elif action=="night_meet":
    var row=f.night_walk.Lines.ROWS[f.night_walk.active]

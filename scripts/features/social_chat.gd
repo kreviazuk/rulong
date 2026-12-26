@@ -6,6 +6,11 @@ const Persona=preload("res://scripts/features/social_persona.gd")
 const Friends=preload("res://scripts/features/friend_book.gd")
 const Story=preload("res://scripts/features/friend_story_book.gd")
 const Dates=preload("res://scripts/features/first_date_book.gd")
+const Picnic=preload("res://scripts/features/picnic_book.gd")
+const THANKS=[
+ ["Your birthday card made me smile.","你写的生日卡让我笑了。"],
+ ["Your sunflowers brightened up my kitchen.","你送的向日葵让厨房亮了起来。"],
+ ["I'd love another slice of that strawberry cake!","真想再吃一块你带来的草莓蛋糕！"]]
 const LEVELS=["自动","短句","日常","进阶"]
 const RULES=["Use very common words and one sentence of at most 10 words.",
  "Use everyday English, at most 16 words. Ask a short follow-up when useful.",
@@ -53,7 +58,7 @@ static func remember(m,text,day):
 
 # Separate daily credit from erasable facts. Clearing a name should never
 # allow another reward. A cancelled generation is not a completed exchange.
-static func complete(g,npc,text,corrected):
+static func complete(g,npc,text,corrected,opening=""):
  var learning=g.sim.extension_state("learning")
  var data=learning.get_or_add("chat_progress",{})
  var days=data.get_or_add("days",{})
@@ -68,11 +73,19 @@ static func complete(g,npc,text,corrected):
  data.ease=ease
  var first=days.get(id,0)!=g.s.day
  if first:
+  # A topic change or a more urgent opener leaves the thank-you for later.
+  var thanks=picnic_memory(g.s,npc+1)
+  if not thanks.is_empty() and thanks[0]==(opener(g,npc)[0] if opening=="" else opening):
+   Picnic.recall(g.sim,npc+1)
   days[id]=g.s.day
   g.sim.reward(npc+1,1)
  g.sim.dirty=true
  g.sim.save()
  return first
+
+static func picnic_memory(s,who):
+ var gift=Picnic.memory(s,who)
+ return THANKS[gift] if gift>=0 and not Picnic.recalled(s,who) else []
 
 static func outing_memory(who,outing):
  # A return visit after a favorite has its own personal story. Otherwise
@@ -110,6 +123,8 @@ static func opener(g,npc):
   if npc>=0 and npc<15 and g.s.get("time",720)<720 and Story.phase(g.s,npc+1)=="update" and Story.unread(g.s,npc+1):
    var choice=int(Story.record(g.s,npc+1).choice)
    return Story.Lines.get_story(npc+1).paths[choice].after
+  var thanks=picnic_memory(g.s,npc+1)
+  if not thanks.is_empty():return thanks
  var pair=Persona.opener(npc,day)
  if npc!=15 and m.has("name") and m.name.length()<=18:
   return ["Hi, "+m.name+"! "+pair[0],"嗨，"+m.name+"！"+pair[1]]

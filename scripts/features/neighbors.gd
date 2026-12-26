@@ -63,11 +63,14 @@ func agenda(g,id):
 func place(g,person_id):return agenda(g,person_id)[0]
 func activity(g,person_id):return agenda(g,person_id)[1]
 func previous(g,id):return g.s.extensions.get("neighbors",{}).get(str(id),{})
-func has_memory(g,person_id):
- if g.s.day<=1 or not catalog.has(str(person_id)):return false
- var last=previous(g,person_id).get("day",0)
- if last==g.s.day:return false
- return last==g.s.day-1 or yesterday_order(g,person_id)!="" or yesterday_plan(g,person_id)
+func memory_kind(g,id):
+ if not catalog.has(str(id)) or previous(g,id).get("day",0)==g.s.day:return ""
+ if yesterday_plan(g,id):return "outing"
+ if previous(g,id).get("day",-1)==g.s.day-1:return "chat"
+ if yesterday_order(g,id)!="":return "order"
+ if not Social.picnic_memory(g.s,id).is_empty():return "picnic"
+ return ""
+func has_memory(g,id):return memory_kind(g,id)!=""
 func yesterday_plan(g,id):
  return g.Life.FriendBook.record(g.s,id).get("day",-1)==g.s.day-1
 func yesterday_order(g,person_id):
@@ -88,14 +91,14 @@ func name(g):return g.Life.PEOPLE[who]
 func home(g):return g.Life.KEY.find(place(g,who))
 func event():return catalog[str(who)].events[topic]
 func echo(g):
- if yesterday_plan(g,who):
-  return Social.outing_memory(who,g.Life.FriendBook.record(g.s,who))
- var memory=previous(g,who)
- if memory.get("day",0)!=g.s.day-1:
-  var order=yesterday_order(g,who)
-  if order!="":return deliveries[order].thanks
-  return catalog[str(who)].like
- return catalog[str(who)].events[memory.topic][memory.path].after
+ match memory_kind(g,who):
+  "outing":return Social.outing_memory(who,g.Life.FriendBook.record(g.s,who))
+  "chat":
+   var memory=previous(g,who)
+   return catalog[str(who)].events[memory.topic][memory.path].after
+  "order":return deliveries[yesterday_order(g,who)].thanks
+  "picnic":return Social.picnic_memory(g.s,who)
+ return catalog[str(who)].like
 func show(g,next):
  mode=next
  blocked_at=g.pressed_at
@@ -175,6 +178,7 @@ func answer(g,choice):
  fresh=not saved.has(key)
  if fresh:saved[key]=g.s.day
  var id=str(who)
+ if memory_kind(g,who)=="picnic":Social.Picnic.recall(g.sim,who)
  g.sim.extension_state("neighbors")[id]={"day":g.s.day,"topic":topic,"path":path,"visits":int(row.get("visits",0))+1,"saved":saved}
  if fresh:
   g.s.xp+=5
@@ -195,7 +199,7 @@ func replay(g):
  path=r.path
  show(g,"replay")
 func prompt(g):
- if mode=="profile":return echo(g) if has_memory(g,who) else catalog[str(who)].like
+ if mode=="profile":return echo(g)
  if mode in ["result","replay"]:return event()[path].reply
  return event().ask
 func command(g,op):
@@ -285,13 +289,15 @@ func draw(g):
  else:draw_result(g)
 
 func draw_profile(g,bio):
- var has=has_memory(g,who)
  var memory=previous(g,who)
  var done=finished(g)
  var at=slot(g)
  var current=home(g)
  var status="我的喜好"
- if has:status="还记得昨天吗？" if memory.get("day",0)==g.s.day-1 or yesterday_plan(g,who) else "昨天的外送  ·  回听留言"
+ match memory_kind(g,who):
+  "outing","chat":status="还记得昨天吗？"
+  "order":status="昨天的外送  ·  回听留言"
+  "picnic":status="生日野餐  ·  谢谢你的礼物"
  g.txt(status,385,83,17,g.TEAL,0,291)
  g.txt("第 %d 天  %s    %s"%[g.s.day,g.Life.DAYS[(g.s.day-1)%7],g.sim.time_label()],905,83,16,g.SLATE,2,227)
  speech(g,prompt(g),104,97,"listen")

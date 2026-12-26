@@ -54,12 +54,16 @@ static func home(g,f):
   g.hit(box,C+"need:"+str(i))
  var event=Events.today(g.s)
  var replied=a.get("response",0)==g.s.day
+ var invite=g.Life.Picnic.current(g.s)
+ if not invite.is_empty() and invite.sent<g.s.day:
+  g.button(220,12,242,44,g.Life.PEOPLE[invite.who]+" 的生日野餐",C+"picnic",g.GOLD,"cupcake",17)
  var letter=g.rect(333,254,573,105)
  g.card(letter,MINT if replied else PEACH,16,3)
  Face.portrait(g,event[1],346,261,87)
  g.txt(g.Life.PEOPLE[event[1]]+"   /   "+Events.ROWS[event[0]][0],445,284,19,DEEP,0,325)
- g.txt(Events.ROWS[event[0]][2],445,321,16,g.SLATE,0,327)
- g.button(777,277,112,57,"回看" if replied else "回信",C+"event",MILK if replied else g.GOLD,"",18)
+ var booked=event[0]==Events.BIRTHDAY_PICNIC and invite.get("state")=="booked"
+ g.txt(g.venues.picnic.summary(g) if booked else Events.ROWS[event[0]][2],445,321,16,g.SLATE,0,327)
+ g.button(777,277,112,57,"查看" if booked else ("回看" if replied else "回信"),C+"event",MILK if replied else g.GOLD,"",18)
  g.hit(g.rect(333,254,432,105),C+"event")
  for i in 4:
   var x=19+224*i
@@ -67,7 +71,7 @@ static func home(g,f):
 
 static func draw(g,f):
  g.panel(926,466,TITLES[f.mode],"house")
- g.txt(f.message if f.message!="" else "%s    %s      $%d"%[g.sim.day_label(),g.sim.time_label(),g.s.cash],842,34,17,RUST if f.message!="" else JADE,2,582)
+ g.txt(f.message if f.message!="" else "%s    %s      $%d"%[g.sim.day_label(),g.sim.time_label(),g.s.cash],842,34,17,RUST if f.message!="" else JADE,2,367 if f.mode=="home" else 582)
  if f.mode=="home":home(g,f)
  elif f.mode=="care":care(g,f.selected)
  elif f.mode=="profile":profile(g,f)

@@ -303,7 +303,7 @@ func _reply(g,pair,generated,aloud=true):
  line=pair
  live=generated
  local_reply=not generated
- if casual and world.is_empty():credited=Social.complete(g,npc,last,not correction.is_empty())
+ if casual and world.is_empty():credited=Social.complete(g,npc,last,not correction.is_empty(),opening)
  if aloud:g.speak(pair[0])
 
 func receive(g,result,aloud=true):

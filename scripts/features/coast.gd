@@ -290,6 +290,7 @@ func primary(g):
  if g.sim.with_ruby():return "cafe" if at_cafe() else "ruby"
  if guide.destination<0 and g.venues.first_date.near(g):return "beach_date"
  if g.venues.legend.near(g,self):return "walter"
+ if g.venues.picnic.near(g,self):return "picnic"
  if g.sim.is_solo() and guide.destination<0 and g.venues.pastimes.near(self)!="":return "pastime"
  return nearby()
 
@@ -404,6 +405,9 @@ func command(g,op):
  if mode!="walk":return
  if op=="walter":
   if primary(g)==op:g.venues.legend.meet(g)
+  return
+ if op=="picnic":
+  if primary(g)==op:g.venues.picnic.open(g,true)
   return
  if op=="pastime":
   if primary(g)==op:g.venues.pastimes.at_spot(g)

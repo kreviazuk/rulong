@@ -76,6 +76,8 @@ func rules():
   check(not sim.valid(broken),"reject invalid daily fields "+str(patch))
 
 func daily():
+ # Two ordinary letters. Birthday RSVPs have their own on-site flow.
+ g.s.extensions.seasons.seed=1
  if not await tap(H+"menu"):return false
  await snap_daily("menu")
  if not await tap(H+"daily"):return false
