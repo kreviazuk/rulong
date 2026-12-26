@@ -197,6 +197,7 @@ static func draw(g,f,guide):
  g.txt("北",39,80,12,DEEP,1,24)
  var n=g.origin+Vector2(39,95)
  g.ui.draw_colored_polygon(PackedVector2Array([n+Vector2(0,-7),n+Vector2(-6,7),n+Vector2(0,4),n+Vector2(6,7)]),DEEP)
+ var camp=g.venues.camp.Book.pending(g.s).get("site",-1) if g.venues.get("camp") else -1
  for id in guide.NAMES.size():
   var p=paper(guide.goal(d,id))
   var outdoor=id>=guide.PARK and id not in d.ENTRIES
@@ -220,10 +221,11 @@ static func draw(g,f,guide):
   var w=guide.NAMES[id].length()*15+14
   var box=g.rect(p.x-w*.5,p.y-15,w,30)
   var closed=f.night_walk.Book.closed(g,id)!=""
-  g.card(box,DEEP if outdoor else (Color("dadee1") if closed else g.PAPER),10,2)
+  var background=DEEP if outdoor else (Color("dadee1") if closed else g.PAPER)
+  g.card(box,g.GOLD if id==camp else background,10,2)
   if id in f.night_walk.Book.HOURS:
    g.ui.draw_circle(box.position+Vector2(4,3),4.,g.SLATE if closed else g.TEAL,true,-1,true)
-  g.txt(guide.NAMES[id],p.x,p.y-1,15,g.PAPER if outdoor else g.INK,1,w-3)
+  g.txt(guide.NAMES[id],p.x,p.y-1,15,g.PAPER if outdoor and id!=camp else g.INK,1,w-3)
   g.hit(box.grow_individual(2.,27. if outdoor and id>=guide.BEACH else 2.,2.,2.),guide.C+"route:"+str(id))
  var marker=g.origin+paper(f.point)
  for box in g.hitboxes:

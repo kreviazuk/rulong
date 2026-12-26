@@ -302,6 +302,14 @@ python3 -B art/bicycle.py --coast
 - `sun_book.gd` 校验人生档可选字段 `extensions.sun`。`stage` 从 0 到 5 依次为未接、读到提示、补全照片、打开石门、交出明信片、收到邮戳。阶段 2 保存 `left` 和 `right` 的四分之一圈数，初值为 1 和 3，两边为 0 方可开门。确认收件人后写入 `day` 和 `choice`，0 为咖啡馆，1 为登山客。游戏日大于投递日且来到对应地点才能首次领取。阶段推进才记日记与英语表达，转动与重读不重复记。保存失败回滚，交接时归档。
 - 在隔离用户目录执行 `godot --headless --audio-driver Dummy -s tools/sun_book_test.gd -- --smoke`，再换成 `tools/sun_room_test.gd`。完整流程用 `tools/coast_sun_test.gd` 和用户参数 `-- --smoke --coast`。桌面实渲去掉 `--headless`，加 `--disable-render-loop --fixed-fps 30 --resolution 1544x696` 和用户参数 `--visual`。宽屏从石门回山顶，寄回咖啡馆。换为 `1024x768` 从咖啡馆直接出发，留给登山客。截图写入 `output/sun/`，两条路线共用文件名。
 
+## 海岛露营
+
+- `camp.gd` 注册海岸版 `screen/camp`。从时间菜单约人，预览不写进度。两个营地沿用地图编号 17 和 18，通过 `guide.start` 走到原有落点。带路结束后，在约定落点 2.25 米内才可操作。灯塔岛的 Rowan 在近身时优先，地图上的故事按钮保持原位。
+- `camp_book.gd` 校验人生档的可选字段 `extensions.camp`。有约时 `pending` 记录 `who`、`site`、`day` 和 `step`。0 到 4 依次表示等待支杆、铺布、放烤串、取烤串和围炉聊天。每次正确操作独立存盘。火候指针、临时选项不存盘。可跨天，临近午夜不足 90 分钟时隔天继续，取消只清当前计划。
+- 确认回答时把 `pending` 换成相册记录，保存失败则恢复结算前的状态。`album` 用「地图编号-完成日季节序号」做键，每格保存 `who`、`site`、`day`、`minute`、`choice`。同一天只能出现一张。学习记录使用 `camp-gear-0` 至 `camp-gear-3` 和 `camp-reply-人物编号-回应序号`。交接时把相册和行程归入上一代，保留英语记录。
+- `camp_lines.gd` 按 `Life.PEOPLE` 编号查找 19 位街坊的故事。原有 `choices` 与 `replies` 的索引一一对应，改词时保留顺序。`camp_ui.gd` 把实际烤架的投影换算到画面触点。`camp_stage.gd` 和 `camp_decor.gd` 在独立视口渲染营地，光照按预计合影时间选白天、黄昏或夜晚。重看时使用保存的季节与时刻，角色穿搭沿用当前造型。全屏期间通过 `CoastStage.set_rendering` 暂停街景和水面倒影，离开时恢复。
+- 用 Godot 4.5.1 在隔离用户目录运行 `godot --headless --audio-driver Dummy -s tools/camp_book_test.gd -- --smoke` 及 `godot --headless --audio-driver Dummy -s tools/coast_camp_test.gd -- --smoke --coast`。后者追加 `--winter` 可带 Lily 去灯塔岛，同时检查 Rowan 的入口。桌面实渲去掉 `--headless`，加 `--disable-render-loop --fixed-fps 30 --resolution 1544x696 --rendering-method gl_compatibility` 与用户参数 `--visual`。冬日用 `1024x768`。两组截图分别在 `output/camp/` 和 `output/camp_winter/`。
+
 ## Room English · 在家学英语
 
 - `coast_home.gd` 的 `words` 状态复用布置镜头、模型和目录图集。使用 `home_words.gd` 处理点击、翻页、听词、猜谜和复习，`home_words_ui.gd` 投影当前家具的包围盒并摆放字母标记。图卡保留为遮挡、小物件和未摆放物品的备选操作。退出练习时恢复房间镜头和光照。

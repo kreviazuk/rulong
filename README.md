@@ -8,6 +8,8 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 
 [新会话交接](HANDOFF.md) · [版本路线图](ROADMAP.md) · [扩展约定](EXTENSIONS.md)
 
+**海岸开发版**　从[时间菜单](docs/screenshots/camp/menu.png)选[海岛露营](#海岛露营)，约一位街坊去花屿公园或灯塔岛搭帐篷。这个玩法在 0.27.0 发布后加入，当前下载的 APK 尚未包含。
+
 ## 海岸大道 · 我的一生
 
 先打开[我的生活](#我的生活)选性格和心愿，换一身衣服。去白沙滩钓鱼、在枫叶公园种菜，或回家做顿晚饭，邀请熟悉的街坊来坐坐。单身、成家和交给下一代都由你决定。
@@ -71,6 +73,21 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 - 进店后点「更多」→「逛逛」，再点时间可使用职业中心、英语足迹、背包和设置。
 
 **旧版升级**会自动接着已有的人生档玩。原来只玩过家庭模式的玩家会从独立的新人生开始。旧家庭进度和备份保留在本机，海岸版不再提供切换入口。遇到无法读取的进度会暂停保存，请检查存储空间或恢复备份后重试。
+
+## 海岛露营
+
+散步时点左上角时间 → **海岛露营**，从 [19 位街坊](docs/screenshots/camp/friends.png)中挑一位。切换 [Flower Island Park 和 Lighthouse Island](docs/screenshots/camp/invite.png) 预览营地，点 **Send invite** 发出邀请。收到回复后点「带我去」，走到岛上再点「到营地去」。
+
+![春夜和 Mia 在花屿公园围炉聊天，Godot 桌面实渲](docs/screenshots/camp/story.png)
+
+1. **搭帐篷**　听朋友要什么，依次拿出帐杆 *tent poles*、[帐篷布](docs/screenshots/camp/poles.png) *canvas* 和蔬菜串 *skewers*。右上角能重听英文、展开中文。选错了可以再来。
+2. **烤蔬菜串**　等[箭头进入绿色区域](docs/screenshots/camp/grill.png)，点烤架上的串或 **Take them off**。错过就等箭头回来。烤好的串会摆到右手边的小桌上。
+3. **围炉聊天**　Mia 想用奶泡画一堆篝火，结果像只狐狸。你会建议她加条尾巴，还是在下面添两根木柴？先点选一句听听，确认前都能改。19 位朋友各有一段故事，两种回答会听到不同的下文。
+4. **收好合影**　每天可以完成一次，免费。确认回答后，游戏时间前进 90 分钟，好感增加 2 点，还能填饱肚子、练习烹饪。到[四季相册](docs/screenshots/camp/album.png)里点合影，能重看故事和当时的回答。每座岛每季保留最近一张，共八张。
+
+中途离开或重启后，点[街区地图上的金色岛名](docs/screenshots/camp/map.png)就能回去继续。太晚了可以隔天再去。想换个伴或换座岛，就从时间菜单回到邀请页，点「取消露营」再确认，已有合影会保留。
+
+[花屿公园的春夜](docs/screenshots/camp/photo.png) · [灯塔岛的冬日](docs/screenshots/camp/winter.png) · [回看当时的回答](docs/screenshots/camp/memory.png)（Godot 桌面实渲）
 
 ## 娱乐中心 · 抓娃娃
 

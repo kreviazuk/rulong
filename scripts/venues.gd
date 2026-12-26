@@ -27,6 +27,7 @@ var dawn
 var sun
 var daily
 var picnic
+var camp
 var neighborhood
 var pastimes
 var seasons

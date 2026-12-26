@@ -210,9 +210,14 @@ func resize(size):
  viewport.size=target
  if reflection:reflection.size=Vector2i(Vector2(target)*(.42 if quality==1 else .66))
 
+# Full-screen activities own their camera, so the hidden street and its
+# water reflection need not render while the player is away.
+func set_rendering(enabled):
+ for view in [viewport,reflection]:
+  if is_instance_valid(view):view.render_target_update_mode=SubViewport.UPDATE_ALWAYS if enabled else SubViewport.UPDATE_DISABLED
+
 func release():
- viewport.render_target_update_mode=SubViewport.UPDATE_DISABLED
- if reflection:reflection.render_target_update_mode=SubViewport.UPDATE_DISABLED
+ set_rendering(false)
  viewport.queue_free()
 
 func mat(role,variant=0.):

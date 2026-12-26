@@ -128,7 +128,7 @@ func back(g):
   return
  if is_instance_valid(room.viewport):
   room.release()
-  coast_render(g,true)
+  g.venues.coast.stage.set_rendering(true)
  drag_id=-1
  mode=""
  if place==0:g.display("site")
@@ -139,14 +139,9 @@ func back(g):
  place=-1
 
 func inside(g,opening):
- coast_render(g,false)
+ g.venues.coast.stage.set_rendering(false)
  room.build(g,opening)
  show(g,"room")
-
-func coast_render(g,on):
- var s=g.venues.coast.stage
- for view in [s.viewport,s.reflection]:
-  if is_instance_valid(view):view.render_target_update_mode=SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 
 # The finder looks through the existing summit camera at the real capstone.
 # It never changes Alex's location, the walking camera's orbit or the clock.

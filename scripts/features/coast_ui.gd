@@ -60,6 +60,7 @@ func draw(g,f):
   elif action=="walter":g.quiet.action_button(g,"听老人聊球",C+action,"chat")
   elif action=="dawn":g.quiet.action_button(g,g.venues.dawn.label(),C+action,"chat")
   elif action=="sun":g.quiet.action_button(g,g.venues.sun.label(g,f),C+action,"compass")
+  elif action=="camp":g.quiet.action_button(g,"到营地去",C+action,"moon")
   elif action=="picnic":g.quiet.action_button(g,"参加生日野餐",C+action,"cupcake")
   elif action=="pastime":g.quiet.action_button(g,g.venues.pastimes.near(f),C+action,"compass")
   elif action=="night_meet":
@@ -145,6 +146,7 @@ func menu(g,f):
   g.venues.first_date.menu(g,C+"first_date")
   g.venues.daily.menu(g,C+"daily")
   g.button(351,372,119,58,"找人闲聊",C+"casual",g.MINT,"",17)
+  g.button(612,372,248,58,g.venues.camp.label(g),C+"camp",g.PAPER,"moon",19)
   g.button(480,372,119,58,g.venues.friend_plans.label(g),C+"friends",g.GOLD,"",17)
  g.txt(f.stage.district.name_at(f.point),21,32,22)
  g.hit(g.rect(0,0,120,62),C+"menu")
