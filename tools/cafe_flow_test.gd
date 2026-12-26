@@ -23,10 +23,44 @@ func leave_counter():
  if not (await tap("back")) or not (await tap("leave")):return false
  return check(g.page=="screen/coast" and g.room<0,"back on the coast")
 
+# Exercise the same plugin contract without accessing models or the microphone.
+class ChatPlugin:
+ var result=""
+ func ask(_prompt):pass
+ func poll():return result
+ func cancel():pass
+ func chat_model():return "Qwen3-4B"
+
+func chat_while_ordering():
+ var f=g.venues.learning
+ var plugin=f.voice.plugin
+ var fake=ChatPlugin.new()
+ f.voice.plugin=fake
+ fake.result="model_missing"
+ f.voice.ask("Hello")
+ f.tick(g,.01)
+ check(f.message==f.voice.MODEL_HINT and f.voice.pending=="" and not f.chat.live,"missing model hint")
+ check(f.chat.field=="size" and f.chat.order.is_empty() and g.s.cash==500,"missing model keeps drink draft")
+ f.message=""
+ fake.result="model_error"
+ f.voice.ask("Hello")
+ f.tick(g,.01)
+ check(f.voice.pending=="" and f.message=="" and not f.chat.live,"temporary model failure")
+ fake.result="answer:Hello there!"
+ f.voice.ask("Hello")
+ f.voice.cancel()
+ f.tick(g,.01)
+ check(not f.chat.live,"ignored late model answer")
+ f.voice.ask("Hello")
+ f.tick(g,.01)
+ check(f.chat.live and f.voice.reply_model=="Qwen3-4B" and f.chat.field=="size","phone model source and intact draft")
+ f.voice.plugin=plugin
+
 func abandon_draft():
  if not (await open_counter()):return false
  var c=g.venues.learning.chat
  if not (await send_line("I'd like a latte.")):return false
+ chat_while_ordering()
  if not (await tap(L+"keywords")):return false
  check(c.field=="size" and c.help_level==2,"draft with a hint")
  if not (await tap(L+"example")) or not (await tap(L+"hear_sample")):return false

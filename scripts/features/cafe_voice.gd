@@ -204,7 +204,9 @@ func tick(g,f):
   f.chat.live=false
   Turn.ask_again(f.chat)
   _speak(f)
- elif phase=="thinking" and (result.begins_with("answer:") or result=="model_error"):_generated(g,f,result)
+ elif phase=="thinking" and (result.begins_with("answer:") or result in ["model_error","model_missing"]):
+  _generated(g,f,result)
+  if result=="model_missing":hint=f.voice.MODEL_HINT
  elif result=="denied":close(g,f,true,"Mic access denied. Continue typing.")
  elif result=="cancelled":_pause(f,"Voice paused. Tap Resume when ready.")
  else:close(g,f,true,"Voice unavailable. Type or record a single line.")

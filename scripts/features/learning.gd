@@ -162,7 +162,9 @@ func tick(g,dt):
  if result.begins_with("heard:") and is_instance_valid(input):
   input.text=result.substr(6)
   message="Check it, then send."
- elif result.begins_with("answer:") or result=="model_error":chat.receive(g,result)
+ elif result.begins_with("answer:") or result in ["model_error","model_missing"]:
+  chat.receive(g,result)
+  if result=="model_missing":message=voice.MODEL_HINT
  else:message={"granted":"Allowed. Tap again to speak.","denied":"No mic access. Try typing.","empty":"Didn't catch that. Try again.","error":"Speech unavailable. Use the keyboard.","cancelled":"Stopped."}.get(result,"")
 func show(g,next):
  cafe_voice.close(g,self,false)

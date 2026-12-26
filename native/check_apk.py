@@ -30,7 +30,7 @@ def check_coast(app):
                                    ".tscn", ".scn", ".png", ".jpg", ".jpeg", ".webp", ".hdr", ".exr"}]
     require(assets, "missing coast source assets")
     sources = list(Path("scripts/features").glob("coast*.gd"))
-    for folder in ("lights", "festival"):
+    for folder in ("lights", "festival", "quay"):
         sources.extend(Path("scripts/features", folder).rglob("*.gd"))
     sources.extend(Path("scripts/features").glob("trade*.gd"))
     sources.extend(Path("scripts/features").glob("cafe_*.gd"))
@@ -38,7 +38,8 @@ def check_coast(app):
     for feature in ("arcade", "claw", "dart", "market_", "pastimes", "bay_", "stars", "pool", "legend", "picnic", "handover", "midnight", "dawn", "sun"):
         sources.extend(Path("scripts/features").glob(feature + "*.gd"))
     sources.extend(Path("scripts/features", name + ".gd") for name in
-                   ("street_dialogue", "save_recovery", "life_slots", "first_day", "life_path", "learning_solo"))
+                   ("street_dialogue", "save_recovery", "life_slots", "first_day", "life_path", "learning_solo",
+                    "world_places", "maple_voice"))
     require(Path("scripts/features/coast.gd") in sources, "missing coast entry point")
     for path in assets + sources:
         key = "assets/" + path.as_posix()
@@ -68,7 +69,7 @@ tool = Path(os.environ["ANDROID_HOME"]) / "build-tools/35.0.0"
 subprocess.run([tool / "zipalign", "-c", "-P", "16", "4", apk], check=True)
 badging = subprocess.check_output([tool / "aapt", "dump", "badging", apk], text=True)
 if args.coast:
-    package, code, version, label = "com.ubes.maplebay.coast", 34, "0.30.0", "Maple Bay Coast"
+    package, code, version, label = "com.ubes.maplebay.coast", 35, "0.31.0", "Maple Bay Coast"
 else:
     package, code, version, label = "com.ubes.maplebay", 17, "0.16.1", "Maple Bay"
 require(f"package: name='{package}' versionCode='{code}' versionName='{version}'" in badging,
@@ -86,11 +87,14 @@ with zipfile.ZipFile(apk) as app, zipfile.ZipFile(CACHE / "vosk.zip") as model:
     for name in ("data/journeys.json", "data/lookup.json", "assets/Maple-learning-notices.txt",
                  "assets/wordnet-license.txt", "assets/ECDICT-LICENSE.txt", "assets/Apache-2.0.txt", "assets/llama-license.txt"):
         require(app.read("assets/" + name) == Path(name).read_bytes(), name)
-    with app.open(f"assets/maple-qwen-{QWEN[:8]}.gguf") as weights:
-        require(sha(weights) == QWEN, "Qwen model")
+    if args.coast:
+        require(not any(name.lower().endswith(".gguf") for name in app.namelist()), "unexpected GGUF weights")
+    else:
+        with app.open(f"assets/maple-qwen-{QWEN[:8]}.gguf") as weights:
+            require(sha(weights) == QWEN, "Qwen model")
     require(app.read("assets/vosk-model-small-en-us-0.15/uuid").decode().strip() == VOSK, "Vosk version")
     for name in model.namelist():
         if not name.endswith("/"):
             with model.open(name) as src, app.open("assets/" + name) as dest:
                 require(sha(src) == sha(dest), name)
-print("APK native libraries, permissions, offline models, journeys, dictionary and notices OK")
+print("APK native libraries, permissions, voice assets, journeys, dictionary and notices OK")

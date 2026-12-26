@@ -227,6 +227,7 @@ func _receive(g,result):
  var en=g.venues.learning.chat.clean(reply[0]).strip_edges().trim_prefix(guest.name+": ").strip_edges()
  if not result.begins_with("answer:") or en.is_empty() or World.unsafe_reply(result):
   _fallback(g)
+  if result=="model_missing":message=voice.MODEL_HINT
   return
  if en.length()>108:en=en.left(107)+"…"
  var zh=World.clean(reply[1]).left(38) if reply.size()==2 else ""
