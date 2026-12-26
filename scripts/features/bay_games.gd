@@ -12,6 +12,7 @@ var index=0
 var player=1
 var hard=false
 var board=Board.new()
+var stage=preload("res://scripts/features/bay_games_stage.gd").new()
 var mj=Mahjong.new()
 var moves=[]
 var selected=-1
@@ -33,9 +34,11 @@ func open(g):
 
 func show(g,state):
  mode=state
+ if state not in ["play","pause","help","review"]:stage.release()
  g.display(PAGE)
 
 func leave(g):
+ stage.release()
  mode=""
  undo.clear()
  g.venues.visit.resume_walk(g)

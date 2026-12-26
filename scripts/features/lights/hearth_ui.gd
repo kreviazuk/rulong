@@ -196,6 +196,8 @@ func queue(h,g,r):
   button(h,934,y,44,40,"Cancel","cancel",i,CLAY,14)
  half(h,364,true,"Put next task first","first",null,GOLD)
  half(h,364,false,"Clear","clear",null,MILK)
+ if not r.queue.is_empty() and r.queue[0][1] in g.Cook.RECIPES:
+  button(h,345,54,342,50,"Cook along   ·   "+g.Cook.RECIPES[r.queue[0][1]][0],"cook","",GOLD,18)
  var why=g.world.motive.get(h.data.selected,"")
  label(h,"Auto  ·  "+why if why!="" else "Manual queues pause when out.",429,SEA,14)
 
@@ -223,7 +225,14 @@ func actions(h,g,r):
   if op=="18" and g.world.plan.water>g.world.plan.harvest and h.s.day>g.world.plan.water:name="Pick fruit"
   var reason=g.world.reason(h,h.data.selected,[i,op,""],not g.priority)
   row(h,y,name+"   ·   %d min"%A.cost(op,int(r.trait)),"queue",op,MILK if reason!="" else (GOLD if y==108 else MINT))
-  y+=52
+  y+=47 if id in [3,31] else 52
+ if id in [3,31] and not options.has("repair"):
+  row(h,y,"Cook along   ·   "+("Soup" if id==3 else "Cookies"),"cook",str(id),SEA)
+  y+=47
+  if h.s.meals>=1:
+   row(h,y,"Cook along   ·   Cake","cook","bake",SKY)
+   y+=47
+  if h.s.meals>=2:row(h,y,"Cook along   ·   Family stew","cook","party",MINT)
  if id in [7,25,32]:row(h,y,"Match pairs solo","pairs","",SKY)
  if id in [17,18]:row(h,y,"See garden","go","garden",SKY)
  if id in [22,30]:row(h,y,"See pets","go","pet",SKY)

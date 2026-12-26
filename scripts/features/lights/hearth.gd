@@ -23,6 +23,8 @@ var undo=[]
 var suspended=false
 var root
 var pairs
+var kitchen
+const Cook=preload("res://scripts/features/lights/cooking.gd")
 const Pairs=preload("res://scripts/features/lights/hearth_pairs.gd")
 
 func start(h):
@@ -35,7 +37,12 @@ func mount(h,node):
  stage.start(node)
  refresh(h,0.)
 
+func close_pairs():
+ if pairs:pairs.table.release()
+ pairs=null
+
 func release():
+ close_pairs()
  stage.clear()
  root=null
 
@@ -49,6 +56,7 @@ func refocus():
  if is_instance_valid(stage.viewport) and mode!="pairs":stage.viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
 
 func resume(h):
+ close_pairs()
  if is_instance_valid(stage.viewport):stage.viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
  suspended=false
  world.prepare(h)
@@ -64,6 +72,7 @@ func current(h):
 
 func refresh(h,dt):
  if not is_instance_valid(stage.viewport):return
+ stage.chef=h.data.selected if mode=="kitchen" else ""
  stage.sync(world.plan.cells,level,world.people(h,level),world.decor(h),h.s.time,dt)
 
 func tick(h,dt):
@@ -71,12 +80,18 @@ func tick(h,dt):
  if mode=="pairs":
   pairs.tick(h,world,dt)
   return
+ if mode=="kitchen":
+  kitchen.step(h,self,dt)
+  level=int(current(h).cell)/54
  if mode in ["home","queue","use","family"]:
   world.step(h,dt)
   if floor_follow:level=int(current(h).cell)/54
  refresh(h,dt)
 
 func back(h):
+ if mode=="kitchen":
+  kitchen.close(h,self)
+  return true
  if mode=="home" or mode=="welcome":return false
  if mode in ["paint","move","rotate"]:change("edit")
  elif mode=="confirm":change("profile")
@@ -91,12 +106,13 @@ func back(h):
 func change(next):
  if is_instance_valid(stage.viewport):
   stage.viewport.render_target_update_mode=SubViewport.UPDATE_DISABLED if next=="pairs" else SubViewport.UPDATE_ALWAYS
- if next!="pairs":pairs=null
+ if next!="pairs":close_pairs()
  mode=next
  page=0
 
 func draw(h):
- if mode=="pairs":pairs.draw(h)
+ if mode=="kitchen":kitchen.draw(h,self)
+ elif mode=="pairs":pairs.draw(h)
  else:panel.draw(h,self)
 
 func enqueue(h,id,op,to=""):
@@ -121,6 +137,7 @@ func choose(h,k):
 
 func input(h,kind,p):
  if kind!="down" or suspended:return
+ if mode=="kitchen":return kitchen.input(h,self,p)
  if mode=="pairs":
   pairs.input(self,kind,p)
   return
@@ -223,7 +240,9 @@ func command(h,op,value=null):
    if world.members[k].age<3:return h.toast("Play matching pairs from age three")
    if value!="" and (value==k or not world.members.has(value) or world.members[value].age<3):return
    if B.Together.busy(d,k) or B.Together.busy(d,value):B.Together.release(world,h)
+   close_pairs()
    pairs=Pairs.new()
+   if root:pairs.table.mount(root)
    pairs.deal(h,world,k,value)
    change("pairs")
   "together":B.Together.reply(world,h,value)
@@ -258,6 +277,9 @@ func command(h,op,value=null):
    B.note(h,"Welcome home  ·  Tap to walk or use furniture")
    change("home")
    h.save()
+  "cook":
+   kitchen=Cook.new()
+   kitchen.begin(h,self,value)
   "queue":enqueue(h,pick,value)
   "friend":enqueue(h,int(d.actors[partner].cell),value,partner)
   "switch":choose(h,partner)

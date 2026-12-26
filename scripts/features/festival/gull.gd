@@ -1,4 +1,11 @@
 extends RefCounted
+var live=preload("res://scripts/features/festival/gull_bay.gd").new()
+
+func mount(_h,g):
+ live.mount(g)
+
+func release():
+ live.release()
 
 const Art=preload("res://scripts/features/festival/hide_art.gd")
 const NEST=Vector2(119,151)
@@ -256,15 +263,25 @@ func _kites(h):
   h.line(top.x,top.y,bottom.x,bottom.y,"813b49",2)
 
 func draw(h):
- Art.bay(h,offset)
- Art.tower(h,987-offset*.38,201)
- Art.deck(h,0,1000,342)
- _nest(h)
- for i in 3:_station(h,i)
- if cargo>=0:_pursuit(h)
- _kites(h)
- if helpers:
-  _bird(h,bird.x-offset-facing*73,bird.y+10,.58,facing,h.time*17)
+ if live.host:
+  live.render(h,self)
+  for i in 3:
+   var x=_table(i).x-offset
+   if x<74 or x>926 or Vector2(x+offset,198).distance_to(bird)<91.:continue
+   h.box(x-68,182,136,31,"173a49e9",12)
+   var label=FOOD[i]+"  "+str(VALUES[i])
+   if refreshed[i]>0:label="Back in %d s"%ceili(refreshed[i])
+   h.text(label,x,197,16,COLORS[i],126)
+ else:
+  Art.bay(h,offset)
+  Art.tower(h,987-offset*.38,201)
+  Art.deck(h,0,1000,342)
+  _nest(h)
+  for i in 3:_station(h,i)
+  if cargo>=0:_pursuit(h)
+  _kites(h)
+  if helpers:
+   _bird(h,bird.x-offset-facing*73,bird.y+10,.58,facing,h.time*17)
  if held:
   var p=_aim(pointer)
   h.dot(p.x-offset,p.y,10,"ffffffb0")
@@ -272,7 +289,7 @@ func draw(h):
  for i in trail.size():
   var p=trail[i]
   h.dot(p.x-offset,p.y+6,i*.28,"fffdf78c")
- if safe<=0 or int(h.time*8)%2==0:
+ if not live.host and (safe<=0 or int(h.time*8)%2==0):
   _bird(h,bird.x-offset,bird.y+sin(h.time*5)*2,1.06,facing,h.time*12,cargo)
  h.box(12,8,976,47,"133749ea",18)
  h.text("%d s    %d pts"%[ceili(left),score],109,31,20,"ffdc74")

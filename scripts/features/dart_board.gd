@@ -16,7 +16,7 @@ var throws:Array[int]=[]
 var rival_throws:Array[int]=[]
 var rival:String
 var skill:int
-var art=Art.new(SECTORS)
+var stage=preload("res://scripts/features/dart_stage.gd").new()
 var rng=RandomNumberGenerator.new()
 var phase=READY
 var clock=0.
@@ -129,20 +129,19 @@ func tick(dt):
 func paint(g):
  g.panel(926,466,"After work    ·    Darts")
  g.txt("Outer ring ×2     Inner ring ×3     Bull 25 / 50",842,35,16,g.SLATE,2,500)
- art.board(g)
+ stage.draw(g,self)
+ Art.numbers(g,SECTORS)
  var center=g.origin+Art.CENTER
  for i in hits.size():
   var tip=center+hits[i]*Art.SCALE
   var mine=i%2==0
   var recent=i==hits.size()-1 and phase in [READY,AIM_RIVAL,DONE]
-  if recent and clock<.43:art.pulse(g,tip,clock/.43,mine)
-  art.pin(g,tip,mine,recent and pointer==-1 and clock<.8)
- if phase in [PLAYER,RIVAL]:
-  art.flight(g,center+target*Art.SCALE,clock/AIR_TIME,phase==PLAYER)
- elif pointer!=-1:
+  if recent and clock<.43:Art.pulse(g,tip,clock/.43,mine)
+  g.ui.draw_circle(tip,2.,Art.PLAYER if mine else Art.BLUE)
+ if pointer!=-1:
   var pos=_aim()
-  art.sight(g,center+pos*Art.SCALE,pos.length()<=Art.OUTER)
- art.scores(g,rival,throws,rival_throws,score,rival_score)
+  Art.sight(g,center+pos*Art.SCALE,pos.length()<=Art.OUTER)
+ Art.scores(g,rival,throws,rival_throws,score,rival_score)
  if finished:
   var title="You won!" if score>rival_score else "Draw!" if score==rival_score else rival+" won"
   g.card(g.rect(530,236,376,121),g.NAVY,17,2)
@@ -155,4 +154,4 @@ func paint(g):
  elif phase==PLAYER:tip="Watch the landing…"
  elif phase in [AIM_RIVAL,RIVAL]:tip="You  "+labels[0]
  elif not rival_throws.is_empty():tip="You  "+labels[0]+"    ·    "+rival+"  "+labels[1]
- art.pad(g,PAD,heading,tip,clock,pointer!=-1,phase==READY)
+ Art.pad(g,PAD,heading,tip,clock,pointer!=-1,phase==READY)

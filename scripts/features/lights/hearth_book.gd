@@ -61,7 +61,7 @@ static func valid(d,s):
  var fields=new_actor("me",1,0,P.ENTRY)
  for k in d.actors:
   var r=d.actors[k]
-  if not _person(k) or not r is Dictionary or r.size()!=fields.size() or not r.has_all(fields.keys()):return false
+  if not _person(k) or not r is Dictionary or r.size()!=fields.size()+int(r.has("watched")) or not r.has_all(fields.keys()):return false
   if not r.free is bool or not _ints(r.needs,6,100) or not _ints(r.counts,6,5):return false
   if not Num.integer(r.day,1,s.day) or not Num.integer(r.cell,0,161):return false
   if not Num.integer(r.trait,0,9) or not Num.integer(r.goal,0,5) or not Num.integer(r.badges,0,63):return false
@@ -73,6 +73,9 @@ static func valid(d,s):
    if job[1] in A.FRIEND:
     if not _person(job[2]) or job[2]==k:return false
    elif job[2]!="":return false
+  if r.has("watched"):
+   if not r.watched is bool or not r.watched or r.queue.is_empty() or r.progress<=0:return false
+   if r.queue[0][1] not in ["3","31","bake","party"]:return false
  return not d.has("together") or Together.valid(d)
 
 static func inherit_house(candidate,history):
@@ -161,6 +164,7 @@ static func overnight(sim):
  d.erase("together")
  for r in d.actors.values():
   r.queue.clear()
+  r.erase("watched")
   r.progress=0
   r.needs[1]=100
   r.needs[0]=maxi(30,int(r.needs[0])-10)

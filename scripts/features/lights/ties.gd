@@ -20,6 +20,16 @@ var shop=0
 var cooldown=0.
 var phase=1.4
 var letter={}
+var stage
+
+func mount(_h,g):
+ release()
+ stage=preload("res://scripts/features/lights/ties_stage.gd").new()
+ stage.mount(g)
+
+func release():
+ if stage:stage.release()
+ stage=null
 
 func start(h):
  if h.data.is_empty():h.data.merge(fresh())
@@ -159,6 +169,10 @@ func note(h,id,line,detail,y=184):
 
 func draw(h):
  hot.clear()
+ if stage and stage.view:
+  var racing=tab==3 and profile(h.s,who).mode!=0
+  var hosting=tab==4 and (not h.data.dinner or h.data.dinner.read)
+  if letter or picker!="" or pending>0 or not (racing or hosting):stage.clear()
  h.box(0,0,1000,450,SEA)
  if letter:return Weekend.draw(h,self,letter)
  if picker!="":return draw_picker(h)
@@ -338,23 +352,25 @@ func race_page(h,r):
   var truce="We're at peace. Fancy a friendly race?"
   note(h,who,truce if r.truce else ("Same time tomorrow?" if r.played==h.s.day else "Last one in buys the lemonade!"),"After two races, team up or call a truce.")
   if r.played==h.s.day:return caption(h,"One challenge per friend each day.")
-  caption(h,"Tap when the sailboat enters the gold band. Hit it twice in three tries.")
+  caption(h,"Tap when the boat enters the gold band. Hit it twice in three tries.")
   var items=[["Race  ·  20 min","race","solo"]]
   if r.won+r.lost>=2:
    items.append(["Team up  ·  20 min","race","team"])
    if not r.truce:items.append(["Make peace  ·  15 min","race","peace",A.BLUE])
   choices(h,items)
   return
- h.box(322,179,634,119,"8ed6db",14)
  hot.append([Rect2(322,179,634,119),"stroke",null])
- h.box(639-270*zone(h),179,540*zone(h),119,"ffe39a",10)
- for i in 24:h.oval(343+i*25,247+sin(i*2+h.time)*14,7,2,"fff6d699")
- var x=639+sin(phase)*270
- h.oval(x,265,39,6,"23486456")
- h.poly([Vector2(x-40,242),Vector2(x+40,242),Vector2(x+26,260),Vector2(x-23,260)],SEA)
- h.line(x,242,x,191,SEA,4)
- h.poly([Vector2(x+4,195),Vector2(x+4,237),Vector2(x+35,237)],"ee6946")
- h.poly([Vector2(x-4,197),Vector2(x-4,237),Vector2(x-33,237)],A.PAPER)
+ if stage:stage.harbor(h,phase,zone(h))
+ else:
+  h.box(322,179,634,119,"8ed6db",14)
+  h.box(639-270*zone(h),179,540*zone(h),119,"ffe39a",10)
+  for i in 24:h.oval(343+i*25,247+sin(i*2+h.time)*14,7,2,"fff6d699")
+  var x=639+sin(phase)*270
+  h.oval(x,265,39,6,"23486456")
+  h.poly([Vector2(x-40,242),Vector2(x+40,242),Vector2(x+26,260),Vector2(x-23,260)],SEA)
+  h.line(x,242,x,191,SEA,4)
+  h.poly([Vector2(x+4,195),Vector2(x+4,237),Vector2(x+35,237)],"ee6946")
+  h.poly([Vector2(x-4,197),Vector2(x-4,237),Vector2(x-33,237)],A.PAPER)
  caption(h,"Stroke %d of 3     ·     %d hits     ·     Two hits win!"%[r.tries+1,r.hits],327)
  choices(h,[["Row in the gold band","stroke",null]])
 
@@ -376,15 +392,15 @@ func dinner_page(h):
  var first=person(h.sim,who)
  var second=person(h.sim,guest)
  var seats=[who,0,guest] if separate else [0,who,guest]
- h.oval(640,246,275,30,"c68558")
+ if stage:stage.reunion(h,seats,meal,game)
+ else:h.oval(640,246,275,30,"c68558")
  for i in 3:
   var x=481+158*i
   var id=seats[i]
-  h.dot(x,210,37,SOFT)
-  if id<21:h.face(id,x,210,78)
-  else:Art.actor(h,x,241,id,.6)
-  h.box(x-67,238,134,27,A.PAPER,10)
-  h.text(person(h.sim,id),x,251,16,SEA,126)
+  if id<21:h.face(id,x,198,62)
+  else:Art.actor(h,x,226,id,.51)
+  h.box(x-67,248,134,24,A.PAPER,10)
+  h.text(person(h.sim,id),x,260,16,SEA,126)
  var hint="Sit between them" if needs_space(h.s,who,guest) else "Seat them together"
  caption(h,hint+"    ·    "+first+" wants "+MEALS[who%3].to_lower()+"    ·    "+second+" likes "+PLAY[guest%3].to_lower(),287)
  choices(h,[[("Host between" if separate else "Side by side"),"seat",null,A.BLUE],[MEALS[meal],"meal",null,A.MINT],[PLAY[game],"game",null,A.MINT]],309)

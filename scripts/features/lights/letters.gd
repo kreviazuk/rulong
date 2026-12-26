@@ -43,6 +43,10 @@ func ensure(h):
  if h.data.is_empty():
   h.data.merge({"end":[0,0,0,0,0,0,0],"wait":[-1,-1,-1,-1,-1,-1,-1],"due":[0,0,0,0,0,0,0],"day":0,"cnt":0})
 
+var diorama=preload("res://scripts/features/lights/town_stage.gd").new()
+func mount(_h,g):diorama.mount(g)
+func release():diorama.release()
+
 func start(h):
  ensure(h)
  page=0
@@ -246,7 +250,8 @@ func draw_chapter(h):
  h.text("Chapter %d of 7"%(sel+1),264,50,14,TEAL,380)
  h.text(t["t"],264,78,24,INK,420)
  h.box(64,102,400,210,SKY,14)
- art(h,sel,264,207,1.0)
+ if diorama.host:diorama.story(h,"letters",sel,0,Rect2(64,102,400,210),[0])
+ else:art(h,sel,264,207,1.0)
  h.text("Saved endings  ·  %d / 2"%sc,264,340,15,INK,380)
  for b in 2:
   var bx=64 if b==0 else 272
@@ -287,7 +292,8 @@ func draw_outcome(h):
  h.text(head,264,50,15,BERRY if mode==1 else TEAL,400)
  h.text(t["t"]+" · "+t["o"][branch],264,80,19,INK,420)
  h.box(64,106,400,210,SKY,14)
- art(h,sel,264,211,1.0)
+ if diorama.host:diorama.story(h,"letters",sel,branch,Rect2(64,106,400,210),[0,1+branch])
+ else:art(h,sel,264,211,1.0)
  if mode>=1:
   for k in 5:
    h.dot(100+k*82,126+sin(h.time*3.0+k)*6.0,4,GOLD)

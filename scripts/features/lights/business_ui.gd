@@ -35,7 +35,7 @@ static func draw(h,f):
  h.text("Cash   $%d"%h.s.cash,900,36,19,GOLD,158)
  match f.mode:
   "jobs":jobs(h,f)
-  "craft":f.craft.draw(h)
+  "craft":f.craft.draw(h,f.stage)
   "rentals":f.flats.draw(h)
   "brief","shift","result":brief(h,f)
   "shops":shops(h,f)

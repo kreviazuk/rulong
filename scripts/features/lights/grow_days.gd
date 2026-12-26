@@ -161,7 +161,7 @@ func finish(h,choice):
  h.save()
  return line
 
-func draw(h,k):
+func draw(h,k,physical=false):
  var a=k.get("diary",fresh())
  h.text(LABEL[stage],664,123,22,Art.GREEN,285)
  h.btn(825,98,113,48,"Back",Art.PAPER)
@@ -194,7 +194,11 @@ func draw(h,k):
   for i in [3,5,4,3][stage]:
    var r=option(i)
    var p=r.get_center()
-   if stage==1:
+   if physical:
+    if stage==0:h.text(ITEMS[i],p.x,p.y+21,16,Art.BLUE,r.size.x-7)
+    elif stage==2:h.text(NAME[i],p.x,p.y+18,17,Art.BLUE)
+    elif stage==3:h.text(solutions[phase][i],p.x,p.y,26,Art.BLUE)
+   elif stage==1:
     h.dot(p.x,p.y,35,Art.GOLD if i==expected else "e9e4cc")
     h.oval(p.x,p.y+5,9,15,Art.WOOD)
     for j in 4:h.dot(p.x-7+j*5,p.y-12+abs(j-1),2.8,Art.WOOD)

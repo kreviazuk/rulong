@@ -79,34 +79,36 @@ func tick(dt):
 func report():
  return "%d moles   ·   Best streak  %d   ·   %d ducks tapped"%[hits,best_run,ducks]
 
-func draw(h):
- h.box(0,0,1000,450,"a8e6dc")
- for i in 7:h.oval(i*140,80,125,45+sin(i*4.)*19,"80b68a")
- for i in 21:
-  var x=7+i*39
-  h.box(x,55+7*sin(i*1.2),31,75,"ffe2a0",13)
- h.box(0,83,765,15,"db975e",4)
- h.box(0,91,765,359,"95cd77")
- for i in 9:
-  var y=102+i*39
-  for j in 11:
-   var x=16+j*70+cos(i+2.*j)*10
-   h.oval(x,y,9,4,"77ba71")
-   if (j*27+i*5)%7==1:
-    for k in 5:h.dot(x+5*sin(1.257*k),y+5*cos(1.257*k),4,"fff9d9")
-    h.dot(x,y,4,"ffa63b")
- for i in 12:
-  var p=center(i)
-  var x=p.x
-  var y=p.y+18
-  h.oval(x,y+6,71,24,"70ac68")
-  h.oval(x,y,71,24,"daa262")
-  h.oval(x,y-3,61,17,"604047")
-  h.oval(x,y+2,53,12,"89503b")
-  if not holes.has(i):continue
-  var a=holes[i]
-  var f=clampf(minf(a.age,a.stay-a.age)*7.,0.,1.)
-  Art.critter(h,x,y-5-24*f,.48+.66*f,a.kind,a.age<.07)
+func draw(h,stage=null):
+ if stage and stage.host:stage.meadow(h,self)
+ else:
+  h.box(0,0,1000,450,"a8e6dc")
+  for i in 7:h.oval(i*140,80,125,45+sin(i*4.)*19,"80b68a")
+  for i in 21:
+   var x=7+i*39
+   h.box(x,55+7*sin(i*1.2),31,75,"ffe2a0",13)
+  h.box(0,83,765,15,"db975e",4)
+  h.box(0,91,765,359,"95cd77")
+  for i in 9:
+   var y=102+i*39
+   for j in 11:
+    var x=16+j*70+cos(i+2.*j)*10
+    h.oval(x,y,9,4,"77ba71")
+    if (j*27+i*5)%7==1:
+     for k in 5:h.dot(x+5*sin(1.257*k),y+5*cos(1.257*k),4,"fff9d9")
+     h.dot(x,y,4,"ffa63b")
+  for i in 12:
+   var p=center(i)
+   var x=p.x
+   var y=p.y+18
+   h.oval(x,y+6,71,24,"70ac68")
+   h.oval(x,y,71,24,"daa262")
+   h.oval(x,y-3,61,17,"604047")
+   h.oval(x,y+2,53,12,"89503b")
+   if not holes.has(i):continue
+   var a=holes[i]
+   var f=clampf(minf(a.age,a.stay-a.age)*7.,0.,1.)
+   Art.critter(h,x,y-5-24*f,.48+.66*f,a.kind,a.age<.07)
  h.box(0,0,762,43,"244853")
  h.text("MOLE MEADOW",120,22,20,"ffebac")
  h.box(232,14,421,15,"142f3c",7)

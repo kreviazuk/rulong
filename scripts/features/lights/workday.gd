@@ -29,6 +29,7 @@ const STAY=Rect2(237,250,250,62)
 const QUIT=Rect2(506,250,250,62)
 const ITEM=Vector2(133,238)
 const BEAM=318
+var scene=preload("res://scripts/features/lights/workday_stage.gd").new()
 var mode="lobby"
 var job=""
 var kind=0

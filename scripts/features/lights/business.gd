@@ -62,6 +62,13 @@ var message=""
 var shift_day=0
 var craft
 var flats=Flats.new()
+var stage=preload("res://scripts/features/lights/career_stage.gd").new()
+
+func mount(_h,g):
+ stage.mount(g)
+
+func release():
+ stage.release()
 
 static func valid(d,s):
  if not d is Dictionary:return false
@@ -332,7 +339,9 @@ func change(h,i):
 func input(h,kind,p):
  if mode=="craft" and (kind!="down" or p.y>70):
   craft.input(kind,p)
-  if craft.done:_complete(h,craft.bonus())
+  if craft.done:
+   stage.clear()
+   _complete(h,craft.bonus())
   return
  if kind!="down":return
  if tool>=0:
@@ -348,6 +357,7 @@ func input(h,kind,p):
   if Rect2(15+i*162,12,151,48).has_point(p):
    if i==2 and h.data.stores.is_empty():return h.toast("Choose a shop first")
    if i==2 and current(h).is_empty():shop=int(h.data.stores.keys()[0])
+   if mode=="craft":stage.clear()
    flats.ask=""
    mode=["jobs","shops","manage","rentals"][i]
    message=""

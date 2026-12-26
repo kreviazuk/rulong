@@ -1,4 +1,11 @@
 extends RefCounted
+var live=preload("res://scripts/features/festival/kart_track.gd").new()
+
+func mount(_h,g):
+ live.mount(g)
+
+func release():
+ live.release()
 
 const Art=preload("res://scripts/features/festival/kart_art.gd")
 const TURN=[0.,0.,.55,1.,.95,.38,0.,-.75,-1.,-.68,-.4,0.,.8,.82,.5,0.,0.,-.92,-.8,0.,.55,.64,0.,0.]
@@ -180,7 +187,8 @@ func _record(h):
  h.finish(roundi(250000./elapsed)+(4-rank)*700+drifts*15,"Rank %d · %.2f s · Best lap %.2f s · Passes +%d"%[rank,elapsed,best_lap,bonus])
 
 func draw(h):
- scene.draw(h,self)
+ if live.host:live.render(h,self)
+ else:scene.draw(h,self)
  if not racing:
   if garage:_garage(h)
   else:_intro(h)
@@ -188,7 +196,7 @@ func draw(h):
  var ink="163547e8"
  h.box(17,14,190,79,ink,18)
  h.text("Rank %d    Lap %d / 2"%[rank,1+int(distance>=LAP)],112,38,20,"ffdc80")
- h.text("%.2f s    %d mph"%[elapsed,roundi(speed*3.6)],112,69,17,"fffef4")
+ h.text("%.2f s    %d km/h"%[elapsed,roundi(speed*3.6)],112,69,17,"fffef4")
  h.box(771,14,210,79,ink,18)
  h.text("Drifts %d    Boosts %d"%[drifts,pads],876,38,17,"ffefde")
  h.box(789,60,174,12,"34526a",6)
@@ -219,16 +227,19 @@ func draw(h):
   h.text(str(ceili(countdown)),500,180,44,"ffdd75")
 
 func _garage(h):
- h.box(0,0,1000,450,"123341df")
+ if not live.host:h.box(0,0,1000,450,"123341df")
  h.text("Kart garage",168,73,30,"fff6df")
  h.text("Passes %d    ·    Win 1–3 per race"%tokens,496,74,20,"ffe28b")
  h.btn(771,45,158,57,"To the track","fff6df")
  for i in 3:
   var x=90+i*282
-  h.box(x,135,256,252,"ffda84" if model==i else "fff8e8",21)
+  if live.host:
+   h.box(x+22,137,212,47,"ffda84" if model==i else "fff8e8",15)
+   h.box(x,283,256,106,"ffda84" if model==i else "fff8e8",19)
+  else:h.box(x,135,256,252,"ffda84" if model==i else "fff8e8",21)
   h.text(TYPES[i],x+128,167,22)
-  scene._kart(h,x+128,274,.69,0,0.,false,0.,scene.MODELS[i])
-  h.text(FEATURES[i],x+128,301,16)
+  if not live.host:scene._kart(h,x+128,274,.69,0,0.,false,0.,scene.MODELS[i])
+  h.text(FEATURES[i],x+128,301,16,"183a43",239)
   var label="Selected" if i==model else ("Select" if owned&(1<<i) else "%d passes"%COST[i])
   h.btn(x+25,327,206,48,label,"347467" if owned&(1<<i) or COST[i]<=tokens else "716b71","fffced")
 
@@ -242,9 +253,9 @@ func _intro(h):
  h.box(23,302,305,126,"102f45e8",22)
  h.box(672,302,305,126,"102f45e8",22)
  h.text("Steering",175,330,21,"ffda77")
- h.text("Auto throttle. Tap left or right to steer.",175,365,18,"fff5e5")
- h.text("Tap near the center for fine control.",175,397,17,"9cecd7")
+ h.text("Tap left or right to steer.",175,365,18,"fff5e5")
+ h.text("Tap near center for small turns.",175,397,17,"9cecd7",282)
  h.text("Drift boost",824,330,21,"ffda77")
- h.text("Hold inside a turn. Release at full charge.",824,365,18,"fff5e5")
- h.text("Blue arrows also give a speed boost.",824,397,17,"9cecd7")
+ h.text("Hold into a turn. Lift at full charge.",824,365,18,"fff5e5",284)
+ h.text("Hit blue arrows for a boost.",824,397,17,"9cecd7",282)
  h.btn(377,354,246,69,"Race","ffd065","1d3f49",25)

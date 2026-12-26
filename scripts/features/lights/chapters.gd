@@ -19,6 +19,10 @@ var generation=0
 var meeting=0
 var message=""
 
+var diorama=preload("res://scripts/features/lights/town_stage.gd").new()
+func mount(_h,g):diorama.mount(g)
+func release():diorama.release()
+
 func start(h):
  children=Kids.profiles(h.s)
  generation=Daily.read(h.s).get("archive",[]).size()
@@ -217,7 +221,12 @@ func _scene(h):
    if mode!="invite" and mode!="result":
     var archive=Daily.read(h.s).get("archive",[])
     note="Generation %d   ·   "%(generation+1)+(archive[generation].name if generation<archive.size() else Daily.name_of(h.s))
- Art.render(h,self,title,note)
+ if diorama.host:
+  if tab==4 and mode!="result":topic=preview_kind(h)
+  diorama.story(h,"chapter",topic,mode,Rect2(22,82,397,277),[0,16] if topic==3 and children else [0])
+  h.text(title,220,385,20,INK,374)
+  h.text(note,220,411,16,TEAL,370)
+ else:Art.render(h,self,title,note)
 
 func _result_page(h):
  var n=h.data.notes.back()

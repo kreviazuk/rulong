@@ -43,6 +43,10 @@ static func valid(d):
   if not Num.integer(i,0,11):return false
  return true
 
+var live=preload("res://scripts/features/festival/auction_stage.gd").new()
+func mount(_h,g):live.mount(g)
+func release():live.release()
+
 func start(h):
  var d=h.data
  if d.is_empty():
@@ -184,7 +188,8 @@ func draw(h):
  if shop:
   Art.store(h,self)
   return
- Art.warehouse(h,self)
+ if live.host:live.show(h,self)
+ else:Art.warehouse(h,self)
  if mode=="bid":
   h.btn(765,77,210,50,"My thrift shop","fff1d9")
   h.text(last_bid,870,168,21,"fff4df",223)

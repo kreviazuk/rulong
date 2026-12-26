@@ -39,6 +39,10 @@ static func valid(d,s):
  if not Num.integer(d.get("races"),0,CAP) or not Num.integer(d.get("wins"),0,d.races):return false
  return Num.integer(d.get("best"),0,CAP) and (d.races>0)==(d.best>0)
 
+var stage=preload("res://scripts/features/lights/ranch_stage.gd").new()
+func mount(_h,g):stage.mount(g)
+func release():stage.release()
+
 func start(h):
  if h.data.is_empty():
   h.data.merge({"meal":0,"groom":0,"training":0,"level":0,"coat":0,"bond":0,"races":0,"wins":0,"best":0})
@@ -244,14 +248,16 @@ func sky(h,scroll):
 func paddock(h):
  var d=h.data
  var coat=int(d.coat)
- sky(h,0.)
- h.oval(299,305,215,31,"859e50")
- for i in 27:
-  var x=20+i*21
-  var y=334+sin(i*1.3)*8
-  h.dot(x,y,6,"fffadc")
-  h.dot(x,y,2,"e99a39")
- pony(h,267,306,2.45,coat,h.time*2.,false)
+ if stage.host:stage.show(h,self,false)
+ else:
+  sky(h,0.)
+  h.oval(299,305,215,31,"859e50")
+  for i in 27:
+   var x=20+i*21
+   var y=334+sin(i*1.3)*8
+   h.dot(x,y,6,"fffadc")
+   h.dot(x,y,2,"e99a39")
+  pony(h,267,306,2.45,coat,h.time*2.,false)
  h.box(24,18,470,66,INK,16)
  h.text("%s    /    Bond %d    /    Skill %d"%[NAMES[coat],d.bond,d.level],259,51,23,MILK,445)
  h.box(571,13,410,425,MILK,17)
@@ -279,36 +285,38 @@ func paddock(h):
   h.text("Skill raises your pace. Gallop in short bursts.",288,395,19,MILK,515)
 
 func course(h):
- sky(h,distance)
- for row in 3:
-  var y=208+row*71
-  h.box(0,y-38,1000,67,"e9bb78" if row%2 else "f5d798")
-  h.box(0,y+27,1000,5,"a6bd64")
-  for j in 14:
-   var x=fposmod(j*81.-distance,1134)-82
-   h.line(x,y+17,x+23,y+17,"efb565",2)
-  for i in total():
-   var x=GATES[i]-distance+238.
-   if x< -30 or x>1030:continue
-   h.box(x-13,y-28,26,31,"995444",4)
-   h.box(x-15,y-27,30,10,"fff1d1",3)
-   h.box(x-14,y-10,28,6,"f9ab67",2)
-  var finish_line=length()-distance+238.
-  for i in 4:h.box(finish_line,y-36+i*16,13,16,MILK if i%2 else INK)
-  if row<2 and lesson:continue
-  var x=238.
-  var rise=high()
-  var c=int(h.data.coat)
-  if row<2:
-   x+=rivals[row]-distance
-   if x< -50 or x>1050:continue
-   c=(c+row+1)%3
-   rise=0.
-   for j in GATES:
-    rise=maxf(rise,53.*(1.-pow((j-rivals[row])/85.,2)))
-  h.oval(x,y+6,43,7,"81473762")
-  pony(h,x,y+6-rise,.81 if row<2 else 1.,c,timer*14.+row,true)
-  if row==2:h.text("YOU",x-1,y-68-rise,14,INK)
+ if stage.host:stage.show(h,self,true)
+ else:
+  sky(h,distance)
+  for row in 3:
+   var y=208+row*71
+   h.box(0,y-38,1000,67,"e9bb78" if row%2 else "f5d798")
+   h.box(0,y+27,1000,5,"a6bd64")
+   for j in 14:
+    var x=fposmod(j*81.-distance,1134)-82
+    h.line(x,y+17,x+23,y+17,"efb565",2)
+   for i in total():
+    var x=GATES[i]-distance+238.
+    if x< -30 or x>1030:continue
+    h.box(x-13,y-28,26,31,"995444",4)
+    h.box(x-15,y-27,30,10,"fff1d1",3)
+    h.box(x-14,y-10,28,6,"f9ab67",2)
+   var finish_line=length()-distance+238.
+   for i in 4:h.box(finish_line,y-36+i*16,13,16,MILK if i%2 else INK)
+   if row<2 and lesson:continue
+   var x=238.
+   var rise=high()
+   var c=int(h.data.coat)
+   if row<2:
+    x+=rivals[row]-distance
+    if x< -50 or x>1050:continue
+    c=(c+row+1)%3
+    rise=0.
+    for j in GATES:
+     rise=maxf(rise,53.*(1.-pow((j-rivals[row])/85.,2)))
+   h.oval(x,y+6,43,7,"81473762")
+   pony(h,x,y+6-rise,.81 if row<2 else 1.,c,timer*14.+row,true)
+   if row==2:h.text("YOU",x-1,y-68-rise,14,INK)
  h.box(0,0,1000,60,INK)
  h.text("%d / %d fences"%[cleared,total()],116,30,21,MILK)
  h.text("Energy",274,30,17,MINT)

@@ -1,5 +1,16 @@
 extends "res://scripts/features/lights/craft_art.gd"
 
+const Stage=preload("res://scripts/features/lights/craft_stage.gd")
+var stage
+
+func mount(_h,g):
+ stage=Stage.new()
+ stage.mount(g)
+
+func release():
+ if stage:stage.release()
+ stage=null
+
 func draw(h):
  hot.clear()
  var d=h.data
@@ -13,15 +24,18 @@ func draw(h):
  h.text("%d ticket%s"%[d.tickets,"" if d.tickets==1 else "s"],890,32,19,INK,163)
  V.card(h,612,68,373,365)
  if tab==2:
-  machine(h)
+  if stage:stage.show(h,self,{})
+  else:machine(h)
   shelf(h)
   return
  var a=d.active
  var local=a if a.get("tab")==tab else {}
- match tab:
-  0:studio(h,local)
-  1:locomotive(h,local)
-  3:excavator(h,local)
+ if stage:stage.show(h,self,local)
+ else:
+  match tab:
+   0:studio(h,local)
+   1:locomotive(h,local)
+   3:excavator(h,local)
  if local and paused:
   title(h,"Workshop paused","Back keeps your place.")
   h.text("Time and fees already paid",799,193,18,TEAL,329)

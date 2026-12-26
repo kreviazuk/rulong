@@ -40,6 +40,10 @@ static func valid(d)->bool:
  var n=d.get("medals")
  return d.size()==1 and (n is int or n is float) and n>=0 and n<8 and n==floor(n)
 
+var live=preload("res://scripts/features/festival/ghost_stage.gd").new()
+func mount(_h,g):live.mount(g)
+func release():live.release()
+
 func start(_h):
  rng.randomize()
  friend=[1,3,4,7,10,15,18][rng.randi_range(0,6)]
@@ -341,30 +345,31 @@ func _shadow(h):
  h.box(x-79,y+72,158*haunt/2.4,9,"ff736f",4)
 
 func draw(h):
- _wall(h)
+ if live.host:live.show(h,self)
+ else:_wall(h)
  var tip="Find three ghosts and return to the moon gate"
  if room==0:
-  _door(h)
+  if not live.host:_door(h)
   if count==3:tip="They're home! Tap the moon gate to see them off."
   for i in 3:
    h.btn(DOORS[i].position.x,384,284,54,ROOMS[i+1]+(" · Found" if found[i] else ""),"9be7d4" if found[i] else GOLD)
  else:
   if found[room-1]:
-   _spirit(h,500,196,room-1,2.45)
+   if not live.host:_spirit(h,500,196,room-1,2.45)
    tip="Ghost rescued! Head back to the hall."
   else:
    match room:
     1:
-     _clock(h)
+     if not live.host:_clock(h)
      tip="Ring the bell three times inside the gold ring"
     2:
-     _flames(h)
+     if not live.host:_flames(h)
      tip="Tap the candles to light all five at once"
     3:
-     _echoes(h)
+     if not live.host:_echoes(h)
      tip="Watch the lights, then repeat the pattern"
   if haunt>0.:
-   _shadow(h)
+   if not live.host:_shadow(h)
    tip="Quick! Tap the shadow before it scares you!"
   h.btn(15,384,154,54,"Hall","64435a",PALE)
   h.btn(834,384,151,54,"Lantern × %d"%charms,GOLD if charms else "938196")

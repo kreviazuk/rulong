@@ -24,6 +24,17 @@ var receipt=""
 var draft_mark=0
 var draft_style=0
 
+const Stage=preload("res://scripts/features/lights/shopfront_stage.gd")
+var stage
+
+func mount(_h,g):
+ stage=Stage.new()
+ stage.mount(g)
+
+func release():
+ if stage:stage.release()
+ stage=null
+
 func start(h):
  var owned=stores(h.s)
  if not owned.is_empty():select(h,int(owned.keys()[0]))
@@ -85,6 +96,10 @@ func input(h,kind,p):
    "order":
     var error=order(h.sim,shop,picked,v)
     if error!="":h.toast(error)
+    elif stage:
+     stage.incoming=picked
+     stage.bought=h.time
+     stage.added=v
    "price":
     if picked:branch.price[picked-1]=v
     else:store.price=v
@@ -109,6 +124,7 @@ func pay(h,kind):
  if kind>=0 and picked<0:return h.toast("Choose an item first")
  var error=resolve(h.sim,shop,visitor,-1 if kind<0 else picked,kind==1)
  if error!="":return h.toast(error)
+ if stage:stage.depart(h,picked,kind)
  receipt="Passed  ·  5 min" if kind<0 else "Sold to "+h.sim.PEOPLE[visitor.who]+"  ·  $%d"%branch.sales[0][3]
  picked=-1
  hot.clear()
@@ -152,17 +168,19 @@ func display(h):
  h.text("Stockroom",107,99,21,U.MILK)
  var next="Next   ·   "+goods(shop,visitor.item)[0] if not visitor.is_empty() else "Closed for today"
  h.text(next,343,99,17,U.GOLD,248)
- for i in 4:
-  var x=27+i%2*229
-  var y=124+i/2*154
-  var slot=slot_for(branch,i)
-  button(h,x,y,219,143,"","choose",i,"ffe2a0" if picked==i else U.MILK)
-  Art.draw_item(h,shop,i,x+54,y+67)
-  h.text(goods(shop,i)[0],x+150,y+31,19,U.INK,126)
-  h.text("$%d each"%retail(store,branch,shop,i),x+150,y+63,17,U.TEAL,115)
-  var qty=stock(store,branch,i)
-  h.text("%d in stock"%qty,x+150,y+91,16,U.INK if qty else BRICK,115)
-  h.text("Shelf %d"%(slot+1) if slot>=0 else "In storage",x+110,y+123,16,U.TEAL if slot>=0 else BRICK)
+ if stage:stage.stock_area(h,self)
+ else:
+  for i in 4:
+   var x=27+i%2*229
+   var y=124+i/2*154
+   var slot=slot_for(branch,i)
+   button(h,x,y,219,143,"","choose",i,"ffe2a0" if picked==i else U.MILK)
+   Art.draw_item(h,shop,i,x+54,y+67)
+   h.text(goods(shop,i)[0],x+150,y+31,19,U.INK,126)
+   h.text("$%d each"%retail(store,branch,shop,i),x+150,y+63,17,U.TEAL,115)
+   var qty=stock(store,branch,i)
+   h.text("%d in stock"%qty,x+150,y+91,16,U.INK if qty else BRICK,115)
+   h.text("Shelf %d"%(slot+1) if slot>=0 else "In storage",x+110,y+123,16,U.TEAL if slot>=0 else BRICK)
  h.box(503,73,483,363,U.MILK,19)
  var item=goods(shop,picked)
  var price=retail(store,branch,shop,picked)
@@ -184,7 +202,8 @@ func display(h):
   h.text(goods(shop,p)[0],x+73,391,18,U.INK,135)
 
 func counter(h):
- Art.shelf(h,self)
+ if stage:stage.counter(h,self)
+ else:Art.shelf(h,self)
  if visitor.is_empty():
   h.box(554,73,432,363,U.MILK,20)
   U.storefront(h,770,242,1.47,int(store.style),shop,true)
@@ -213,12 +232,13 @@ func counter(h):
   h.text(("Wrap" if i else "Bag")+"   $%d"%(amount+3*int(i and c.gift)),x+98,311,21,U.INK)
   h.text("15 min" if i else "10 min",x+98,345,16,U.TEAL)
  button(h,569,379,400,44,"Pass   ·   5 min","pass",null,BG,16)
- if moving:Art.draw_item(h,shop,picked,clampf(pointer.x,50,950),clampf(pointer.y,46,402))
+ if moving and (not stage or not stage.rect.has_point(pointer)):Art.draw_item(h,shop,picked,clampf(pointer.x,50,950),clampf(pointer.y,46,402))
 
 func ledger(h):
  h.box(14,73,300,363,U.INK,19)
  h.text("All sales",164,107,23,U.GOLD)
- U.storefront(h,164,218,1.,int(store.style),shop,true)
+ if stage:stage.shop(h,self,Rect2(32,131,263,94),int(store.style))
+ else:U.storefront(h,164,218,1.,int(store.style),shop,true)
  h.text("%d sold"%store.sold,164,250,23,U.MILK)
  h.text("Net   $%d"%store.profit,164,293,24,U.GOLD,276)
  h.text("Includes Jobs & Shops",164,342,17,MINT)
@@ -245,14 +265,16 @@ func sign_name(mark):
 
 func signboard(h):
  var changed=store.style!=draft_style
- h.box(14,73,430,362,"a3d9de",20)
- h.dot(373,140,38,"fff2bd")
- for dx in [0,280]:
-  h.oval(81+dx,195,41,11,"e3f4ec")
-  h.oval(65+dx,186,19,12,"e3f4ec")
- h.box(14,303,430,132,"91c387",18)
- h.box(14,324,430,111,"e7bd85",17)
- U.storefront(h,229,335,1.91,draft_style,shop,true)
+ if stage:stage.shop(h,self,Rect2(14,73,430,362),draft_style)
+ else:
+  h.box(14,73,430,362,"a3d9de",20)
+  h.dot(373,140,38,"fff2bd")
+  for dx in [0,280]:
+   h.oval(81+dx,195,41,11,"e3f4ec")
+   h.oval(65+dx,186,19,12,"e3f4ec")
+  h.box(14,303,430,132,"91c387",18)
+  h.box(14,324,430,111,"e7bd85",17)
+  U.storefront(h,229,335,1.91,draft_style,shop,true)
  h.box(40,352,378,62,U.SEAS[draft_style],16)
  h.text(sign_name(draft_mark),229,382,27,U.MILK,355)
  h.box(457,73,529,362,U.MILK,20)

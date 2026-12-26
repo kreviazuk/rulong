@@ -1,4 +1,11 @@
 extends RefCounted
+var live=preload("res://scripts/features/festival/golf_course.gd").new()
+
+func mount(_h,g):
+ live.mount(g)
+
+func release():
+ live.release()
 
 # The ball and the projected line take the same fixed steps, including bank
 # shots. Distance to the finger is the stopping distance on unobstructed turf.
@@ -229,21 +236,23 @@ func _landscape(h):
   h.dot(x,y-7,4,"ffd34e")
 
 func draw(h):
- _landscape(h)
  var c=COURSES[hole]
- var x=c[3].x
- var y=c[3].y
- h.dot(x,y,33,"d2fa9166")
- h.dot(x,y,17,"c6ed8e")
- h.dot(x,y,14,"16433a")
- h.dot(x,y,10,"0c302f")
- h.line(x,y,x,y-56,"fff8ee",3)
- h.poly([Vector2(x,y-57),Vector2(x+33+sin(h.time*3)*2,y-50),Vector2(x,y-38)],"ff4b52")
- h.dot(x,y-57,3,"ffe56e")
- h.dot(c[2].x,c[2].y,5,"e9f2c8")
- if aim and target.distance_to(ball)>=17:
-  for d in dots:h.dot(d.x,d.y,3,"ffffffbf")
-  h.dot(dots.back().x,dots.back().y,8,"fff3ae")
+ if live.host:live.render(h,self)
+ else:
+  _landscape(h)
+  var x=c[3].x
+  var y=c[3].y
+  h.dot(x,y,33,"d2fa9166")
+  h.dot(x,y,17,"c6ed8e")
+  h.dot(x,y,14,"16433a")
+  h.dot(x,y,10,"0c302f")
+  h.line(x,y,x,y-56,"fff8ee",3)
+  h.poly([Vector2(x,y-57),Vector2(x+33+sin(h.time*3)*2,y-50),Vector2(x,y-38)],"ff4b52")
+  h.dot(x,y-57,3,"ffe56e")
+  h.dot(c[2].x,c[2].y,5,"e9f2c8")
+  if aim and target.distance_to(ball)>=17:
+   for d in dots:h.dot(d.x,d.y,3,"ffffffbf")
+   h.dot(dots.back().x,dots.back().y,8,"fff3ae")
  if splash>0:
   for i in 9:
    var t=1.-splash/.74
@@ -253,7 +262,7 @@ func draw(h):
   for j in 12:
    var v=ball+Vector2.from_angle(j*PI/6.+h.time)*(25+sin(h.time*4)*9)
    h.dot(v.x,v.y,3,"ffe68c")
- else:
+ elif not live.host:
   if vel.is_zero_approx() and not ended:h.dot(ball.x,ball.y,16+sin(h.time*4)*2,"fffddd52")
   h.dot(ball.x+2,ball.y+4,R+flash*30,"265b477d")
   h.dot(ball.x,ball.y,R,"accad9")

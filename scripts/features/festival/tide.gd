@@ -1,4 +1,11 @@
 extends RefCounted
+var live=preload("res://scripts/features/festival/tide_world.gd").new()
+
+func mount(_h,g):
+ live.mount(g)
+
+func release():
+ live.release()
 
 const Art=preload("res://scripts/features/festival/tide_art.gd")
 const Num=preload("res://scripts/features/learning_book.gd")
@@ -143,7 +150,8 @@ func tank_input(h,kind,p):
 func draw(h):
  var d=h.data
  if mode=="tank":
-  Art.tank(h,d,decor,bite,shine)
+  if live.host:live.render(h,self)
+  else:Art.tank(h,d,decor,bite,shine)
   h.text("My aquarium",871,50,25,"fff5d9")
   h.text("Collected   %d / 8"%discovered(d),871,91,19,"85e4d6")
   h.text("Find a pair and feed them three times",871,136,16,"ddf7f1",225)
@@ -153,12 +161,13 @@ func draw(h):
   h.btn(766,368,210,58,"Collection" if home_view else "Beach","fff6df")
   h.text(feedback if timer>0 else "Drag the shipwreck   ·   Tap a pet for facts   ·   Fed %d times"%d.meals,373,416,18,"fffcdf",690)
   return
- Art.beach(h,spots,selected)
+ if live.host:live.render(h,self)
+ else:Art.beach(h,spots,selected)
  h.box(16,15,331,49,"143d50e6",21)
  h.text("%d left    ·    %d pts    ·    Streak %d"%[turns,score,streak],181,39,18,"fff6e0")
  h.btn(765,30,210,57,"Aquarium  %d/8"%discovered(d),"bbf2dd")
  if selected<0:
-  h.text("White Beach  ·  Low tide",870,141,23,"fff1bc")
+  h.text("White Beach  ·  Low tide",870,141,23,"fff1bc",232)
   h.text("Lift rocks to find shells",870,201,18,"fff5d7")
   h.text("Scoop fish from tide pools",870,234,18,"fff5d7")
   h.text("Gold glints mark rare finds",870,278,18,"ffdb75")

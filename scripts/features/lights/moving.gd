@@ -13,6 +13,22 @@ var note=""
 var page=0
 var selected=0
 
+const Stage=preload("res://scripts/features/lights/moving_stage.gd")
+var stage
+var second
+
+func mount(_h,g):
+ stage=Stage.new()
+ second=Stage.new()
+ stage.mount(g)
+ second.mount(g)
+
+func release():
+ if stage:stage.release()
+ if second:second.release()
+ stage=null
+ second=null
+
 func start(h):
  begin(h.sim)
  # JSON numbers load as floats. Index and count operations require ints.
@@ -145,7 +161,8 @@ func offers(h,d):
  A.card(h,16,15,322,417,A.SEA)
  h.text("Moving day",177,50,27,A.PAPER)
  if o.is_empty() or not R.active(h.s):
-  house(h,177,175,3)
+  if stage:stage.house(h,self,3,Rect2(37,94,281,156))
+  else:house(h,177,175,3)
   h.text("The van is parked.",177,293,20,A.PAPER)
   h.text("No moves planned today" if R.active(h.s) else "Turn on Schedules in Neighbors",665,202,23,A.SEA)
   h.text("Check back tomorrow.",665,252,18,A.TEAL)
@@ -162,7 +179,8 @@ func offers(h,d):
    var k=int(o.want if i==0 else o.other)
    var x=357+i*322
    A.card(h,x,81,304,279)
-   house(h,x+152,150,k)
+   if stage:(stage if not i else second).house(h,self,k,Rect2(x+6,89,292,121),int(id) if not i else 0)
+   else:house(h,x+152,150,k)
    h.text(R.HOMES[k],x+152,235,22,A.INK)
    h.text(BENEFITS[k]+"  ·  $%d to move"%RATE[k],x+152,268,17,A.TEAL,283)
    button(h,x+14,292,276,52,"Keep packing" if i==o.pick else ("First choice" if i==0 else "Suggest this home"),"pick",i,A.GOLD if not i else A.MINT)
@@ -179,42 +197,45 @@ func crate(h,x,y,w,height,i):
 
 func van(h,o):
  h.text("Load the van   ·   "+h.sim.PEOPLE[o.who]+"   /   "+R.HOMES[target(o)],321,33,22,A.SEA,603)
- h.box(22,64,587,305,"c0e2dc",19)
- h.dot(87,123,29,"fff3bc")
- h.box(22,278,587,91,"96bb89",12)
- h.box(22,303,587,66,"8b9184",12)
- h.oval(314,332,261,15,"586454")
- h.box(89,145,141,139,"cf5d44",22)
- h.box(56,222,175,79,"ed8460",15)
- h.box(102,158,92,67,"9adbdc",12)
- h.face(o.who,151,200,66)
- h.box(99,220,101,19,"ed8460",8)
- h.box(58,244,16,18,"fff8c9",4)
- h.box(51,283,533,25,A.SEA,9)
- for n in [139,497]:
-  h.dot(n,307,32,"203843")
-  h.dot(n,307,18,"99a6a6")
-  h.dot(n,307,10,A.PAPER)
- h.box(208,77,365,212,A.SEA,9)
- var spaces_left=spaces(o.van)
- for n in 12:
-  var x=218+n%4*86
-  var y=86+n/4*65
-  if n not in spaces_left:
-   h.box(x,y,82,61,"495e5c",6)
-   for a in 3:h.line(x+9+a*22,y+47,x+29+a*22,y+14,"829696",5.)
-  else:
-   var next=hint and -1 in o.items and n in footprint(item,LOADS[o.van][item])
-   h.box(x,y,82,61,"ffe5a0" if next else "fff9e6",6)
-   if next and n==LOADS[o.van][item]%12:h.dot(x+41,y+30,7,A.RUST)
-   hot.append([Rect2(x,y,86,65),"cell",n])
- for i in 3:
-  var code=int(o.items[i])
-  if code<0:continue
-  var size=dims(i,code)
-  crate(h,218+code%4*86,86+code%12/4*65,86*size.x-4,65*size.y-4,i)
+ if stage:stage.van(h,self,o)
+ else:
+  h.box(22,64,587,305,"c0e2dc",19)
+  h.dot(87,123,29,"fff3bc")
+  h.box(22,278,587,91,"96bb89",12)
+  h.box(22,303,587,66,"8b9184",12)
+  h.oval(314,332,261,15,"586454")
+  h.box(89,145,141,139,"cf5d44",22)
+  h.box(56,222,175,79,"ed8460",15)
+  h.box(102,158,92,67,"9adbdc",12)
+  h.face(o.who,151,200,66)
+  h.box(99,220,101,19,"ed8460",8)
+  h.box(58,244,16,18,"fff8c9",4)
+  h.box(51,283,533,25,A.SEA,9)
+  for n in [139,497]:
+   h.dot(n,307,32,"203843")
+   h.dot(n,307,18,"99a6a6")
+   h.dot(n,307,10,A.PAPER)
+  h.box(208,77,365,212,A.SEA,9)
+  var spaces_left=spaces(o.van)
+  for n in 12:
+   var x=218+n%4*86
+   var y=86+n/4*65
+   if n not in spaces_left:
+    h.box(x,y,82,61,"495e5c",6)
+    for a in 3:h.line(x+9+a*22,y+47,x+29+a*22,y+14,"829696",5.)
+   else:
+    var next=hint and -1 in o.items and n in footprint(item,LOADS[o.van][item])
+    h.box(x,y,82,61,"ffe5a0" if next else "fff9e6",6)
+    if next and n==LOADS[o.van][item]%12:h.dot(x+41,y+30,7,A.RUST)
+    hot.append([Rect2(x,y,86,65),"cell",n])
+  for i in 3:
+   var code=int(o.items[i])
+   if code<0:continue
+   var size=dims(i,code)
+   crate(h,218+code%4*86,86+code%12/4*65,86*size.x-4,65*size.y-4,i)
  var ready=-1 not in o.items
  var msg="Tap a piece to unload it." if ready else "Tap the top left of a space. Tap a crate to unload it."
+ if stage and not ready:msg="Tap the top left cell to load. Tap furniture to unload."
  if hint and not ready:msg="Match the yellow spaces. The dot marks the corner."
  h.text(note if note!="" else msg,315,404,18,A.RUST if note!="" else A.SEA,585)
  A.card(h,623,15,361,417)
@@ -249,7 +270,8 @@ func ledger(h,d):
  var now=int(person(h.s,id).home)
  A.card(h,514,14,470,418)
  h.text(h.sim.PEOPLE[id]+"   ·   "+R.HOMES[k],749,47,23,A.SEA,444)
- house(h,749,128,k)
+ if stage:stage.house(h,self,k,Rect2(539,69,423,115),int(id))
+ else:house(h,749,128,k)
  h.text("Move cost   $%d"%row[4]+("   ·   You saved $10" if row[5] else "   ·   Hired movers"),749,214,18,A.RUST,445)
  h.text(SETTLED[k],749,263,19,A.INK,438)
  h.text("Now at "+R.HOMES[now] if now!=k else "Stop by for tea in the new place.",749,313,18,A.TEAL,426)

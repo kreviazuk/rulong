@@ -20,7 +20,8 @@ func pill(g,x,y,w,text,id,icon="",gold=false):
 func draw(g,f):
  if f.mode=="commons":return f.commons.draw(g,f)
  g.ui.draw_texture_rect(f.stage.viewport.get_texture(),Rect2(Vector2.ZERO,g.view),false)
- if f.mode in ["walk","sky_watch"] and f.preview<0 and (f.stage.rain or f.stage.front==2):g.air.draw(g,true)
+ if f.mode in ["walk","sky_watch","motor"] and f.preview<0 and (f.stage.rain or f.stage.front==2):g.air.draw(g,true)
+ if f.mode=="motor":return f.motor.draw(g,f)
  if f.mode=="sky_watch":return f.sky_watch.draw(g,f)
  if f.mode in ["photo","detail"]:return
  if District.overlay(g,f):return
@@ -61,7 +62,7 @@ func draw(g,f):
   g.venues.dawn.bubble(g,f)
   var action=f.primary(g)
   if action=="walk_resume":g.quiet.action_button(g,"Continue to "+f.guide.NAMES[f.stroll.site],C+action,"compass")
-  elif action=="walk_scene":g.quiet.action_button(g,"Take a photo",C+action,"stories")
+  elif action=="walk_scene":g.quiet.action_button(g,"School gate" if f.stroll.school else "Take a photo",C+action,"stories")
   elif action=="stop":g.quiet.action_button(g,"Stop · "+f.guide.NAMES[f.guide.destination],C+action,"compass")
   elif action=="beach_date":g.quiet.action_button(g,"Date with "+g.Life.PEOPLE[g.Life.FirstDate.active(g.s).who],C+action,"chat")
   elif action=="walter":g.quiet.action_button(g,"Talk pool",C+action,"chat")
@@ -77,6 +78,7 @@ func draw(g,f):
    g.quiet.action_button(g,g.Life.PEOPLE[row.who]+" · "+row.title,C+action,"moon")
   elif action=="short_ride":g.quiet.action_button(g,"Talk to Ben",C+action,"chat")
   elif action=="cafe":g.quiet.action_button(g,"Enter café",C+action,"cup")
+  elif action=="drive":g.quiet.action_button(g,"Drive",C+action,"compass")
   elif action=="word_park":g.quiet.action_button(g,"Enter Word Park",C+action,"book")
   elif action.begins_with("passer:"):g.quiet.action_button(g,"Say hello",C+action,"chat")
   elif action=="cross":g.quiet.action_button(g,"Cross street",C+action)

@@ -1,5 +1,6 @@
 extends "res://scripts/features/lights/childhood_book.gd"
 
+const School=preload("res://scripts/features/lights/school_book.gd")
 const Art=preload("res://scripts/features/lights/childhood_art.gd")
 const INK="213d4b"
 const SEA="216960"
@@ -20,6 +21,15 @@ var sparks=0.
 var hint=false
 var cards=[]
 var finds=[]
+var packing=false
+var note=0
+var stage=preload("res://scripts/features/lights/childhood_stage.gd").new()
+
+func mount(_h,g):
+ stage.mount(g)
+
+func release():
+ stage.release()
 
 func start(h):
  children=Kids.profiles(h.s)
@@ -36,6 +46,7 @@ func start(h):
  _select(h,0)
 
 func _select(h,id):
+ packing=false
  selected=id
  active=-1
  var k=children[id]
@@ -69,6 +80,10 @@ func tick(_h,dt):
  sparks=maxf(0.,sparks-dt)
 
 func back(_h):
+ if packing:
+  packing=false
+  hot.clear()
+  return true
  if active<0:return false
  active=-1
  hot.clear()
@@ -173,7 +188,23 @@ func input(h,kind,p):
   var value=b[2]
   match b[1]:
    "child":_select(h,value)
+   "school":
+    packing=not packing
+    note=0
+   "note":note+=value
+   "pack":
+    var name=children[selected].name
+    var why=School.reason(h.sim,name)
+    if why!="":h.toast(why)
+    elif not School.pack(h.sim,name,value):h.toast("Read the clue and try a different item.")
+    else:h.toast("Packed! Ready for the walk.")
+   "depart":
+    var name=children[selected].name
+    var why=School.reason(h.sim,name)
+    if why!="":h.toast(why)
+    elif h.action.is_valid() and not School.today(h.s,name).is_empty():h.action.call("school",name)
    "tab":
+    packing=false
     active=-1
     tab=value
     page=2 if tab==2 and children[selected].get("away",false) else 0
@@ -219,12 +250,27 @@ func _family(h):
    lit=maxi(0,n-1)
    order=ORDERS[age_for(active)-4]
   elif active<FIRST and n==0:mode="find"
- Art.scene(h,Kids.NAMES.find(k.name) if k.name in Kids.NAMES else Kids.N.CHILDREN.find(k.name)+1,age,mode,lit,order,sparks)
+ var blow=active>=0 and birthday(active) and index_of(profile(h),active)>=0
+ if stage.host:
+  if blow:
+   mode="cake"
+   order=ORDERS[age_for(active)-4]
+   lit=3
+  var items=[]
+  if mode=="find":items=finds
+  elif mode=="post":items=["mail"]
+  elif mode!="cake":items=[row(active).item] if active>=0 and active<FIRST else ["teddy","book"]
+  h.box(14,12,361,346,PAPER,19)
+  stage.show(h,k.name,age,mode,items,order,lit,row(active).item if hint and mode=="find" else "",blow,sparks)
+ else:Art.scene(h,Kids.NAMES.find(k.name) if k.name in Kids.NAMES else Kids.N.CHILDREN.find(k.name)+1,age,mode,lit,order,sparks)
  if mode=="find":
   for i in 3:
    var x=46+i*106
-   h.btn(x,224,86,75,"",GOLD if hint and finds[i]==row(active).item else PAPER)
-   Art.item(h,x+43,260,finds[i])
+   if stage.host:
+    if hint and finds[i]==row(active).item:h.box(x,292,86,6,GOLD,3)
+   else:
+    h.btn(x,224,86,75,"",GOLD if hint and finds[i]==row(active).item else PAPER)
+    Art.item(h,x+43,260,finds[i])
    hot.append([Rect2(x,224,86,75),"find",finds[i]])
  elif mode=="cake" and int(_work(h)[0]) in [1,2,3]:
   for i in 3:hot.append([Rect2(90+i*71,157,68,93),"light",i])
@@ -239,7 +285,8 @@ func _family(h):
   _button(h,17+i*w,374,w-7,57,label,"child",i,SEA if selected==i else PAPER)
 
 func _guide(h):
- Art.scene(h,-1,0,"normal",0,[],0.)
+ if stage.host:stage.show(h,"guest",7,"normal",["book","ball"],[],0,"",false,0.)
+ else:Art.scene(h,-1,0,"normal",0,[],0.)
  h.text("Growing Together",196,398,26,INK,351)
  h.text("Stories to share, at your own pace",681,66,25,SEA,540)
  _wrap(h,"You can stay single. Try a community class in Family Tree, or explore the town with a friend.",139)
@@ -381,14 +428,49 @@ func _activity(h):
   _button(h,413,316,538,61,"Tell "+_name(),"finish",0,GOLD,21)
  h.text("%d min on completion   ·   Progress saves as you play"%cost(active),682,419,16,SEA,545)
 
+func _bag(h):
+ var k=children[selected]
+ var topic=School.lesson(h.s,k)
+ var records=School.profile(h.s,k.name).log
+ var why=School.reason(h.sim,k.name)
+ var r=School.today(h.s,k.name)
+ var current=School.TOPICS[topic]
+ h.text("Oak School   ·   "+current[0],682,104,22,SEA,534)
+ if why!="":
+  _wrap(h,why,164)
+  _button(h,453,212,460,53,"Back to stories","school",0,OAT)
+ elif r.is_empty():
+  _wrap(h,_name()+"   ·   "+current[1],158,526,19)
+  for j in 3:
+   _button(h,405+j*188,204,179,59,School.ITEMS[j],"pack",j,GOLD,17)
+  h.text("Choose one item for the school bag.",682,288,16,SEA)
+ else:
+  h.text("Packed   ·   "+School.ITEMS[topic],682,154,19,SEA,490)
+  _button(h,433,192,493,62,("Continue to school" if r[2]+r[3] else "Walk to school")+"   ·   10 min","depart",0,GOLD,20)
+  h.text("Take turns leading for a bonus. Walk at least 5 m.",683,284,16,SEA,535)
+ h.box(408,311,548,109,"e3f1e8",15)
+ if records.is_empty():
+  h.text("You'll find a note here after your first walk.",682,366,18,SEA,500)
+  return
+ var entry=records[records.size()-1-note]
+ var topic_row=School.TOPICS[entry[1]]
+ h.text("Day %d    ·    %s"%[entry[0],topic_row[0]],683,339,18,SEA,325)
+ if note<records.size()-1:_button(h,419,316,81,46,"Older","note",1,MINT,16)
+ if note>0:_button(h,862,316,82,46,"Newer","note",-1,MINT,16)
+ var line="Come back tomorrow for a reply." if entry[0]==h.s.day else topic_row[4+int(entry[2])]
+ _wrap(h,line,387,504,18)
+
 func draw(h):
  hot.clear()
  h.box(0,0,1000,450,OAT)
  h.box(388,12,596,424,PAPER,21)
  if children.is_empty():return _guide(h)
  _family(h)
+ if active<0 and (School.eligible(h.s,children[selected].name) or not School.profile(h.s,children[selected].name).log.is_empty()):
+  _button(h,33,29,168,50,"Close school bag" if packing else "School bag","school",0,SEA,17)
  for i in 4:_button(h,403+i*141,22,134,47,TABS[i],"tab",i,SEA if i==tab else OAT)
- if active>=0:_activity(h)
+ if packing:_bag(h)
+ elif active>=0:_activity(h)
  elif tab==3:
   var p=profile(h)
   if p.log.is_empty():_wrap(h,"Start a story together. Your first memory will appear here, followed by a note the next day.",242)

@@ -22,6 +22,10 @@ var hour=-1
 var zoomed=false
 var focus=Vector3.ZERO
 var active=Vector3.ZERO
+const Station=preload("res://scripts/features/lights/cooking_station.gd")
+var kitchens={}
+var chef=""
+var cutaway=false
 
 func start(root:Node):
  clear()
@@ -64,6 +68,9 @@ func clear():
   viewport.render_target_update_mode=SubViewport.UPDATE_DISABLED
   viewport.queue_free()
  viewport=null
+ kitchens.clear()
+ chef=""
+ cutaway=false
  room=null
  party=null
  sun=null
@@ -91,6 +98,7 @@ func _frame(dt):
  var goal=Vector3(0,.68,0)
  if zoomed:goal=Vector3(clampf(active.x,-4.87,4.87),.85,clampf(active.z,-4.42,4.42))
  focus=goal if dt==0. else focus.lerp(goal,1.-exp(-dt*9.))
+ room.camera.near=.1
  room.camera.size=5.27 if zoomed else 10.31
  room.camera.position=focus+(Vector3(4.96,13.4,28.) if zoomed else Vector3(1.78,18.5,28.))
  room.camera.look_at(focus)
@@ -177,6 +185,9 @@ func _layout(cells,level,decor):
   tray.mesh=room.foundation()
   room.add_child(tray)
  world.mesh=room.shell_for(cells,level,look.locks)
+ world.visible=true
+ for station in kitchens.values():station.node.free()
+ kitchens.clear()
  for f in furniture.values():f.free()
  furniture.clear()
  for lamp in lamps:lamp.free()
@@ -206,3 +217,54 @@ func sync(cells,level,people,decor,minutes,dt):
  _light(minutes)
  active=party.update(room,people,decor,hour,dt)
  _frame(dt)
+ kitchen(people)
+
+func kitchen(people):
+ var now={}
+ if not cutaway and kitchens.is_empty() and not people.any(func(p):return p.has("dish")):return
+ cutaway=false
+ world.visible=true
+ for id in furniture:furniture[id].visible=not kitchens.has(id)
+ for item in party.actors.values():item.actor.body.visible=true
+ for pet in [party.pet,party.little]:
+  if is_instance_valid(pet):pet.visible=true
+ for p in people:
+  if not p.has("dish") or not furniture.has(int(p.target)):continue
+  var id=int(p.target)
+  if not now.has(id) or p.fraction<1.:now[id]=p
+ for id in kitchens.keys():
+  if not now.has(id) or now[id].dish!=kitchens[id].item:
+   kitchens[id].node.free()
+   kitchens.erase(id)
+   furniture[id].visible=true
+ for id in now:
+  var p=now[id]
+  var station=kitchens.get(id)
+  if not station:
+   station=Station.new()
+   kitchens[id]=station
+   station.make(room,p)
+   station.node.position=place(id)
+   furniture[id].visible=false
+  station.node.visible=true
+  var delta=Vector2(p.x-id%9,p.y-id/9)
+  station.node.rotation.y=atan2(delta.x,delta.y)
+  station.animate(party.actors[p.key],p,party.animation.clock)
+  station.tools.backdrop.visible=chef==p.key
+  if chef!=p.key:continue
+  cutaway=true
+  world.visible=false
+  for obj in furniture.values():obj.visible=false
+  party.marker.visible=false
+  for body in party.actors:
+   party.actors[body].actor.body.visible=body==chef
+  for pet in [party.pet,party.little]:
+   if is_instance_valid(pet):pet.visible=false
+  var center=station.node.position+Vector3(0.,1.024,.28).rotated(Vector3.UP,station.node.rotation.y)
+  var offset=Vector3(-1.62,1.87,-4.3).rotated(Vector3.UP,station.node.rotation.y)
+  room.camera.size=1.88
+  room.camera.position=center+offset
+  room.camera.near=.1
+  room.camera.look_at(center)
+ if cutaway:
+  for station in kitchens.values():station.node.visible=station.tools.backdrop.visible

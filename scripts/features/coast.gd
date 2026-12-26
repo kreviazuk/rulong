@@ -22,10 +22,11 @@ const SOLO_LESSONS=[
  [1,[1,6,5]],    # Apartment viewing
 ]
 var stage
+var motor=preload("res://scripts/features/coast_motor.gd").new()
 var sky_watch=preload("res://scripts/features/lights/sky_watch.gd").new()
 var commons=preload("res://scripts/features/lights/commons_stage.gd").new()
 var landmarks=preload("res://scripts/features/lights/landmarks.gd").new()
-var stroll=preload("res://scripts/features/lights/walk_trip.gd").new()
+var stroll=preload("res://scripts/features/lights/school_trip.gd").new()
 var home=preload("res://scripts/features/coast_home.gd").new()
 var hud=Hud.new()
 var closeup=preload("res://scripts/features/coast_closeup.gd").new()
@@ -133,6 +134,7 @@ func fps_label():
 func release():
  if not is_instance_valid(stage):return
  lens_state=[stage.orbit,stage.elevation,stage.zoom]
+ motor.clear(self)
  stroll.pause()
  landmarks.clear()
  commons.clear(self)
@@ -218,6 +220,9 @@ func leave_home(g):
  rebuild(g)
 
 func back(g):
+ if mode=="motor":
+  motor.park(g,self)
+  return
  if mode=="stroll":
   stroll.close(g,self)
   return
@@ -304,6 +309,7 @@ func nearby():
  return action if action!="" else neighbors.crowd.nearby(self)
 
 func primary(g):
+ if mode=="motor":return "park"
  if stroll.active():
   if guide.destination>=0:return "stop"
   if stroll.near(self):return "walk_scene"
@@ -319,7 +325,9 @@ func primary(g):
  if g.venues.sun.near(g,self):return "sun"
  if g.venues.camp.near(g,self):return "camp"
  if g.sim.is_solo() and guide.destination<0 and g.venues.pastimes.near(self)!="":return "pastime"
- return nearby()
+ var action=nearby()
+ if action=="" and motor.near(self):return "drive"
+ return action
 
 func menu(g):
  if stroll.active():stroll.pause()
@@ -332,6 +340,8 @@ func command(g,op):
  if op=="back":
   back(g)
   return
+ if mode=="motor":return motor.command(g,self,op)
+ if mode=="walk" and op=="drive" and primary(g)=="drive":return motor.start(g,self)
  if mode=="sky_watch":return sky_watch.command(g,self,op)
  if mode=="commons" or (mode=="walk" and op.begins_with("fair")):
   commons.command(g,self,op)
@@ -590,7 +600,10 @@ func tick(g,dt):
  if mode=="sky_watch":sky_watch.step(dt)
  _travel(g)
  var old=point
- if mode=="walk":
+ if mode=="motor":
+  g.sim.passive(dt)
+  motor.tick(g,self,dt)
+ elif mode=="walk":
   g.sim.passive(dt)
   var axis=_axis(g,dt)
   if guide.story_arrival!="":
@@ -648,6 +661,9 @@ func tick(g,dt):
  sync_light(g)
  var facing=1.10 if mode=="detail" and closeup.table<0 else heading
  stage.update(dt,point,facing,old!=point)
+ # Use the neutral roaming pass for pedestrians so driving never opens a greeting.
+ var in_car=mode=="motor"
+ if in_car:mode="photo"
  town.update(g,self,dt)
  if not g.sim.with_ruby():
   ben_stop=ride.location(g,self)
@@ -655,7 +671,8 @@ func tick(g,dt):
   neighbors.update(g,self,dt)
   commons.animate(g,self,dt)
   if stroll.active():stroll.tick(g,self,dt)
-  elif g.sim.is_solo():neighbors.greet(g,self)
+  elif g.sim.is_solo() and not in_car:neighbors.greet(g,self)
+ if in_car:mode="motor"
  if mode=="detail":closeup.update(self,dt)
  frame_count+=1
  held_time+=g.get_process_delta_time()
@@ -726,6 +743,7 @@ func drag(g,id,p):
 func capture_input(g,e):
  if not active or g.page!=PAGE:return false
  if mode=="home":return home.capture_input(g,e)
+ if mode=="motor":return motor.capture(g,self,e)
  if mode=="menu":
   # The generic press handler has already tracked the touch. Dismiss on
   # release so the closing gesture cannot also send Alex walking.

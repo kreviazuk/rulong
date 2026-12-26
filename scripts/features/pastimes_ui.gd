@@ -123,22 +123,8 @@ static func draw(g,f):
 
 static func fishing(g,f,r):
  g.card(g.rect(20,148,884,147),Color("96dce4"),16,1)
- for i in 18:
-  if i%6>1 and i/6>0:continue
-  var x=52+i%6*145+sin(g.time+i)*11
-  var y=174+(i/6)*43+sin(g.time*2.+i)*3
-  g.ui.draw_line(g.origin+Vector2(x,y),g.origin+Vector2(x+52,y),Color("dff7ff"),3.,true)
+ f.stage.fishing(g,f)
  var bite=f.fishing and f.timer>=f.bite
- var px=240+sin(f.timer*1.6)*16.
- var bob=211+(27. if bite else 5.*sin(f.timer*5.))
- g.ui.draw_line(g.origin+Vector2(99,152),g.origin+Vector2(px,bob),BLUE,2,true)
- oval(g,Vector2(px,bob+11),36,7,Color("5ca8ba"))
- oval(g,Vector2(px,bob),10,17,PAPER)
- oval(g,Vector2(px,bob-6),10,12,g.CORAL)
- if f.fishing:
-  var approach=clampf(f.timer/f.bite,0.,1.)
-  fish(g,Vector2(lerpf(82.,px-38.,approach),bob+26),2)
- else:fish(g,Vector2(122,250),maxi(0,f.last))
  var note=f.note
  if f.fishing:note="A bite! Reel in now!" if bite else "Watch for the float to sink…"
  if note=="":note="10 min per cast. Each fish adds 1 ingredient."
@@ -166,19 +152,17 @@ static func garden(g,f,r):
   var x=20+i*298
   var box=g.rect(x,146,287,173)
   g.card(box,TINT[1] if i==f.plot else g.PAPER,17,2,g.TEAL if i==f.plot else g.PALE,3)
-  g.txt("0%d"%(i+1),x+18,168,16,g.TEAL)
   var ready=b!=null and b.count>b.crop and b.water<g.s.day
   var wet=b!=null and b.water==g.s.day
-  oval(g,Vector2(x+144,236),74,13,Color("815236" if wet else "bd8555"))
-  if b!=null:
-   for j in 3:
-    sprout(g,Vector2(x+103+j*41,231-absf(j-1)*4),int(b.crop) if ready else -1,1.04 if ready else .56+.14*b.count)
-  else:g.txt("+",x+144,196,34,g.SLATE,1)
   var title="Empty" if b==null else f.CROPS[b.crop]+"   ·   Water %d/%d"%[b.count,b.crop+1]
   g.txt(title,x+144,267,18,g.INK,1)
   var hint="Plant here" if b==null else ("Ready to harvest" if ready else ("Watered today" if wet else "Needs water"))
   g.txt(hint,x+144,295,16,g.TEAL,1)
   g.hit(box,C+"bed:"+str(i))
+ f.stage.garden(g,f,r)
+ for i in 3:
+  g.txt("0%d"%(i+1),38+i*298,168,16,g.TEAL)
+  if not r.get("plots",{}).has(str(i)):g.txt("+",164+i*298,194,28,g.SLATE,1)
  g.txt(f.note if f.note!="" else "Water once a day. Crops ripen the day after the last watering. Each action takes 5 min.",462,350,17,g.SLATE,1,859)
  g.button(20,386,192,60,"Leave garden",C+"back",g.PALE)
  if selected==null:
@@ -189,18 +173,16 @@ static func garden(g,f,r):
 
 static func song(g,f,r):
  g.card(g.rect(20,148,884,167),Color("49396b"),17)
+ f.stage.song(g,f)
  var beat=f.timer/f.BEAT-2
  for i in 6:
   var x=119+i*136
   var live=f.singing and absf(beat-i)<.23/f.BEAT
-  var color=g.MINT if i in f.hits else (g.GOLD if live else Color("655785"))
-  g.card(g.rect(x-59,210,118,65),color,14,1)
   g.txt(f.VERSES[f.verse][i],x,242,23,g.NAVY if live or i in f.hits else PAPER,1,114)
   if i in f.hits:g.txt("✓",x,295,18,g.MINT,1)
  if f.singing:
   var x=119+136*beat
-  if x>=50:oval(g,Vector2(x,186),12,12,g.GOLD)
-  else:g.txt("Ready   %d"%ceili(-beat),462,181,18,g.GOLD,1)
+  if x<50:g.txt("Ready   %d"%ceili(-beat),462,181,18,g.GOLD,1)
  else:g.txt("Sing and tap when the gold dot arrives    ·    Best %d / 6"%r.get("best",0),462,181,17,g.WHITE,1)
  g.txt(f.note if f.note!="" else "One beat per word. Hit 3 to practice music. Only taps count. No audio is recorded.",462,350,17,g.INK,1)
  g.button(20,386,190,60,"Back",C+"back",g.PALE)
@@ -211,8 +193,7 @@ static func pet(g,f,r):
  var dog=r.get("dog")
  var index=f.dog if dog==null else int(dog.id)
  g.card(g.rect(20,148,884,176),TINT[3],16)
- oval(g,Vector2(131,235),68,68,PAPER)
- puppy(g,Vector2(131,235+3.*sin(g.time*4)),index)
+ f.stage.puppy(g,index)
  g.txt(f.DOGS[index],237,190,25,g.INK)
  if dog==null:
   g.txt("Chestnut pup    ·    Loves chasing waves" if index==0 else "Cream pup    ·    Loves grassy fields",237,237,20,g.INK)

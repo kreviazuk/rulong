@@ -19,6 +19,7 @@ var busy={}
 var motive={}
 var last_action={}
 var saved_at=0.
+var served={}
 var smoke_at=-1
 var smoke_until=0.
 
@@ -26,6 +27,7 @@ static func point(i):
  return Vector2(int(i)%9,(int(i)%54)/9)
 
 func prepare(h):
+ served.clear()
  var d=h.data
  if d.is_empty():d.merge(B.initial(h.s))
  D.state(h.sim)
@@ -55,6 +57,7 @@ func prepare(h):
    if (j[2]!="" and not members.has(j[2])) or (j[2]=="" and int(plan.cells[int(j[0])][1]) not in A.info(j[1])[0]):
     r.queue.remove_at(i)
     if not i:r.progress=0
+  if not r.progress:r.erase("watched")
   visual[k]={"at":point(r.cell),"pose":"idle","target":-1,"route":[]}
   if r.progress>0:
    visual[k].pose=A.info(r.queue[0][1])[6]
@@ -164,7 +167,9 @@ func queue(h,k,i,op,to="",front=false,automatic=false):
  return true
 
 func reset(h,k):
+ served.erase(k)
  var r=h.data.actors[k]
+ r.erase("watched")
  r.progress=0
  motive.erase(k)
  visual[k].route.clear()
@@ -354,8 +359,8 @@ func move(h,k,dt):
  obj.pose=A.info(j[1])[6]
  obj.target=i%54
 
-func step(h,dt):
- var speed=int(h.data.speed)
+func step(h,dt,override_speed=-1):
+ var speed=int(h.data.speed) if override_speed<0 else override_speed
  if not plan.owned or not speed or h.s.time>=1439:return
  reserve(h)
  # A single clock advances all family members. Movement never skips a wall.
@@ -364,7 +369,9 @@ func step(h,dt):
   var r=h.data.actors[k]
   if not r.queue.is_empty() and r.queue[0][1] in ["1","29"] and r.progress>0 and k==h.data.selected:scale=4
  var elapsed=dt*scale
- for k in members:move(h,k,elapsed)
+ for k in members:
+  if served.has(k) and (not h.data.actors[k].queue.is_empty() or h.time>served[k].until):served.erase(k)
+  move(h,k,elapsed)
  Together.travel(self,h,elapsed)
  minutes+=elapsed*4.
  while minutes>=1. and h.s.time<1439:
@@ -409,6 +416,7 @@ func finish(h,k):
  var to=j[2]
  var a=A.info(op)
  var msg=reason(h,k,j)
+ var careful=r.get("watched",false)
  reset(h,k)
  if msg!="":
   h.toast(msg)
@@ -492,7 +500,7 @@ func finish(h,k):
   emotion=6
  if op in ["3","6","31","bake","party"]:
   h.s.meals-=2 if op=="party" else 1
-  if op in ["bake","31"] and D.level(h.s,"cooking")==0 and (h.s.day+int(plan.wear[tag]))%4==0:
+  if op in ["bake","31"] and not careful and D.level(h.s,"cooking")==0 and (h.s.day+int(plan.wear[tag]))%4==0:
    change={"fun":-4}
    emotion=2
    result="Burnt! Try less heat next time."
@@ -501,6 +509,9 @@ func finish(h,k):
     smoke_until=h.time+18.
     result="Kitchen fire! Everyone is safe. Check Life Stories."
    plan.clean=maxi(1,int(h.s.day)-3)
+ if op in ["3","31","party","bake"]:
+  if careful:change.fun=change.get("fun",0)+4
+  served[k]={"op":op,"target":i%54,"until":h.time+4.,"burnt":emotion==2,"result":result if emotion==2 else ("Served!   ·   "+a[1]+("   ·   Heat just right   +4 fun" if careful else ""))}
  if op in ["party","tale","cards"]:
   var count=0
   for who in members:
@@ -550,6 +561,15 @@ func people(h,level):
   list.append({"key":k,"id":members[k].id,"age":members[k].age,"x":v.at.x,"y":v.at.y,
    "pose":v.pose,"target":v.target,"active":h.data.selected==k,
    "paired":paired,"listener":paired and Together.speaker(pair)!=k})
+  if served.has(k) and v.pose=="idle":
+   list.back().dish=served[k].op
+   list.back().target=served[k].target
+   list.back().fraction=1.
+   list.back().burnt=served[k].burnt
+  elif v.pose=="work" and not r.queue.is_empty() and r.queue[0][1] in ["3","31","party","bake"]:
+   var op=r.queue[0][1]
+   list.back().dish=op
+   list.back().fraction=clampf((r.progress+minutes)/A.cost(op,int(r.trait)),0.,1.)
  var guest=B.N.villa_visitor(h.s)
  if level==0 and guest>0 and not members.has("p"+str(guest)):
   var spot=P.ENTRY

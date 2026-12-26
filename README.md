@@ -8,6 +8,14 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 
 [新会话交接](HANDOFF.md) · [版本路线图](ROADMAP.md) · [扩展约定](EXTENSIONS.md)
 
+## 海岸版 0.30.0 · 开车去海边
+
+本机体验包在 `dist/MapleBay-0.30.0-coast.apk`。顶部链接仍下载 0.27.0。新包已完成桌面验证，安卓触控和性能待实机验收。
+
+打开 **时钟 → My Life → Town Life → More in town → Around Town → Coast Motors**，点 **Drive in town** 沿海岸大道开一圈。停车后去码头和朋友打保龄球，或从 **Sky Tickets** 前往温泉、农场和雪场。回家可以动手做饭、玩翻牌，也可以陪孩子走到校门口。[试玩路线与 51 张桌面实渲图](BAY_030.md)
+
+[![跟车视角驶过海岸大道，Godot 桌面实渲](docs/screenshots/bay30/avenue.png)](BAY_030.md)
+
 ## 海岸版 0.29.0 · 街坊新鲜事
 
 **本机体验包**在 `dist/MapleBay-0.29.0-coast.apk`。顶部链接仍为 0.27.0。新包已完成桌面验证，安卓待实机验收。

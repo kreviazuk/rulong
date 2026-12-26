@@ -15,6 +15,16 @@ var sel=-1
 var confirm_sell=false
 var pending=""
 var tenant=0
+var lots=[]
+func mount(_h,g):
+ for i in 3:
+  var lot=preload("res://scripts/features/lights/town_stage.gd").new()
+  lot.mount(g)
+  lots.append(lot)
+func release():
+ for lot in lots:lot.release()
+ lots.clear()
+
 func start(h):
  sel=-1
  confirm_sell=false
@@ -125,7 +135,8 @@ func draw_overview(h,day):
   h.box(x,78,304,358,INK,18)
   h.box(x+3,81,298,352,MILK,15)
   h.box(x+14,92,276,132,MIST,12)
-  draw_home(h,i,cx,178,1.0,tier,rent,h.time)
+  if lots:lots[i].parcel(h,self,i,tier,rent,Rect2(x+14,92,276,132))
+  else:draw_home(h,i,cx,178,1.0,tier,rent,h.time)
   var tc=CORAL if own==0 else (GOLD if due>0 else (TEAL if rent==1 else MINT))
   var tag="FOR SALE" if own==0 else ("RENT DUE" if due>0 else ("LEASED" if rent==1 else "VACANT"))
   h.box(x+190,98,92,24,tc,8)
@@ -155,7 +166,8 @@ func draw_detail(h,idx,day):
  h.box(24,78,440,358,INK,18)
  h.box(27,81,434,352,MILK,15)
  h.box(42,96,404,200,MIST,14)
- draw_home(h,idx,244,224,1.35,tier,rent,h.time)
+ if lots:lots[0].parcel(h,self,idx,tier,rent,Rect2(42,96,404,200))
+ else:draw_home(h,idx,244,224,1.35,tier,rent,h.time)
  h.text(HOMES[idx]["name"],244,318,22,INK,400)
  h.text(HOMES[idx]["desc"],244,344,14,TEAL,400)
  button(h,42,376,180,46,"All Cottages","close",null,MINT,16)
@@ -203,7 +215,8 @@ func preview(h,idx,_day):
   var x=45+i*467
   h.box(x,86,442,232,MILK,17)
   h.box(x+15,99,412,154,MIST,12)
-  draw_home(h,idx,x+221,191,1.16,level+i,home.rent,h.time)
+  if lots:lots[i].parcel(h,self,idx,level+i,home.rent,Rect2(x+15,99,412,154))
+  else:draw_home(h,idx,x+221,191,1.16,level+i,home.rent,h.time)
   h.text(("Now" if not i else "After")+"   ·   "+TIERS[level+i],x+221,270,20,INK,412)
   h.text("Rent   $%d per day"%daily_rent(idx,level+i),x+221,298,17,TEAL)
  h.text("Upgrades raise future rent and resale value.",500,345,18,INK)

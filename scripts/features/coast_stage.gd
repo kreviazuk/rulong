@@ -11,6 +11,7 @@ const DEFAULT_FOV=44.6
 var tables=[]
 var last_feet=Vector2.INF
 var traffic=Traffic.new()
+var motor
 var mia
 var garden=preload("res://scripts/features/coast_garden.gd").new()
 var welcome={"pos":Vector2(12.25,.90),"yaw":1.35,"walking":false,"gesture":"wave"}
@@ -671,6 +672,9 @@ func _camera(point,heading,blend):
  if absf(cam.position.x)<6.55 and cam.position.y<2.12:cam.position.y=2.12
  cam.look_at(focus)
  if lens_filter:lens_filter.set_shader_parameter("focus_m",maxf(.52,cam.position.distance_to(focus)+front*.66))
+ if motor:
+  motor.view(self,center,blend)
+  eye=focus
  district.sight(cam.position,eye-Vector3.UP*.54)
  var end=Vector2(cam.position.x,cam.position.z)
  var lens_pos=cam.position*CANOPY_SPACE
@@ -703,7 +707,10 @@ func update(dt,point,heading,moving,snap=false):
  _camera(point,heading,1. if snap else 1.-exp(-dt*16.))
  traffic.offset=family.companion_offset(heading)
  traffic.wet=rain
- traffic.tick(dt,point,cam.position,hours)
+ # Feed the queue both corners of the coupe just as it handles paired walkers.
+ if motor:traffic.offset=motor.Roads.bounds(heading)*2.
+ traffic.tick(dt,point-traffic.offset*.5 if motor else point,cam.position,hours)
+ if motor:traffic.offset=Vector2.ZERO
  signals.update(traffic.junction.phase,traffic.junction.remaining())
  detail_clock-=dt
  if detail_clock<=0. or snap:

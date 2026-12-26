@@ -54,7 +54,7 @@ const CITY={
  "marina":preload("res://scripts/features/lights/marina.gd"),
  "craft":preload("res://scripts/features/lights/craft.gd")
 }
-const EXTRA={"commons":Commons,"roots":Roots,"tensions":Tensions,"routines":Routines,"calls":Calls,"sidewalk":Street,"circles":Circles,"bonds":Bonds,"vitality":Vitality,"stories":Town,"hearth":Hearth,"visits":Hearth.Visits,"walk":Walk}
+const EXTRA={"school":preload("res://scripts/features/lights/school_book.gd"),"commons":Commons,"roots":Roots,"tensions":Tensions,"routines":Routines,"calls":Calls,"sidewalk":Street,"circles":Circles,"bonds":Bonds,"vitality":Vitality,"stories":Town,"hearth":Hearth,"visits":Hearth.Visits,"walk":Walk}
 
 static func valid(s):
  if not s.get("extensions",{}).has("lights"):return true

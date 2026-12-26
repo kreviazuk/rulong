@@ -58,6 +58,10 @@ static func valid(d,s):
   if (r.ending==0)!=(r.day==0) or (r.read and (r.ending==0 or r.day>=s.day)):return false
  return true
 
+var diorama=preload("res://scripts/features/lights/town_stage.gd").new()
+func mount(_h,g):diorama.mount(g)
+func release():diorama.release()
+
 func start(_h):pass
 func back(_h):
  if index<0:return false
@@ -208,32 +212,34 @@ func draw(h):
      else:h.text("Come back tomorrow for a letter.",500,326,23,INK)
 
 func scene(h,f,r):
- h.box(12,73,584,361,"ecad83" if index==0 else "924d45",18)
- if index==0:
-  h.dot(393,151,43,"fff0bf")
-  h.box(12,199,584,159,"4f9eaa")
-  for j in 14:wave(h,22+(j*37)%480,209+(j%5)*20,61,h.time+j)
-  h.box(12,272,584,160,"efcb92",12)
-  h.line(132,118,132,313,"a86649",8)
-  h.poly([Vector2(134,126),Vector2(227,148+sin(h.time)*5),Vector2(134,175)],"d84942")
-  buoy(h,458,232)
-  h.box(243,276,82,58,TEAL,6)
-  h.box(253,281,67,47,MILK,4)
-  for j in 4:h.box(266,288+8*j,43,2,"e8b786")
+ if diorama.host:diorama.evidence(h,self)
  else:
-  h.box(35,89,541,164,"3e3757",12)
-  h.dot(336,151,31,"fff3c5")
-  for i in 14:
-   h.dot(57+i*37,142+43*sin(i),2,MILK)
-   h.box(37+38*i,215-16*cos(i),37,36+16*cos(i),"2c314a")
-  h.box(12,244,584,166,"b66f4d")
-  h.box(428,93,96,110,MILK,8)
-  for i in 5:h.box(443,107+i*19,62,7,TEAL,2)
-  h.poly([Vector2(67,214),Vector2(169,214),Vector2(142,241),Vector2(86,241)],PAPER)
-  h.poly([Vector2(97,213),Vector2(133,213),Vector2(118,180)],MILK)
-  h.box(235,249,75,94,MILK)
-  for i in 7:h.box(242,260+i*11,52-i*3,4,INK)
-  for side in [-1,1]:cup(h,453+side*56,296,side,h.time)
+  h.box(12,73,584,361,"ecad83" if index==0 else "924d45",18)
+  if index==0:
+   h.dot(393,151,43,"fff0bf")
+   h.box(12,199,584,159,"4f9eaa")
+   for j in 14:wave(h,22+(j*37)%480,209+(j%5)*20,61,h.time+j)
+   h.box(12,272,584,160,"efcb92",12)
+   h.line(132,118,132,313,"a86649",8)
+   h.poly([Vector2(134,126),Vector2(227,148+sin(h.time)*5),Vector2(134,175)],"d84942")
+   buoy(h,458,232)
+   h.box(243,276,82,58,TEAL,6)
+   h.box(253,281,67,47,MILK,4)
+   for j in 4:h.box(266,288+8*j,43,2,"e8b786")
+  else:
+   h.box(35,89,541,164,"3e3757",12)
+   h.dot(336,151,31,"fff3c5")
+   for i in 14:
+    h.dot(57+i*37,142+43*sin(i),2,MILK)
+    h.box(37+38*i,215-16*cos(i),37,36+16*cos(i),"2c314a")
+   h.box(12,244,584,166,"b66f4d")
+   h.box(428,93,96,110,MILK,8)
+   for i in 5:h.box(443,107+i*19,62,7,TEAL,2)
+   h.poly([Vector2(67,214),Vector2(169,214),Vector2(142,241),Vector2(86,241)],PAPER)
+   h.poly([Vector2(97,213),Vector2(133,213),Vector2(118,180)],MILK)
+   h.box(235,249,75,94,MILK)
+   for i in 7:h.box(242,260+i*11,52-i*3,4,INK)
+   for side in [-1,1]:cup(h,453+side*56,296,side,h.time)
  for i in 3:
   var x=f.points[i][0]
   var y=f.points[i][1]

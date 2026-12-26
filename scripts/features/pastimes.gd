@@ -26,6 +26,7 @@ const TRANSLATIONS=["Sing · by · sea","Sing out loud with me!","Find your voic
 const BEAT=.70
 const DISTANCE=50
 var walk=Walk.new()
+var stage=preload("res://scripts/features/pastimes_stage.gd").new()
 var mode="hub"
 var outside=false
 var note=""
@@ -98,6 +99,7 @@ func at_spot(g):
  show(g,"fish" if near(c)==BEACH_ACTION else "garden")
 
 func show(g,next):
+ stage.release()
  mode=next
  note=""
  fishing=false
@@ -109,6 +111,7 @@ func show(g,next):
  g.display(PAGE)
 
 func close(g):
+ stage.release()
  if mode!="hub" and not outside:show(g,"hub")
  elif outside:g.venues.coast.show(g,"walk")
  else:g.venues.daily.resume(g)
@@ -139,6 +142,7 @@ func command(g,op):
  if op=="back":
   close(g)
   return
+ if op in ["tide","dive","go"]:stage.release()
  if op=="tide":
   g.venues.festival.from_beach(g)
   return

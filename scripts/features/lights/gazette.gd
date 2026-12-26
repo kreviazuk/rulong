@@ -25,6 +25,10 @@ var note=""
 var receipt=[]
 var night=false
 
+var diorama=preload("res://scripts/features/lights/town_stage.gd").new()
+func mount(_h,g):diorama.mount(g)
+func release():diorama.release()
+
 func start(h):
  begin(h)
  choice=leader(h.s)
@@ -117,7 +121,17 @@ func caption(h,line,y=323):
  h.text(line,704,y,17,RED,492)
 
 func cover(h,event=[],built=0,link=false):
- art.scene(h,event,built)
+ if diorama.host:
+  var ids=[0]
+  if built:ids=[]
+  elif event:
+   match event[0]:
+    0:ids=[event[1]]
+    1:ids=[event[1],0]
+    2,3:ids=[event[1],event[2]]
+    4:ids=[]
+  diorama.story(h,"paper",event[0] if event else -1,view,Rect2(32,90,367,213),ids,built)
+ else:art.scene(h,event,built)
  var title="A day in Maple Bay"
  var text="News from the waterfront"
  if built:

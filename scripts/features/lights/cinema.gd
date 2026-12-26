@@ -25,11 +25,20 @@ var ticket={}
 var replay=false
 var theater
 var lobby_root
+var screen_stage=preload("res://scripts/features/lights/cinema_stage.gd").new()
+
+func mount(_h,g):
+ lobby_root=g
+ screen_stage.mount(g)
 
 func release():
+ screen_stage.release()
+ lobby_root=null
+ leave_aisle()
+
+func leave_aisle():
  if theater:theater.release()
  theater=null
- lobby_root=null
 
 func tick(h,dt):
  if theater:theater.step(h.time,dt)
@@ -64,7 +73,7 @@ func screen(row,review):
 func back(_h):
  hot.clear()
  if mode=="aisle":
-  release()
+  leave_aisle()
   mode="screen"
   return true
  if mode=="lobby" or (mode=="screen" and not replay and ticket.end<0):return false
@@ -108,7 +117,7 @@ func act(h,op,v):
     theater.prepare(h,lobby_root)
   "walk_in":theater.walking=true
   "watch":
-   release()
+   leave_aisle()
    mode="screen"
   "next":
    beat=2 if replay else beat+1
@@ -178,7 +187,8 @@ func draw(h):
     h.text(FILMS[int(r.film)][0],x+156,y+23,19,INK)
     h.text("Day %d    %s    %s"%[r.day,SEATS[int(r.seat)],company(h,r.guest)],x+156,y+54,15,TEAL,291)
   "screen":
-   landscape(h,film,86,14,828,241,h.time,int(ticket.end) if beat==2 else -1)
+   if screen_stage.host:screen_stage.show(h,film,int(ticket.end) if beat==2 else -1)
+   else:landscape(h,film,86,14,828,241,h.time,int(ticket.end) if beat==2 else -1)
    for side in [0,1]:
     for k in 6:
      h.box(9+side*910+k*13,5,14,259,"833250" if k%2==0 else "aa4557",6)

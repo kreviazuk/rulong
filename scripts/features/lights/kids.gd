@@ -37,6 +37,13 @@ var celebrating=0.
 var last_lesson=-1
 var outing
 var ancestor=-1
+var playroom=preload("res://scripts/features/lights/grow_stage.gd").new()
+
+func mount(_h,g):
+ playroom.mount(g)
+
+func release():
+ playroom.release()
 
 static func stored(s):
  return s.get("extensions",{}).get("lights",{}).get("kids",{})
@@ -312,6 +319,7 @@ func input(h,kind,p):
  var index=Art.tab(TABS,p)
  if index>=0:
   tab=index
+  playroom.clear()
   outing=null
   ancestor=-1
   lesson=-1
@@ -321,7 +329,9 @@ func input(h,kind,p):
  var kids=profiles(h.s)
  var k={} if kids.is_empty() else kids[selected]
  if outing:
-  if outing.handle(h,p):outing=null
+  if outing.handle(h,p):
+   playroom.clear()
+   outing=null
   return
  if ancestor>=0:
   if Rect2(527,351,401,53).has_point(p):ancestor=-1
@@ -379,6 +389,12 @@ func draw(h):
  var kids=profiles(h.s)
  var k={} if kids.is_empty() else kids[selected]
  var age=-1 if k.is_empty() else Years.age(h.s,k.born)
+ if outing and outing.stage<4 and playroom.host and not outing.journal_only:
+  playroom.render(h,outing)
+  Art.tabs(h,TABS,tab)
+  h.btn(22,349,443,63,k.name+"  ·  "+STAGES[outing.stage]+"  ·  Age %d"%age,Art.GOLD)
+  outing.draw(h,k,true)
+  return
  Art.room(h,true)
  if lesson>=0 and k.is_empty():Art.board(h,lesson,step)
  elif lesson>=0 or outing:

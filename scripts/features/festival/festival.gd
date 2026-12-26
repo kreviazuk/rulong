@@ -88,6 +88,7 @@ func suspend():
 
 func reset():
  cancel()
+ if stage.game and stage.game.has_method("release"):stage.game.release()
  stage.game=null
  stage.persist=Callable()
  id=""
@@ -112,7 +113,7 @@ func lobby(g):
 
 func play(g,key):
  if not Catalog.GAMES.has(key):return
- cancel()
+ reset()
  id=key
  paused=false
  settled=false
@@ -120,6 +121,7 @@ func play(g,key):
  stage.persist=commit_round
  stage.begin(Catalog.GAMES[id],Catalog.read(sim.s,id).data)
  if id=="ghost" and companion>0:stage.game.friend=companion
+ if stage.game.has_method("mount"):stage.game.mount(stage,g)
  g.display(PAGE)
 
 func commit_round():

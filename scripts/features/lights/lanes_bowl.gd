@@ -221,60 +221,62 @@ func project(p):
 func plank(h,left,right,c):
  h.poly([project(Vector2(left,-232)),project(Vector2(right,-232)),project(Vector2(right,1080)),project(Vector2(left,1080))],c)
 
-func draw(h):
- h.box(0,0,1000,450,"211e46")
- h.box(0,0,739,450,"422854")
- for i in 38:
-  var x=10+i*19
-  h.box(x,0,10,158,"4e335e")
- h.box(0,10,739,4,"f29485")
- h.box(0,20,739,2,"91619a")
- for side in [-1,1]:
-  for j in 3:
-   var x=374+side*(225+j*51)
-   h.line(x-16*side,34,x+2*side,62,"ef9167",8)
-   h.line(x+2*side,62,x-16*side,90,"ef9167",8)
-  h.dot(374+side*219,110,6,"99efe4")
- h.box(187,32,374,107,"29213c",19)
- Art.bulbs(h,213,45,17,20,h.time)
- h.text("P I N    B R E A K",374,68,25,"ffdb82")
- plank(h,-202,202,"ea6774")
- plank(h,-193,193,"303259")
- plank(h,-159,159,"a05a43")
- for i in 15:
-  var x=-156+i*20.8
-  plank(h,x,x+20.,["f6b85c","f6ca78","ffda92","f2b96a"][i%4])
- for i in 11:
-  var x=(i-5)*23
-  var p=project(Vector2(x,303-absf(x)*.6))
-  h.poly([p+Vector2(-5,3),p+Vector2(5,3),p+Vector2(0,-7)],"9f5c48")
- h.line(76,390,672,390,"a45b43",3)
- if phase=="aim" or phase=="watch":
-  for i in 14:
-   var z=i*50+40
-   var x=curve(z)
-   if absf(x)>RAIL:break
-   var q=project(Vector2(x,z))
-   h.dot(q.x,q.y,3.5,"603a77")
-  if absf(curve(TARGET))<=RAIL:
-   var cross=project(Vector2(curve(TARGET),TARGET))
-   h.dot(cross.x,cross.y,10,"8e3279")
-   h.dot(cross.x,cross.y,6,"ffdfa1")
- for i in range(pins.size()-1,-1,-1):
-  var pin=pins[i]
-  if pin.down and (phase not in ["flight","settle"] or pin.pos.y>1110 or absf(pin.pos.x)>222):continue
-  var q=project(pin.pos)
-  var k=scale_at(pin.pos.y)*1.19
-  h.oval(q.x,q.y,k*14,k*4,"7e4a4955")
-  Art.pin(h,q.x,q.y,k,pin.angle)
- for j in traces.size():
-  var q=project(traces[j])
-  h.dot(q.x,q.y-12,5.+j,"a14ab235")
- if ball.y<1080 and phase not in ["score","settle"]:
-  var q=project(ball)
-  var r=scale_at(ball.y)*19
-  h.oval(q.x,q.y,r*1.13,r*.32,"68354455")
-  Art.marble(h,q.x,q.y-r*.70,r,ball.y*.032)
+func draw(h,stage=null):
+ if stage and stage.host:stage.bowl(h,self)
+ else:
+  h.box(0,0,1000,450,"211e46")
+  h.box(0,0,739,450,"422854")
+  for i in 38:
+   var x=10+i*19
+   h.box(x,0,10,158,"4e335e")
+  h.box(0,10,739,4,"f29485")
+  h.box(0,20,739,2,"91619a")
+  for side in [-1,1]:
+   for j in 3:
+    var x=374+side*(225+j*51)
+    h.line(x-16*side,34,x+2*side,62,"ef9167",8)
+    h.line(x+2*side,62,x-16*side,90,"ef9167",8)
+   h.dot(374+side*219,110,6,"99efe4")
+  h.box(187,32,374,107,"29213c",19)
+  Art.bulbs(h,213,45,17,20,h.time)
+  h.text("P I N    B R E A K",374,68,25,"ffdb82")
+  plank(h,-202,202,"ea6774")
+  plank(h,-193,193,"303259")
+  plank(h,-159,159,"a05a43")
+  for i in 15:
+   var x=-156+i*20.8
+   plank(h,x,x+20.,["f6b85c","f6ca78","ffda92","f2b96a"][i%4])
+  for i in 11:
+   var x=(i-5)*23
+   var p=project(Vector2(x,303-absf(x)*.6))
+   h.poly([p+Vector2(-5,3),p+Vector2(5,3),p+Vector2(0,-7)],"9f5c48")
+  h.line(76,390,672,390,"a45b43",3)
+  if phase=="aim" or phase=="watch":
+   for i in 14:
+    var z=i*50+40
+    var x=curve(z)
+    if absf(x)>RAIL:break
+    var q=project(Vector2(x,z))
+    h.dot(q.x,q.y,3.5,"603a77")
+   if absf(curve(TARGET))<=RAIL:
+    var cross=project(Vector2(curve(TARGET),TARGET))
+    h.dot(cross.x,cross.y,10,"8e3279")
+    h.dot(cross.x,cross.y,6,"ffdfa1")
+  for i in range(pins.size()-1,-1,-1):
+   var pin=pins[i]
+   if pin.down and (phase not in ["flight","settle"] or pin.pos.y>1110 or absf(pin.pos.x)>222):continue
+   var q=project(pin.pos)
+   var k=scale_at(pin.pos.y)*1.19
+   h.oval(q.x,q.y,k*14,k*4,"7e4a4955")
+   Art.pin(h,q.x,q.y,k,pin.angle)
+  for j in traces.size():
+   var q=project(traces[j])
+   h.dot(q.x,q.y-12,5.+j,"a14ab235")
+  if ball.y<1080 and phase not in ["score","settle"]:
+   var q=project(ball)
+   var r=scale_at(ball.y)*19
+   h.oval(q.x,q.y,r*1.13,r*.32,"68354455")
+   Art.marble(h,q.x,q.y-r*.70,r,ball.y*.032)
  h.box(93,401,559,40,"412756",18)
  var help="Drag the ball up. Slide sideways to aim. Release to roll."
  if turn==1:help=rival+" is bowling"

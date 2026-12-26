@@ -4,6 +4,15 @@
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
 
+## 开车去海边
+
+- `lights/lights.gd` 的菜单直开与嵌套页面统一在 `Desk.open` 后探测 `mount(desk,g)`，返回时执行 `release()`，整页关闭还要释放上层页面。游乐节在重开、换局、退出时清理自己的场景。菜单和 HUD 沿用原交互坐标。
+- `lights/live_stage.gd` 维护独立 SubViewport。按场景键创建静态批次，操作时只更新变化的网格、姿态和镜头。沿用原命中判定。改相机时用投影检查对比触点和模型位置，尤其注意正俯视时的左右方向。`build_stage.gd` 复用家庭住宅模型和原来的 9×6 网格，拖动预览只替换内存中的行。
+- [街道与赛道](COAST_MOTORS.md)沿用 `extensions.lights.drive` 的六个字段。镜头、车位、影子车、临时摇杆与视口不入档。[旅行与度假村](DESTINATIONS.md)沿用行程和入住账本。`islet.use` 可缺省，记录六个设施类型最近一次体验的日期。
+- [通学和家庭料理](SCHOOL.md)使用 `extensions.lights.school` 按孩子保存当日准备、带路和最近十二条记录。换代时归档。厨房的 `watched` 只附在当前任务上。公寓 `market_pantry.gd` 的摆盘预览不扣料，仍由旧的做饭流程结算。
+- `lights/town_memory.gd` 内 12 个话题 ID 保持顺序不变。可选 `extensions.lights.phone.shared` 按联系人字符串 ID 存放最近的 `[day, subject]`。分享时再次核对经历、当日限额与时间。换代清理个人消息，家庭相册和已付款订单保留。家庭共同记录用 We 叙述。
+- 新增回归见 `build.sh` 中从 `lights_destinations_test` 到 `market_kitchen_stage_test` 的 21 项。桌面实渲使用隔离目录和静音驱动。手动推进渲染时，先等新街景画完再切换室内，避免同一帧创建和销毁天空贴图。
+
 ## 街坊新鲜事
 
 `scripts/features/lights/book.gd` 中的 `CITY` 登记本批十二项。新增模块沿用 Desk 的 1000×450 操作区、`extensions.lights` 字典与 `valid(d,s)`，旧档可缺字段，每项接受空字典。顺序对应 `city.gd` 的图标与提示。旧菜单和 25 处地点编号保持不变。

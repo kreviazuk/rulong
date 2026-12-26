@@ -336,6 +336,13 @@ static func house(h,b):
     h.dot(v.x+21,v.y-14,9,GOLD)
     h.text("★",v.x+21,v.y-14,12,INK)
  if night:h.box(25,76,648,318,"19254f23")
+ selection(h,b)
+ if not b.design:
+  if b.visiting(h):
+   avatar(h,b.plan.host,b.guest_pos,"c46544")
+  avatar(h,0,b.walk,"286d7b")
+
+static func selection(h,b):
  if b.pick!=-1:
   var p=pos(b.pick)
   for s in [-1,1]:
@@ -344,10 +351,6 @@ static func house(h,b):
     var y=p.y+t*23
     h.line(x,y,x-s*13,y,"ffe889",4)
     h.line(x,y,x,y-t*12,"ffe889",4)
- if not b.design:
-  if b.visiting(h):
-   avatar(h,b.plan.host,b.guest_pos,"c46544")
-  avatar(h,0,b.walk,"286d7b")
 
 static func avatar(h,id,p,tint):
  var y=p.y+sin(h.time*3.7+id)*1.2

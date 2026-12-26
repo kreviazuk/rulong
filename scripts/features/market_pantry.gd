@@ -13,6 +13,13 @@ var sheet=0
 var selected=""
 var dish=-1
 var message=""
+var stage=preload("res://scripts/features/market_kitchen_stage.gd").new()
+
+func _kitchen(g):
+ return g.venues.coast!=null and g.room==1 and mode=="dish" and g.page==PAGE
+
+func tick(g,_dt):
+ if stage.host and not _kitchen(g):stage.release()
 
 func register(v):
  v.market_pantry=self
@@ -26,6 +33,7 @@ func recipes(g):
  _show(g,"recipes")
 
 func _show(g,next):
+ stage.release()
  if g.page!=PAGE:origin=g.page
  mode=next
  tab=0
@@ -36,6 +44,7 @@ func _show(g,next):
  g.display(PAGE)
 
 func close(g):
+ stage.release()
  message=""
  if mode=="dish":
   mode="item" if selected!="" else "recipes"
@@ -111,6 +120,7 @@ func command(g,op):
   "dish":
    if mode not in ["recipes","item"] or n not in range(Kitchen.RECIPES.size()):return
    if mode=="item" and selected not in Kitchen.RECIPES[n].items:return
+   stage.release()
    dish=n
    mode="dish"
    message=""
@@ -125,9 +135,26 @@ func command(g,op):
    if mode=="dish" and _can_guide(g) and id in Kitchen.missing(g,dish):
     if _in_cart(g,id):g.venues.market.show_cart(g)
     else:g.venues.market.guide(g,Catalog.item(id).aisle,id)
+  "rotate":
+   if _kitchen(g) and stage.view and n in [-1,1]:stage.turn(n)
+  "preview":
+   if not _kitchen(g) or not stage.view:return
+   stage.count=0 if stage.count==3 else 3
+   stage.last=-1.
+   stage.dropped=-1.
+   message=""
+  "place":
+   if not _kitchen(g) or not stage.view or stage.count>=3:return
+   if n==stage.ORDER[dish][stage.count]:stage.add(g.time)
   "cook":
    if mode!="dish":return
+   var units=Catalog.owned(g.s,Kitchen.RECIPES[dish].items[0])
    message=Kitchen.cook(g,dish)
+   if stage.view and Catalog.owned(g.s,Kitchen.RECIPES[dish].items[0])<units:
+    stage.count=3
+    stage.last=-1.
+    stage.dropped=g.time
+    stage.turn(1)
    # The last portion may have been used. Back must never open a phantom item.
    if selected!="" and Catalog.owned(g.s,selected)==0:
     selected=""
@@ -248,6 +275,31 @@ func _book(g):
   g.hit(box,C+"dish:"+str(i))
  _pager(g,ids.size(),"Tap a recipe for ingredients. Ask for directions at the market." if _can_guide(g) else "Gather ingredients. Cook at home in 15 minutes.")
 
+func _plate(g,row,need):
+ stage.draw(g,dish)
+ var assembling=stage.count<3
+ g.button(439,11,194,47,"Show full dish" if assembling else "Try plating",C+"preview",g.GOLD,"",17)
+ g.hit(g.rect(21,174,392,194),C+"rotate:1")
+ g.button(30,304,53,51,"<",C+"rotate:-1",g.PAPER,"",23)
+ g.button(351,304,53,51,">",C+"rotate:1",g.PAPER,"",23)
+ for j in 3:
+  var y=173+j*67
+  var id=row.items[j]
+  var product=Catalog.item(id)
+  var k=stage.ORDER[dish].find(j)
+  var ready=not id in need
+  var state="Ready × %d"%Catalog.owned(g.s,id) if ready else ("Reserved" if _reserved(g,id) else "Need 1")
+  var next=assembling and stage.count==k
+  g.card(g.rect(424,y,482,61),g.MINT if next else g.PAPER,12,1)
+  _picture(g,id,431,y+2,57)
+  g.txt(product.en,495,y+18,17,g.INK,0,147)
+  g.txt("Aisle %02d  ·  $%d"%[product.aisle+1,Catalog.price(g.s,id)],495,y+43,15,g.SLATE,0,146)
+  g.txt(state,692,y+30,16,g.TEAL if ready else g.CORAL,1,91)
+  if next:g.button(743,y+6,90,48,"Add",C+"place:"+str(j),g.GOLD,"",16)
+  elif assembling:g.txt("Added" if k<stage.count else "Step %d"%(k+1),788,y+30,15,g.SLATE,1,89)
+  else:g.txt("× 1",788,y+30,17,g.SLATE,1,82)
+  g.button(844,y+6,54,48,"",C+"listen:"+id,g.MINT,"sound")
+
 func _dish(g):
  var row=Kitchen.RECIPES[dish]
  var need=Kitchen.missing(g,dish)
@@ -257,6 +309,22 @@ func _dish(g):
  g.txt(row.line,264,98,17,g.WHITE,0,551)
  g.txt("One of each ingredient",264,132,16,g.MINT,0,551)
  g.button(832,89,57,53,"",C+"listen",g.GOLD,"sound")
+ if _kitchen(g):_plate(g,row,need)
+ else:_shopping(g,row,need)
+ var enabled=need.is_empty() and g.room==1 and not g.Life.Daily.full(g.sim)
+ var label="Cook  ·  15 min"
+ if not need.is_empty():
+  var left=need.filter(func(id):return not _in_cart(g,id)).size()
+  label="Need %d ingredients"%left if left else "Check out first"
+ elif g.room!=1:label="Cook at home"
+ elif g.Life.Daily.full(g.sim):label="Full energy"
+ var tip="Use one of each. Gain %d energy."%row.energy
+ if _kitchen(g):
+  tip="Preview only  ·  Add the ingredients in order. Cook anytime." if stage.count<3 else "Tap to turn the plate. Only Cook uses ingredients."
+ g.txt(message if message!="" else tip,27,415,17,g.TEAL,0,532)
+ g.button(576,386,330,59,label,C+"cook" if enabled else "",g.TEAL if enabled else g.PALE)
+
+func _shopping(g,row,need):
  for j in row.items.size():
   var id=row.items[j]
   var product=Catalog.item(id)
@@ -275,12 +343,3 @@ func _dish(g):
   var aisle="Aisle %02d"%(product.aisle+1)
   if guide:g.button(x+81,307,195,48,"Cart" if _in_cart(g,id) else "Take me"+aisle,C+"guide:"+id,g.GOLD,"compass",16)
   else:g.txt(aisle+"  ·  $%d"%Catalog.price(g.s,id),x+176,331,17,g.SLATE,1,182)
- var enabled=need.is_empty() and g.room==1 and not g.Life.Daily.full(g.sim)
- var label="Cook  ·  15 min"
- if not need.is_empty():
-  var left=need.filter(func(id):return not _in_cart(g,id)).size()
-  label="Need %d ingredients"%left if left else "Check out first"
- elif g.room!=1:label="Cook at home"
- elif g.Life.Daily.full(g.sim):label="Full energy"
- g.txt(message if message!="" else "Use one of each. Gain %d energy."%row.energy,27,415,17,g.TEAL,0,532)
- g.button(576,386,330,59,label,C+"cook" if enabled else "",g.TEAL if enabled else g.PALE)

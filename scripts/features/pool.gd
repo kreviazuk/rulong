@@ -18,6 +18,7 @@ var spot=Vector2.ZERO
 var wait=0.
 var drag=-1
 var sliding=false
+var stage=preload("res://scripts/features/pool_stage.gd").new()
 
 func register(v):
  v.pool=self
@@ -30,6 +31,7 @@ func open(g):
 
 func show(g,next):
  mode=next
+ if mode not in ["play","rules"]:stage.release()
  if mode in ["","lobby","invite"]:game=null
  g.display(g.venues.arcade.PAGE if mode=="" else PAGE)
 
@@ -101,6 +103,7 @@ func tick(g,dt):
   if game.table.moving:return
   if game is Shots:
    var result=game
+   stage.release()
    game=null
    mode=""
    g.venues.legend.settle(g,result)

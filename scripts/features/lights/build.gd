@@ -11,6 +11,8 @@ const INK="183b46"
 const MINT="cbeadd"
 const GOLD="ffca5d"
 const CREAM="fff8e8"
+const Model=preload("res://scripts/features/lights/build_stage.gd")
+var stage
 var plan={}
 var site=0
 var level=0
@@ -46,6 +48,16 @@ func start(h):
  site=int(plan.style)
  design=not plan.owned
  reset_walk()
+
+func mount(_h,g):
+ stage=Model.new()
+ stage.start(g)
+ stage.viewport.size=Vector2i(Model.FIELD.size*2)
+ stage.viewport.render_target_update_mode=SubViewport.UPDATE_ONCE
+
+func release():
+ if stage:stage.clear()
+ stage=null
 
 func reset_walk():
  pick=-1
@@ -476,7 +488,8 @@ func tile_button(i):
  return Rect2(710+(i%2)*142,130+(i/2)*55,134,49)
 
 func draw(h):
- Art.house(h,self)
+ if stage:stage.show(h,self)
+ else:Art.house(h,self)
  h.btn(10,6,48,45,"←",CREAM)
  h.box(65,6,152,45,INK,13)
  h.text(Plan.SITES[site][0],141,28,19,CREAM,143)

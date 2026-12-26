@@ -154,6 +154,12 @@ func draw(h):
  h.face(0,x,y-97+bend*.95,60 if not crouch else 52)
  h.oval(x,y-118+bend*1.1,27,10,"325578")
  h.box(x-22,y-118+bend*1.1,58,7,"183958",4)
+ overlay(h)
+
+func overlay(h):
+ for i in range(step,mini(step+3,order.size())):
+  var x=730.+i*425.-distance
+  if order[i]==1 and x>0 and x<1000:h.text("LOW",x,213,18,"562943")
  h.box(0,0,1000,46,"303354")
  h.text("GATE   %d / 20"%mini(20,step+1),122,23,19,"fff2ac")
  h.text("SCORE   %d"%score,500,23,21,"ffffff")

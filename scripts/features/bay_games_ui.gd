@@ -97,37 +97,17 @@ static func grid(g,f):
  var rev=f.kind=="reversi"
  var dx=46 if rev else 25
  var base=Vector2(50,89) if rev else Vector2(36,76)
- var stroke=Color("0a514d") if rev else Color("9b683a")
- g.card(g.rect(11,55,401,404),Color("844e33"),17,3)
- g.card(g.rect(15,58,393,395),Color("db9c59"),14,1)
- g.card(g.rect(21,64,381,380),Color("21806c") if rev else Color("f4c581"),9,1)
- for k in range(9 if rev else 15):
-  var a=base-Vector2(23,23) if rev else base
-  var end=368 if rev else 350
-  var p=g.origin+a+Vector2(k*dx,0)
-  g.ui.draw_line(p,p+Vector2.DOWN*end,stroke,1.25,true)
-  p=g.origin+a+Vector2(0,k*dx)
-  g.ui.draw_line(p,p+Vector2.RIGHT*end,stroke,1.25,true)
- if not rev:
-  for x in [3,7,11]:
-   for y in [3,7,11]:g.ui.draw_circle(g.origin+base+Vector2(x*dx,y*dx),3.3,INKS[0],true,-1,true)
+ f.stage.grid(g,f,base,dx)
  var active=f.mode=="play" and b.turn==f.player
  for n in b.cells.size():
   var center=g.origin+base+Vector2(n%b.size,n/b.size)*dx
   var color=b.cells[n]
   if color:
-   var sx=1.
-   if n in b.flips and f.anim>0.:
-    var t=f.anim/.26
-    sx=maxf(.12,absf(cos(PI*t)))
-    if t>.5:color=3-color
-   stone(g,center,dx*.433,color,sx)
    if n==b.last:g.ui.draw_arc(center,dx*.31,0,TAU,28,g.GOLD if color==1 else g.CORAL,2.3,true)
   elif active and (not rev or n in f.moves):
    g.hit(Rect2(center-Vector2.ONE*dx*.5,Vector2.ONE*dx),C+"cell:"+str(n))
    if n==f.selected:
-    g.ui.draw_circle(center,dx*.51,g.GOLD,true,-1,true)
-    stone(g,center,dx*.38,f.player)
+    g.ui.draw_circle(center,dx*.46,g.GOLD,false,3.,true)
    elif rev:
     g.ui.draw_circle(center,8.,Color("74c4a9"),true,-1,true)
     g.ui.draw_arc(center,9.,0,TAU,24,Color("dafcd5"),1.6,true)

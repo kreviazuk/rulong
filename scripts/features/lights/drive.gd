@@ -1,5 +1,8 @@
 extends "res://scripts/features/lights/outing_panel.gd"
-const PAINTS = ["e97b67", "6bc9ae", "f2c15a", "6fa8d6"]
+const Circuit=preload("res://scripts/features/lights/drive_circuit.gd")
+const PAINTS=Circuit.Car.PAINTS
+var circuit
+var chase=false
 const PNAMES = ["Coral", "Mint", "Sun", "Sky"]
 const ROADS = [Rect2(48, 58, 760, 54), Rect2(48, 288, 760, 54), Rect2(48, 58, 56, 284), Rect2(752, 58, 56, 284), Rect2(398, 58, 52, 284), Rect2(48, 174, 402, 50)]
 const SOLIDS = [Rect2(120, 122, 82, 42), Rect2(214, 122, 74, 42), Rect2(300, 122, 82, 42), Rect2(120, 236, 94, 42), Rect2(226, 236, 70, 42), Rect2(308, 236, 74, 42), Rect2(560, 168, 86, 62), Rect2(674, 140, 48, 44), Rect2(478, 224, 52, 40), Rect2(822, 34, 44, 44)]
@@ -21,7 +24,6 @@ var run_laps = 0
 var cp = 0
 var bump_t = 0.0
 
-var tracks=[]
 var trace_at=0.
 var replay=[]
 var ghost=[]
@@ -41,7 +43,6 @@ func _sync(h):
  h.data.merge({"paint": 0, "eng": 0, "grip": 0, "best": 0, "laps": 0, "day": 0}, false)
 
 func _reset_car():
- tracks.clear()
  replay.clear()
  trace_at=0.
  hot.clear()
@@ -61,6 +62,14 @@ func start(h):
  _sync(h)
  mode = "garage"
  _reset_car()
+
+func mount(h,g):
+ circuit=Circuit.new()
+ circuit.start(h,g,self)
+
+func release():
+ if circuit:circuit.release()
+ circuit=null
 
 func suspend():
  hot.clear()
@@ -92,6 +101,9 @@ func input(h,kind,p):
   touch_on=false
   return
  if kind=="down":
+  if Rect2(757,8,130,44).has_point(p):
+   chase=not chase
+   return
   if Rect2(896,8,92,44).has_point(p):
    suspend()
    return
@@ -105,9 +117,11 @@ func input(h,kind,p):
    if absf(axis)>=.12:steer=clampf(axis,-1.,1.)
 
 func act(h, op, v):
- if op in ["paint","tune","drive"] and mode!="garage":return
+ if op in ["paint","tune","drive","street"] and mode!="garage":return
  hot.clear()
- if op == "paint":
+ if op=="street":
+  if h.action.is_valid() and ready(h,0):h.action.call("coast_drive",0)
+ elif op == "paint":
   if typeof(v) != TYPE_INT or v < 0 or v > 3:
    return
   if int(h.data["paint"]) == v:
@@ -183,6 +197,10 @@ func _on_road(x, y):
  return false
 
 func tick(h, dt):
+ _physics(h,dt)
+ if circuit:circuit.update(h,self)
+
+func _physics(h,dt):
  if mode != "drive":
   return
  var step = clampf(dt, 0.0, 0.05)
@@ -239,8 +257,6 @@ func tick(h, dt):
  trace_at-=step
  if trace_at<=0:
   trace_at+=.075
-  tracks.append(Vector3(cx,cy,ang))
-  if tracks.size()>12:tracks.pop_front()
   if trial and replay.size()<1800:replay.append(Vector3(cx,cy,ang))
  if CPS[cp].has_point(Vector2(cx, cy)):
   if cp < 3:
@@ -289,109 +305,10 @@ func _draw_car(h, x, y, a, col, sc):
  h.dot(hl1.x, hl1.y, 2.2 * sc, "ffefc2")
  h.dot(hl2.x, hl2.y, 2.2 * sc, "ffefc2")
 
-func _draw_map(h, live):
- var t = h.time
- h.box(0, 0, 1000, 450, "d7ebd4", 0)
- h.box(450, 112, 302, 176, "b9e0b8", 12)
- h.box(814, 0, 186, 450, "f5dfad", 0)
- h.box(0, 348, 1000, 102, "f5dfad", 0)
- h.box(876, 0, 124, 450, "66b6c2", 0)
- h.box(0, 382, 1000, 68, "66b6c2", 0)
- h.box(870, 0, 12, 388, "8fd0d688", 0)
- h.box(0, 376, 882, 12, "8fd0d688", 0)
- wave(h, 888, 95, 98, t * 2.2)
- wave(h, 888, 215, 98, t * 2.0 + 1.4)
- wave(h, 888, 330, 98, t * 2.4 + 2.5)
- wave(h, 310, 412, 170, t * 2.1)
- wave(h, 540, 418, 170, t * 1.9 + 1.0)
- var bx = 935.0 + sin(t * 0.5) * 14.0
- var by = 265.0 + sin(t * 1.6) * 5.0
- h.poly([Vector2(bx - 12, by), Vector2(bx + 12, by), Vector2(bx + 7, by + 6), Vector2(bx - 7, by + 6)], MILK)
- h.poly([Vector2(bx, by - 16), Vector2(bx + 10, by - 2), Vector2(bx, by - 2)], CORAL)
- for r in ROADS:
-  h.box(r.position.x - 4, r.position.y - 4, r.size.x + 8, r.size.y + 8, "dce4e6", 8)
- for r in ROADS:
-  h.box(r.position.x, r.position.y, r.size.x, r.size.y, "5a6c7a", 6)
- for i in 12:
-  h.line(95 + i * 56, 85, 122 + i * 56, 85, "fff7e5aa", 2)
-  h.line(95 + i * 56, 315, 122 + i * 56, 315, "fff7e5aa", 2)
- for i in 4:
-  h.line(76, 114 + i * 48, 76, 138 + i * 48, "fff7e5aa", 2)
-  h.line(780, 114 + i * 48, 780, 138 + i * 48, "fff7e5aa", 2)
- for i in 6:
-  h.box(242, 60 + i * 8, 8, 8, MILK if i % 2 == 0 else INK, 0)
- for i in SOLIDS.size():
-  var r = SOLIDS[i]
-  if i == 6:
-   h.oval(r.position.x + 43, r.position.y + 31, 44, 31, BCOLS[i])
-   h.oval(r.position.x + 43, r.position.y + 31, 14 + sin(t * 2.5) * 5, 10 + sin(t * 2.5) * 3, "fff7e566")
-  elif i == 9:
-   var la = t * 0.9
-   h.poly([Vector2(844, 56), Vector2(844 + cos(la) * 85, 56 + sin(la) * 85), Vector2(844 + cos(la + 0.35) * 85, 56 + sin(la + 0.35) * 85)], "ffefc255")
-   h.dot(844, 56, 18, MILK)
-   h.dot(844, 56, 11, CORAL)
-   h.dot(844, 56, 5, GOLD)
-  else:
-   h.box(r.position.x + 3, r.position.y + 4, r.size.x, r.size.y, "193c4d33", 6)
-   h.box(r.position.x, r.position.y, r.size.x, r.size.y, BCOLS[i], 6)
-   h.line(r.position.x + 6, r.position.y + r.size.y * 0.5, r.end.x - 6, r.position.y + r.size.y * 0.5, "fff7e566", 2)
- for i in 6:
-  var r=SOLIDS[i]
-  for k in 3:
-   h.box(r.position.x+10+k*18,r.position.y+5,10,10,"fff2c4",3)
-  h.box(r.position.x+19,r.end.y-10,24,7,"774955",2)
- for pos in [Vector2(477,194),Vector2(502,182),Vector2(709,215),Vector2(555,265),Vector2(732,196)]:
-  h.dot(pos.x+4,pos.y+4,12,"32645966")
-  h.dot(pos.x,pos.y,12,"488568")
-  h.dot(pos.x-3,pos.y-4,8,"7aba82")
- h.dot(488, 145, 14, "6bb38a")
- h.dot(515, 138, 11, "84c79c")
- h.dot(712, 246, 15, "6bb38a")
- h.dot(684, 258, 12, "84c79c")
- h.dot(844, 155, 10, CORAL)
- h.dot(844, 248, 10, GOLD)
- h.dot(844, 326, 10, TEAL)
- if live:
-  var g = CPS[cp]
-  var pulse = 1.0 + sin(t * 6.0) * 0.25
-  h.box(g.position.x, g.position.y, g.size.x, g.size.y, "ffcb6844", 10)
-  h.dot(g.position.x + g.size.x * 0.5, g.position.y + g.size.y * 0.5, 21 * pulse, GOLD)
-  h.text("GO" if cp < 3 else "FIN", g.position.x + g.size.x * 0.5, g.position.y + g.size.y * 0.5, 13, INK, 42)
-  for i in range(1,tracks.size()):
-   var a=tracks[i-1]
-   var b=tracks[i]
-   for side in [-5,5]:
-    h.line(a.x-side*sin(a.z),a.y+side*cos(a.z),b.x-side*sin(b.z),b.y+side*cos(b.z),"263a5070",2)
-  if trial and replay.size()<ghost.size():
-   var at=ghost[replay.size()]
-   h.dot(at.x,at.y,14,"81e8ef55")
-   _draw_car(h,at.x,at.y,at.z,"87e5e799",.77)
-  _draw_car(h, cx, cy, ang, PAINTS[int(h.data["paint"])], 1.0)
-  if bump_t > 0.0:
-   h.dot(cx, cy, 18, "ffab8c66")
- else:
-  var d = fmod(t * 115.0, 1868.0)
-  var dx = 76.0
-  var dy = 85.0
-  var da = 0.0
-  if d < 704.0:
-   dx = 76.0 + d
-  elif d < 934.0:
-   dx = 780.0
-   dy = 85.0 + d - 704.0
-   da = PI * 0.5
-  elif d < 1638.0:
-   dx = 780.0 - (d - 934.0)
-   dy = 315.0
-   da = PI
-  else:
-   dy = 315.0 - (d - 1638.0)
-   da = -PI * 0.5
-  _draw_car(h, dx, dy, da, PAINTS[int(h.data["paint"])], 1.0)
-
 func draw(h):
  hot.clear()
- _draw_map(h, mode != "garage")
+ if circuit:h.ui.draw_texture_rect(circuit.viewport.get_texture(),Rect2(0,0,1000,450),false)
+ else:h.box(0,0,1000,450,INK)
  if mode == "garage":
   _draw_garage(h)
  elif mode == "drive":
@@ -408,9 +325,10 @@ func _draw_garage(h):
  h.box(16, 12, 326, 48, "193c4de6", 12)
  h.text("COAST MOTORS", 179, 28, 20, GOLD, 300)
  h.text("Seaside Circuit & Custom Garage", 179, 47, 14, MILK, 300)
- h.box(16,354,573,80,"193c4dee",14)
- h.text("Automatic throttle. Hold left or right to steer.",301,378,18,MILK,551)
- h.text("Follow four gates. Only timed laps set records.",301,408,17,GOLD,551)
+ button(h,16,306,331,53,"Drive in town  ·  Park & walk","street",null,GOLD,19)
+ h.box(16,371,573,66,"193c4dee",14)
+ h.text("Circuit: automatic throttle. Hold left or right to steer.",301,389,17,MILK,551)
+ h.text("Follow four gates. Only timed laps set records.",301,417,16,GOLD,551)
  h.box(604, 12, 380, 426, MILK, 16)
  h.box(604, 12, 380, 44, INK, 14)
  h.text("GARAGE & TUNING", 794, 34, 19, MILK, 340)
@@ -438,12 +356,22 @@ func _draw_garage(h):
  button(h, 618, 302, 352, 54, "Free Drive  ·  20m  ·  $6", "drive", 0, TEAL, 18)
  button(h, 618, 368, 352, 54, "Time Trial  ·  25m  ·  $10", "drive", 1, GOLD, 18)
 
+func _mini(h):
+ h.box(821,64,163,81,"193c4dbc",12)
+ for r in ROADS:h.box(822+r.position.x*.184,68+r.position.y*.18,r.size.x*.184,r.size.y*.18,"bde7d9b5",3)
+ var m=CPS[cp].get_center()
+ h.dot(822+m.x*.184,68+m.y*.18,6,GOLD)
+ h.dot(822+cx*.184,68+cy*.18,4,CORAL)
+
 func _draw_hud(h):
+ if chase:_mini(h)
+ if bump_t>0:h.box(0,0,1000,450,"ff986529")
  h.box(14, 8, 386, 42, "193c4de0", 12)
  var tag = "TRIAL" if trial else "CRUISE"
  var best = int(h.data["best"])
  var btxt = ("Best %.1fs" % (best / 10.0)) if best > 0 else "Best --"
  h.text("%s  |  %.1fs  |  Gate %d/4  |  %s" % [tag, lap_t, cp + 1, btxt], 207, 29, 14, MILK, 368)
+ button(h,757,8,130,44,"Track view" if chase else "Chase view","view",null,MINT,16)
  button(h, 896, 8, 92, 44, "Pause", "pause", null, PAPER, 16)
  var lc = GOLD if steer < -0.12 else "193c4dd8"
  var rc = GOLD if steer > 0.12 else "193c4dd8"
@@ -456,14 +384,14 @@ func _draw_hud(h):
  h.text("BRAKE", 914, 388, 20, INK if braking else MILK, 124)
  h.text("Hold to reverse", 914, 414, 14, INK if braking else MINT, 124)
  if run_laps>0:
-  h.box(409,8,409,42,"193c4de0",12)
+  h.box(409,8,337,42,"193c4de0",12)
   caption(h)
  h.box(382, 394, 236, 36, "193c4dc8", 12)
  h.text("%d mph  |  Auto-Cruise" % int(absf(spd) * 0.45), 500, 412, 14, MILK, 224)
 
 func caption(h):
  var rival="    Chase the ghost" if not ghost.is_empty() else ""
- h.text("Lap %d   /   %.1fs%s"%[run_laps,last_lap,rival],613,29,17,MINT,392)
+ h.text("Lap %d   /   %.1fs%s"%[run_laps,last_lap,rival],578,29,16,MINT,317)
 
 func _draw_pause(h):
  h.box(0, 0, 1000, 450, "193c4d88", 0)

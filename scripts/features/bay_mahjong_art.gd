@@ -69,6 +69,11 @@ static func face(g,t,x,y,w,h,lit=false):
  if lit:g.card(g.rect(x-2,y-2,w+4,h+4),GOLD,r+1,0)
  g.card(g.rect(x,y,w,h),Color("d99832") if lit else EDGE,r,2)
  g.card(g.rect(x,y,w,h-d),Color("fff0b9") if lit else FACE,r,0)
+ ink(g,t,x,y,w,h)
+
+static func ink(g,t,x,y,w,h):
+ var small=w<40
+ var d=3 if small else 6
  var cx=x+w*.5
  var cy=y+(h-d)*.5
  if t>=27:

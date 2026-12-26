@@ -34,6 +34,10 @@ var note=""
 var fair
 var gift=0
 var season=0
+var arena=preload("res://scripts/features/lights/town_fair_stage.gd").new()
+
+func mount(_h,g):arena.mount(g)
+func release():arena.release()
 
 static func valid(d,s):
  if not d is Dictionary:return false
@@ -91,6 +95,7 @@ func tick(h,dt):
  if fair.day!=h.s.day:
   mode="fair"
   fair=null
+  arena.clear()
   return
  fair.tick(dt)
  if fair.finished:finish(h)
@@ -172,6 +177,7 @@ func begin(h):
 func finish(h):
  if mode!="playing" or fair.day!=h.s.day:return
  mode="result"
+ arena.clear()
  var d=h.data
  d.best[season]=maxi(int(d.best[season]),fair.score)
  gift=0
@@ -225,5 +231,5 @@ func input(h,kind,p):
    if Rect2(645,325,307,67).has_point(p):begin(h)
 
 func draw(h):
- if mode=="playing":fair.draw(h)
+ if mode=="playing":fair.draw(h,arena)
  else:UI.draw(h,self)

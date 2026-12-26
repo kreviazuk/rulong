@@ -115,7 +115,7 @@ func input(kind_input,p):
 
 func bonus():return maxi(0,quality*2-wrong)
 
-func draw(h):
+func draw(h,stage=null):
  h.box(18,85,623,344,Art.BLUE,20)
  h.box(655,85,329,344,Art.SHELL,20)
  h.text(TITLES[kind],819,123,25,Art.GREEN)
@@ -124,6 +124,13 @@ func draw(h):
  h.text(label,819,214,19,Art.WOOD)
  h.text(message if message else "Great work earns up to $12 extra",819,268,17,Art.CORAL,293)
  h.btn(683,319,275,73,["Take out","Shoot","Test drive"][kind],Art.GOLD)
+ if stage and stage.host:
+  stage.show(h,self)
+  match kind:
+   0:_thermometer(h,heat())
+   1:_frame(h)
+   2:_labels(h)
+  return
  match kind:
   0:_bakery(h)
   1:_photo(h)
@@ -147,6 +154,9 @@ func _bakery(h):
   h.line(x-11,203,x+8,240,"fff1c7",8)
   h.line(x-8,206,x+10,240,"d28443",4)
  for i in 8:h.dot(250+23*i,188+sin(i*4)*8,2,"ffefce")
+ _thermometer(h,a)
+
+func _thermometer(h,a):
  h.box(62,364,530,23,"ffe8b7",10)
  var goal=62+530*OVEN[round_index]
  h.box(goal-73,364,146,23,Art.GOLD,6)
@@ -167,6 +177,9 @@ func _photo(h):
   Art.actor(h,x,y,2+round_index*3+i,.91,.5+.4*sin(elapsed*3+i))
   h.poly([Vector2(x-31,y-95),Vector2(x,y-108),Vector2(x+31,y-95),Vector2(x,y-83)],Art.BLUE)
   h.line(x+25,y-95,x+26,y-78,Art.GOLD,2)
+ _frame(h)
+
+func _frame(h):
  var ok=aim.distance_to(focus)<=46.
  for dx in [-1,1]:
   for dy in [-1,1]:
@@ -174,6 +187,15 @@ func _photo(h):
    h.line(a.x,a.y,a.x-dx*28,a.y,Art.GOLD if ok else Art.SHELL,5)
    h.line(a.x,a.y,a.x,a.y-dy*25,Art.GOLD if ok else Art.SHELL,5)
  h.text("Shoot when the frame turns gold",330,386,20,Art.SHELL)
+
+func _labels(h):
+ h.text("Vintage racer   ·   Gearbox",224,127,23,Art.GOLD)
+ for i in 3:
+  var center=socket(i)
+  if i!=selected and (selected<0 or pointer.distance_to(center)>65+arr[selected]*11):
+   h.text(SIZES[arr[i]],center.x,center.y,19,Art.BLUE)
+  h.text("%d teeth"%SIZES[i],center.x,366,19,Art.GOLD)
+ if selected>=0:h.text(SIZES[arr[selected]],pointer.x,pointer.y+4,19,Art.BLUE)
 
 func _garage(h):
  h.text("Vintage racer   ·   Gearbox",329,128,24,Art.GOLD)

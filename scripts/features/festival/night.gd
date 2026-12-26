@@ -36,6 +36,10 @@ static func valid(d)->bool:
  var n=d.get("prizes")
  return d.size()==1 and (n is int or n is float) and n>=0 and n<=511 and n==floor(n)
 
+var live=preload("res://scripts/features/festival/night_stage.gd").new()
+func mount(_h,g):live.mount(g)
+func release():live.release()
+
 func start(h):
  rng.randomize()
  medals=int(h.data.get("prizes",0))
@@ -318,15 +322,17 @@ func _ring(h,p,r,c):
   h.line(a.x,a.y,b.x,b.y,c,4)
 
 func _table(h):
- h.box(0,0,1000,450,"643349")
- for i in 13:h.box(i*78,0,74,395,"803850")
- for i in 2:
-  h.box(36,80+i*135,928,117,"442644",19)
-  h.box(24,186+i*135,952,23,"c66151",8)
-  h.box(24,183+i*135,952,7,"ffa960",3)
- for t in toys:
-  h.oval(t.x,t.y+25,42,9,"1f1835")
-  if not t.gone:_bunny(h,t.x,t.y-1+t.lane,.96,t.tint)
+ if live.host:live.show(h,self)
+ else:
+  h.box(0,0,1000,450,"643349")
+  for i in 13:h.box(i*78,0,74,395,"803850")
+  for i in 2:
+   h.box(36,80+i*135,928,117,"442644",19)
+   h.box(24,186+i*135,952,23,"c66151",8)
+   h.box(24,183+i*135,952,7,"ffa960",3)
+  for t in toys:
+   h.oval(t.x,t.y+25,42,9,"1f1835")
+   if not t.gone:_bunny(h,t.x,t.y-1+t.lane,.96,t.tint)
  if flight>0:
   var fraction=1.-flight/.56
   var q=Vector2(500,374).lerp(aim,fraction)
@@ -340,17 +346,19 @@ func _table(h):
    _ring(h,Vector2(92+i*40,367),18,GOLD)
 
 func _pool(h):
- h.box(0,0,1000,450,"894348")
- h.box(42,50,916,340,"ffd48b",36)
- h.box(53,59,894,322,"19647b",30)
- h.box(56,70,888,306,"328fa2",27)
- for i in 46:
-  var x=86+(i*151)%822
-  var y=88+(i*81)%263
-  h.oval(x+sin(h.time+i)*5,y,6+i%15,2,"9be6e266")
- for f in fish:
-  h.oval(f.x+5,f.y+7,22,12,"22597766")
-  _koi(h,f.x,f.y,1.,f.tint,sign(f.speed))
+ if live.host:live.show(h,self)
+ else:
+  h.box(0,0,1000,450,"894348")
+  h.box(42,50,916,340,"ffd48b",36)
+  h.box(53,59,894,322,"19647b",30)
+  h.box(56,70,888,306,"328fa2",27)
+  for i in 46:
+   var x=86+(i*151)%822
+   var y=88+(i*81)%263
+   h.oval(x+sin(h.time+i)*5,y,6+i%15,2,"9be6e266")
+  for f in fish:
+   h.oval(f.x+5,f.y+7,22,12,"22597766")
+   _koi(h,f.x,f.y,1.,f.tint,sign(f.speed))
  if holding:
   var p=aim
   h.line(p.x,p.y+46,p.x+37,p.y+104,"f8bd69",11)
@@ -359,7 +367,8 @@ func _pool(h):
  _hud(h,"%d s left   Net %d%%"%[ceili(25.-clock),ceili(strength)],"Drag the net, release to scoop. Soaking and lifting wear it out.")
 
 func _rockets(h):
- _sky(h)
+ if live.host:live.show(h,self)
+ else:_sky(h)
  h.box(0,99,1000,96,"ffd36528")
  for y in [99,195]:h.line(0,y,1000,y,GOLD,2)
  for r in rockets:
@@ -368,6 +377,7 @@ func _rockets(h):
   for i in 7:
    h.dot(x+sin(i+h.time*15)*5,y+i*7+18,7.-i,r.tint)
   h.dot(x,y,34,"fffcd132")
+  if live.host:continue
   h.box(x-10,y-12,20,30,r.tint,6)
   h.poly([Vector2(x-15,y-8),Vector2(x,y-29),Vector2(x+15,y-8)],MILK)
   h.box(x-10,y,20,7,MILK)

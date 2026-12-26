@@ -86,6 +86,9 @@ static func _daily_drink(s,t):
 static func answer(g,npc:int,text:String,casual=false,previous={})->Dictionary:
  var t=Guard.clean(text)
  if t.is_empty():return {}
+ if t in ["do you remember my news","what did i share","did you get my news","remember my news"]:
+  var news=Phone.Memory.answer(g.s,npc+1)
+  if news!="":return {"pair":[news,news],"target":-1}
  if t in ["what did we text about","what did we talk about on the phone","do you remember my message","how did my suggestion go"]:
   var memory=Phone.recall(g.s,npc+1)
   if memory!="":return {"pair":[memory,memory],"target":-1}

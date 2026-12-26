@@ -1,4 +1,4 @@
-extends "res://scripts/features/lights/outing_panel.gd"
+extends "res://scripts/features/lights/destination.gd"
 # Each site is a compact kind/level code. A receipt captures the offers
 # accepted at check-in so later landscaping cannot change past earnings.
 const Weather=preload("res://scripts/features/lights/forecast.gd")
@@ -88,7 +88,11 @@ static func totals(d,day=0):
 static func valid(d,s):
  if not d is Dictionary:return false
  if d.is_empty():return true
- if d.size()!=6 or not Num.integer(d.get("opened"),1,s.day) or not Num.integer(d.get("rate"),0,2):return false
+ if d.size()!=6+int(d.has("use")) or not Num.integer(d.get("opened"),1,s.day) or not Num.integer(d.get("rate"),0,2):return false
+ if d.has("use"):
+  if not d.use is Array or d.use.size()!=6:return false
+  for n in d.use:
+   if not Num.integer(n,0,s.day) or (n and n<d.opened):return false
  if not Num.integer(d.get("spent"),120,999999999):return false
  if not d.get("lots") is Array or d.lots.size()!=SITES:return false
  var beds=0

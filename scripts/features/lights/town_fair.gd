@@ -241,13 +241,15 @@ func _winter(h):
    h.box(px-38,y+26,76,13,"d84d44",6)
    h.box(px+13,y+33,17,34,"c03a4a",6)
 
-func draw(h):
- h.box(0,0,1000,450,["c3efee","375982","f7c280","a5c7e5"][season])
- match season:
-  0:_spring(h)
-  1:_summer(h)
-  2:_autumn(h)
-  3:_winter(h)
+func draw(h,arena=null):
+ if arena and arena.host:arena.render(h,self)
+ else:
+  h.box(0,0,1000,450,["c3efee","375982","f7c280","a5c7e5"][season])
+  match season:
+   0:_spring(h)
+   1:_summer(h)
+   2:_autumn(h)
+   3:_winter(h)
  h.box(0,0,1000,56,INK)
  h.text(RULES[season][0],124,27,22,PAPER)
  h.box(260,19,420,17,"366672",8)

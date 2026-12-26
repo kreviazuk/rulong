@@ -160,6 +160,16 @@ func draw(h):
  h.box(q.x-18,q.y-20,36,20,"344f77",10)
  h.face(0,q.x,q.y-42,60)
  racket(h,q.x+23,q.y-6-reply*54,1.,1)
+ var z=travel if receive else 1.-travel
+ var b=project(across(),z)
+ if wait==0:
+  h.oval(b.x,b.y,11,4,"16394970")
+  h.dot(b.x,b.y-height(),8+z*4,"ffffff")
+  h.dot(b.x,b.y-height(),6+z*4,"cbeb38")
+ overlay(h)
+
+func overlay(h):
+ var q=project(player,1.)
  var ready=travel>=.68 and receive and wait==0
  if receive and wait==0:
   var m=baseline()
@@ -170,12 +180,6 @@ func draw(h):
    var t=project(aim,0.)
    h.line(q.x,337,t.x,t.y,"ffdfa28c",3)
    h.dot(t.x,t.y,6,"ffbf4c")
- var z=travel if receive else 1.-travel
- var b=project(across(),z)
- if wait==0:
-  h.oval(b.x,b.y,11,4,"16394970")
-  h.dot(b.x,b.y-height(),8+z*4,"ffffff")
-  h.dot(b.x,b.y-height(),6+z*4,"cbeb38")
  h.box(0,0,1000,43,"19344c")
  h.text("YOU    %d     /     %d    KAI"%[score,away],164,22,21,"fff1ab")
  h.text("FIRST TO 5",500,22,17,"edffff")

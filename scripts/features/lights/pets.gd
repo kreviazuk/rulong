@@ -18,6 +18,10 @@ var progress=0
 var shown=true
 var hint=""
 
+var diorama=preload("res://scripts/features/lights/town_stage.gd").new()
+func mount(_h,g):diorama.mount(g)
+func release():diorama.release()
+
 func start(_h):pass
 func tick(_h,_dt):pass
 
@@ -102,33 +106,35 @@ func face(h,x,y,z,k,coat):
 
 func scene(h,p,kind):
  h.box(15,14,353,421,"d3ece5",21)
- h.dot(298,74,39,"ffdb89")
- for i in 3:
-  var x=75+i*96+sin(h.time*.45)*7
-  var y=63+(i%2)*41
-  h.oval(x,y,35,10,MILK)
-  h.dot(x-7,y-8,14,MILK)
-  h.dot(x+9,y-7,11,MILK)
- h.oval(193,233,173,74,"b3dba7")
- h.box(15,210,353,225,"bbdfa8",21)
- for i in 6:
-  var x=47+i*55
-  var y=234+sin(i*1.7)*22
-  h.dot(x,y,6,MILK)
-  h.dot(x,y,3,GOLD)
+ if diorama.host:diorama.pets(h,self,p,kind)
+ else:
+  h.dot(298,74,39,"ffdb89")
+  for i in 3:
+   var x=75+i*96+sin(h.time*.45)*7
+   var y=63+(i%2)*41
+   h.oval(x,y,35,10,MILK)
+   h.dot(x-7,y-8,14,MILK)
+   h.dot(x+9,y-7,11,MILK)
+  h.oval(193,233,173,74,"b3dba7")
+  h.box(15,210,353,225,"bbdfa8",21)
+  for i in 6:
+   var x=47+i*55
+   var y=234+sin(i*1.7)*22
+   h.dot(x,y,6,MILK)
+   h.dot(x,y,3,GOLD)
  h.box(28,292,327,129,MILK,17)
  if kind==0:
-  face(h,119,187,65,1,"ef9146")
-  face(h,258,185,60,2,"ba8557")
+  if not diorama.host:face(h,119,187,65,1,"ef9146")
+  if not diorama.host:face(h,258,185,60,2,"ba8557")
   h.text("Meet your best friend",192,329,23,INK,298)
   h.text("Cats and dogs can move in",192,369,17,SEA)
   h.text("even if you live alone.",192,392,17,SEA)
   return
  var raised=not p.is_empty() and age(h.s,p)>=0
  var fur="ef9146" if kind==1 else ("f0d09f" if parent(h.s,kind)=="Cream" else "b88656")
- face(h,122,177,71,kind,fur)
- face(h,263,178,61,kind,coat(p) if not p.is_empty() else COATS[mate])
- if raised:face(h,193,222+sin(h.time*3)*3,44,kind,coat(p))
+ if not diorama.host:face(h,122,177,71,kind,fur)
+ if not diorama.host:face(h,263,178,61,kind,coat(p) if not p.is_empty() else COATS[mate])
+ if raised and not diorama.host:face(h,193,222+sin(h.time*3)*3,44,kind,coat(p))
  h.text(parent(h.s,kind)+"  +  "+MATES[kind-1][p.get("mate",mate)],192,321,22,INK,306)
  if raised:
   h.text(name_of(p)+"   ·   "+TRAITS[p.mate],192,354,20,SEA,296)

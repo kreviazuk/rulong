@@ -23,6 +23,15 @@ var page=0
 var mode="desk"
 var game
 var extra=0
+var field
+
+func mount(_h,g):
+ field=preload("res://scripts/features/lights/league_stage.gd").new()
+ field.mount(g)
+
+func release():
+ if field:field.release()
+ field=null
 
 static func valid(d,s):return Book.valid(d,s)
 static func record(sim,key,score):return Book.record(sim,key,score)
@@ -98,7 +107,10 @@ func act(h,op,v):
 func draw(h):
  hot.clear()
  if mode!="desk":
-  game.draw(h)
+  if field:
+   field.draw(h,game,selected)
+   game.overlay(h)
+  else:game.draw(h)
   if mode=="play":return
   h.box(0,0,1000,450,"163149ba")
   h.box(226,68,548,310,MILK,21)
@@ -113,6 +125,7 @@ func draw(h):
   button(h,263,287,223,60,"Standings" if mode=="result" else "Quit round","tab_results" if mode=="result" else "quit",null,PAPER)
   button(h,515,287,223,60,"Play again" if mode=="result" else "Resume","start" if mode=="result" else "resume")
   return
+ if field and field.view:field.clear()
  h.box(0,0,1000,450,"173748")
  var season=h.data.years[page]
  for i in 4:button(h,14+160*i,5,149,49,TABS[i],"tab",i,GOLD if tab==i else MINT)

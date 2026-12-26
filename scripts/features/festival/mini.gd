@@ -62,6 +62,10 @@ static func valid(d)->bool:
   if part>0 and not int(d.get("owned",0))&(1<<(2*i+part-1)):return false
  return true
 
+var live=preload("res://scripts/features/festival/mini_track.gd").new()
+func mount(_h,g):live.mount(g)
+func release():live.release()
+
 func start(h):
  var s=h.data
  track=_read(s,"track",2)
@@ -217,7 +221,8 @@ func _settle(h):
  h.finish(score,"%s · Rank %d · %.2f s · Gears +%d"%[NAMES[track],rank+1,elapsed,reward])
 
 func draw(h):
- art.draw(h,self)
+ if live.host:live.show(h,self)
+ else:art.draw(h,self)
  if racing:_race_panel(h)
  else:_garage(h)
  if buying>=0:_purchase(h)

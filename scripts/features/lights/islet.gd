@@ -11,6 +11,10 @@ var page=0
 func start(_h):pass
 
 func back(_h):
+ if strolling:
+  if overlay or guest>=0 or mode!="":resume_beach()
+  else:desk_view()
+  return true
  if mode!="" or guest!=-1:
   mode=""
   guest=-1
@@ -24,6 +28,11 @@ func act(h,op,value):
   return
  var d=h.data
  if d.is_empty():return
+ if op=="walk" and not strolling:
+  enter_world(h,Scene.ISLAND)
+  if strolling:resume_beach()
+  return
+ if strolling and beach_command(h,op,value):return
  match op:
   "tab":
    tab=value
@@ -74,6 +83,18 @@ func act(h,op,value):
     guest=-1
     mode="review"
   "page":page=posmod(page+value,maxi(1,d.sales.size()))
+
+ if strolling:
+  if op=="guest" and guest>=0:
+   overlay=false
+   world.set_escort(guest)
+   h.toast("Lead "+visitor(h.s.day,guest)+" to an empty room.")
+  elif op=="check" and mode=="review":world.set_escort(-1)
+  elif op=="confirm" and mode=="":
+   world.refresh(h)
+   resume_beach()
+   world.perform("work")
+  elif op=="move":overlay=false
 
 func _text(h,t,y,size=18,color=INK):
  h.text(t,805,y,size,color,326)
@@ -216,6 +237,7 @@ func _ledger(h):
 
 func draw(h):
  hot=[]
+ if strolling:return beach(h)
  h.box(0,0,1000,450,"298fa7")
  Art.shore(h)
  var opening=h.data.is_empty()
@@ -238,8 +260,159 @@ func draw(h):
  h.text(tip,471,416,17,INK,253)
  h.box(625,12,360,426,MILK,20)
  if opening:return _intro(h)
+ if host:button(h,23,388,251,49,"Walk island","walk",null,GOLD,20)
  for i in 3:button(h,639+i*113,25,107,48,["Build","Check-in","Ledger"][i],"tab",i,TEAL if i==tab else PAPER,17)
  match tab:
   0:_build(h)
   1:_desk(h)
   2:_ledger(h)
+
+const PASTIMES=["Serve tea","Read a book","Launch kayak","Go for a swim","Water orchids","Watch the bay"]
+const POSE=["eat","listen","play","wash","work","talk"]
+const BENEFIT=[{"hunger":8},{"fun":7},{"fun":10},{"fun":9},{"fun":7},{"fun":7}]
+var odd_job=-1
+
+func resume_beach():
+ suspend()
+ overlay=false
+ mode=""
+ tab=0
+ guest=-1
+ odd_job=-1
+ world.set_escort(-1)
+
+func take_break(h):
+ var i=world.nearest()
+ if i<0 or i>=SITES or guest>=0 or mode!="" or overlay:return
+ var k=kind(h.data.lots[i])-3
+ if k<0:return
+ var visits=h.data.get("use",[0,0,0,0,0,0])
+ if visits[k]==h.s.day:return h.toast("Try another activity. Come back tomorrow.")
+ if not ready(h,10):return
+ visits[k]=int(h.s.day)
+ h.data["use"]=visits
+ h.sim.advance(10)
+ Daily.benefit(h.sim,BENEFIT[k],["cooking","","sport","sport","painting","painting"][k],1)
+ h.sim.event("Pearl Island   ·   "+PASTIMES[k]+" at "+label(i)+".")
+ world.perform(POSE[k])
+ h.save()
+ h.toast(PRAISE[k+3])
+
+func beach_command(h,op,value):
+ var i=world.nearest()
+ match op:
+  "angle":world.wide=not world.wide
+  "desk":
+   resume_beach()
+   desk_view()
+  "lead":
+   if overlay or not Num.integer(value,0,12):return true
+   world.aim(world.approach(value),value)
+  "route":
+   suspend()
+   odd_job=1
+   overlay=true
+  "close_map":
+   overlay=false
+   odd_job=-1
+  "map":
+   if odd_job!=1 or not Num.integer(value,0,12):return true
+   overlay=false
+   odd_job=-1
+   world.aim(world.approach(value),value)
+  "abort":resume_beach()
+  "visit":take_break(h)
+  "arrive":
+   if overlay or i<0 or i!=value:return true
+   suspend()
+   if i==12:
+    if guest>=0 or mode=="move":return true
+    tab=1
+   elif mode=="move":
+    if swap(h,lot,i):
+     lot=i
+     world.refresh(h)
+     resume_beach()
+    return true
+   elif guest>=0:
+    if not room(h.data.lots[i]) or occupied(h.data,h.s.day,i)>=0:
+     h.toast("Find an empty hut or villa.")
+     return true
+    lot=i
+    mode="offer"
+    tab=1
+   else:
+    lot=i
+    tab=0
+   overlay=true
+  _:
+   if not overlay or odd_job==1:return true
+   if op=="check" and i!=lot:return true
+   if op=="guest" and i!=12:return true
+   if op=="confirm" and i!=lot:return true
+   if op=="tab" and value==1 and i!=12:
+    resume_beach()
+    world.aim(world.approach(12),12)
+    return true
+   if op=="cancel":
+    resume_beach()
+    return true
+   return false
+ return true
+
+func beach(h):
+ var d=h.data
+ var tip="Tap the ground or a plot to walk."
+ if guest>=0:tip=visitor(h.s.day,guest)+"    ·    "+WISHES[want(h.s.day,guest)]
+ if mode=="move":tip="Move "+label(lot)+" to another plot   ·   10 min"
+ scenery(h,"Pearl Island",tip,"Resort plan")
+ if overlay:
+  if odd_job==1:
+   h.box(104,19,792,407,MILK,21)
+   h.text("Choose a destination",500,57,24,TEAL)
+   for i in 12:
+    var code=d.lots[i]
+    var x=123+i%4*191
+    var y=89+i/4*80
+    var booked_now=occupied(d,h.s.day,i)>=0
+    var wanted=guest>=0 and room(code) and not booked_now
+    button(h,x,y,182,72,"","map",i,GOLD if wanted else (MINT if code else PAPER))
+    h.text(label(i)+"   ·   "+NAMES[kind(code)],x+91,y+24,17,INK,165)
+    h.text(("Occupied" if booked_now else ("Room" if room(code) else "Level %d"%level(code))) if code else "Build here",x+91,y+49,15,TEAL,166)
+   button(h,123,340,364,61,"Walk to reception","map",12,MINT)
+   button(h,510,340,364,61,"Return to beach","close_map",null,PAPER)
+   return
+  h.box(622,13,361,423,MILK,20)
+  button(h,639,21,329,50,"Return to beach","abort",null,MINT)
+  match tab:
+   0:_build(h)
+   1:_desk(h)
+   2:_ledger(h)
+  return
+ var idx=world.nearest()
+ for j in 13:
+  var p=world.approach(j)
+  if world.wide or j==world.goal or world.point.distance_to(p)<6.3:
+   pin(h,p,"Lobby" if j==12 else label(j),"lead",j,idx==j or world.goal==j)
+ button(h,176,377,170,58,"Plot map","route",null,PAPER,18)
+ if mode=="move" or guest>=0:button(h,355,377,192,58,"Cancel","abort",null,MINT)
+ else:button(h,355,377,192,58,"Reception","lead",12,MINT)
+ if idx<0 or (idx==12 and (guest>=0 or mode=="move")):
+  h.box(559,377,425,58,"193c4dd9",15)
+  var line="Walk to a plot or reception"
+  if world.goal>=0:line="Walking to "+("reception" if world.goal==12 else label(world.goal))
+  h.text(line,771,406,18,MILK,414)
+  return
+ var title="Meet your guests"
+ var x=559
+ if idx<12:
+  var code=d.lots[idx]
+  title=label(idx)+"   ·   "+(NAMES[kind(code)] if code else "Build here")
+  if guest>=0:title=label(idx)+"   ·   "+("Offer this room" if room(code) else "Find a room")
+  elif mode=="move":title="Move to "+label(idx)
+  elif kind(code)>=3:
+   var k=kind(code)-3
+   var done=d.get("use",[0,0,0,0,0,0])[k]==h.s.day
+   button(h,558,377,211,58,PASTIMES[k]+("   ·   Done" if done else "   ·   10m"),"visit",null,PAPER if done else GOLD,17)
+   x=778
+ button(h,x,377,985-x,58,title,"arrive",idx,GOLD,18)

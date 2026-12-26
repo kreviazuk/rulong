@@ -46,6 +46,10 @@ static func valid(d,s):
  if a.m=="reel":return a.wt==0 and a.pt>0 and a.ten<100 and a.d>0 and a.d<100 and a.sg==(int(a.round)%2==1)
  return a.wt>0 and a.pt==0 and not a.sg and a.rl and a.ten==0 and a.d==0 and a.round==0
 
+var stage=preload("res://scripts/features/lights/marina_stage.gd").new()
+func mount(_h,g):stage.mount(g)
+func release():stage.release()
+
 func start(h):
  if not h.data:h.data.merge(initial())
  if h.data.active:
@@ -196,7 +200,8 @@ func act(h,op,v):
 func draw(h):
  hot.clear()
  if logbook:return draw_log(h)
- draw_sea(h)
+ if stage.host:stage.show(h,self)
+ else:draw_sea(h)
  if st.m=="bite":hot.append([Rect2(420,213,160,141),"hook",null])
  draw_card(h)
  if not paused:return

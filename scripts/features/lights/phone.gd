@@ -1,5 +1,6 @@
 extends "res://scripts/features/lights/outing_panel.gd"
 
+const Memory=preload("res://scripts/features/lights/town_memory.gd")
 const Walk=preload("res://scripts/features/lights/walk_book.gd")
 const News=preload("res://scripts/features/lights/gazette_book.gd")
 const TABS=["Messages","Bay feed","Delivery","Photo album"]
@@ -22,6 +23,8 @@ var view
 var camera
 var street=""
 var remember=false
+var sharing=false
+var subject=0
 
 static func read(s):return s.get("extensions",{}).get("lights",{}).get("phone",{})
 static func incoming(s):
@@ -38,7 +41,13 @@ static func recall(s,id):
 static func valid(d,s):
  if not d is Dictionary:return false
  if d.is_empty():return true
- if d.size()!=5 or not d.get("chat") is Dictionary or not d.get("order") is Array or not d.get("album") is Array:return false
+ if d.has("shared"):
+  if not d.shared is Dictionary:return false
+  for k in d.shared:
+   if not k is String or not k.is_valid_int() or str(int(k))!=k or int(k) not in Walk.IDS:return false
+   var entry=d.shared[k]
+   if not entry is Array or entry.size()!=2 or not Num.integer(entry[0],1,s.day) or not Num.integer(entry[1],0,Memory.LINES.size()-1):return false
+ if d.size()!=(6 if d.has("shared") else 5) or not d.get("chat") is Dictionary or not d.get("order") is Array or not d.get("album") is Array:return false
  if not Num.integer(d.get("post"),0,s.day) or not Num.integer(d.get("topic"),0,3):return false
  for k in d.chat:
   if not k is String or not k.is_valid_int() or str(int(k))!=k or int(k) not in Walk.IDS:return false
@@ -71,6 +80,9 @@ func mount(_h,g):
 
 func back(_h):
  hot.clear()
+ if sharing:
+  sharing=false
+  return true
  if remember:
   remember=false
   return true
@@ -111,7 +123,20 @@ func arrived(h):
 func topic(h):return (int(h.s.day)+who+2)%4
 
 func act(h,op,v):
+ if op in ["tab","who","page"]:sharing=false
  match op:
+  "share":
+   sharing=not sharing
+   subject=0
+  "subject":
+   subject+=1
+  "send":
+   if not sharing or v not in Memory.topics(h.s):return
+   if h.data.get("shared",{}).get(str(who),[0])[0]==h.s.day or not ready(h,5):return
+   h.data.get_or_add("shared",{})[str(who)]=[int(h.s.day),v]
+   h.sim.advance(5)
+   sharing=false
+   h.save()
   "tab":
    tab=v
    tip=false
@@ -197,7 +222,28 @@ func messages(h):
  var answered=r and r[0]==h.s.day
  h.face(who,337,124,75)
  h.text(h.sim.PEOPLE[who]+"   /   Bond %d"%h.sim.greet(who),542,117,23,INK,300)
- h.text("From your contacts" if who!=incoming(h.s) else "Today's message",830,117,17,TEAL,246)
+ var events=Memory.topics(h.s)
+ var shared=Memory.answer(h.s,who)
+ if events or shared:
+  button(h,710,94,244,47,"Messages" if sharing else "My news","share",null,MINT)
+ else:h.text("From your contacts" if who!=incoming(h.s) else "Today's message",830,117,17,TEAL,246)
+ if sharing:
+  var row=h.data.get("shared",{}).get(str(who),[])
+  if row:
+   h.text(Memory.LINES[int(row[1])][0],626,173,18,INK,622)
+   h.box(300,196,653,55,MINT,15)
+   h.text(shared,626,224,18,INK,622)
+   if row[0]==h.s.day:
+    h.text("Sent today   ·   Catch up in person tomorrow",626,309,18,TEAL,620)
+    h.text("Ask: Do you remember my news?",626,364,20,INK,620)
+    return
+  if events:
+   var id=events[posmod(subject,events.size())]
+   h.text("Share a moment   ·   %d / %d"%[posmod(subject,events.size())+1,events.size()],626,279,18,TEAL)
+   h.text(Memory.LINES[id][0],626,319,21,INK,630)
+   if events.size()>1:button(h,320,354,256,54,"Next story","subject")
+   button(h,597,354,338,54,"Send   ·   5 min","send",id,GOLD)
+  return
  var last=recall(h.s,who)
  if last!="":
   h.box(300,170,653,55,MINT,18)

@@ -97,6 +97,12 @@ static func trigger(sim,kind):
  sim.dirty=true
  return true
 
+func mount(_h,g):
+ on_duty.scene.mount(g)
+
+func release():
+ on_duty.scene.release()
+
 func start(h):
  state(h.sim)
  key=h.sim.careers.current()
@@ -121,6 +127,7 @@ func tick(h,dt):
  if h.time>=until:motion=-1
 
 func draw(h):
+ if on_duty.mode=="lobby" and on_duty.scene.view:on_duty.scene.clear()
  UI.draw(h,self)
 
 func exercise_cost(h,i):

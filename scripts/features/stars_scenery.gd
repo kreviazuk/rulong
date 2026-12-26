@@ -450,38 +450,6 @@ func _watchers():
  for i in 8:
   var angle=i*.45
   _oval(FIRE+Vector2(24.*cos(angle),4.+7.*sin(angle)),4.9,3.6,Color("5c3c4a"))
- _oval(Vector2(341,466),74.,7.,Color("211932"))
- _box(290,444,100,19,Color("9a5940"),Color("4c263c"))
- _oval(Vector2(290,453),5.,9.5,Color("c28056"))
- _oval(Vector2(291,453),3.3,6.2,Color("693941"))
- _line(Vector2(294,446),Vector2(388,446),1.7,Color("ed9c60"))
- for i in 2:
-  var x=321.+40.*i
-  var jacket=Color("ec872b") if i==0 else Color("2a959c")
-  var dark=Color("231933")
-  for s in [-1.,1.]:
-   _oval(Vector2(x+s*8,446),7.,4.,dark)
-   _line(Vector2(x+s*9,425),Vector2(x+s*16.,441),7.7,jacket.darkened(.25))
-   _oval(Vector2(x+s*16,443),3.8,3.4,Color("a35043"))
-  _oval(Vector2(x,434),14.8,13.8,jacket.darkened(.24))
-  _oval(Vector2(x-3,433),12.8,13.3,jacket)
-  _oval(Vector2(x,424),16.,6.7,jacket.lightened(.15))
-  _oval(Vector2(x-1,407),19.8,18.6,Color("fa9a4f"))
-  _oval(Vector2(x+1,407),19.2,18.2,dark)
-  for k in 8:
-   var a=k*.448-.06
-   _oval(Vector2(x+14.*cos(a),409.-14.*sin(a)),5.7,5.2,Color("24213f") if not i else Color("5e283f"))
-  if i==0:
-   _oval(Vector2(x+3,410),16.,15.4,Color("201b37"))
-   _oval(Vector2(x-9,397),3.6,2.1,Color("69404c"))
-   _oval(Vector2(x-14,403),1.8,1.4,Color("ec844e"))
-  else:
-   _oval(Vector2(x+2,411),17.,15.,Color("53243b"))
-   _oval(Vector2(x+16,418),7.9,10.,Color("5a253b"))
-   _oval(Vector2(x+13,411),4.2,2.4,Color("f09545"))
-   _oval(Vector2(x,393),19.8,8.7,Color("ba4558"))
-   _oval(Vector2(x-3,391),16.3,6.9,Color("e55a53"))
-   _oval(Vector2(x+2,383),2.,3.2,Color("fb905d"))
 
 func _flowers():
  # Several staggered silhouettes continue down into the extra tablet area.

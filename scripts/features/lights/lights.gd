@@ -57,8 +57,7 @@ func push_page(g,key,who=-1):
  desk=Desk.new()
  desk.action=jump.bind(g)
  desk.open(g.sim,key,Book.CITY.get(key,Book.EXPLORE.get(key,Book.SHORE.get(key,SUB.get(key,Book.MODULES.get(key))))))
- if key in ["phone","metro","hearth","calls"]:desk.game.mount(desk,g)
- if key=="cinema" and old.key=="metro":desk.game.lobby_root=g
+ if desk.game.has_method("mount"):desk.game.mount(desk,g)
  if key=="stories":desk.game.focus(who)
  if key=="bonds" and Book.Residents.Date._adult(who):
   desk.game.who=who
@@ -92,6 +91,16 @@ func street(g):
 
 func jump(kind,id,g):
  if g.page!=PAGE:return
+ if kind=="school" and desk.key=="childhood":
+  if not Book.Walk.route(g.s).is_empty():return desk.toast("Finish your walk first")
+  var c=street(g)
+  c.stroll.to_school(g,c,id)
+  return
+ if kind=="coast_drive" and desk.key=="drive":
+  if not Book.Walk.route(g.s).is_empty():return desk.toast("Finish your walk first")
+  var c=street(g)
+  c.motor.start(g,c)
+  return
  if desk.key=="league" and kind=="league_game":
   if id=="lanes":return push_page(g,"lanes")
   if id=="kart":
@@ -206,12 +215,12 @@ func suspend():
  if finger>=0:desk.event("cancel",Vector2.ZERO)
  finger=-1
  if desk.key=="planner":desk.game.running=false
- if desk.key in ["lanes","league","drive","ranch","marina","craft"] and desk.game.has_method("suspend"):desk.game.suspend()
+ if desk.key in ["lanes","league","drive","ranch","marina","craft","trips","islet"] and desk.game.has_method("suspend"):desk.game.suspend()
  if desk.key=="hearth":desk.game.suspend(desk)
 
 func close_page():
  suspend()
- if desk.key in ["hearth","calls","metro","cinema"]:desk.game.release()
+ if desk.game and desk.game.has_method("release"):desk.game.release()
  desk.action=Callable()
  desk.game=null
  desk.key=""
@@ -221,7 +230,7 @@ func close_page():
 
 func release(g):
  for old in trail:
-  if old.key in ["hearth","calls","metro","cinema"]:old.game.release()
+  if old.game and old.game.has_method("release"):old.game.release()
   old.action=Callable()
  trail.clear()
  close_page()
@@ -307,6 +316,7 @@ func command(g,op):
  elif desk.key=="" and Book.MODULES.has(op):
   desk.action=jump.bind(g)
   desk.open(g.sim,op,Book.MODULES[op])
+  if desk.game.has_method("mount"):desk.game.mount(desk,g)
   g.display(PAGE)
 
 func can_live():

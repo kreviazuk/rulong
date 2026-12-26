@@ -1,4 +1,4 @@
-extends "res://scripts/features/lights/outing_panel.gd"
+extends "res://scripts/features/lights/destination.gd"
 const SKY="d6eef2"
 const SKY2="eef7f6"
 const NAVY="275266"
@@ -37,6 +37,9 @@ func _reset(h,p):
  h.save()
 func back(h):
  hot=[]
+ if strolling:
+  desk_view()
+  return true
  if h.data.is_empty():
   return false
  var p=int(h.data.p)
@@ -98,6 +101,23 @@ func act(h,op,v):
  if h.data.is_empty():
   start(h)
  var p=int(h.data.p)
+ if op=="walk" and p in [3,4]:
+  enter_world(h,h.data.d)
+  return
+ if strolling:
+  if op=="desk":return desk_view()
+  if op=="angle":
+   world.wide=not world.wide
+   return
+  if op=="lead" and Num.integer(v,0,5):
+   world.aim(world.approach(v),v)
+   return
+  if op=="follow" and p==4:
+   world.aim(checkpoint(h),h.data.c1)
+   return
+  if op=="s1" and (not Num.integer(v,0,2) or not world.near(world.approach(v))):return
+  if op=="s2" and (not Num.integer(v,0,2) or not world.near(world.approach(v+3))):return
+  if op=="stop" and not world.near(checkpoint(h)):return
  if op=="go" and p==0 and Num.integer(v,0,2):
   var i=int(v)
   var fee=DEST[i].fee
@@ -158,6 +178,7 @@ func act(h,op,v):
   h.data.c1=-1
   h.save()
   h.toast("Landed at %s!"%DEST[dst].n)
+  enter_world(h,dst)
  elif op=="s1" and p==3 and Num.integer(v,0,2):
   if not ready(h,10,0):
    return
@@ -167,6 +188,7 @@ func act(h,op,v):
   h.sim.event("Enjoyed %s at %s"%[S1[dst][i][2],DEST[dst].n])
   h.data.c1=i
   h.data.p=4
+  if strolling:world.perform("talk")
   hint=false
   h.save()
  elif op=="stop" and p==4 and Num.integer(v,0,2) and h.data.step<3:
@@ -175,6 +197,7 @@ func act(h,op,v):
    return h.toast("Follow the clue above the picture.")
   hint=false
   h.data.step+=1
+  if strolling:world.perform(["wash","work","play"][h.data.d])
   h.save()
  elif op=="page" and p==6 and not h.data.m.is_empty() and v in [-1,1]:
   memory=posmod(memory+v,h.data.m.size())
@@ -204,6 +227,7 @@ func act(h,op,v):
    h.data.rc=rc+1
   h.sim.event("Finished Sky Tickets trip to %s"%DEST[dst].n)
   h.data.p=5
+  close_world()
   h.save()
   h.toast("Stamp earned! +%d fun"%gain if gain>0 else "Stamp earned & memory saved!")
  elif op=="book" and (p==0 or p==5):
@@ -220,6 +244,7 @@ func draw(h):
  hot=[]
  if h.data.is_empty():
   start(h)
+ if strolling:return draw_walk(h)
  h.box(0,0,1000,450,SKY,0)
  h.box(0,260,1000,190,SKY2,0)
  for i in 4:
@@ -302,7 +327,8 @@ func _draw_trip(h,p,cnt):
  if p==3 or p==4:
   var dst=int(h.data.d)
   h.text("%s   ·   %s"%[DEST[dst].n,"EXPLORE" if p==3 or h.data.step<3 else "COZY BREAK"],340,40,20,MILK,620)
-  h.text("Step %d/4"%p,845,40,15,GOLD,200)
+  if host:button(h,717,17,247,45,"Walk the grounds","walk",null,GOLD,18)
+  else:h.text("Step %d/4"%p,845,40,15,GOLD,200)
   if p==4 and h.data.step<3:return _activity(h,dst)
   _draw_scene(h,dst,20,78,960,186)
   h.box(40,218,920,36,MILK,10)
@@ -517,3 +543,48 @@ func _draw_item(h,i,cx,cy):
   h.box(cx-14,cy-10,28,30,CORAL,8)
   h.box(cx-7,cy-18,14,10,INK,3)
   h.box(cx-9,cy,18,14,GOLD,4)
+
+# All 3-D interactions use the original paid stops and ordered checkpoints.
+# The ski courses continue downhill through a separate set of gates.
+func checkpoint(h):
+ var d=h.data
+ var origin=world.approach(d.c1)
+ if d.d==2:
+  var lanes=[[0,-1.5,.75],[.25,1.5,-1.],[0.,-.75,1.25]]
+  return Vector2(origin.x+lanes[d.c1][mini(2,d.step)],[-5.5,-2.75,.5][mini(2,d.step)])
+ return origin+[Vector2(-1.5,.25),Vector2(1.75,.25),Vector2.ZERO][mini(2,d.step)]
+
+func draw_walk(h):
+ var d=h.data
+ var activity=d.p==4 and d.step<3
+ var finish=d.p==4 and d.step==3
+ var tip="Visit one of three stops   ·   10 min"
+ if finish:tip="Pick a last stop for your stamp   ·   10 min"
+ if activity:tip="%s    /    Step %d of 3"%[S1[d.d][d.c1][0],d.step+1]
+ scenery(h,DEST[d.d].n,tip,"Itinerary")
+ if activity:
+  var spot=checkpoint(h)
+  var near=world.near(spot)
+  var id=d.step
+  pin(h,spot,str(id+1),"follow",null,true)
+  h.box(187,375,496,61,"183947ea",16)
+  h.text(ACTIONS[d.d][d.c1][id],435,395,20,MILK,470)
+  h.text("Ready to try" if near else "Follow the gold marker   ·   %.1f m"%world.point.distance_to(spot),435,420,16,GOLD,470)
+  if near:button(h,697,375,288,60,ACTIONS[d.d][d.c1][id],"stop",id,GOLD,19)
+  else:button(h,697,375,288,60,"Go to marker","follow",null,MINT,19)
+  return
+ var options=S2[d.d] if finish else S1[d.d]
+ var first=3 if finish else 0
+ var nearby=-1
+ for i in 3:
+  var k=first+i
+  if world.near(world.approach(k)):nearby=i
+  pin(h,world.approach(k),str(i+1),"lead",k,world.goal==k)
+  aim_button(h,174+i*189,181,"%d   %s"%[i+1,options[i][0]],k)
+ if nearby>=0:
+  var label="Start   ·   10 min"
+  if finish:label="Finish   ·   "+("$2" if options[nearby][2] else "Free")
+  button(h,743,377,242,58,label,"s2" if finish else "s1",nearby,GOLD,19)
+ else:
+  h.box(743,377,242,58,"193c4dd9",15)
+  h.text("Tap a stop to walk",864,406,18,MILK,229)

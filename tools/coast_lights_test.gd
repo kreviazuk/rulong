@@ -91,6 +91,11 @@ func exercise():
      if not check(f.id==host.desk.game.KEYS[id],"play "+str(id)):return false
      if not await tap(F+"pause") or not await tap(F+"lobby"):return false
    "build":
+    var scene=host.desk.game.stage
+    if not check(scene and is_instance_valid(scene.viewport),"build preview attached"):return false
+    for i in 54:
+     var point=scene.FIELD.position+scene.project(i)
+     check(point.distance_to(host.desk.game.Art.pos(i))<1.,"floor matches touch cell "+str(i))
     click(872,414)
     click(630,305)
     if not check(d.get("owned",false),"buy villa"):return false
@@ -105,12 +110,14 @@ func exercise():
     await capture("evening")
     click(371,97)
    "kids":
+    check(host.desk.game.playroom.host==g,"family classroom attached")
     click(230,385)
     click(727,190)
     if host.desk.game.lesson>=0:
      for i in 2:click(690,220+70*host.desk.game.pieces.find(i))
      await capture("school")
    "business":
+    check(host.desk.game.stage.host==g,"side job attached")
     click(242,37)
     click(104,150)
     click(745,371)
@@ -119,6 +126,7 @@ func exercise():
     await capture("cafe")
     check(d.stores.size()==1,"open shop")
    "town":
+    check(host.desk.game.arena.host==g,"festival attached")
     click(816,372)
     click(825,302)
     click(260,39)

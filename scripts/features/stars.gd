@@ -7,6 +7,7 @@ const UI=preload("res://scripts/features/stars_ui.gd")
 const PAGE="screen/stars"
 const STAR=PAGE+"/star:"
 var sky=Scenery.new()
+var stage=preload("res://scripts/features/stars_stage.gd").new()
 var mode=""
 var trip={}
 var cards=[]
@@ -36,6 +37,7 @@ func register(v):
 func open(g):
  var camp=g.venues.camp
  if g.page!=camp.PAGE or camp.mode!="stars":return
+ stage.mount(g)
  translated=false
  atlas(g)
 
@@ -60,6 +62,7 @@ func atlas(g):
 func back(g):
  if g.page!=PAGE:return
  if mode=="atlas":
+  stage.release()
   mode=""
   g.venues.camp.show(g,"album")
  elif mode=="story" and from_friends:show(g,"friends")
@@ -70,6 +73,7 @@ func here(g):
 
 func travel(g):
  if trip.is_empty() or here(g):return
+ stage.release()
  mode=""
  var c=g.venues.coast
  g.venues.camp.leave(g)
@@ -215,6 +219,7 @@ func draw(g):
  var site=Book.site(id) if mode=="story" else trip.get("site",Book.Camp.PARK)
  if mode=="shower":site=panorama
  sky.draw(g,site,Book.Camp.Climate.season(day),g.time)
+ if stage.host:stage.show(g,self)
  if mode=="shower":UI.shower(g,self)
  elif mode=="atlas":UI.atlas(g,self)
  elif mode=="friends":UI.friends(g,self)

@@ -133,6 +133,13 @@ func draw(h):
   h.text("HOLD" if lit and phase=="guard" else ("TAP!" if lit else ["L","R"][i]),x,y,32,color,119)
   if hand==i:glove(h,x+24*(1-i*2),y+16,1-i*2,true)
   else:glove(h,x+77*(1-i*2),257,1-i*2,false)
+ overlay(h)
+
+func overlay(h):
+ for i in 2:
+  var active=side==i and phase in ["guard","counter"]
+  var status=("HOLD" if phase=="guard" else "TAP!") if active else ["L","R"][i]
+  h.text(status,258+i*484,195,27,"ffcb61" if active and phase=="guard" else ("92ffce" if active else "fff8eb"),94)
   h.btn(67+i*480,346,386,83,["LEFT","RIGHT"][i],"ffda82" if hand==i else "e9e2e1","36325c",23)
  h.box(0,0,1000,53,"151832")
  h.text("ROUND   %d / 16"%mini(16,set_index+1),132,26,20,"ffe3b1")

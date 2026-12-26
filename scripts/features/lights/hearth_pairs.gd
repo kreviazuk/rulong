@@ -19,6 +19,7 @@ var attempts=0
 var done=false
 var line=""
 var recall=4
+var table=preload("res://scripts/features/lights/hearth_pairs_stage.gd").new()
 
 func deal(h,w,me,guest):
  keys=[me,guest]
@@ -110,6 +111,20 @@ func input(g,kind,p):
 
 func draw(h):
  h.box(0,0,1000,450,"195750")
+ if table.host:table.render(h,self)
+ else:cards(h)
+ h.box(657,17,326,415,PAPER,20)
+ h.text("Family Pairs",820,56,27,DARK)
+ for i in 2:
+  h.box(680,90+i*64,279,53,GOLD if i==turn and not done else "d7e7dc",13)
+  h.text(names[i],766,117+i*64,19,DARK,153)
+  h.text(str(points[i])+" pairs" if i==0 or keys[i]!="" else "%d tries"%attempts,915,117+i*64,18,DARK)
+ h.text(line,820,245,20,DARK,278)
+ h.text("Round complete" if done else names[turn]+" to flip",820,288,18,"9e583f",271)
+ h.text("First round takes 20 min each day",820,324,15,DARK)
+ h.btn(681,363,278,55,"Home" if done else "Leave round",GOLD)
+
+func cards(h):
  for i in 12:
   var t=rect(i)
   var x=t.position.x
@@ -128,13 +143,3 @@ func draw(h):
     var a=Vector2.from_angle(j*PI*.25)
     h.dot(c.x+a.x*25,c.y+a.y*25,6,"63aca5")
    h.text(i+1,c.x,c.y,25,PAPER)
- h.box(657,17,326,415,PAPER,20)
- h.text("Family Pairs",820,56,27,DARK)
- for i in 2:
-  h.box(680,90+i*64,279,53,GOLD if i==turn and not done else "d7e7dc",13)
-  h.text(names[i],766,117+i*64,19,DARK,153)
-  h.text(str(points[i])+" pairs" if i==0 or keys[i]!="" else "%d tries"%attempts,915,117+i*64,18,DARK)
- h.text(line,820,245,20,DARK,278)
- h.text("Round complete" if done else names[turn]+" to flip",820,288,18,"9e583f",271)
- h.text("First round takes 20 min each day",820,324,15,DARK)
- h.btn(681,363,278,55,"Home" if done else "Leave round",GOLD)

@@ -24,6 +24,10 @@ var notice=0.
 var splash=0.
 var rng=RandomNumberGenerator.new()
 
+var live=preload("res://scripts/features/festival/cart_stage.gd").new()
+func mount(_h,g):live.mount(g)
+func release():live.release()
+
 func start(_h):
  rng.randomize()
  var last=0
@@ -267,10 +271,12 @@ func _cart(h):
  h.text("Maple",x,y-45,16,"873428")
 
 func draw(h):
- _sky(h)
- _street(h)
- for i in range(items.size()-1,-1,-1):_thing(h,items[i])
- _cart(h)
+ if live.host:live.show(h,self)
+ else:
+  _sky(h)
+  _street(h)
+  for i in range(items.size()-1,-1,-1):_thing(h,items[i])
+  _cart(h)
  if splash>0:
   for i in 40:
    var p=Vector2(500+lane*122,380)+Vector2.from_angle(i*2.4)*splash*128

@@ -1,6 +1,6 @@
 extends "res://scripts/features/lights/metro_hall.gd"
 
-# Only the underground cinema has a foyer. The original ticket remains the
+# Both cinema entrances use this aisle. The original ticket remains the
 # sole payment record, including when the app closes on the way to a seat.
 var party=[]
 var targets=[]

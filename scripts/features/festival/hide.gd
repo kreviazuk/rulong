@@ -1,4 +1,11 @@
 extends RefCounted
+var live=preload("res://scripts/features/festival/hide_street.gd").new()
+
+func mount(_h,g):
+ live.mount(g)
+
+func release():
+ live.release()
 
 const Art=preload("res://scripts/features/festival/hide_art.gd")
 const PLACES=["Maple Café","Maple Park","Fresh Market","Seaside Station","Lighthouse Island"]
@@ -246,8 +253,10 @@ func _cast(h,j):
   h.text(Art.PEOPLE[front],x,360,17,"fff5d7")
 
 func draw(h):
- _scenery(h)
- for j in 5:_cast(h,j)
+ if live.host:live.render(h,self)
+ else:
+  _scenery(h)
+  for j in 5:_cast(h,j)
  h.box(15,9,970,47,"173f4eef",18)
  if mode=="pick":
   var total=0
@@ -272,5 +281,5 @@ func draw(h):
   h.text("%.1f s"%round_time,82,412,22,"fff4da")
   h.box(152,405,275,14,"112938",7)
   h.box(152,405,275*round_time/(3.1-passes*.14),14,"ffbf4d",7)
-  h.text("Hide, then use a disguise to dodge one search",603,412,18,"fff9de")
+  h.text("A disguise blocks one search.",603,412,18,"fff9de",311)
   h.btn(798,385,183,54,"Disguise once" if mask else "Disguised","ffd461" if mask else "b4bdbd")

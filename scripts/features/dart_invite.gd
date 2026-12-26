@@ -103,3 +103,7 @@ func paint_board(g):
   g.button(530,399,150,49,"Keep walking",C+"done",g.PAPER,"",17)
   g.button(690,399,216,49,"Rematch · 5 min",C+"again",g.GOLD,"",17)
  else:g.button(530,399,376,49,"Tomorrow",C+"done",g.GOLD)
+
+func close(g,f):
+ board.stage.release()
+ super.close(g,f)

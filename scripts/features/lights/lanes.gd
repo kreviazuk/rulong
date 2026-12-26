@@ -12,6 +12,10 @@ const LIMITS=[30,30,500]
 const PASTEL=["dec6f4","ffda9c","bce8c0"]
 const REPLAY=Rect2(518,288,195,58)
 const LEAVE=Rect2(286,288,195,58)
+var stage=preload("res://scripts/features/lights/lanes_stage.gd").new()
+func mount(_h,g):stage.mount(g)
+func release():stage.release()
+
 var mode="lobby"
 var game_id=0
 var opponent=0
@@ -43,6 +47,7 @@ func launch(h):
  else:
   cabinet=Moles.new()
   cabinet.setup(seed_value)
+ stage.clear()
  mode="play"
 
 func complete(h):
@@ -162,10 +167,12 @@ func guests(h):
  h.btn(695,382,277,58,"Bowl solo" if not opponent else "Invite "+h.sim.PEOPLE[opponent],"ffd16e","273654",20)
 
 func draw(h):
- if mode=="lobby":return lobby(h)
+ if mode=="lobby":
+  stage.clear()
+  return lobby(h)
  if mode=="guests":return guests(h)
  if mode=="ready":lobby(h)
- else:cabinet.draw(h)
+ else:cabinet.draw(h,stage)
  if mode=="play":return
  h.box(0,0,1000,450,"110e27bd")
  h.box(222,73,556,304,PASTEL[game_id],24)

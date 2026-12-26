@@ -19,49 +19,8 @@ const JADE=Color("249578")
 const BLUE=Color("8bdcf4")
 const PLAYER=Color("ffc244")
 const SHADE=Color("051e2890")
-var values
-var faces=[]
-var wires=PackedVector2Array()
 
-# Precompute the flat bed of the target. Arcs are shared between neighbors.
-func _init(sectors):
- values=sectors
- for i in 20:
-  var a=(i-.5)*TAU/20.
-  var dir=Vector2.UP.rotated(a)
-  wires.append(dir*GREEN*SCALE)
-  wires.append(dir*OUTER*SCALE)
-  var even=i%2==0
-  for band in [[GREEN,OUTER,BLACK if even else IVORY],[DOUBLE,OUTER,RED if even else JADE],[TRIPLE,TRIPLE_OUT,RED if even else JADE]]:
-   var poly=PackedVector2Array()
-   for k in 7:poly.append(Vector2.UP.rotated(a+k*TAU/120.)*band[1]*SCALE)
-   for k in range(6,-1,-1):poly.append(Vector2.UP.rotated(a+k*TAU/120.)*band[0]*SCALE)
-   faces.append([poly,band[2]])
-
-func board(g):
- var ui=g.ui
- var c=g.origin+CENTER
- g.card(g.rect(20,64,492,383),FELT,19,3)
- g.card(g.rect(27,71,478,369),FELT,14,0,Color("407070"))
- for x in [-1,1]:
-  for y in [-1,1]:
-   var corner=c+Vector2(221*x,165*y)
-   ui.draw_circle(corner,4.,BRASS,true,-1,true)
-   ui.draw_line(corner-Vector2(2,1),corner+Vector2(2,1),RIM,1.,true)
-   ui.draw_line(corner-Vector2(0,13*y),corner-Vector2(0,88*y),Color("508481"),1.5,true)
-   ui.draw_line(corner-Vector2(13*x,0),corner-Vector2(80*x,0),Color("508481"),1.5,true)
- ui.draw_circle(c+Vector2(0,5),184.,SHADE,true,-1,true)
- ui.draw_circle(c,183.,BRASS,true,-1,true)
- ui.draw_circle(c,180.,RIM,true,-1,true)
- ui.draw_circle(c,176.,Color("375059"),false,1.,true)
- ui.draw_set_transform(c)
- for face in faces:ui.draw_colored_polygon(face[0],face[1])
- ui.draw_multiline(wires,WIRE,.85,true)
- ui.draw_circle(Vector2.ZERO,GREEN*SCALE,JADE,true,-1,true)
- ui.draw_circle(Vector2.ZERO,BULL*SCALE,RED,true,-1,true)
- for r in [BULL,GREEN,TRIPLE,TRIPLE_OUT,DOUBLE,OUTER]:
-  ui.draw_arc(Vector2.ZERO,r*SCALE,0.,TAU,128,WIRE,1.,true)
- ui.draw_set_transform(Vector2.ZERO)
+static func numbers(g,values):
  for i in 20:
   var label=CENTER+Vector2.UP.rotated(i*TAU/20.)*164.
   g.txt(values[i],label.x,label.y,17,g.PAPER,1,31)
@@ -70,33 +29,6 @@ static func pulse(g,at,t,mine):
  var col=PLAYER if mine else BLUE
  col.a=1.-t
  g.ui.draw_circle(at,7.+24.*t,col,false,3.-t*2.,true)
-
-static func pin(g,at,mine,large):
- var col=PLAYER if mine else BLUE
- g.ui.draw_circle(at,5.,RIM,true,-1,true)
- g.ui.draw_circle(at,3.,col,true,-1,true)
- if large:_dart(g.ui,at,mine,.82)
-
-static func _dart(ui,at,mine,scale):
- var col=PLAYER if mine else BLUE
- var dark=Color("c17c22") if mine else Color("3497b4")
- var direction=-.58 if mine else .58
- ui.draw_set_transform(at,direction,Vector2.ONE*scale)
- ui.draw_line(Vector2(1,1),Vector2(3,-43),SHADE,5.,true)
- ui.draw_line(Vector2.ZERO,Vector2(0,-45),Color("c4d8d9"),2.3,true)
- ui.draw_line(Vector2(0,-8),Vector2(0,-28),BRASS,6.,true)
- for i in 4:ui.draw_line(Vector2(-3,-11-i*4),Vector2(3,-11-i*4),RIM,1.,true)
- ui.draw_colored_polygon(PackedVector2Array([Vector2(0,-34),Vector2(-9,-44),Vector2(-8,-57),Vector2(0,-53)]),col)
- ui.draw_colored_polygon(PackedVector2Array([Vector2(0,-34),Vector2(9,-44),Vector2(8,-57),Vector2(0,-53)]),dark)
- ui.draw_line(Vector2(0,-34),Vector2(0,-53),IVORY,1.4,true)
- ui.draw_set_transform(Vector2.ZERO)
-
-static func flight(g,at,t,mine):
- # Projectile travels up from the cabinet's edge and arcs into the wire.
- var launch=g.origin+CENTER+Vector2(212 if mine else -212,136)
- var tip=launch.lerp(at,t)+Vector2.UP*190.*t*(1.-t)
- g.ui.draw_line(tip,tip.lerp(launch,.14),Color("fff3c482"),3.,true)
- _dart(g.ui,tip,mine,1.24-.42*t)
 
 static func sight(g,p,inside):
  var ui=g.ui
