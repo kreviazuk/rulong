@@ -1,5 +1,6 @@
 extends RefCounted
 # The language model only returns speech. Save changes are explicit game actions.
+const MODEL_HINT="Install Qwen3-4B for AI chat."
 var plugin
 var pending=""
 var process={}
@@ -7,7 +8,7 @@ var since=0.
 var binary=""
 var weights=""
 var microphone=""
-var reply_model="Qwen2.5-0.5B"
+var reply_model=""
 func _init():
  if Engine.has_singleton("MapleVoice"):plugin=Engine.get_singleton("MapleVoice")
  elif OS.get_name()=="macOS":
@@ -89,13 +90,15 @@ func poll():
  var result=pending
  if plugin!=null:
   result=plugin.poll()
-  if result.begins_with("answer:") and plugin.has_method("chat_model"):
-   reply_model=plugin.chat_model()
+  if result.begins_with("answer:"):
+   reply_model=plugin.chat_model() if plugin.has_method("chat_model") else "Local AI"
  elif not process.is_empty():
   if OS.is_process_running(process.pid):return ""
   var data=process.stdio.get_buffer(2048).get_string_from_utf8().strip_edges()
   if pending in ["preparing","listening"]:result="error" if data.is_empty() else data
-  else:result="model_error" if data.is_empty() else "answer:"+data
+  else:
+   result="model_error" if data.is_empty() else "answer:"+data
+   if not data.is_empty():reply_model="Qwen2.5-0.5B"
   process.clear()
  if result in ["permission","listening","loading","thinking"]:
   pending=result

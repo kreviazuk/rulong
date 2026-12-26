@@ -219,15 +219,23 @@ public final class MapleVoice extends GodotPlugin {
         executor.execute(() -> {
             try {
                 if (request.get()!=id) return;
-                if (!loaded) {System.loadLibrary("maplechat"); loaded=true;}
                 File large=new File(ctx.getNoBackupFilesDir(),QWEN3);
-                if (large.length()==QWEN3_BYTES && SystemClock.elapsedRealtime()>=retryAfter && !lowMemory(ctx)) {
+                boolean installed=large.isFile() && large.length()==QWEN3_BYTES && large.canRead();
+                if (BuildConfig.MAPLE_COAST && !installed) {
+                    publish(id,"model_missing");
+                    return;
+                }
+                if (!loaded) {System.loadLibrary("maplechat"); loaded=true;}
+                if (installed && SystemClock.elapsedRealtime()>=retryAfter && !lowMemory(ctx)) {
                     if (answer(id,large,prompt,"Qwen3-4B") || request.get()!=id) return;
                     // Avoid repeatedly loading a failing model on consecutive turns.
                     retryAfter=SystemClock.elapsedRealtime()+60000;
                     unload();
                 }
                 if (request.get()!=id) return;
+                // A coast upgrade may still have a previous small model on disk.
+                // Leave it untouched and use scripted dialogue on failure.
+                if (BuildConfig.MAPLE_COAST) { publish(id,"model_error"); return; }
                 File file=new File(ctx.getNoBackupFilesDir(),FILE);
                 if (file.length()!=BYTES) {
                     File temp=new File(ctx.getNoBackupFilesDir(),FILE+".tmp");

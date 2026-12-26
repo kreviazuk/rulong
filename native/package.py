@@ -21,6 +21,8 @@ prefix = "coast-" if args.coast else ""
 unsigned, aligned = CACHE / (prefix+"merged.apk"), CACHE / (prefix+"aligned.apk")
 tool = Path(os.environ["ANDROID_HOME"]) / "build-tools/35.0.0"
 with zipfile.ZipFile(host) as apk, zipfile.ZipFile(game) as content, zipfile.ZipFile(CACHE / "vosk.zip") as model, zipfile.ZipFile(unsigned, "w") as out:
+    if args.coast and any(name.lower().endswith(".gguf") for source in (apk, content, model) for name in source.namelist()):
+        raise RuntimeError("Coast APK inputs must not contain GGUF weights")
     for entry in apk.infolist():
         if entry.filename.startswith("META-INF/") and entry.filename.upper().endswith((".MF", ".SF", ".RSA", ".DSA", ".EC")):
             continue
@@ -32,7 +34,8 @@ with zipfile.ZipFile(host) as apk, zipfile.ZipFile(game) as content, zipfile.Zip
         if not name.endswith("/"):
             out.writestr("assets/"+name, model.read(name), compress_type=zipfile.ZIP_DEFLATED)
     out.writestr("assets/vosk-model-small-en-us-0.15/uuid", VOSK+"\n")
-    out.write(CACHE / "qwen.gguf", "assets/maple-qwen-74a4da8c.gguf")
+    if not args.coast:
+        out.write(CACHE / "qwen.gguf", "assets/maple-qwen-74a4da8c.gguf")
     if len(set(out.namelist()))!=len(out.namelist()):
         raise RuntimeError("Duplicate asset path")
 subprocess.run([tool/"zipalign","-f","-P","16","4",unsigned,aligned],check=True)

@@ -61,11 +61,12 @@ if __name__ == "__main__":
     if "--model-only" in sys.argv:
         print(fetch_qwen3())
         sys.exit(0)
-    if "--coast" in sys.argv:
-        fetch_qwen3()
     archive = fetch("llama-b6770.tgz", "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/refs/tags/b6770", LLAMA)
     if not (CACHE / "llama.cpp-b6770" / "CMakeLists.txt").is_file():
         subprocess.run(["tar", "-xzf", archive, "-C", CACHE], check=True)
     if "--mac" not in sys.argv:
         fetch("vosk.zip", "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip", VOSK)
-    fetch("qwen.gguf", "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf", QWEN)
+    # Coast reuses the private Qwen3 file on the phone. Only --model-only
+    # prepares it for a separate transfer by the installer.
+    if "--coast" not in sys.argv:
+        fetch("qwen.gguf", "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf", QWEN)

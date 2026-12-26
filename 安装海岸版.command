@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/Library/Android/sdk/platform-tools:$PATH"
 umask 077
 package=com.ubes.maplebay.coast
-version=0.30.0
+version=0.31.0
 apk="MapleBay-$version-coast.apk"
 function coast_stop() { print -u2 -- "$1"; exit 1; }
 mode="${1:-}"
@@ -52,13 +52,17 @@ function coast_check_model() {
  [[ -f "$model_local" && "$(stat -f '%z' "$model_local")" == 2497280256 ]] || coast_stop "缺少完整的本地模型 $model_local，已停止。"
  [[ "$(shasum -a 256 "$model_local" | awk '{print $1}')" == "$model_sha" ]] || coast_stop '本地 Qwen3-4B 校验失败，已停止。'
 }
+function coast_has_model() {
+ [[ "$(coast_private sha256sum "$model_remote" 2>/dev/null | awk '{print $1}')" == "$model_sha" ]]
+}
 function coast_send_model() {
  coast_idle
  coast_private mkdir -p no_backup
- if [[ "$(coast_private sha256sum "$model_remote" 2>/dev/null | awk '{print $1}')" == "$model_sha" ]]; then
+ if coast_has_model; then
   print -- '手机上的 Qwen3-4B 已通过校验，跳过传输。'
   return 0
  fi
+ coast_check_model
  # Both names stay in the same app-private directory. Only the verified
  # temporary file can replace the live model, even after an interrupted copy.
  model_tmp="$(coast_private mktemp "$model_remote.XXXXXX")"
@@ -76,7 +80,6 @@ if [[ -z "$mode" ]]; then
  [[ -s "dist/$apk" && -s "dist/$apk.sha256" ]] || coast_stop "缺少 $version 海岸版安装包或校验文件，已停止。"
  (cd dist && shasum -a 256 -c "$apk.sha256")
 fi
-if [[ "$mode" != --backup-only ]]; then coast_check_model; fi
 [[ -n "$device" && "$(coast_phone get-state 2>/dev/null || true)" == device ]] || coast_stop '未连接目标手机，请检查 USB 调试。'
 current="$(coast_version)"
 if [[ "$mode" == --model-only ]]; then
@@ -86,10 +89,11 @@ if [[ "$mode" == --model-only ]]; then
  exit 0
 fi
 case "$current" in
-  0.17.0|0.17.1|0.18.0|0.19.0|0.20.0|0.21.0|0.21.1|0.21.2|0.21.3|0.21.4|0.22.0|0.23.0|0.24.0|0.27.0|0.28.0|0.29.0|"$version") ;;
-  *) coast_stop '此脚本只升级已有的 0.17.0 至 0.24.0、0.27.0、0.28.0、0.29.0 海岸版或重装当前版本。';;
+  0.17.0|0.17.1|0.18.0|0.19.0|0.20.0|0.21.0|0.21.1|0.21.2|0.21.3|0.21.4|0.22.0|0.23.0|0.24.0|0.27.0|0.28.0|0.29.0|0.30.0|"$version") ;;
+  *) coast_stop '此脚本只升级已有的 0.17.0 至 0.24.0、0.27.0、0.28.0、0.29.0、0.30.0 海岸版或重装当前版本。';;
 esac
 coast_idle
+if [[ -z "$mode" ]] && ! coast_has_model; then coast_check_model; fi
 backup="$(mktemp -d "$PWD/.tools/before-coast-$version.XXXXXX")"
 print -- "海岸版 $current  本地备份 $backup"
 coast_saves > "$backup/manifest"
