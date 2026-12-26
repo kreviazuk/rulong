@@ -183,7 +183,11 @@ func _layout(cells,level,decor):
  lamps.clear()
  for i in 54:
   var row=rows[i]
-  if row[2]==6:_lamp(place(i)+Vector3(0,1.74,-.502))
+  if row[2]==6:_lamp(place(i)+Vector3(0,1.74 if i<9 else .82,-.502))
+  if row[3]==6:_lamp(place(i)+Vector3(-.502,.82,0))
+  if row.size()==6:
+   if row[4]==6:_lamp(place(i)+Vector3(.502,.82,0))
+   if row[5]==6:_lamp(place(i)+Vector3(0,.82,.502))
   var kind=int(row[1])
   if kind==0:continue
   var f=room.fixture(kind,look.plants)

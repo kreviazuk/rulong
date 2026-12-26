@@ -3,14 +3,16 @@ extends RefCounted
 const KEY="cafe_paths"
 const Learning=preload("res://scripts/features/learning_book.gd")
 const LifePath=preload("res://scripts/features/life_path.gd")
+const Work=preload("res://scripts/features/lights/vitality_work.gd")
 const Lines=preload("res://scripts/features/cafe_path_lines.gd")
 const TITLES={"lab":"Drink design","lead":"Management"}
 const STEPS={"lab":["Test a drink","Feedback","Fine-tune"],"lead":["Rush orders","Training","Check tray"]}
 
 static func read(s):return s.get("extensions",{}).get(KEY,{})
 
-static func _qualified(s):
- if not LifePath.is_solo(s) or not s.get("employed",false):return false
+static func _qualified(s,history=false):
+ if not LifePath.is_solo(s):return false
+ if not s.get("employed",false) and not (history and Work.former(s,"barista")):return false
  var job=s.extensions.get("careers",{}).get("barista")
  if job==null:return Learning.integer(s.get("orders"),9,INF)
  return job.points>=3
@@ -36,7 +38,7 @@ static func lesson(path,i):return Lines.CASES[path][int(i)]
 static func valid(s):
  if not s.get("extensions",{}).has(KEY):return true
  var r=read(s)
- if not r is Dictionary or not TITLES.has(r.get("active")) or not _qualified(s):return false
+ if not r is Dictionary or not TITLES.has(r.get("active")) or not _qualified(s,true):return false
  var job=s.extensions.get("careers",{}).get("barista",{})
  var total=0
  var perfect=0

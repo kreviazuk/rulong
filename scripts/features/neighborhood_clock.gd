@@ -2,6 +2,7 @@ extends RefCounted
 
 # Deterministic rounds keep the same pairs after a reload or a time jump.
 # Nineteen people make nine pairs with one person taking a day to themselves.
+const Town=preload("res://scripts/features/lights/living_town.gd")
 const Residents=preload("res://scripts/features/lights/residents.gd")
 const Book=preload("res://scripts/features/neighborhood_book.gd")
 const ADULTS=Book.Date.ADULTS
@@ -42,6 +43,8 @@ static func at(g,id):
  if Residents.active(g.s) and Residents.date_guest(g.s)==id:return ["station","Heading to a beach date"]
  if t>=home_time(id) or t<420:return ["home","Heading home"]
  if t>=1200:return NIGHT[(id+int(g.s.day))%NIGHT.size()]
+ var live=Town.place(g,id)
+ if not live.is_empty():return live
  var custom=Residents.outing(g,id)
  if not custom.is_empty():return custom
  if t>=900 and t<1020:

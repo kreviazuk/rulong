@@ -233,7 +233,7 @@ func hud(g):
  g.button(l+392,16,145,46,"Find "+g.Life.PEOPLE[g.room+1],"visit_chat",g.MINT,"chat",16)
  var job=JOBS.get(g.venues.key_at(g.room))
  if job!=null:
-  var hired=g.s.extensions.get("careers",{}).has(job[0])
+  var hired=g.sim.careers.hired(job[0])
   g.button(l+547,16,131,46,job[2] if hired else job[1],"visit_job",g.GOLD,job[3],16)
  g.button(g.view.x-l-87,16,87,46,"Leave","leave",g.PAPER,"",16)
  g.quiet.stick(g)

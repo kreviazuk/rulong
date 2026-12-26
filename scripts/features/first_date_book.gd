@@ -48,11 +48,16 @@ static func express(sim,who,romantic):
  var id=int(who)
  var data=sim.extension_state(KEY)
  if data.is_empty():data.merge({"active":{},"friends":{},"memories":{}})
- if romantic and sim.greet(id)>=MIN_BOND:
+ var feelings=sim.Lights.Bonds
+ var active_bonds=feelings.read(sim.s).get("on",false)
+ if romantic and sim.greet(id)>=MIN_BOND and (not active_bonds or feelings.ready(sim,id)):
   data.active={"who":id,"step":"accepted","asked":sim.s.day,"day":0,"choice":-1}
   # Commit both relationships in one save from either proposal screen.
   if sim.s.extensions.get("lights",{}).has("residents"):sim.Lights.Residents.new_date(sim,id)
- else:data.friends[str(id)]=sim.s.day
+  feelings.dated(sim,id,"ask")
+ else:
+  data.friends[str(id)]=sim.s.day
+  feelings.dated(sim,id,"friends")
  sim.save()
  return true
 
@@ -99,6 +104,7 @@ static func finish(sim,who,choice,at_beach,frame=0):
  sim.advance(MINUTES)
  sim.Daily.benefit(sim,{"fun":24,"social":34})
  sim.event("I went on a date with %s at White Sand Beach."%sim.PEOPLE[id])
+ sim.Lights.Bonds.record(sim,id,"romance","At White Beach · "+say[0],3)
  Learning.lock_in(sim,"first-date-%d-%d"%[id,option],say[0],say[1])
  sim.save()
  return true
@@ -121,6 +127,7 @@ static func decide(sim,who,together):
    LifePath.read(sim.s).partner="single"
    sim.event("%s and I decided to go back to being friends."%sim.PEOPLE[int(who)])
   elif step=="decide":sim.event("%s and I decided to stay friends."%sim.PEOPLE[int(who)])
+ sim.Lights.Bonds.dated(sim,int(who),"couple" if together else ("ex" if step=="dating" else "friends"))
  sim.save()
  return true
 

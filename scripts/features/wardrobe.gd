@@ -5,6 +5,7 @@ const Style=preload("res://scripts/features/wardrobe_style.gd")
 const Builder=preload("res://scripts/features/decor_room.gd")
 const Actors=preload("res://scripts/features/story_stage.gd")
 const DEFAULT=[0,0,0,0]
+const Body=preload("res://scripts/features/lights/vitality_body.gd")
 var picked=[]
 var viewport
 var model
@@ -41,6 +42,7 @@ func apply_coast(g,stage):
  var grey=clampf((g.Life.Daily.age(g.s)-59.)/21.,0.,1.)
  var skin=stage.mats.get("wardrobe")
  var actor=stage.family.family[0]
+ Body.fit(actor,Body.body(g.s))
  if skin==null:
   if picked_style==DEFAULT and grey==0.:return
   skin=stage.mat(7).duplicate()

@@ -116,6 +116,8 @@ func _schedule(g,district,arriving=false):
  var villa=Clock.Book.villa_visitor(g.s)
  next=next*24+villa+1
  if Clock.Residents.active(g.s):
+  var stories=Clock.Town.read(g.s)
+  if not stories.is_empty():next=next*8+int(stories.slot)+2
   var helped=Clock.Residents.world(g.s).help==g.s.day
   next=-(next*2+int(helped))*24-Clock.Residents.date_guest(g.s)-1
  if next==stamp:return

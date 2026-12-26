@@ -4,6 +4,13 @@
 
 [版本路线图](ROADMAP.md) · [玩法与实渲截图](README.md) · [扩展接口](EXTENSIONS.md) · [场所图片归档](assets/venues/README.md) · [Gemini 协作](GEMINI.md)
 
+## 小镇里的每一天 · 海岸开发版
+
+2026 年 12 月 26 日，已接入[十项生活玩法与试玩图解](LIFE_STORIES.md)。点时钟进入 **My Life → [Town Life](docs/screenshots/lifestories/directory.png)**。底部有 **Life Stories**、**Heart to Heart** 和 **Health & Work**。在 **Build a Home → Build → Rooms & Yard** 改造住宅。游戏内沿用英文，旧的人生存档可续玩。街坊按游戏时间行动，退出后停表。恋爱成家由玩家选择。
+
+- [扩展接口](EXTENSIONS.md#小镇里的每一天)涵盖街坊心愿、跨日选择、家庭会议、身体和职业数据。地图沿用原场所，街坊家庭按记录更新，三维生活在自己的住宅内进行。住宅维持三层，每层 9×6 格。
+- 隔离存档、静音验证。累计通过 172 组无窗口回归，其中新增 5 组共 2,969 项检查。用 fbde412 生成测试档再升级读取通过。无窗口运行有 macOS 系统证书沙箱提示。Godot 4.5.1 桌面 OpenGL 在 1544×696 和 1024×768 各通过 115 项检查，[22 张实渲截图](docs/screenshots/lifestories/)取自前一尺寸。未打包、安装或实测安卓版本。
+
 ## 全英文界面 · 海岸开发版
 
 2026 年 12 月 26 日，游戏运行界面和内置文案已统一为英文。街头点[左上角时钟](docs/screenshots/hearth/shortcut.png)，选 **My Life → [Town Life](docs/screenshots/hearth/directory.png) → Home Life**，进入 [Family Time](docs/screenshots/hearth/family.png)。游乐节入口为 **Bay Festival**。购买住宅后可直接点 **Home**。以下历史记录和旧截图沿用对应版本的叫法。安卓 0.27.0 下载包仍为旧版。
@@ -345,6 +352,8 @@ Mac 上已下载官方 Q4_K_M 文件并核对 SHA-256，保存在 `.tools/voice/
 实机截图只留本机，目录为 `output/coast_0214/`。初测有 `phone_portrait.png`、`phone_brunch.png`、`phone_flower.png`、`phone_florist.png`、`phone_return.png`、`phone_arch.png` 和 `phone_station.png`。修正版见 `phone_signal_1.png` 至 `phone_signal_5.png`、`phone_sand.png`、`phone_day_cafe.png`、`phone_rain_cafe.png` 和 `phone_final_map.png`。
 
 ## 下一步 · 海岸版生活体验验收
+
+下一轮实机验收加入[两天试玩](LIFE_STORIES.md#先玩两天)。检查新入口和跨日邀请、家庭会议后在住宅兑现分工、灶台感叹号、职业提案、体型显示与房间拖框。先在隔离测试档验证，注意切后台和读档后不能重复结算。
 
 下次装机前备份现有主档和备份档。使用测试档复核旧住宅迁移、时间菜单回家、近看与切层、点选花圃与门、多人共用家具、切后台和重启续排、跨代交接。比较夜间多人同屏时的帧率和发热。
 

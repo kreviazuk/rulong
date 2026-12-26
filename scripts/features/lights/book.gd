@@ -5,6 +5,9 @@ const Hearth=preload("res://scripts/features/lights/hearth_book.gd")
 const Walk=preload("res://scripts/features/lights/walk_book.gd")
 const Planner=preload("res://scripts/features/lights/planner.gd")
 const Residents=preload("res://scripts/features/lights/residents.gd")
+const Bonds=preload("res://scripts/features/lights/bonds.gd")
+const Town=preload("res://scripts/features/lights/living_town.gd")
+const Vitality=preload("res://scripts/features/lights/vitality.gd")
 const MODULES={
  "residents":Residents,
  "planner":Planner,
@@ -16,20 +19,14 @@ const MODULES={
  "town":preload("res://scripts/features/lights/town.gd")
 }
 
+const EXTRA={"bonds":Bonds,"vitality":Vitality,"stories":Town,"hearth":Hearth,"visits":Hearth.Visits,"walk":Walk}
+
 static func valid(s):
  if not s.get("extensions",{}).has("lights"):return true
  if not Path.is_solo(s):return false
  var l=s.extensions.lights
  for id in l:
   if id=="years":continue # Validated before any use of age.
-  if id==Hearth.KEY:
-   if not Hearth.valid(l[id],s):return false
-   continue
-  if id==Hearth.Visits.KEY:
-   if not Hearth.Visits.valid(l[id],s):return false
-   continue
-  if id==Walk.KEY:
-   if not Walk.valid(l[id],s):return false
-   continue
-  if not MODULES.has(id) or not MODULES[id].valid(l[id],s):return false
+  var book=EXTRA.get(id,MODULES.get(id))
+  if book==null or not book.valid(l[id],s):return false
  return true

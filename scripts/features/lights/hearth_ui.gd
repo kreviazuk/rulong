@@ -52,6 +52,17 @@ func draw(h,g):
   if Rect2(20,19,668,316).has_point(p):
    h.oval(p.x,p.y+44,23,9,"ffd58299")
    h.oval(p.x,p.y+44,15,5,"fff5dcd1")
+ if w.smoke_at>=0 and w.smoke_until>h.time and w.smoke_at/54==g.level and g.mode in ["home","queue"]:
+  var events=h.sim.Lights.Town.read(h.s).get("events",[])
+  if not events.is_empty() and events[0].key=="smoke":
+   var stove=g.stage.project(w.smoke_at%54)
+   if Rect2(24,9,600,324).has_point(stove):
+    for i in 8:
+     var drift=fposmod(h.time*.6+i/8.,1.)
+     var x=stove.x+10*sin(drift*3.+i*.9)
+     var y=stove.y+21-drift*44
+     if y>=55:h.dot(x,y,6+drift*6,Color(.28,.29,.32,(1.-drift)*.62))
+    button(h,stove.x+24,maxf(50,stove.y-24),47,44,"!","incident",null,"fc9e73",23)
  for j in 3:
   button(h,2+j*66,0,61,37,P.FLOORS[j],"floor",j,GOLD if j==g.level else IVORY,16)
  button(h,201,0,80,37,"Wide" if g.stage.zoomed else "Follow","focus",null,SKY,16)
@@ -156,7 +167,8 @@ func queue(h,g,r):
   button(h,934,y,44,40,"Cancel","cancel",i,CLAY,14)
  half(h,364,true,"Put next task first","first",null,GOLD)
  half(h,364,false,"Clear","clear",null,MILK)
- label(h,"Runs while closed. Pauses when out.",429,SEA,14)
+ var why=g.world.motive.get(h.data.selected,"")
+ label(h,"Auto  ·  "+why if why!="" else "Manual queues pause when out.",429,SEA,14)
 
 func actions(h,g,r):
  var i=g.pick

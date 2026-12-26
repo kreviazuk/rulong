@@ -72,10 +72,9 @@ static func _reply(en,zh):
 static func _is(t,pattern):
  return Guard._has(t,"^(?:"+pattern+")$")
 
-# CareerProgress.data() creates the extension on legacy saves. Keep this read-only.
+# CareerProgress.hired() also checks suspended contracts without mutating a save.
 static func _hired(g,key):
- if key=="barista":return g.s.get("employed",false)
- return g.sim.careers.jobs.has(key) and g.s.get("extensions",{}).get("careers",{}).get(key) is Dictionary
+ return g.sim.careers.hired(key)
 
 static func job_for(g):
  var key=g.s.get("extensions",{}).get("careers",{}).get("current","barista")

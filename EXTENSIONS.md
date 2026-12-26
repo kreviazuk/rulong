@@ -4,6 +4,16 @@
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
 
+## 小镇里的每一天
+
+[十项试玩清单](LIFE_STORIES.md)对应 `scripts/features/lights/`。新增存档字段按需建立，分组通过 `book.gd` 的 `EXTRA` 校验。沿用原有角色、职业、住宅和家具编号。修改后一起复核 `daily_legacy.gd` 的代际交接与旧档读取。
+
+- `extensions.lights.stories` 由 `living_town.gd` 管理。时间推进从 `life.gd` 进入，批量跳时和逐段推进要得出一致结果。邀请和地图行程共用街坊编号，散步履约由 `walk_book.gd` 接入。`turning_points.gd` 管理事件条件、费用和后续，`stories.gd` 展示。
+- `extensions.lights.bonds` 由 `bonds.gd` 管理，`bonds_book.gd` 展示。约会、拜访和家务要复用同一处履约记录，区分承诺人和实际执行者。三维住宅的自主行动和手动排队见 `hearth_sim.gd`。
+- `extensions.lights.vitality` 由 `vitality.gd` 管理。身体变化、职场项目和显示分别见 `vitality_body.gd`、`vitality_work.gd`、`vitality_ui.gd`。实际出勤和工资接入 `career_progress.gd`。
+- `build_rooms.gd` 和 `build_workshop.gd` 复用住宅布局。检测楼梯、门、通路和人物位置后方可应用。预览和取消不能扣费。三维同步见 `hearth_stage.gd`、`hearth_art.gd`。
+- 新增回归位于 `tools/` 下的 `lights_stories_test.gd`、`lights_bonds_test.gd`、`lights_vitality_test.gd`、`lights_architecture_test.gd` 和 `coast_stories_test.gd`。最后一组加 `--visual` 可验收桌面画面。
+
 ## 英文界面与原存档
 
 - 游戏内置文案使用英文。名称和地点可以显示短名。日程、奖励和切页应使用人物与地点编号或状态字段判断。Godot 项目名和存档目录仍为 Maple Bay，安卓包名不变。

@@ -71,29 +71,37 @@ func _prompt(op,title,msg):
  heading=title
  detail=msg
 
+# Both relationship screens use the same transition. Never detach a
+# household with children or a baby on the way, even from an old prompt.
+static func end_relationship(sim,id):
+ var s=sim.s
+ var f=N.family(s)
+ if N.partner(s)!=id or f.get("due",0)>0:return false
+ if not f.is_empty() and f.step!="married":return false
+ if D.phase(s,id)!="dating":return false
+ if not f.is_empty():N.data(s).erase("family")
+ if not D.decide(sim,id,false):
+  if not f.is_empty():N.data(s).family=f
+  return false
+ return true
+
 func _resolve(h,op):
  var s=h.s
  var f=N.family(s)
  var d=read(h)
  if op=="express":
   if h.sim.greet(who)>=D.MIN_BOND and D.express(h.sim,who,true):
-   h.toast("Feelings shared. Pick a time in First Date.")
+   h.toast("Feelings shared. Pick a time in First Date." if D.phase(s,who)=="accepted" else "Take it slowly. See Heart to Heart.")
   return
  if op=="live" or op=="wed" or op=="ask" or op=="apart":
   if N.finish(h.sim,who,op):
+   h.sim.Lights.Bonds.record(h.sim,who,"family",N.ACTIVITIES[op][0]+" · "+N.ACTIVITIES[op][4],2 if op!="apart" else 0)
    _save(h,read(h),N.ACTIVITIES[op][0]+". A day to remember!")
    start(h)
   else:h.toast(N.blocked(h.sim,who,op))
   return
  if op=="end":
-  if paired!=who or N.partner(s)!=who or f.get("due",0)>0:return
-  if not f.is_empty() and f.step!="married":return
-  if D.phase(s,who)!="dating":return
-  # Date.decide owns the existing photograph and cooling-off period.
-  if not f.is_empty():N.data(s).erase("family")
-  if not D.decide(h.sim,who,false):
-   if not f.is_empty():N.data(s).family=f
-   return
+  if paired!=who or not end_relationship(h.sim,who):return
   _save(h,read(h),"We'll meet as friends")
   start(h)
   return
@@ -101,6 +109,7 @@ func _resolve(h,op):
  if op=="sleep":
   d.apart=not d.apart
   if not d.apart:d.tension=0
+  h.sim.Lights.Bonds.record(h.sim,who,"family","We took some space." if d.apart else "We decided to share a room again.",0 if d.apart else 2)
   _save(h,d,"Take a break and talk when ready" if d.apart else "Made up and living together again")
  elif op=="share":
   d.shared=not d.shared
@@ -131,6 +140,7 @@ func _outing(h,p):
  d.tension=maxi(0,d.tension-(3 if liked else 1))
  h.sim.advance(35,3)
  h.sim.reward(who,3 if liked else 1)
+ h.sim.Lights.Bonds.record(h.sim,who,"romance" if N.partner(s)==who else "shared",NOTES[i],3 if liked else 1)
  N.Daily.benefit(h.sim,{"social":24,"fun":18},["painting","sport","cooking"][i])
  _save(h,d,NOTES[i]+("  ·  Just right!" if liked else ""))
 
@@ -168,12 +178,16 @@ func _chores(h,d,p):
    h.toast("Rest to regain energy")
    return
   d.chores[i]=h.s.day
+  if actor==0 and i<2:h.sim.Lights.Bonds.worked(h.s,i)
   h.sim.advance(20,4 if actor==0 else 0)
   if i==2:h.s.meals-=1
   N.Daily.benefit(h.sim,[{"hygiene":23},{"fun":19},{"hunger":46}][i],"cooking" if actor==0 and i==2 else "")
   if together:
-   if actor!=d.assigned[i]:d.tension=mini(6,d.tension+2)
+   if actor!=d.assigned[i]:
+    d.tension=mini(6,d.tension+2)
+    h.sim.Lights.Bonds.record(h.sim,who,"family",JOBS[i]+" · We had to cover for each other.",-1)
    else:
+    h.sim.Lights.Bonds.record(h.sim,who,"family",JOBS[i]+" · We each took a turn.",1)
     h.sim.reward(who,1)
     d.tension=maxi(d.tension-1,0)
   _save(h,d,"Covered a shift. Talk about chores." if together and actor!=d.assigned[i] else JOBS[i]+" done!")
@@ -209,7 +223,9 @@ func _money(h,d,p):
   if not _can(h,60):return
   d.shift=h.s.day
   h.sim.advance(60)
-  if d.shared:h.s.bank+=30
+  if d.shared:
+   h.s.bank+=30
+   h.sim.Lights.Bonds.worked(h.s,3)
   else:d.wallet=mini(9999999,d.wallet+30)
   _save(h,d,"Shift done. Received $30.")
  elif together and Rect2(505,351,438,55).has_point(p):

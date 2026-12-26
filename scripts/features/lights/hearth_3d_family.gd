@@ -5,6 +5,7 @@ extends RefCounted
 const Plan=preload("res://scripts/features/lights/build_plan.gd")
 const Motion=preload("res://scripts/features/coast_motion.gd")
 const Wardrobe=preload("res://scripts/features/wardrobe.gd")
+const Body=preload("res://scripts/features/lights/vitality_body.gd")
 const PITCH=2.
 var actors={}
 var animation=Motion.new()
@@ -251,6 +252,7 @@ func update(room,people,decor,hour,dt):
   if not entry:
    entry=_new_actor(room,p,decor.get("style",Wardrobe.DEFAULT))
    actors[p.key]=entry
+  if p.id==0:Body.fit(entry.actor,decor.get("body",{}))
   _move(entry,p,decor,hour,dt)
   if p.active:active=(entry.head+entry.feet)*.5
  for key in actors.keys():

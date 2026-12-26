@@ -10,7 +10,7 @@ const CLAY="dc6851"
 const TEAL="267871"
 const COCOA="754132"
 const EDGE_COL=["","ab6046","754132","a47758","2b855a","936243","91503a","aa4936"]
-const SURFACE=["86bd65","f2c990","e8b386","ecdaae","b3deda","da9c79","8799a0","daceb6"]
+const SURFACE=["86bd65","f2c990","e8b386","ecdaae","b3deda","da9c79","8799a0","daceb6","9fc56d","86afa9","ce905d","f3cd84"]
 const X=25
 const Y=76
 const W=72
@@ -266,6 +266,8 @@ static func house(h,b):
  var style=P.SITES[b.site]
  var night=h.s.time>=1140 or h.s.time<360
  var base=b.level*P.SIZE
+ var floor_rows=b.plan.cells.slice(base,base+P.SIZE)
+ if b.workshop and not b.workshop.draft.is_empty():floor_rows=b.workshop.draft.rows
  h.box(0,0,698,450,"25465f" if night else style[2])
  for j in 18:
   var x=fposmod(j*79.3+h.time*6,650.)
@@ -278,15 +280,33 @@ static func house(h,b):
   var v=pos(i)
   var x=v.x-W*.5
   var y=v.y-H*.5
-  var t=int(b.plan.cells[base+i][0])
+  var t=int(floor_rows[i][0])
   h.box(x,y,W,H,SURFACE[t])
-  if t in [1,2,5]:
+  if t in [1,2,5,10]:
    for j in 3:
     h.line(x,y+17+j*17,x+W,y+17+j*17,"82543525",1.4)
     var q=x+12+(i*17+j*9)%47
     h.line(q,y+j*17,q,y+17+j*17,"82543522",1.)
   elif t==0:
    for j in 4:h.oval(x+8+(i*23+j*17)%54,y+7+(i*11+j*21)%39,3,2,"ffffff50")
+  elif t==8:
+   for j in 6:
+    var xx=x+8+(i*27+j*17)%54
+    var yy=y+7+(i*17+j*21)%39
+    h.oval(xx,yy+2,5,2,"78ad68")
+    h.dot(xx,yy,2.7,["fffadd","ffc68f","fff9ac"][j%3])
+  elif t==9:
+   for j in 6:
+    var cx=x+13+(j%3)*23
+    var cy=y+14+(j/3)*25
+    h.oval(cx,cy,11,10,"669995")
+    h.oval(cx,cy-2,11,10,["dee5da","acd0c2","b7cfc7"][(i+j)%3])
+  elif t==11:
+   for j in 3:
+    var xx=x+6+(i*47+j*17)%42
+    var yy=y+7+j*16
+    h.line(xx,yy,xx+15,yy-3,"ffebb8",2)
+    h.dot(xx+20,yy,2,"dc9c64")
   else:
    h.line(x+W*.5,y,x+W*.5,y+H,"ffffff50",1.6)
    h.line(x,y+H*.5,x+W,y+H*.5,"ffffff50",1.6)
@@ -300,8 +320,11 @@ static func house(h,b):
    h.text("Entry",v.x,v.y,15,PAPER)
  for i in P.SIZE:
   var v=pos(i)
-  var c=b.plan.cells[base+i]
+  var c=floor_rows[i]
   for j in 2:edge(h,v.x-W*.5,v.y-H*.5,c[2+j],j==1,night)
+  if c.size()==6:
+   edge(h,v.x+W*.5,v.y-H*.5,c[4],true,night)
+   edge(h,v.x-W*.5,v.y+H*.5,c[5],false,night)
   var id=int(c[1])
   if id>0:
    thing(h,id,v.x,v.y+3,night)

@@ -145,6 +145,7 @@ static func finish(sim,site,pick,jpg,title):
  if photo_ok(jpg):
   d.photos.push_front({"site":site,"jpg":jpg})
   if d.photos.size()>CAP:d.photos.pop_back()
+ sim.Lights.Town.walked(sim,who)
  sim.advance(25)
  var detail="New ending" if fresh else "Another visit"
  if first:

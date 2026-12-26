@@ -224,6 +224,7 @@ func command(h,op,value=null):
    pairs.deal(h,world,k,value)
    change("pairs")
   "mate":partner=value
+  "incident":h.action.call("stories",-1)
   "visit":h.action.call("visits",value)
   "plan":h.action.call("design",0)
   "games":h.action.call("visit_game",value)
@@ -248,6 +249,7 @@ func command(h,op,value=null):
    if plan.owned or not h.sim.pay(P.SITES[plan.style][1]):return h.toast("Short on cash? Try a floor plan.")
    plan.owned=true
    plan.clean=h.s.day
+   h.sim.Lights.Town.open(h.sim)
    h.sim.event("Moved into "+P.SITES[plan.style][0])
    B.note(h,"Welcome home  ·  Tap to walk or use furniture")
    change("home")

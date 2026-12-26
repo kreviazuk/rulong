@@ -203,7 +203,8 @@ static func title(r):
  return ["Junior ","Senior ","Head ","Independent "][r.level]+JOBS[r.job]
 
 func start(h):
- setup(h.sim)
+ h.sim.Lights.Town.open(h.sim)
+ h.save()
 
 func tick(_h,_dt):pass
 
@@ -247,6 +248,7 @@ func input(h,kind,p):
  elif Rect2(770,14,210,50).has_point(p):
   h.data.on=not h.data.on
   h.data.day=h.s.day
+  h.sim.Lights.Town.paused(h.sim)
   h.save()
  elif logs:
   if Rect2(647,378,150,54).has_point(p):offset=maxi(0,offset-6)

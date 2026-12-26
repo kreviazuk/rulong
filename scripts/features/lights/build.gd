@@ -2,6 +2,7 @@ extends RefCounted
 
 const Plan=preload("res://scripts/features/lights/build_plan.gd")
 const Art=preload("res://scripts/features/lights/build_art.gd")
+const Workshop=preload("res://scripts/features/lights/build_workshop.gd")
 const Daily=preload("res://scripts/features/daily_book.gd")
 const Neighbor=preload("res://scripts/features/neighborhood_book.gd")
 const PALE="f8ecd2"
@@ -21,6 +22,7 @@ var erase=false
 var pick=-1
 var edits=[]
 var stroke={}
+var workshop
 var painting=false
 var previous=-1
 var prompt=""
@@ -39,6 +41,7 @@ static func valid(d,s)->bool:
  return Plan.valid(d,s)
 
 func start(h):
+ workshop=null
  plan=h.data if not h.data.is_empty() else Plan.create(0)
  site=int(plan.style)
  design=not plan.owned
@@ -146,16 +149,59 @@ func clear_fittings(h,changed):
    room[field].erase(key)
  return old
 
+func commit(h,changed):
+ edits.append([changed,clear_fittings(h,changed)])
+ if edits.size()>20:edits.pop_front()
+ store(h)
+
+func undo(h):
+ if edits.is_empty():return h.toast("Nothing to undo")
+ var item_old=edits.pop_back()
+ var prev=item_old[0]
+ for field in item_old[1]:h.s.extensions.lights.hearth[field].merge(item_old[1][field],true)
+ for j in prev:plan.cells[j]=prev[j]
+ level=int(prev.keys()[0])/Plan.SIZE
+ store(h)
+
+# A row of furniture can block a passage. Try adding a doorway within
+# the same wing. Never route around a reserved door automatically.
+func check_stroke(h):
+ var base=level*Plan.SIZE
+ var rows=plan.cells.slice(base,base+Plan.SIZE)
+ var hearth=h.s.extensions.lights.get("hearth",{})
+ var reason=Workshop.Rooms.safe(rows,level,hearth)
+ if reason=="" or kind()!=1 or erase or not hearth.get("locks",{}).is_empty():return reason
+ var edges=[]
+ var proposal=rows.duplicate(true)
+ for idx in stroke:
+  if stroke[idx][1]!=0:continue
+  var i=idx-base
+  for j in Plan.SIZE:
+   var dist=absi(i%9-j%9)+absi(i/9-j/9)
+   if dist<=2:
+    for dir in 4:edges.append([dist,j,dir])
+ edges.sort_custom(func(a,b):return a[0]<b[0])
+ if not Workshop.Rooms.open_routes(proposal,edges):return reason
+ if Workshop.Rooms.safe(proposal,level,hearth)!="":return reason
+ for j in Plan.SIZE:
+  if rows[j]==proposal[j]:continue
+  if not stroke.has(base+j):stroke[base+j]=rows[j]
+  plan.cells[base+j]=proposal[j]
+ h.toast("Added a doorway to keep the path open")
+ return ""
+
 func end_paint(h,cancelled):
  painting=false
  previous=-1
  if not stroke.is_empty():
+  if not cancelled:
+   var reason=check_stroke(h)
+   if reason!="":
+    cancelled=true
+    h.toast(reason+" Try another spot.")
   if cancelled:
    for i in stroke:plan.cells[i]=stroke[i]
-  else:
-   edits.append([stroke,clear_fittings(h,stroke)])
-   if edits.size()>20:edits.pop_front()
-   store(h)
+  else:commit(h,stroke)
  if not h.data.is_empty():plan=h.data
  stroke={}
  pick=-1
@@ -331,6 +377,9 @@ func approach(h,i):
  route=path.slice(1)
 
 func input(h,event,p):
+ if workshop and (painting or event!="down" or p.y>=56 or p.x>=698):
+  workshop.input(h,self,event,p)
+  return
  if painting:
   if event in ["move","up"]:
    var i=Art.cell(p)
@@ -345,10 +394,12 @@ func input(h,event,p):
   return
  for j in 3:
   if Rect2(290+j*80,6,75,45).has_point(p):
+   if workshop:workshop.clear(self)
    reset_walk()
    level=j
    return
  if Rect2(10,6,48,45).has_point(p) or Rect2(224,6,48,45).has_point(p):
+  workshop=null
   visit_site(h,-1 if p.x<80 else 1)
   return
  if Rect2(710,11,133,48).has_point(p) or Rect2(853,11,134,48).has_point(p):
@@ -393,16 +444,11 @@ func input(h,event,p):
     group=1
     brush=2
     erase=false
-  elif Rect2(290,400,109,45).has_point(p):
-   if edits.is_empty():h.toast("Nothing to undo")
-   else:
-    var item_old=edits.pop_back()
-    var prev=item_old[0]
-    for field in item_old[1]:h.s.extensions.lights.hearth[field].merge(item_old[1][field],true)
-    for j in prev:plan.cells[j]=prev[j]
-    level=int(prev.keys()[0])/Plan.SIZE
-    store(h)
+  elif Rect2(290,400,109,45).has_point(p):undo(h)
   elif Rect2(410,400,128,45).has_point(p):prompt="fresh"
+  elif Rect2(549,400,133,45).has_point(p):
+   workshop=Workshop.new()
+   workshop.spec.defaults(site)
   return
  if Rect2(714,213,270,51).has_point(p):use(h)
  elif Rect2(715,276,130,49).has_point(p):tidy(h)
@@ -432,6 +478,9 @@ func draw(h):
  h.box(538,6,147,45,INK,13)
  h.text("Cash  $%d"%h.s.cash,611,28,17,GOLD,133)
  h.box(698,0,302,450,CREAM)
+ if workshop:
+  workshop.draw(h,self)
+  return
  h.btn(710,11,133,48,"Build",TEAL if design else PALE,CREAM if design else INK)
  h.btn(853,11,134,48,"Live",PALE if design else TEAL,INK if design else CREAM)
  if design:tools(h)
@@ -463,8 +512,7 @@ func tools(h):
  h.btn(152,400,127,45,("North edge" if west else "West edge") if group==1 else "Add door",CREAM,INK,16)
  h.btn(290,400,109,45,"Undo",PALE if edits.is_empty() else MINT,INK,16)
  h.btn(410,400,128,45,"Reset layout",CREAM,INK,16)
- h.box(549,400,133,45,INK,13)
- h.text("Free design",615,422,16,CREAM)
+ h.btn(549,400,133,45,"Rooms & Yard",TEAL,CREAM,16)
 const PAPER_COLOR="ffffe4"
 func living(h):
  var dirty_now=dirty(h)

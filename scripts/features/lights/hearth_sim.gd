@@ -14,7 +14,11 @@ var visual={}
 var wait={}
 var minutes=0.
 var busy={}
+var motive={}
+var last_action={}
 var saved_at=0.
+var smoke_at=-1
+var smoke_until=0.
 
 static func point(i):
  return Vector2(int(i)%9,(int(i)%54)/9)
@@ -27,11 +31,13 @@ func prepare(h):
  var base=h.sim.extension_state("lights").get_or_add("build",{})
  if base.is_empty():base.merge(P.create(0))
  plan=base
+ if plan.owned:h.sim.Lights.Town.open(h.sim)
  members=B.roster(h.sim)
  for k in d.actors.keys():
   if not B.roster(h.sim,true).has(k):d.actors.erase(k)
  visual.clear()
  busy.clear()
+ motive.clear()
  wait.clear()
  var n=0
  for k in members:
@@ -101,6 +107,10 @@ func reason(h,k,j,planned=false):
  var a=A.info(op)
  if not plan.owned:return "Buy a lot first"
  if members[k].age<a[7]:return "Available at age %d"%a[7]
+ if k=="me" and op in ["train","10","20","dance"]:
+  var body=h.sim.Lights.Vitality.body(h.s)
+  if body.get("sick",0):return "Rest or visit the clinic before training"
+  if body.get("sessions",0)>=3:return "Three workouts done. Rest until tomorrow."
  if not j[2].is_empty():
   if not members.has(j[2]) or k==j[2]:return "They're out"
   if op=="feedbaby" and members[j[2]].age>=3:return "They can eat on their own"
@@ -152,6 +162,7 @@ func queue(h,k,i,op,to="",front=false,automatic=false):
 func reset(h,k):
  var r=h.data.actors[k]
  r.progress=0
+ motive.erase(k)
  visual[k].route.clear()
  visual[k].at=point(r.cell)
  visual[k].pose="idle"
@@ -165,22 +176,81 @@ func cancel(h,k,index):
  if index==0:reset(h,k)
  h.save()
 
+# Score personal wishes and unfinished household work alongside basic needs.
+# A task still goes through the same path, lock and resource checks as a tap.
 func auto(h,k):
- var r=h.data.actors[k]
+ var d=h.data
+ var r=d.actors[k]
+ if not r.free or not r.queue.is_empty():return
  var stats=B.needs(h.s,r,k)
- var low=stats.find(stats.min())
- var options=[[6,3,7],[1,29,21,2],[4,26],[5],[7,12,32],[25,2,11,13,9,16]]
- var ids=options[low]
- if stats[low]>=55:
-  ids=[[3,31,7],[13,12,8],[10,20],[25,7],[17,18],[14,23],[4,26],[21,1],[9,11],[16,15]][int(r.trait)]
- if low==4 and stats[low]<50:
-  for target in members:
-   if target!=k and h.data.actors[target].queue.is_empty() and queue(h,k,h.data.actors[target].cell,"chat",target,false,true):return
- for id in ids+[2,25,16,1,8]:
-  for index in plan.cells.size():
-   if plan.cells[index][1]!=id or busy.has(index):continue
-   if id in [3,6,31] and (low!=0 or stats[0]>=55):continue
-   if queue(h,k,index,str(id),"",false,true):return
+ var t=int(r.trait)
+ var goal=int(r.goal)
+ var candidates=[]
+ var spare=int(h.s.meals)
+ var taken=busy.duplicate()
+ var caring=[]
+ for key in members:
+  var q=d.actors[key].queue
+  for step in q:
+   if step[1] in ["3","6","31","bake","party"]:spare-=2 if step[1]=="party" else 1
+  if not q.is_empty():
+   var first=q[0]
+   if first[2]=="":taken[int(first[0])]=key
+   else:caring.append(first[2])
+ if k in caring:return
+ var priorities=[["6","3","31","juice","7"],["29","1","21","2"],["4","wash","26"],["5"],["cards","tale","12"],["25","2","11","13","9","16"]]
+ for n in 6:
+  if stats[n]>=55:continue
+  var pressure=(60-int(stats[n]))*3
+  candidates.append([pressure,priorities[n],D.LABELS[n],""])
+ for who in members:
+  if who==k or who in caring:continue
+  var other=d.actors[who]
+  if not other.queue.is_empty():continue
+  var needs=B.needs(h.s,other,who)
+  if members[who].age<3 and needs[0]<50:
+   candidates.append([165,["feedbaby"],"Baby is hungry",who])
+  if B.mood(h.s,other,who) in [2,3,11]:
+   candidates.append([96,["makeup","hug"],"Cheer up "+members[who].name,who])
+  var score=clampi(72-int(stats[4]),0,60)+(31 if goal==3 or t==3 else 0)
+  if stats[4]<40:score+=100
+  candidates.append([score,["joke" if t==8 else "chat","hug"],"Family time",who])
+ if k=="me" or k.begins_with("p"):
+  var roles=h.sim.Lights.Bonds.family_state(h.s)
+  if roles.since>0 and not roles.apart:
+   for n in 3:
+    if roles.chores[n]==h.s.day or roles.assigned[n]!=int(k!="me"):continue
+    candidates.append([77,[["26"],["tidy"],["party","3"]][n],"My turn at home",""])
+ if h.s.day>plan.clean:
+  candidates.append([88 if t==6 or h.s.day-plan.clean>=3 else 17,["tidy"],"Housework",""])
+ if B.pet(h.s,d) and d.feed!=h.s.day:candidates.append([81,["feed"],"Pet care",""])
+ if plan.wear.has(4):candidates.append([82 if t==5 or goal==5 else 42,["repair"],"Broken appliance",""])
+ if (h.s.time>=1080 or h.s.time<625) and members.size()>1 and stats[0]<67:
+  candidates.append([105,["party"],"Eat together",""])
+ if B.plants(h.s,d) in [1,3] or goal==4:
+  candidates.append([73,["pick","water","sow","18"],"Garden care",""])
+ if int(r.counts[goal])<5:
+  candidates.append([46,A.CATEGORIES[goal],A.GOALS[goal],""])
+ var likes=[["3","bake","7"],["13","edit","song"],["10","20","train"],["cards","tale"],["17","18"],["14","23"],["4","26"],["21","1"],["9","11"],["16","15"]]
+ candidates.append([39,likes[t],A.NATURE[t],""])
+ candidates.append([1,["2","25","16","1","8"],"Free time",""])
+ candidates.sort_custom(func(a,b):return a[0]>b[0])
+ for choice in candidates:
+  var target=choice[3]
+  for op in choice[1]:
+   if choice[0]<70 and last_action.get(k)==op:continue
+   if op in ["3","6","31","bake","party"] and (stats[0]>=74 or spare<(2 if op=="party" else 1)):continue
+   if target!="":
+    if queue(h,k,int(d.actors[target].cell),op,target,false,true):
+     motive[k]=choice[2]
+     return
+    continue
+   var ids=A.info(op)[0]
+   for i in plan.cells.size():
+    if taken.has(i) or int(plan.cells[i][1]) not in ids:continue
+    if queue(h,k,i,op,"",false,true):
+     motive[k]=choice[2]
+     return
 
 func move(h,k,dt):
  var r=h.data.actors[k]
@@ -242,7 +312,7 @@ func step(h,dt):
  while minutes>=1. and h.s.time<1439:
   minutes-=1.
   var before=int(h.s.time)
-  h.sim.advance(1.)
+  h.sim.advance(1.,0,false)
   var decay=D.Pace.decay(h.s)
   if decay and before/60!=int(h.s.time)/60:h.s.energy=maxi(0,h.s.energy-2/decay)
   for k in members:
@@ -275,6 +345,7 @@ func finish(h,k):
  var j=r.queue.pop_front()
  var i=int(j[0])
  var op=j[1]
+ last_action[k]=op
  var to=j[2]
  var a=A.info(op)
  var msg=reason(h,k,j)
@@ -363,6 +434,10 @@ func finish(h,k):
    change={"fun":-4}
    emotion=2
    result="Burnt! Try less heat next time."
+   if h.sim.Lights.Town.smoke(h.sim):
+    smoke_at=i
+    smoke_until=h.time+18.
+    result="Kitchen fire! Everyone is safe. Check Life Stories."
    plan.clean=maxi(1,int(h.s.day)-3)
  if op in ["party","tale","cards"]:
   var count=0
@@ -380,6 +455,10 @@ func finish(h,k):
  if quality>0:change.fun=change.get("fun",0)+4*quality
  if h.s.day-plan.clean>=3:change.fun=change.get("fun",0)-5
  B.benefit(h.sim,k,r,change,cost,skill)
+ h.sim.Lights.Vitality.home(h.sim,k,op,change)
+ if op=="26":h.sim.Lights.Bonds.chore(h.sim,k,0)
+ if op=="tidy":h.sim.Lights.Bonds.chore(h.sim,k,1)
+ if op in ["party","3","31","bake"] and emotion!=2:h.sim.Lights.Bonds.chore(h.sim,k,2)
  if op in A.CATEGORIES[int(r.goal)]:
   var idx=int(r.goal)
   r.counts[idx]=mini(5,int(r.counts[idx])+1)
@@ -412,7 +491,7 @@ func people(h,level):
  return list
 
 func decor(h):
- return {"theme":int(h.data.theme),"turns":h.data.turns,"locks":h.data.locks,
+ return {"body":h.sim.Lights.Vitality.body(h.s),"theme":int(h.data.theme),"turns":h.data.turns,"locks":h.data.locks,
   "pet":B.pet(h.s,h.data),"plants":B.plants(h.s,h.data),"style":h.s.extensions.get("wardrobe",{}).get("style",[0,0,0,0])}
 
 # Moves and structural changes are transactional. Reject a layout that would

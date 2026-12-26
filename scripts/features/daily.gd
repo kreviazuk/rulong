@@ -26,10 +26,11 @@ func menu(g,cmd):
  var y=124 if g.venues.first_date.candidates(g).is_empty() else 248
  var box=g.rect(612,y,248,113)
  g.card(box,Color("24566a"),19,4)
+ var news_line=g.Life.Lights.Town.notice(g.s)
  var route=g.Life.Lights.Walk.route(g.s)
  if not route.is_empty() or g.s.extensions.get("lights",{}).get("build",{}).get("owned",false):
   g.pic("house",645,y+27,34)
-  g.txt("My Life",738,y+26,20,g.WHITE,1,158)
+  g.txt("My Life"+("  ·  "+news_line if news_line!="" else ""),749,y+26,19,g.WHITE,1,186)
   g.hit(g.rect(612,y,248,52),cmd)
   if route.is_empty():
    var news=g.Life.Lights.Hearth.Visits.notice(g.s)
@@ -41,6 +42,7 @@ func menu(g,cmd):
  g.txt(Book.name_of(g.s)+"   /   "+Book.mood(g.s),631,y+22,15,g.MINT,0,169)
  g.txt("My Life",631,y+51,22,g.WHITE)
  var invite=g.venues.picnic.summary(g)
+ if invite=="" and news_line!="":invite="Life Stories  ·  "+news_line
  var stroll=g.Life.Lights.Walk
  var mail=stroll.read(g.s)
  if invite=="" and g.Life.Lights.Residents.active(g.s) and g.s.day not in [int(mail.get("passed",0)),int(mail.get("today",0))]:

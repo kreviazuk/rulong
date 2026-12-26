@@ -14,6 +14,12 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 
 海岸开发版的游戏语言为 English。Mac 双击[试玩海岸大道.command](试玩海岸大道.command)，点左上角的[时钟](docs/screenshots/hearth/shortcut.png)，进入 **My Life → Town Life → Home Life**。街坊来访在 **Visits & Memories**，十款小游戏在 **Bay Festival**。**Hints** 可以开关英文提示。[商店招牌与货架](docs/screenshots/english/shop.png)也改用了英文。开发说明仍用中文，旧版截图记录的是当时的界面。
 
+### 小镇里的每一天
+
+从 [Town Life](docs/screenshots/lifestories/directory.png) 底部打开 **Life Stories**，看看今天谁想约你出门。答应之后可以去工作，傍晚再碰面。第二天打开 **Heart to Heart**，看看对方记住了什么。**Health & Work** 里可以接项目、认识同事或安排训练。想换个住法，可以在 **Build a Home → Build → Rooms & Yard** 拖出新房间。
+
+[十项玩法与两天试玩指南](LIFE_STORIES.md) · [家人分工](docs/screenshots/lifestories/council.png) · [厨房突发事件](docs/screenshots/lifestories/kitchen.png) · [房间改造](docs/screenshots/lifestories/rooms.png)
+
 ## 万家灯火
 
 在海岸大道点 **时钟 → My Life → Town Life**，或从公寓里的「我的生活」进入。八项玩法可以自由选择。详见[逐项试玩清单和验收记录](LIGHTS.md)。

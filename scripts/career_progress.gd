@@ -3,6 +3,7 @@ extends RefCounted
 # Only stable job keys are persisted. Rank and pay are derived from experience.
 const LEVELS=[0,3,8,16]
 const RAISES=[0,12,28,55]
+const Work=preload("res://scripts/features/lights/vitality_work.gd")
 const Cashier=preload("res://scripts/features/cashier_coaching.gd")
 const Hotel=preload("res://scripts/features/hotel_coaching.gd")
 const Taxi=preload("res://scripts/features/taxi_coaching.gd")
@@ -30,8 +31,7 @@ func data():
  if not s.extensions.get("careers") is Dictionary:s.extensions.careers={}
  return s.extensions.careers
 func hired(key):
- if key=="barista":return s.employed
- return jobs.has(key) and data().get(key) is Dictionary
+ return jobs.has(key) and Work.hired(s,key)
 func record(key):
  var prior=int(s.orders/3) if key=="barista" else 0
  var saved=data().get(key)
@@ -43,7 +43,7 @@ func score(key):
  if ASSESSMENTS.has(key):earned+=int(ASSESSMENTS[key].read(s).get("passes",0))
  return earned
 func can_assess(sim,key):
- if not sim.is_solo() or not ASSESSMENTS.has(key) or not s.extensions.get("careers",{}).has(key):return false
+ if not sim.is_solo() or not ASSESSMENTS.has(key) or not hired(key):return false
  var next=level(key)+1
  return next<LEVELS.size() and LEVELS[next]-score(key)<=3
 func level(key):
@@ -51,21 +51,22 @@ func level(key):
  for i in range(LEVELS.size()-1,0,-1):
   if points>=LEVELS[i]:return i
  return 0
-func base(key):return int(jobs[key].base)+RAISES[level(key)]
+func base(key):return int(jobs[key].base)+RAISES[level(key)]+Work.extra(s,key)
 func current():
  var key=data().get("current","barista")
  return key if jobs.has(key) and hired(key) else "barista"
 func promoted(key):
  return jobs[key].ranks[level(key)]
-func hire(sim,key):
+func hire(sim,key,save_now=true):
  if not jobs.has(key) or hired(key):return false
  data()[key]=record(key)
  data().current=key
  if key=="barista":s.employed=true
+ Work.joined(sim,key)
  sim.reward(sim.KEY.find(jobs[key].place)+1,4)
  sim.event(jobs[key].hire)
  sim.advance(35,3)
- sim.save()
+ if save_now:sim.save()
  return true
 func blocked():
  if s.shift>=2:return "Two shifts done. Come back tomorrow."
@@ -97,6 +98,7 @@ func finish(sim,key,correct,total,before_save:Callable=Callable()):
  if before_save.is_valid():before_save.call(sim,receipt)
  receipt.level=level(key)
  receipt.promoted=receipt.level>was
+ Work.shift(sim,key,receipt)
  if receipt.promoted:sim.event("I got a promotion at "+sim.EN[sim.KEY.find(jobs[key].place)]+".")
  sim.save()
  return receipt

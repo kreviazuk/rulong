@@ -231,6 +231,12 @@ func activity(op,i):
     sim.save()
     notice("Bread  +15 energy")
   "rest":
+   if site==5 and Life.Daily.Body.illness(s):
+    sim.advance(45,-25)
+    Life.Daily.Body.recover(sim,3)
+    Life.Daily.Body.stress(s,-15)
+    reward_toast("Feeling better after a visit to the clinic.")
+    return
    if s.energy>=100:notice("You're well rested.");return
    sim.advance(45,-20 if site==3 else -25)
    reward_toast("A 45-minute break did the trick.")

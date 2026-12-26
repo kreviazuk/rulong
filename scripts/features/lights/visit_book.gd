@@ -145,6 +145,7 @@ static func remember(sim,who,label):
   if entry.id==id and (entry.label==title or Legacy.display(entry.label)==Legacy.display(title)):return
  _change(sim,id,0,1)
  _record(sim,id,title,"Even the sea breeze remembers that day together.")
+ sim.Lights.Bonds.visited(sim,id,"shared",title)
 
 static func home_reason(sim,id):
  var s=sim.s
@@ -203,6 +204,7 @@ static func respond(sim,event,pick):
   _change(sim,id,0,1)
   d.mail.pop_front()
   _record(sim,id,row[0]+" · Reply",choice[5])
+  sim.Lights.Bonds.visited(sim,id,"shared",choice[5])
   sim.save()
   return "Gift from "+sim.PEOPLE[id]+" · "+gift_label(gift)
  if pick==2:
@@ -224,6 +226,7 @@ static func respond(sim,event,pick):
  d.stamp=current.stamp
  d.mail.append({"stamp":current.stamp,"scene":current.scene,"id":id,"choice":pick})
  _record(sim,id,row[0]+" · "+option[0],option[4])
+ sim.Lights.Bonds.visited(sim,id,"help",option[4])
  var message=sim.PEOPLE[id]+" · "+option[0]
  sim.event(message)
  if Residents.active(s):Residents.bulletin(sim,message)
@@ -361,6 +364,7 @@ static func interact(sim,id,op,gift=-1):
  _change(sim,id,bond,trust,love)
  Daily.benefit(sim,{"social":-4 if op=="fight" else 12,"fun":fun},skill)
  _record(sim,id,title,reply)
+ sim.Lights.Bonds.visited(sim,id,op,title+" · "+reply)
  if op in ["invite","visit","help","love","sorry"]:sim.event(sim.PEOPLE[id]+" · "+title)
  sim.save()
  return reply

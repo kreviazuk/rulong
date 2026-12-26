@@ -2,6 +2,7 @@ extends RefCounted
 
 const Years=preload("res://scripts/features/lights/years.gd")
 const Pace=preload("res://scripts/features/lights/pace.gd")
+const Body=preload("res://scripts/features/lights/vitality_body.gd")
 const Path=preload("res://scripts/features/life_path.gd")
 const Learning=preload("res://scripts/features/learning_book.gd")
 const KEY="daily"
@@ -120,6 +121,7 @@ static func elapse(sim,before,after):
 static func benefit(sim,changes={},skill="",points_added=1):
  if not sim.is_solo():return
  var a=state(sim)
+ Body.benefit(sim,changes,skill,points_added)
  for k in changes:
   if k not in DEFAULT:continue
   var n=int(changes[k])

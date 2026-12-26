@@ -10,7 +10,7 @@ const SITES=[
  ["Studio",125,"69ad95","94d2a9"],["Private Island",800,"45bcb0","95e3ce"]]
 const FLOORS=["1st floor","2nd floor","Basement"]
 const GROUPS=["Floors","Walls","Living","Hobbies","Garden"]
-const TILES=["Lawn","Lounge","Bedroom","Kitchen","Bath","Patio","Garage","Path"]
+const TILES=["Lawn","Lounge","Bedroom","Kitchen","Bath","Patio","Garage","Path","Meadow","Pebbles","Cedar","Sand"]
 const EDGES=["Erase","Wood wall","Door","Bay window","Hedge","Railing","Lit window","Brick wall"]
 const STUFF=["Remove","Bed","Sofa","Stove","Tub","Toilet","Fridge","Dining table","Floor lamp",
  "Cinema","Treadmill","Console","Piano","Easel","PC","Fish tank","Bookcase",
@@ -37,10 +37,10 @@ const USE=[
  ["Bake cookies",30,2,{"hunger":18},"cooking",1],["Brew tea",15,-5,{"fun":11},"",0]]
 const FRIENDS=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,18,19,20]
 const FIELDS=["owned","style","cells","wear","clean","invite","host","until","water","harvest","bond"]
-const LIMITS=[7,32,7,7]
+const LIMITS=[11,32,7,7,7,7]
 
-# Cells hold surface, furniture, north edge, west edge. The remaining
-# two edges belong to adjacent cells and can never disagree with these.
+# Cells hold surface, furniture, north edge, west edge. Only perimeter
+# cells may carry two extra edges (east, south) where no neighbor exists.
 static func create(style):
  var cells=[]
  for level in 3:
@@ -67,7 +67,7 @@ static func create(style):
    cells.append([t,0,north,west])
  var objects=[
   {0:18,1:1,2:8,5:2,6:3,7:6,8:18,18:17,19:4,20:5,24:7,26:17,27:18,35:18,36:19,42:21,43:20,44:17,46:22,32:24},
-  {1:16,2:1,5:12,7:8,9:17,16:8,19:14,22:13,26:18,29:15,34:2,37:16,45:21,52:17},
+  {1:16,2:1,4:16,5:12,7:8,9:17,16:8,19:14,22:13,26:18,29:15,34:2,45:21,52:17},
   {1:23,2:23,5:9,6:11,7:10,24:2,28:15,32:10,35:8,43:11}]
  match style:
   1:
@@ -106,9 +106,12 @@ static func valid(d,s):
  if not Num.integer(d.get("style"),0,7) or not d.get("cells") is Array or d.cells.size()!=SIZE*3:return false
  for i in d.cells.size():
   var row=d.cells[i]
-  if not row is Array or row.size()!=4:return false
-  for j in 4:
+  if not row is Array or row.size() not in [4,6]:return false
+  for j in row.size():
    if not Num.integer(row[j],0,LIMITS[j]):return false
+  if row.size()==6:
+   if row[4]==2 or row[5]==2 or (row[4]==0 and row[5]==0):return false
+   if (row[4]!=0 and i%9!=8) or (row[5]!=0 and i%SIZE<45):return false
   if i%SIZE==ENTRY and row[1]!=0:return false
  if not d.get("wear") is Array or d.wear.size()!=8:return false
  for n in d.wear:

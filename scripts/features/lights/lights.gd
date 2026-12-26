@@ -5,8 +5,10 @@ const Desk=preload("res://scripts/features/lights/desk.gd")
 const WalkPage=preload("res://scripts/features/lights/walk_page.gd")
 const House=preload("res://scripts/features/lights/hearth.gd")
 const Visits=preload("res://scripts/features/lights/visits.gd")
-const SUB={"walk":WalkPage,"hearth":House,"visits":Visits}
-const TITLES={"walk":"Walks & Postcards","hearth":"Family Time","visits":"Visits & Memories"}
+const Stories=preload("res://scripts/features/lights/stories.gd")
+const SUB={"walk":WalkPage,"hearth":House,"visits":Visits,"stories":Stories,"bonds":Book.Bonds,"vitality":Book.Vitality}
+const MORE=["stories","bonds","vitality"]
+const TITLES={"walk":"Walks & Postcards","hearth":"Family Time","visits":"Visits & Memories","stories":"Life Stories","bonds":"Relationships","vitality":"Health & Work"}
 var trail=[]
 const PAGE="screen/lights"
 const C=PAGE+"/"
@@ -41,6 +43,10 @@ func push_page(g,key,who=-1):
  desk.action=jump.bind(g)
  desk.open(g.sim,key,SUB[key] if SUB.has(key) else Book.MODULES[key])
  if key=="hearth":desk.game.mount(desk,g)
+ if key=="stories":desk.game.focus(who)
+ if key=="bonds" and Book.Residents.Date._adult(who):
+  desk.game.who=who
+  desk.game.tab=0
  if key=="visits":
   desk.game.focus(desk,who)
   if who==0:
@@ -53,6 +59,7 @@ func push_page(g,key,who=-1):
 
 func jump(kind,id,g):
  if g.page!=PAGE:return
+ if kind in MORE and desk.key!=kind:return push_page(g,kind,id)
  if kind=="visits":return push_page(g,"visits",id)
  if kind=="visit_walk":return push_page(g,"walk",id)
  if kind=="design":return push_page(g,"build")
@@ -97,10 +104,12 @@ func release(g):
  var c=g.venues.coast
  if c.mode=="home" and is_instance_valid(c.home.stage):c.home.stage.viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
  elif is_instance_valid(c.stage):c.stage.set_rendering(true)
+ if not Book.Vitality.body(g.s).is_empty() and g.venues.wardrobe:
+  g.venues.wardrobe.apply_coast(g,c.home.stage if c.mode=="home" else c.stage)
 
 func back(g):
  if g.page!=PAGE:return
- if desk.key=="hearth" and desk.game.back(desk):return
+ if desk.key in ["hearth","stories"] and desk.game.back(desk):return
  if desk.key=="walk" and desk.game.full:
   desk.game.full=false
   return
@@ -120,6 +129,9 @@ func back(g):
 func command(g,op):
  if g.page!=PAGE or not g.sim.is_solo():return
  if op=="back":back(g)
+ elif op in MORE and desk.key=="":push_page(g,op)
+ elif op=="stories" and desk.key in ["hearth","residents"]:
+  push_page(g,"stories",Book.Residents.IDS[desk.game.index] if desk.key=="residents" and not desk.game.logs else -1)
  elif op=="walk" and walk_label(g)!="":push_page(g,"walk")
  elif op=="hearth" and can_live():push_page(g,"hearth")
  elif op=="visits" and desk.key=="":push_page(g,"visits")
@@ -229,8 +241,16 @@ func draw(g):
   desk.btn(803,2,185,44,shortcut,"ffcc6a","244752",18)
   g.hit(g.rect(803,2,185,44),C+"walk")
   if shortcut=="Walk invites":desk.dot(963,15,5,"ce5532")
-  if not can_live():desk.text(label,562,24,18,"ffdb8d",450)
- elif not can_live():desk.text(label,666,24,18,"ffdb8d",634)
+  if desk.key=="residents":desk.text(label,657,24,18,"ffdb8d",272)
+  elif not can_live():desk.text(label,562,24,18,"ffdb8d",450)
+ elif not can_live():
+  if desk.key in ["hearth","residents"]:desk.text(label,753,24,18,"ffdb8d",463)
+  else:desk.text(label,666,24,18,"ffdb8d",634)
+ if desk.key in ["hearth","residents"]:
+  var news=Book.Town.notice(g.s)
+  var color="ffcd6e" if not news.is_empty() else "c9eee0"
+  desk.btn(344,2,168,44,"Life Stories" if news=="" else news,color,"183e49",17)
+  g.hit(g.rect(344,2,168,44),C+"stories")
  g.ui.draw_set_transform(Vector2.ZERO)
  desk.ui=null
 
@@ -238,14 +258,24 @@ func directory(g,h):
  h.box(0,0,1000,450,"153849")
  for i in 8:
   var x=16+(i%4)*245
-  var y=6+(i/4)*220
-  h.box(x,y+4,232,207,"0b2d3f",19)
-  h.box(x,y,232,207,"fff8e9",19)
-  h.box(x+6,y+6,220,122,SKIES[i],16)
-  scene(h,x+116,y+66,i,g.time)
-  h.text(NAMES[i],x+116,y+152,22,"174e54",217)
-  h.text(HINTS[i],x+116,y+183,15,"576b69",212)
-  g.hit(g.rect(x,50+y,232,207),C+Book.MODULES.keys()[i])
+  var y=4+(i/4)*191
+  h.box(x,y+4,232,181,"0b2d3f",18)
+  h.box(x,y,232,181,"fff8e9",18)
+  h.box(x+6,y+6,220,114,SKIES[i],15)
+  scene(h,x+116,y+58,i,g.time)
+  h.text(NAMES[i],x+116,y+139,21,"174e54",217)
+  h.text(HINTS[i],x+116,y+164,15,"576b69",212)
+  g.hit(g.rect(x,50+y,232,181),C+Book.MODULES.keys()[i])
+ var notice=Book.Town.notice(g.s)
+ var messages=g.s.extensions.get("lights",{}).get("bonds",{})
+ var health=Book.Vitality.notice(g.s)
+ var remind=Book.Bonds.offer(g.sim)>0 or messages.get("pact",{}).get("due",0)==g.s.day
+ for i in MORE.size():
+  var x=16+i*326
+  var label=["Life Stories"+("  ·  "+notice if notice!="" else ""),"Heart to Heart","Health & Work"+("  ·  "+health if health!="" else "")][i]
+  h.btn(x,387,316,54,label,["ffca68","ffc5b6","b5e3d4"][i],"173f49",20)
+  if i==1 and remind:h.dot(x+287,403,7,"d45138")
+  g.hit(g.rect(x,437,316,54),C+MORE[i])
 
 func scene(h,x,y,i,t):
  var paint=PAINT[i]

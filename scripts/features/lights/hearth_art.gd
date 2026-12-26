@@ -64,15 +64,18 @@ func _floor(t,i):
     var z=fposmod(i*.47+j*.947,1.72)-.86
     oval(x,.014,z,.075,.019,.035,"81b25b",0,j*28)
     if (i+j)%5==2:oval(x,.043,z,.053,.031,.052,FLOWERS[i%5])
-  1,2,5:
+  1,2,5,10:
    var tone=Color(wood)
    if t==2:tone=tone.lerp(Color(c[0]),.45)
    if t==5:tone=tone.lerp(Color(WOOD),.37)
+   if t==10:tone=Color("d68d57")
    for j in 5:
     var shade=tone.darkened(.018*posmod(i*7+j*3,5))
     b(0,-.028,-.8+j*.4,1.995,.056,.391,shade)
     if (i+j)%3==0:
      b(.164 if i%2 else -.269,.005,-.8+j*.4,.011,.01,.393,shade.darkened(.17))
+    if t==10:
+     for x in [-.88,.88]:oval(x,.006,-.8+j*.4,.032,.012,.032,"a65c3d")
   3,4:
    for x in 3:
     for z in 3:
@@ -86,6 +89,27 @@ func _floor(t,i):
    b(0,-.03,0,2,.06,2,"c2b593")
    for x in [-.5,.5]:
     for z in [-.5,.5]:b(x,.004,z,.96,.016,.96,"ffe3af" if x==z else "edd4a8")
+  8:
+   b(0,-.03,0,2.,.06,2.,"9dc96a" if i%2 else "a8ce68")
+   for j in 6:
+    var x=fposmod(i*.87+j*.652,1.72)-.86
+    var z=fposmod(i*.556+j*.948,1.76)-.88
+    oval(x,.029,z,.123,.031,.058,"6fa75b",0,j*29)
+    oval(x,.079,z,.067,.05,.067,FLOWERS[(j+i)%5])
+    oval(x,.127,z,.032,.023,.032,"ffbe50")
+  9:
+   b(0,-.03,0,2.,.06,2.,"79a4a0")
+   for j in 9:
+    var x=(j%3-1)*.66
+    var z=(j/3-1)*.66
+    oval(x,.006,z,.314,.044,.295,["dee5da","acd0c2","b7cfc7"][(i+j)%3],0,j*29)
+  11:
+   b(0,-.03,0,2.,.06,2.,"f7d292" if i%2 else "f5d399")
+   for j in 5:
+    var x=fposmod(.73*i+j*.58,1.4)-.7
+    var z=fposmod(.85*i+j*.431,1.78)-.89
+    oval(x,.007,z,.173,.011,.031,"ffeaba",0,-12)
+    oval(x+.212,.014,z-.051,.046,.029,.059,"dc9c64")
 
 func _window(warm,tall):
  var high=1.61 if tall else .374
@@ -149,6 +173,12 @@ func shell_for(cells,level,locks):
   shift.x-=1.
   turn=PI*.5
   _wall(int(row[3]),false,locks.has(str(id)))
+  if row.size()==6:
+   shift.x+=2.
+   _wall(int(row[4]),false,false)
+   _at(i)
+   shift.z+=1.
+   _wall(int(row[5]),false,false)
  shift=Vector3.ZERO
  turn=0.
  return _mesh()
