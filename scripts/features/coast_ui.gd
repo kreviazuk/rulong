@@ -69,6 +69,7 @@ func draw(g,f):
   elif action=="sun":g.quiet.action_button(g,g.venues.sun.label(g,f),C+action,"compass")
   elif action=="camp":g.quiet.action_button(g,"Go to camp",C+action,"moon")
   elif action=="picnic":g.quiet.action_button(g,"Join picnic",C+action,"cupcake")
+  elif action=="news":g.quiet.action_button(g,f.bulletin.TITLES.get(f.bulletin.site(g,f),"Bay Gazette"),C+action,"chat")
   elif action=="fair":g.quiet.action_button(g,f.commons.label(g,f),C+action,"chat")
   elif action=="pastime":g.quiet.action_button(g,g.venues.pastimes.near(f),C+action,"compass")
   elif action=="night_meet":

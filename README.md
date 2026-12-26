@@ -8,6 +8,14 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 
 [新会话交接](HANDOFF.md) · [版本路线图](ROADMAP.md) · [扩展约定](EXTENSIONS.md)
 
+## 海岸版 0.29.0 · 街坊新鲜事
+
+**本机体验包**在 `dist/MapleBay-0.29.0-coast.apk`。顶部链接仍为 0.27.0。新包已完成桌面验证，安卓待实机验收。
+
+点 **时钟 → My Life → Town Life → More in town → Around Town**。先从 [Metro Market](BAY_029.md#逛一圈地下商街) 下地铁，走进影院找座位。也可以跟随 [Bay Gazette](GAZETTE.md) 去寻找失踪的宠物，或投票决定公园会建什么。[十二个入口与试玩图](BAY_029.md)还包括手机相册、上大学、投资、旅行、海钓、年度联赛与七封来信。
+
+[![可步行的地下商街，Mac 桌面实渲](docs/screenshots/bay29/metro.png)](BAY_029.md)
+
 ## 海岸版 0.28.0 · 陪你长大
 
 **本机体验包已构建，尚未发布到 GitHub。** 顶部链接仍下载 0.27.0。新包使用同一海岸包名和调试签名。升级前请备份主档和备用档。安卓触控和性能仍待实机验收。

@@ -8,6 +8,7 @@
 
 | 想做什么 | 从 Town Life 进入 | 试玩指南 |
 | --- | --- | --- |
+| 报纸、手机、人生篇章、投资、地铁、驾驶、旅行、故事、联赛、马场、海钓和工坊 | More in town → Around Town | [街坊新鲜事](BAY_029.md) |
 | 关系、成长册、街机、电影、案件和度假村 | 顶栏 More in town | [六项玩法](BAY_028.md) |
 | 回家操控家人、接待客人或去朋友家 | Home Life、Visits & Memories | [家庭生活](HEARTH.md) · [串门和装修](OPEN_HOUSE.md) |
 | 约人散步、继续行程或查看明信片 | 右上角随进度显示 Walk invites、Keep walking 或 Walks & Postcards | [一起散步](#一起散步) |

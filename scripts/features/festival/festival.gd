@@ -32,7 +32,7 @@ func open(g):
 
 func from_club(g,key):
  var lights=g.venues.lights
- if g.page!=lights.PAGE or lights.desk.key!="clubs" or not g.sim.is_solo():return
+ if g.page!=lights.PAGE or (lights.desk.key!="clubs" and not (lights.desk.key=="league" and key=="kart")) or not g.sim.is_solo():return
  source="club"
  sim=g.sim
  play(g,key)
@@ -131,6 +131,7 @@ func commit_round():
  var row={"rounds":int(old.rounds),"best":int(old.best),"data":stage.data.duplicate(true)}
  if stage.done:
   settled=true
+  if id=="kart":sim.Lights.CITY.league.record(sim,id,stage.score)
   if id=="ghost" and companion>0:sim.Lights.Hearth.Visits.remember(sim,companion,"Explore the old inn together")
   new_best=stage.score>row.best
   if id!="auction" or not stage.game.withdrawn:row.rounds=mini(999999999,row.rounds+1)

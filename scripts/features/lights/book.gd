@@ -40,6 +40,20 @@ const EXPLORE={
  "cases":preload("res://scripts/features/lights/cases.gd"),
  "islet":preload("res://scripts/features/lights/islet.gd")
 }
+const CITY={
+ "gazette":preload("res://scripts/features/lights/gazette.gd"),
+ "phone":preload("res://scripts/features/lights/phone.gd"),
+ "chapters":preload("res://scripts/features/lights/chapters.gd"),
+ "parcels":preload("res://scripts/features/lights/parcels.gd"),
+ "metro":preload("res://scripts/features/lights/metro.gd"),
+ "drive":preload("res://scripts/features/lights/drive.gd"),
+ "trips":preload("res://scripts/features/lights/trips.gd"),
+ "letters":preload("res://scripts/features/lights/letters.gd"),
+ "league":preload("res://scripts/features/lights/league.gd"),
+ "ranch":preload("res://scripts/features/lights/ranch.gd"),
+ "marina":preload("res://scripts/features/lights/marina.gd"),
+ "craft":preload("res://scripts/features/lights/craft.gd")
+}
 const EXTRA={"commons":Commons,"roots":Roots,"tensions":Tensions,"routines":Routines,"calls":Calls,"sidewalk":Street,"circles":Circles,"bonds":Bonds,"vitality":Vitality,"stories":Town,"hearth":Hearth,"visits":Hearth.Visits,"walk":Walk}
 
 static func valid(s):
@@ -48,6 +62,6 @@ static func valid(s):
  var l=s.extensions.lights
  for id in l:
   if id=="years":continue # Validated before any use of age.
-  var book=EXTRA.get(id,SHORE.get(id,EXPLORE.get(id,MODULES.get(id))))
+  var book=CITY.get(id,EXTRA.get(id,SHORE.get(id,EXPLORE.get(id,MODULES.get(id)))))
   if book==null or not book.valid(l[id],s):return false
  return true

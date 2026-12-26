@@ -36,6 +36,7 @@ var heading=0.
 var quality=1
 var preview=-1
 var running=false
+var bulletin=preload("res://scripts/features/lights/bulletin.gd").new()
 var guide=preload("res://scripts/features/coast_guide.gd").new()
 var darts=preload("res://scripts/features/dart_invite.gd").new()
 var night_walk=preload("res://scripts/features/coast_night_walk.gd").new()
@@ -135,6 +136,7 @@ func release():
  stroll.pause()
  landmarks.clear()
  commons.clear(self)
+ bulletin.clear(self)
  neighbors.detach()
  town.detach()
  stage.release()
@@ -194,7 +196,9 @@ func sync_light(g):
   var mins=g.s.time
   t=2 if mins<360 or mins>=1170 else (1 if mins>=1020 or mins<405 else 0)
  var sky=g.sky.weather(g.s) if preview<0 else ("Light rain" if preview==2 else "Clear")
- stage.weather_light(t,sky,g.sky.current_season(g.s))
+ var outage=preview<0 and g.sim.is_solo() and bulletin.News.blackout(g.s)
+ stage.weather_light(2 if outage else t,sky,g.sky.current_season(g.s),outage)
+ if g.sim.is_solo():bulletin.sync(g,self)
  stage.district.night_lights(stage,g.s.time)
  landmarks.sync(g,self)
  night_walk.active=night_walk.Book.current(g.s.time) if g.sim.is_solo() else -1
@@ -307,6 +311,7 @@ func primary(g):
  if g.sim.with_ruby():return "cafe" if at_cafe() else "ruby"
  # Active booths overlap the larger White Beach date area.
  if commons.nearby(g,self)>=0:return "fair"
+ if bulletin.site(g,self)>=0:return "news"
  if guide.destination<0 and g.venues.first_date.near(g):return "beach_date"
  if g.venues.legend.near(g,self):return "walter"
  if g.venues.picnic.near(g,self):return "picnic"
@@ -460,6 +465,9 @@ func command(g,op):
    if op=="walk_scene":stroll.arrive(g,self)
    else:stroll.resume(g,self)
   return
+ if op=="news":
+  if primary(g)==op:g.venues.lights.street_event(g,bulletin.site(g,self))
+  return
  if op=="walter":
   if primary(g)==op:g.venues.legend.meet(g)
   return
@@ -602,6 +610,14 @@ func tick(g,dt):
      stage.orbit=0. if stage.district.ENTRIES[site][2]<0. else PI
      heading=stage.orbit
      if neighbors.paired(id)!=other:g.notice("Your friends are on their way.")
+   elif story=="league_pool":
+    if stage.district.entrance(point)==guide.ARCADE:
+     g.venues.arcade.enter(g)
+     g.notice("Walk right to the pool table for your league match.")
+   elif story.begins_with("news:"):
+    var id=int(story.get_slice(":",1))
+    if bulletin.site(g,self)==id:g.venues.lights.street_event(g,id)
+    else:g.notice("The event has ended. Check Bay Gazette.")
    elif story.begins_with(commons.ROUTE):commons.arrive(g,self,int(story.get_slice(":",1)))
    elif story==stroll.CODE:stroll.arrive(g,self)
    elif story=="ben":ride.meet(g,self)

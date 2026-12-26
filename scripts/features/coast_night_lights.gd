@@ -10,6 +10,7 @@ const SHOPS={
  11:[1.999,2.054,"216865","ffac56",24]
 }
 var shops={}
+var outage=false
 var minute=-1
 var hour=-1
 var globe=SphereMesh.new()
@@ -93,7 +94,8 @@ func install(s,model,id,lamp):
  shops[id]={"model":model,"lamp":lamp,"stock":stock,"frame":frame,"light":light,"blinds":blinds,"open":true,"level":0.}
 
 func update(s,minutes):
- if minute==int(minutes) and hour==s.hours:return
+ if minute==int(minutes) and hour==s.hours and outage==s.blackout:return
+ outage=s.blackout
  minute=int(minutes)
  hour=s.hours
  for id in shops:
@@ -110,6 +112,7 @@ func update(s,minutes):
   if minute>=1020 and minute<1170:dusk=smoothstep(start,start+62.,minute)
   elif minute>=360 and minute<405:dusk=1.-smoothstep(360.,405.,minute)
   row.level=[0.,dusk,1.][maxi(0,hour)]
+  if outage:row.level=0.
   row.light.emission_energy_multiplier=row.level*(3.8 if opened else .075)
   # Reuse the existing doorway pool and the stage's distance culling.
   row.lamp.light_energy=5.6*row.level*(.244 if s.advanced else .48)*(1. if opened else .13)

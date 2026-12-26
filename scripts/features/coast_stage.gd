@@ -361,14 +361,17 @@ func setup_sky():
  add_child(bounce)
  bounce.look_at(Vector3(-1.,-.44,-.26),Vector3.UP)
 
-func weather_light(t,sky,season):
+var blackout=false
+
+func weather_light(t,sky,season,outage=false):
  var effect=0
  match sky:
   "Light rain":effect=1
   "Light snow":effect=2
   "Cloudy":effect=3
   "Breezy":effect=4+int(season)
- if front==effect and hours==t:return
+ if front==effect and hours==t and blackout==outage:return
+ blackout=outage
  front=effect
  hours=-1
  daylight(t,effect==1)
@@ -409,16 +412,20 @@ func daylight(t,wet):
  env.fog_light_color=Color(["c5dacd","ef9a8d","54528f"][t])
  env.fog_light_energy=[1.04,.735,.43][t]
  env.fog_density=[.0024,.0036,.0042][t]
- garden.daylight(t,wet)
+ garden.daylight(0 if blackout else t,wet)
  if lens_filter:lens_filter.set_shader_parameter("hour",t)
  env.glow_intensity=[.11,.143,.29][t]
  for m in mats.values():
   m.set_shader_parameter("hour",t)
+  if m.shader==shader("surface") or m.shader==shader("awning"):m.set_shader_parameter("blackout",blackout)
   if m.shader==shader("ground"):m.set_shader_parameter("humidity", .89 if rain else [.001,.34,.27][t])
  for pair in lights:
   pair[0].visible=false
   pair[0].light_energy=pair[1]*[.028,.012,.244][t] if advanced else pair[1]*[.035,.079,.48][t]
  for pair in lightmats:pair[0].emission_energy_multiplier=pair[1]*[.01,.4,1.][t]
+ if blackout:
+  for pair in lights:pair[0].light_energy=0.
+  for pair in lightmats:pair[0].emission_energy_multiplier=0.
 
 func avenue():
  floorplate(Vector3(0,0,-45),Vector2(13.1,426),0)

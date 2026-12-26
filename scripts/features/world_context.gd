@@ -1,6 +1,7 @@
 extends RefCounted
 
 # Read only. Route IDs and menu links originate in game code, never in model output.
+const Phone=preload("res://scripts/features/lights/phone.gd")
 const Places=preload("res://scripts/features/world_places.gd")
 const Player=preload("res://scripts/features/world_player.gd")
 const Market=preload("res://scripts/features/market_guide.gd")
@@ -85,6 +86,9 @@ static func _daily_drink(s,t):
 static func answer(g,npc:int,text:String,casual=false,previous={})->Dictionary:
  var t=Guard.clean(text)
  if t.is_empty():return {}
+ if t in ["what did we text about","what did we talk about on the phone","do you remember my message","how did my suggestion go"]:
+  var memory=Phone.recall(g.s,npc+1)
+  if memory!="":return {"pair":[memory,memory],"target":-1}
  var personal=Player.answer(g,npc,text)
  if not personal.is_empty():return personal
  if npc==0 and Guard._has(t,"\\b(?:maple|orange|peach|mint|special)\\b"):
@@ -148,6 +152,9 @@ static func hint(g,npc:int,text:String,casual=false)->String:
  if shop<0:shop=places.here
  var facts="%s %s, %s, %s. %s "%[DAYS[(int(s.day)-1)%7],Hours.clock(s.time),SEASONS[Climate.season(s.day)],SKY[Climate.at_time(s.day,s.time)],places.hint]
  facts+=Player.hint(g,npc,text)
+ var reply=Phone.recall(s,npc+1)
+ if reply!="" and Guard._has(Guard.clean(text),"\\b(?:text|message|phone|suggestion)\\b"):
+  facts+=" Your reply to this player: "+reply
  var limit=budget(text,s.cash)
  if limit<s.cash:facts+=" Budget $%d."%limit
  if npc==0 and s.employed:facts+=" The player also works at Maple Café."

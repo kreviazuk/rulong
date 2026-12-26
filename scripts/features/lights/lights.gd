@@ -11,9 +11,12 @@ const PERSONAL=["roots","routines","tensions"]
 const SUB={"commons":Book.Commons,"roots":Book.Roots,"tensions":Book.Tensions,"routines":Book.Routines,"calls":Calls,"walk":WalkPage,"hearth":House,"visits":Visits,"stories":Stories,"bonds":Book.Bonds,"vitality":Book.Vitality}
 const MORE=["stories","bonds","vitality"]
 const Explore=preload("res://scripts/features/lights/explore.gd")
+const City=preload("res://scripts/features/lights/city.gd")
 var browsing=false
+var city=false
+var from_event=false
 var in_arcade=false
-const TITLES={"ties":"Bay Ties","childhood":"Growing Together","lanes":"Pier Arcade","cinema":"Star Cinema","cases":"Case Files","islet":"Pearl Island","pets":"Pet Families","forecast":"Bay Weather","shopfront":"Shop Counter","moving":"Moving Day","bequest":"Family Fund","commons":"Bay Commons","roots":"Family Roots","tensions":"Family Matters","routines":"Daily Routines","calls":"House Visit","sidewalk":"Street Life","walk":"Walks & Postcards","hearth":"Family Time","visits":"Visits & Memories","stories":"Life Stories","bonds":"Relationships","vitality":"Health & Work"}
+const TITLES={"gazette":"Bay Gazette","phone":"Pocket Phone","chapters":"Life Chapters","parcels":"Bay Realty","metro":"Metro Market","drive":"Coast Motors","trips":"Sky Tickets","letters":"Seven Letters","league":"Bay League","ranch":"Pony Club","marina":"Offshore Club","craft":"Pier Workshop","ties":"Bay Ties","childhood":"Growing Together","lanes":"Pier Arcade","cinema":"Star Cinema","cases":"Case Files","islet":"Pearl Island","pets":"Pet Families","forecast":"Bay Weather","shopfront":"Shop Counter","moving":"Moving Day","bequest":"Family Fund","commons":"Bay Commons","roots":"Family Roots","tensions":"Family Matters","routines":"Daily Routines","calls":"House Visit","sidewalk":"Street Life","walk":"Walks & Postcards","hearth":"Family Time","visits":"Visits & Memories","stories":"Life Stories","bonds":"Relationships","vitality":"Health & Work"}
 var trail=[]
 const PAGE="screen/lights"
 const C=PAGE+"/"
@@ -53,8 +56,9 @@ func push_page(g,key,who=-1):
  trail.append(old)
  desk=Desk.new()
  desk.action=jump.bind(g)
- desk.open(g.sim,key,Book.EXPLORE.get(key,Book.SHORE.get(key,SUB.get(key,Book.MODULES.get(key)))))
- if key in ["hearth","calls"]:desk.game.mount(desk,g)
+ desk.open(g.sim,key,Book.CITY.get(key,Book.EXPLORE.get(key,Book.SHORE.get(key,SUB.get(key,Book.MODULES.get(key))))))
+ if key in ["phone","metro","hearth","calls"]:desk.game.mount(desk,g)
+ if key=="cinema" and old.key=="metro":desk.game.lobby_root=g
  if key=="stories":desk.game.focus(who)
  if key=="bonds" and Book.Residents.Date._adult(who):
   desk.game.who=who
@@ -69,8 +73,61 @@ func push_page(g,key,who=-1):
   if who>0 and Book.Walk.route(g.s).is_empty():desk.game.who=who
  g.display(PAGE)
 
+func street_event(g,site):
+ var c=g.venues.coast
+ if opened or g.page!=c.PAGE or c.mode!="walk" or site<0 or c.bulletin.site(g,c)!=site:return
+ opened=true
+ from_event=true
+ c.next_point=null
+ c.stage.set_rendering(false)
+ push_page(g,"gazette")
+ desk.game.arrive(desk,site)
+
+func street(g):
+ var c=g.venues.coast
+ release(g)
+ if c.mode=="home":c.leave_home(g)
+ else:c.show(g,"walk")
+ return c
+
 func jump(kind,id,g):
  if g.page!=PAGE:return
+ if desk.key=="league" and kind=="league_game":
+  if id=="lanes":return push_page(g,"lanes")
+  if id=="kart":
+   suspend()
+   g.venues.festival.from_club(g,id)
+   return
+  if not Book.Walk.route(g.s).is_empty():return desk.toast("Finish your walk first")
+  if id=="pool":
+   var c=street(g)
+   c.guide.start(g,c,c.guide.ARCADE,false,"league_pool")
+  elif id=="darts":
+   var c=street(g)
+   c.darts.open(g,c)
+  return
+ if kind=="guide" and desk.key in ["gazette","phone","metro"]:
+  if not Book.Walk.route(g.s).is_empty():return desk.toast("Finish your walk first")
+  if id not in range(25):return
+  var news=desk.key=="gazette"
+  var c=street(g)
+  c.guide.start(g,c,id,false,("news:"+str(id)) if news else "")
+  return
+ if kind=="metro_exit" and desk.key=="metro" and desk.game.mode=="platform" and id==desk.game.STOPS[desk.game.stop]:
+  var c=street(g)
+  c.guide.clear()
+  c.point=c.guide.goal(c.stage.district,id)
+  c.heading=0.
+  c.reset_lens()
+  c.guide.frame_stop(c,id)
+  c.sync_light(g)
+  c.stage.update(0.,c.point,c.heading,false,true)
+  g.notice("Bay Line   /   "+c.guide.NAMES[id])
+  return
+ if kind=="city_page" and ((desk.key=="metro" and id in ["cinema","lanes","craft"]) or (desk.key=="phone" and id=="gazette")):
+  if desk.key=="metro":desk.game.suspend()
+  push_page(g,id)
+  return
  if kind=="album" and desk.key=="bequest":
   release(g)
   var daily=g.venues.daily
@@ -149,12 +206,12 @@ func suspend():
  if finger>=0:desk.event("cancel",Vector2.ZERO)
  finger=-1
  if desk.key=="planner":desk.game.running=false
- if desk.key=="lanes" and desk.game.has_method("suspend"):desk.game.suspend()
+ if desk.key in ["lanes","league","drive","ranch","marina","craft"] and desk.game.has_method("suspend"):desk.game.suspend()
  if desk.key=="hearth":desk.game.suspend(desk)
 
 func close_page():
  suspend()
- if desk.key in ["hearth","calls"]:desk.game.release()
+ if desk.key in ["hearth","calls","metro","cinema"]:desk.game.release()
  desk.action=Callable()
  desk.game=null
  desk.key=""
@@ -164,12 +221,14 @@ func close_page():
 
 func release(g):
  for old in trail:
-  if old.key in ["hearth","calls"]:old.game.release()
+  if old.key in ["hearth","calls","metro","cinema"]:old.game.release()
   old.action=Callable()
  trail.clear()
  close_page()
  opened=false
  browsing=false
+ city=false
+ from_event=false
  if in_arcade:
   in_arcade=false
   return
@@ -181,7 +240,14 @@ func release(g):
 
 func back(g):
  if g.page!=PAGE:return
- if desk.key in Book.EXPLORE and desk.game.back(desk):return
+ if (desk.key in Book.EXPLORE or desk.key in Book.CITY) and desk.game.back(desk):return
+ if from_event:
+  street(g)
+  return
+ if desk.key=="" and city:
+  city=false
+  g.display(PAGE)
+  return
  if in_arcade:
   release(g)
   g.display(g.venues.arcade.PAGE)
@@ -204,6 +270,7 @@ func back(g):
     desk.game.response=""
     desk.game.event=Visits.scene(g.s)
    if desk.key=="hearth":desk.game.resume(desk)
+   if desk.key=="metro":desk.game.resume()
    if desk.key=="build":
     desk.game.start(desk)
     desk.game.edits.clear()
@@ -216,9 +283,14 @@ func command(g,op):
  if g.page!=PAGE or not g.sim.is_solo():return
  if op=="back":back(g)
  elif op=="explore" and desk.key=="":
+  city=false
   browsing=not browsing
   g.display(PAGE)
- elif op in Book.EXPLORE and desk.key=="" and browsing:push_page(g,op)
+ elif op=="city" and desk.key=="" and browsing:
+  city=not city
+  g.display(PAGE)
+ elif op in Book.CITY and desk.key=="" and city:push_page(g,op)
+ elif op in Book.EXPLORE and desk.key=="" and browsing and not city:push_page(g,op)
  elif (op=="commons" or op in Book.SHORE) and desk.key=="":push_page(g,op)
  elif op in PERSONAL and desk.key in ["","hearth","roots","routines","tensions"]:
   if op==desk.key:return
@@ -307,7 +379,8 @@ func draw(g):
  g.ui.draw_set_transform(o+Vector2(0,50))
  var title="Town Life"
  if desk.key=="":
-  if browsing:Explore.draw(g,desk,TITLES,C)
+  if city:City.draw(g,desk,TITLES,C,Book.CITY.keys())
+  elif browsing:Explore.draw(g,desk,TITLES,C)
   else:directory(g,desk)
  else:
   desk.game.draw(desk)
@@ -343,7 +416,11 @@ func draw(g):
   g.ui.draw_set_transform(Vector2.ZERO)
   desk.ui=null
   return
- if can_live():
+ if browsing and desk.key=="":
+  desk.btn(341,2,202,44,"<  More in town" if city else "Around Town  >","a4e1cf","173f48",19)
+  g.hit(g.rect(341,2,202,44),C+"city")
+  desk.text(label,672,24,17,"ffdb8d",240)
+ elif can_live():
   desk.btn(341,2,202,44,"Home Life","a4e1cf","173f48",19)
   g.hit(g.rect(341,2,202,44),C+"hearth")
   if desk.key=="":

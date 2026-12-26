@@ -60,6 +60,7 @@ func complete(h):
   h.sim.reward(opponent,1)
   Daily.benefit(h.sim,{"fun":8,"social":6})
   h.sim.event("Bowled with %s at Pier Arcade."%h.sim.PEOPLE[opponent])
+ if game_id==0:h.sim.Lights.CITY.league.record(h.sim,"lanes",total)
  h.save()
 
 func suspend():

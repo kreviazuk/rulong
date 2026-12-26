@@ -14,7 +14,7 @@ case "${1:-}" in
   ""|--verify-apk) ;;
   --coast|--verify-coast)
     coast=true
-    apk="$PWD/dist/MapleBay-0.28.0-coast.apk"
+    apk="$PWD/dist/MapleBay-0.29.0-coast.apk"
     game="$PWD/.tools/voice/maple-coast-base.apk"
     preset="Android Coast"
     package_options=(--coast)
@@ -43,6 +43,7 @@ case "${1:-}" in
     extra_suites+=(stars_book_test coast_stars_test)
     extra_suites+=(lights_circles_test lights_sidewalk_test lights_together_test coast_duo_test coast_sidewalk_test)
     extra_suites+=(lights_stories_test lights_bonds_test lights_vitality_test lights_architecture_test coast_stories_test)
+    extra_suites+=(lights_gazette_test lights_chapters_test lights_trips_test lights_league_test lights_motors_test lights_marina_test lights_craft_test lights_pocket_test coast_bay29_test)
     extra_suites+=(lights_childhood_test lights_ties_test lights_lanes_test lights_outings_test lights_islet_test coast_bay28_test)
     extra_suites+=(lights_pets_test lights_forecast_test lights_shopfront_test lights_moving_test lights_bequest_test coast_shore_test)
     extra_suites+=(lights_roots_test lights_routines_test lights_tensions_test lights_commons_test coast_commons_test)

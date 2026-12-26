@@ -23,6 +23,16 @@ var corn=false
 var beat=0
 var ticket={}
 var replay=false
+var theater
+var lobby_root
+
+func release():
+ if theater:theater.release()
+ theater=null
+ lobby_root=null
+
+func tick(h,dt):
+ if theater:theater.step(h.time,dt)
 
 static func valid(d,s):
  if not d is Dictionary:return false
@@ -53,6 +63,10 @@ func screen(row,review):
 
 func back(_h):
  hot.clear()
+ if mode=="aisle":
+  release()
+  mode="screen"
+  return true
  if mode=="lobby" or (mode=="screen" and not replay and ticket.end<0):return false
  mode="album" if mode=="screen" and replay else "lobby"
  return true
@@ -88,6 +102,14 @@ func act(h,op,v):
    h.sim.advance(75)
    screen(h.data.active,false)
    h.save()
+   if is_instance_valid(lobby_root):
+    mode="aisle"
+    theater=preload("res://scripts/features/lights/auditorium.gd").new()
+    theater.prepare(h,lobby_root)
+  "walk_in":theater.walking=true
+  "watch":
+   release()
+   mode="screen"
   "next":
    beat=2 if replay else beat+1
   "end":
@@ -107,6 +129,12 @@ func draw(h):
  hot.clear()
  h.box(0,0,1000,450,"241f3f")
  match mode:
+  "aisle":
+   h.ui.draw_texture_rect(theater.viewport.get_texture(),Rect2(0,0,1000,364),false)
+   h.text("Row "+SEATS[seat].left(1)+"    /    "+seats(),180,406,22,MILK,320)
+   if not theater.walking:button(h,362,377,304,55,"Walk to your seat","walk_in")
+   elif not theater.seated:h.text("Follow the aisle",500,406,19,MINT)
+   button(h,684,377,292,55,"Start film" if theater.seated else "Skip to film","watch",null,GOLD if theater.seated else PAPER)
   "lobby":
    h.text("Now showing",147,39,29,"ffe7ae")
    var sold=not h.data.book.is_empty() and h.data.book[0].day==h.s.day

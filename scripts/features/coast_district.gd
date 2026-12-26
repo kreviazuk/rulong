@@ -89,6 +89,7 @@ func storefront(s,center):
   if s.advanced:energy*=1.31
   for j in 2:
    fill_lights[j].position=Vector3(at.x+(-2.57 if j==0 else 2.57),2.68,at.y-side*1.04)
+ if s.blackout:energy=0.
  for lamp in fill_lights:
   lamp.visible=energy>.001
   lamp.light_energy=energy

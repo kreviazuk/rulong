@@ -4,6 +4,16 @@
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
 
+## 街坊新鲜事
+
+`scripts/features/lights/book.gd` 中的 `CITY` 登记本批十二项。新增模块沿用 Desk 的 1000×450 操作区、`extensions.lights` 字典与 `valid(d,s)`，旧档可缺字段，每项接受空字典。顺序对应 `city.gd` 的图标与提示。旧菜单和 25 处地点编号保持不变。
+
+- `gazette` 与真实街坊档案相连。`bulletin.gd` 构建事件指示牌和公园设施，导航的 `news:` 用独立碰头点，避开菜地、约会和门口。`coast_stage.gd` 在恢复供电时重算夜灯，画质预览不改变停电状态。
+- `phone` 只记录联系人编号、日期与选项。世界对话通过 NPC 编号加一读取当事人回复。照片复用散步明信片的 JPEG 校验，最多十张，满额需确认。换代后清空当事人的消息与动态，保留订单与照片。`chapters`、`letters` 随本代进入历史。
+- `metro` 保存通票日期、乘车次数和最近一站。大厅与放映厅使用独立 SubViewport，进入子页暂停前景之外的大厅，返回时恢复。影院仍以 `cinema.active` 为已付款依据，重启不重扣。面包与咖啡写入原背包。
+- `league` 在 `lanes`、`pool_book`、`dart_record` 和 `festival` 的卡丁车结算中按本局成绩入账。年度成绩、`drive`、`ranch`、`marina`、`craft`、`parcels` 和 `trips` 随家庭保留。新记录不回填旧赛季。
+- 入口集成测试用 `tools/coast_bay29_test.gd -- --smoke --coast`。桌面实渲追加 `--visual`，平板追加 `--tablet`。使用独立测试档，角色和视口不进存档。各单项测试登记于 `build.sh`。
+
 ## 陪你长大与海湾娱乐
 
 新目录由 `lights/explore.gd` 绘制，六项均在 `lights/book.gd` 的 `EXPLORE` 中登记，沿用 `Desk` 的 1000×450 内容区。使用 `start`、`draw`、`tick`、`input`、`back` 和静态 `valid(data,s)`。退出子页时先由模块处理返回。街机从大厅进入时回大厅，失焦暂停。周末邀请通过 `Walk.begin` 与已有的 `depart` 路径进入海岸。

@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 uniform int role;
 uniform int hour;
+uniform bool blackout = false;
 uniform sampler2D grain: repeat_enable,filter_linear_mipmap;
 uniform float variant=0.;
 varying vec3 w;
@@ -149,5 +150,6 @@ void fragment(){
  ALBEDO=OUTPUT_IS_SRGB?pow(max(c,vec3(.0)),vec3(.45455)):c;
  METALLIC=met;
  ROUGHNESS=rough;
+ if(blackout && (role==2 || role==4))glow=vec3(0.);
  EMISSION=OUTPUT_IS_SRGB?pow(glow,vec3(.48)):glow;
 }

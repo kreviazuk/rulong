@@ -51,5 +51,6 @@ static func finish(sim,game,starter):
  Learning.lock_in(sim,"pool-break-"+str(starter),reply[0],reply[1])
  sim.advance(MINUTES)
  sim.Daily.benefit(sim,{"fun":24,"social":10})
+ sim.Lights.CITY.league.record(sim,"pool",1 if game.winner==0 else 0)
  sim.save()
  return first

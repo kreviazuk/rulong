@@ -59,10 +59,15 @@ static func inherit_home(sim):
  var town=candidate.extensions.get("lights",{})
  # Keep the resort, case book and arcade records in the family. Personal
  # relationships, movie dates and childhood diaries go in this generation.
- for key in ["ties","childhood","cinema"]:
+ for key in ["ties","childhood","cinema","chapters","letters"]:
   if town.has(key):
    history.get_or_add("lights",{})[key]=town[key]
    town.erase(key)
+ # The household keeps its camera roll and any paid delivery.
+ if town.get("phone",{}):
+  town.phone.chat={}
+  town.phone.post=0
+  town.phone.topic=0
  town.erase("routines")
  town.erase("tensions")
  sim.Lights.Vitality.inherit_home(candidate,history)

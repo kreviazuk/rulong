@@ -67,6 +67,7 @@ static func finish(g,who,board):
   reward.append("Drink +1")
   g.sim.event("I won a drink at the dartboard.")
  g.sim.advance(MINUTES)
+ g.sim.Lights.CITY.league.record(g.sim,"darts",board.score)
  g.sim.save()
  reward.append("Best %d"%int(r.best))
  return "   ·   ".join(reward)
