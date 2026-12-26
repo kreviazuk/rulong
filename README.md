@@ -1,5 +1,13 @@
 # 枫叶湾 · 英语人生
 
+## [下载安卓版 APK · 枫叶湾海岸版 0.27.0](https://github.com/kreviazuk/rulong/releases/download/v0.27.0/MapleBay-0.27.0-coast.apk)
+
+Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.com/kreviazuk/rulong/releases/tag/v0.27.0) · [SHA-256 校验文件](https://github.com/kreviazuk/rulong/releases/download/v0.27.0/MapleBay-0.27.0-coast.apk.sha256)
+
+本版新增娱乐中心、街坊生日野餐和五条隐藏支线。安装包内含离线语音与对话模型，使用调试签名。已装 0.24.0 海岸版的玩家请先备份存档，再直接覆盖安装，保留旧版数据。
+
+最新玩法、截图和源码见 [coast-only 分支](https://github.com/kreviazuk/rulong/tree/coast-only)。以下为 main 分支的旧版说明。
+
 [新会话交接](HANDOFF.md) · [版本路线图](ROADMAP.md) · [扩展约定](EXTENSIONS.md)
 
 **海岸版 0.21.4「自由探索小镇」** 只保留人生模式。第一次打开游戏，早上八点，Alex 带着 500 美元独自来到海岸大道。你可以进咖啡馆找份工作，也可以沿着海边随便走走。
