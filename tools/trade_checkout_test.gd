@@ -5,6 +5,8 @@ var checks = 0
 var failures = 0
 class Sim extends RefCounted:
  var s = {}
+ var dirty = false
+ func is_solo():return true
  var mins = 0
  var energy = 0
  var rewards = []
@@ -26,6 +28,7 @@ class Venues extends RefCounted:
  func emit_event(g, ev, data, npc):
   emitted.append({"ev": ev, "data": data.duplicate(true), "npc": npc, "room": g.room})
 class Game extends RefCounted:
+ const Life = preload("res://scripts/life.gd")
  var room = 0
  var s = {}
  var sim = Sim.new()
@@ -34,6 +37,7 @@ class Game extends RefCounted:
   room = r
   s = {"money": m, "day": 3, "coffee": 0, "meals": 0, "bread": 0, "bike": false, "flowers": 0}
   sim.s = s
+  s.extensions = {}
 func _init():
  if "--smoke" not in OS.get_cmdline_user_args():
   quit(2)
@@ -123,4 +127,7 @@ func test_shops():
   chk(tc[5] == "" or g.s[tc[5]] == tc[6], "inv shop %d" % tc[0])
   chk(tc[0] != 0 or (g.sim.events.size() == 1 and g.sim.events[0].to_lower().contains(q.label.to_lower()) and g.sim.events[0].contains(q.sugar)), "cafe event")
   chk(tc[0] not in [2, 7, 11] or g.sim.events.size() == 1, "shop event %d" % tc[0])
+  if tc[0] == 11:
+   var needs = Game.Life.Daily.read(g.s).needs
+   chk(g.sim.dirty and needs.hunger == 100 and needs.fun == 80, "dinner fills hunger and improves fun")
   chk(g.venues.emitted.size() == 1 and g.venues.emitted[0].ev == "english_purchase" and g.venues.emitted[0].npc == tc[0] and g.venues.emitted[0].data == {"item": q.item, "qty": q.qty, "paid": q.cost, "day": 3}, "venue event %d" % tc[0])
