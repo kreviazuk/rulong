@@ -89,6 +89,9 @@ func input(h,kind,p):
   if Rect2(18+i*154,11,144,49).has_point(p):
    _tab(h,i)
    return
+ if Rect2(482,10,226,50).has_point(p) and h.sim.Lights.Calls.active(h.s)>0:
+  if h.action.is_valid():h.action.call("calls",h.sim.Lights.Calls.active(h.s))
+  return
  if Rect2(725,10,256,50).has_point(p) and visitor(h.s)>0:
   focus(h,visitor(h.s))
   return
@@ -106,6 +109,17 @@ func input(h,kind,p):
   if Rect2(475,371,481,51).has_point(p):_pick(h,2)
   return
  if tab==2:
+  if panel=="shelf":
+   if Rect2(18,378,207,56).has_point(p):panel=""
+   else:
+    for i in IDS.size():
+     if slot_rect(i).has_point(p):
+      focus(h,IDS[i])
+      return
+   return
+  if Rect2(286,378,201,56).has_point(p):
+   panel="shelf"
+   return
   if Rect2(20,378,252,56).has_point(p):
    only=not only
    page=0
@@ -153,13 +167,18 @@ func draw(h):
   h.btn(18+i*154,11,144,49,TABS[i],A.TEAL if tab==i else A.PAPER,A.PAPER if tab==i else A.INK)
  if not event.is_empty():h.dot(146,18,6,"ef754a")
  var guest=visitor(h.s)
+ var inside=h.sim.Lights.Calls.active(h.s)
+ if inside>0:
+  h.btn(482,10,226,50,"Spend time together" if guest>0 else "Step inside",A.TEAL,A.PAPER)
+  if guest<1:h.text("At "+h.sim.PEOPLE[inside]+"'s home",848,35,19,A.SEA,250)
  if guest>0:
   var end=int(h.s.extensions.lights.build.until if N.villa_visitor(h.s)>0 else N.data(h.s).until)
   h.btn(725,10,256,50,h.sim.PEOPLE[guest]+" here until %02d:%02d"%[end/60,end%60],A.GOLD)
-  h.text("Tap a guest's name",602,35,16,A.TEAL)
- else:h.text("Something new each morning, afternoon and evening",738,35,18,A.SEA,474)
+ elif inside<1:h.text("Something new each morning, afternoon and evening",738,35,18,A.SEA,474)
  if tab==0:_door(h)
- elif tab==2:_journal(h)
+ elif tab==2:
+  if panel=="shelf":_shelf(h)
+  else:_journal(h)
  elif panel=="roster":_roster(h)
  else:_friend(h)
 
@@ -217,6 +236,7 @@ func _roster(h):
   h.text(h.sim.PEOPLE[id],x+126,y+28,19,A.INK,94)
   var label="Visiting" if here else ("Quarreling" if a.hurt else Residents.TRAITS[c])
   h.text(label,x+126,y+56,16,A.RUST if a.hurt else A.TEAL)
+  if int(h.sim.Lights.Calls.read(h.s).get("album",0))&(1<<i):h.dot(x+13,y+14,7,A.GOLD)
  h.text("Choose a friend",887,391,18,A.SEA)
  h.text("19 neighbors",887,421,16,A.TEAL)
 
@@ -235,7 +255,8 @@ func _friend(h):
   h.text(["Friendship","Trust","Love"][i]+"  "+("—" if i==2 and not a.since else str(int(value))),x,332,17,A.INK,115)
   h.box(x-51,351,102,10,"eee2cd",5)
   h.box(x-51,351,value*1.02,10,["e59b44","519b82","d96172"][i],5)
- h.text("Tap for memories with "+name+" →",225,396,17,A.TEAL)
+ var collected=int(h.sim.Lights.Calls.read(h.s).get("album",0))&(1<<IDS.find(who))
+ h.text(h.sim.Lights.Calls.KEEPSAKE[t]+"  ·  See memories →" if collected else "Tap for memories with "+name+" →",225,396,17,A.TEAL)
  A.card(h,450,74,532,357)
  if panel=="fight":
   h.text("Lose your temper?",716,151,25,A.RUST)
@@ -300,6 +321,28 @@ func _journal(h):
   A.letter(h,499,172)
   h.text("Do something together to make your first memory",500,249,22,A.SEA)
  h.btn(20,378,252,56,"Only "+h.sim.PEOPLE[who] if not only else "All memories",A.MINT)
- h.text("%d total   ·   Last %d saved   /   %d pages"%[rows.size(),MAX_LOG,page+1],462,405,17,A.SEA,375)
+ h.btn(286,378,201,56,"Keepsakes",A.GOLD)
+ h.text("%d entries  ·  %d / %d"%[rows.size(),page+1,maxi(1,(rows.size()+2)/3)],577,405,16,A.SEA,166)
  h.btn(668,378,141,56,"Previous",A.BLUE)
  h.btn(820,378,156,56,"Next",A.GOLD)
+
+func slot_rect(i):return Rect2(18+i%5*194,76+i/5*74,185,66)
+
+func _shelf(h):
+ var bits=int(h.sim.Lights.Calls.read(h.s).get("album",0))
+ var total=0
+ for i in IDS.size():
+  var pos=slot_rect(i).position
+  var id=IDS[i]
+  var t=personality(h.s,id)
+  var collected=bits&(1<<i)
+  A.card(h,pos.x,pos.y,185,66,A.PAPER if collected else "e1decd")
+  if collected:
+   total+=1
+   A.keepsake(h,pos.x+33,pos.y+31,t)
+  else:h.face(id,pos.x+33,pos.y+32,53)
+  h.text(h.sim.PEOPLE[id],pos.x+120,pos.y+19,18,A.INK,116)
+  h.text(h.sim.Lights.Calls.KEEPSAKE[t] if collected else TASTES[t],pos.x+120,pos.y+46,15,A.TEAL if collected else "65685f",119)
+ h.text("%d / 19 collected"%total,886,328,19,A.SEA,178)
+ h.btn(18,378,207,56,"Memory log",A.MINT)
+ h.text("Finish a time capsule with each neighbor. Tap a name to see them.",605,405,18,A.SEA,721)

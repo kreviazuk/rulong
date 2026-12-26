@@ -9,6 +9,7 @@ const A=preload("res://scripts/features/lights/walk_art.gd")
 var who=1
 var site=15
 var kid=""
+var from_home=""
 var tab=0
 var selected=-1
 var branch=0
@@ -35,6 +36,15 @@ func focus(h,origin):
   "town":site=Places.DESTINATIONS[origin.game.project]
   "residents":who=Routes.IDS[origin.game.index]
   "family":who=origin.game.who
+  "hearth":
+   var parent=Routes.N.family(h.s).get("who",-1)
+   if parent>0:
+    who=int(parent)
+    var person=origin.game.world.members[origin.data.selected]
+    if person.id==16 and person.name in Routes.children(h.s,who):
+     kid=person.name
+     from_home=kid
+    elif person.id==who:from_home="partner"
   "kids":
    var parent=Routes.N.partner(h.s)
    if parent>0:who=parent
@@ -135,7 +145,12 @@ func input(h,kind,p):
  if Rect2(193,362,221,57).has_point(p):
   var reason=Routes.blocked(h.s,who,kid)
   if reason!="":return h.toast(reason)
-  if not booked and not Routes.begin(h.sim,who,site,kid):return
+  if not booked:
+   var lead=0
+   if Routes.N.family(h.s).get("who",-1)==who:
+    if from_home=="partner":lead=1
+    elif kid!="" and from_home==kid:lead=2
+   if not Routes.begin(h.sim,who,site,kid,lead):return
   h.action.call("depart",site)
 
 func draw(h):
@@ -179,7 +194,8 @@ func draw(h):
   label=Town.PROJECTS[project][0]
  h.text(h.sim.PEOPLE[who]+"   →   "+label,274,204,21,A.INK,264)
  h.text(Words.ROWS[site][1],224,238,18,A.SEA,372)
- h.text("25 min   ·   Daily bonus for bond and skills",224,267,15,"906246",375)
+ var relay=Routes.N.family(h.s).get("who",-1)==who
+ h.text("Take turns leading 12 m on your first walk" if relay else "25 min   ·   Daily bonus for bond and skills",224,267,15,"906246",375)
  var family=Routes.children(h.s,who)
  var line="Walking with "+h.sim.PEOPLE[who]+" today" if booked else "Pick a neighbor for company"
  if not family.is_empty():

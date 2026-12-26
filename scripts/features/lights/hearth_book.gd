@@ -85,8 +85,8 @@ static func inherit_house(candidate,history):
   d.locks={}
   d.selected="me"
   d.log=[]
- if not ext.get("visits",{}).is_empty():
-  Visits.inherit_house(candidate,history)
+ if ext.has("calls"):ext.calls={"album":ext.calls.get("album",0)}
+ Visits.inherit_house(candidate,history)
 
 static func roster(sim,include_away=false):
  var s=sim.s

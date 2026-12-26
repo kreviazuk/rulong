@@ -12,6 +12,8 @@ var child:Motion.Actor
 var companion=-1
 var age=-1
 var last=Vector2.INF
+var driver:Motion
+var lead=0
 var bystanders:Array[Vector2]=[]
 
 func _drop(actor):
@@ -20,6 +22,15 @@ func _drop(actor):
   actor.body.queue_free()
 
 func clear():
+ if driver!=null:
+  driver.walk_leader=null
+  if not driver.family.is_empty() and is_instance_valid(driver.family[0].body):
+   var original=driver.family[0]
+   original.body.visible=driver.show_pair
+   if lead and last.is_finite():
+    original.body.position=Vector3(last.x,original.ground,last.y)
+ driver=null
+ lead=0
  _drop(adult)
  _drop(child)
  adult=null
@@ -189,27 +200,43 @@ func _place(c,actor,side,other,dt,reset,posed):
   actor.rig.set_bone_pose_rotation(actor.bone[arm+1],Quaternion(Vector3.BACK,-side*(1.02+.17*sin(stage.family.clock*5.+side))))
  return p
 
-func update(g,c,dt,who:int,child_age:int):
+func take_turn(c,index):
+ if not adult or (index==2 and not child):return
+ driver=c.stage.family
+ if index==lead:return
+ lead=index
+ driver.walk_leader=[null,adult,child][index]
+ var actor=[driver.family[0],adult,child][index]
+ actor.body.visible=true
+ actor.body.position=Vector3(c.point.x,c.stage.ground_height(c.point),c.point.y)
+ actor.body.rotation.y=c.heading
+ last=Vector2.INF
+
+func update(g,c,dt,who:int,child_age:int,index=0):
  if not _ensure(g,c,who,child_age):return
  if c.mode in ["detail","meet","heard"]:
   adult.body.visible=false
   if child:child.body.visible=false
   return
+ take_turn(c,index)
  var reset=not last.is_finite() or last.distance_squared_to(c.point)>2.25 or not adult.body.visible
  if (dt<=0. or c.mode not in ["walk","wait","cross"]) and not reset:return
  _crowd(c)
  dt=clampf(dt,0.,.14)
- var p=_place(c,adult,-1.,Vector2.INF,dt,reset,false)
- if child:_place(c,child,1.,p,dt,reset,false)
+ var hero=c.stage.family.family[0]
+ var p=_place(c,hero if lead==1 else adult,-1.,Vector2.INF,dt,reset,false)
+ if child:_place(c,hero if lead==2 else child,1.,p,dt,reset,false)
  last=c.point
 
-func pose(g,c,who:int,child_age:int):
+func pose(g,c,who:int,child_age:int,index=0):
  if not _ensure(g,c,who,child_age):return
  _crowd(c)
- var p=_place(c,adult,-1.,Vector2.INF,0.,true,true)
- if child:_place(c,child,1.,p,0.,true,true)
+ take_turn(c,index)
  var stage=c.stage
- var alex=stage.family.family[0]
+ var hero=stage.family.family[0]
+ var p=_place(c,hero if lead==1 else adult,-1.,Vector2.INF,0.,true,true)
+ if child:_place(c,hero if lead==2 else child,1.,p,0.,true,true)
+ var alex=[hero,adult,child][lead]
  alex.body.rotation.y=atan2(c.point.x-stage.cam.position.x,c.point.y-stage.cam.position.z)
  if stage.family.travel_style!="bike":
   alex.rig.set_bone_pose_rotation(alex.bone[Motion.ROOT],Quaternion.IDENTITY)

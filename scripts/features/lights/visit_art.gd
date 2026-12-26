@@ -146,3 +146,21 @@ static func porch(h,id,shared=false,mail=false):
    h.line(119+19*cos(a),151+19*sin(a),119+31*cos(a),151+31*sin(a),GOLD,4.)
  h.box(28,259,393,11,"ae754e",5)
  h.line(38,260,412,260,"fedda3",2.)
+
+static func keepsake(h,x,y,t):
+ if t==0:
+  h.box(x-12,y-20,24,44,"367564",3)
+  h.line(x,y-21,x,y-27,"b65a42",3)
+  h.dot(x,y-26,4,"b65a42")
+  h.line(x,y+16,x,y-6,"fff2ca",2)
+  for i in 6:h.dot(x+7*cos(i*PI/3.),y-5+7*sin(i*PI/3.),3.7,"ffb8a2")
+  h.dot(x,y-5,5,GOLD)
+ elif t==3:
+  h.oval(x,y+7,27,18,"bfd6dd")
+  h.oval(x,y+4,27,18,PAPER)
+  h.oval(x,y+2,23,16,"ac542e")
+  h.oval(x,y-3,23,17,"ffbc69")
+  h.oval(x,y-4,19,13,"ce7436")
+  for j in [-1,1]:
+   for i in [-1,0,1]:h.line(x+j*(-10+i*7),y-13,x+j*(10+i*7),y+5,"ffce88",3)
+ else:gift(h,x,y,t)

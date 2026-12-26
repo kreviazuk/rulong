@@ -1,13 +1,15 @@
 extends RefCounted
 
+const Studio=preload("res://scripts/features/lights/build_studio.gd")
 const Rooms=preload("res://scripts/features/lights/build_rooms.gd")
 const P=Rooms.P
 const Art=preload("res://scripts/features/lights/build_art.gd")
 const TIPS=["Drag a box. Doors are added automatically.","Drag across a wall to expand a room.","Remove partitions within the outline.","Return the entire selection to lawn."]
 const BORDERS=["Open","Hedge","Railing"]
 const FINISH=["Timber","Brick","Glass","Lit glass"]
-const FIRST=Rect2(710,10,133,46)
-const SECOND=Rect2(853,10,134,46)
+const FIRST=Rect2(710,10,89,46)
+const CENTER=Rect2(804,10,89,46)
+const SECOND=Rect2(898,10,89,46)
 const EXIT=Rect2(16,400,135,45)
 const UNDO=Rect2(161,400,110,45)
 const DISCARD=Rect2(710,390,117,48)
@@ -16,8 +18,10 @@ var spec=Rooms.new()
 var start=-1
 var end=-1
 var draft={}
+var studio
 
 func clear(b):
+ if studio:studio.clear(b)
  draft={}
  start=-1
  end=-1
@@ -54,6 +58,18 @@ func choose(i):
  elif i==7:spec.fit=(spec.fit+1)%3
 
 func input(h,b,event,p):
+ if not b.painting and event=="down" and CENTER.has_point(p):
+  if not studio:
+   clear(b)
+   studio=Studio.new()
+  return
+ if studio:
+  if not b.painting and event=="down" and (EXIT.has_point(p) or FIRST.has_point(p) or SECOND.has_point(p)):
+   clear(b)
+   studio=null
+  else:
+   studio.input(h,b,self,event,p)
+   return
  var cell=Art.cell(p)
  if b.painting:
   if event=="cancel" or (event=="up" and cell<0):
@@ -102,8 +118,12 @@ func swatch(h,b,i,label,shade):
  h.text("→",p.x+53,p.y,15,b.TEAL)
 
 func draw(h,b):
- button(h,FIRST,"Rooms",b.MINT if spec.yard else b.TEAL,b.INK if spec.yard else b.CREAM,20)
- button(h,SECOND,"Yard",b.TEAL if spec.yard else b.MINT,b.CREAM if spec.yard else b.INK,20)
+ for i in 3:
+  var on=i==(1 if studio else (2 if spec.yard else 0))
+  button(h,[FIRST,CENTER,SECOND][i],["Rooms","Studio","Yard"][i],b.TEAL if on else b.MINT,b.CREAM if on else b.INK,18)
+ if studio:
+  studio.draw(h,b,self)
+  return
  if spec.yard:
   for i in 8:
    var r=option(i)

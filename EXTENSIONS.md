@@ -4,6 +4,18 @@
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
 
+## 一起过周末
+
+[玩法和入口](OPEN_HOUSE.md)沿用海岸版单身开局，新增状态均按需创建。
+
+- `lights.walk.route.relay` 的四项依次为带路人序号和主角、伴侣、孩子已经带路的厘米数。每项封顶 1200。只认同住伴侣和本次同行的孩子，原路线缺省由主角带路。`escort.gd` 临时把角色交给 `coast_motion.gd`，结束时恢复主角。首次结算沿用明信片的每日限制。住宅需求按钮通过 `hearth_sim.gd` 现有队列和寻路检查。
+- `lights.residents.romance` 按较小街坊编号乘 100 再加较大编号保存双方经历。常伴关系切换时在 `residents.links` 与 `lights.circles` 间转移友情，保留每日干预和既有家庭限制。只有游戏内换日且街坊日程开启才推进自主恋情。
+- `lights.calls` 保存上门或接待的日期、人物、截止时间、方向、三项活动完成位和 19 位收藏标记。沿用 `VisitBook.IDS` 的顺序。跨代只留 `album`。旧公寓、住宅和门口邀请共用 `Calls.begin`。已完成的活动写入 `visits.log` 与人物记忆。走动、选择和视角只在当前场景有效。来客寻路在一层深拷贝中封闭私门，不能改原户型。
+- `workday.gd` 每班三轮，练习和未完成的局不进入发薪。正式班次复核日期和班次数后交给 `careers.finish`，共享原项目与晋升。保留原工作地点的玩法。
+- `build_studio.gd` 修改当层草稿，校验楼梯、房门、人物和已有队列，应用时一并保存 `build.cells` 与 `hearth` 的朝向、升级和门锁。草稿和撤销记录只在编辑期间保留，不改家具编号。
+
+新增 `lights_calls_test`、`lights_romance_test`、`lights_workday_test`、`lights_renovation_test` 和 `coast_openhouse_test`。最后一组继承隔离临时存档检查，使用 `--smoke --coast`。加 `--visual` 运行桌面实渲并输出到 `output/openhouse/`，加 `--tablet` 区分平板图。常规构建使用无窗口回归。
+
 ## 街坊和家人的邀请
 
 [街头与住宅的双人互动](STREET_LIFE.md)在现有人生档按需增加以下记录。所有 ID 沿用原街坊、时间和场所编号。

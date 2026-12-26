@@ -59,6 +59,8 @@ static func valid(d,s):
  return true
 
 static func inherit_house(candidate,history):
+ var home=candidate.extensions.get("lights",{}).get("build",{})
+ if home.get("invite",0)==candidate.day:home.until=maxi(1,floori(candidate.time))
  var d=read(candidate)
  if d.is_empty():return
  # The family keeps the album, but a successor has a fresh relationship
@@ -66,8 +68,6 @@ static func inherit_house(candidate,history):
  history.get_or_add("lights",{}).visits={"people":d.people,"log":d.log.duplicate(true)}
  d.people={}
  d.mail=[]
- var home=candidate.extensions.lights.get("build",{})
- if home.get("invite",0)==candidate.day:home.until=maxi(1,floori(candidate.time))
 
 static func visitor(s):
  var id=N.villa_visitor(s)
@@ -153,6 +153,8 @@ static func home_reason(sim,id):
  if not build.get("owned",false) and not sim.housed():return "Rent an apartment or build a house to host."
  if N.family(s).get("who")==id:return "Already living together"
  if visitor(s)>0:return "Spend time with your guest first"
+ var unfinished=sim.Lights.Calls.pending(s)
+ if unfinished!="":return unfinished
  if _out(s,id):return "Keep your plans first"
  if s.time<480 or s.time>=1260:return "Invite between 08:00 and 21:00"
  if build.get("invite",0)==s.day or N.data(s).get("invited",0)==s.day:return "You've already hosted today"
@@ -172,6 +174,7 @@ static func _welcome(sim,id):
   n.invited=s.day
   n.guest=id
   n.until=end
+ sim.Lights.Calls.begin(sim,id,true)
 
 static func leave(sim,id):
  if visitor(sim.s)!=id or id<=0:return false
@@ -322,7 +325,7 @@ static func interact(sim,id,op,gift=-1):
     return "Let's get closer. Reach %d friendship or trust."%goal
    if op=="visit":
     sim.extension_state(N.KEY).visited=s.day
-    reply="Sit by the window. You can see boats coming in."
+    reply="Step inside! We have two hours together."
    else:reply="I brought snacks! I can stay three hours."
    trust=4 if t==3 else 3
    bond=2
@@ -361,6 +364,7 @@ static func interact(sim,id,op,gift=-1):
  d.people[str(int(id))]=row
  sim.advance(minutes)
  if op=="invite":_welcome(sim,id)
+ if op=="visit":sim.Lights.Calls.begin(sim,id)
  _change(sim,id,bond,trust,love)
  Daily.benefit(sim,{"social":-4 if op=="fight" else 12,"fun":fun},skill)
  _record(sim,id,title,reply)

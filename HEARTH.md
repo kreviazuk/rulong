@@ -2,6 +2,8 @@
 
 2026 年 12 月 26 日，海岸开发版的十二项首版已接入。Mac 可双击[试玩海岸大道.command](试玩海岸大道.command)。打开 **时钟 → My Life → [Town Life](docs/screenshots/hearth/directory.png) → Home Life**。单人开局，保留原海景公寓。已在「Build a Home」买地的家庭可以直接回自己的家。新玩家先看样板，再决定是否花 180 元住海滩木屋，或从「Floor plan」换一块地。
 
+新加入的[家庭出行、上门做客和住宅改造](OPEN_HOUSE.md)能直接从这里开始。选一名家人，再点右侧需求安排行动，或点 **Family outing** 出门。客人来访时点客人即可一起做事。
+
 ![家里的三个人和猫，Godot 桌面实渲](docs/screenshots/hearth/family.png)
 
 **家人来找你**　[六种双人互动](STREET_LIFE.md#家人也会来找你)已接入。开着 Auto 的家人空闲时会走近另一人。主角收到邀请后，可点 **Join in** 或 **Not now**。点 **Follow** 近看两个人的动作，点 **Stop** 结束。

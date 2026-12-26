@@ -149,8 +149,9 @@ func clear_fittings(h,changed):
    room[field].erase(key)
  return old
 
-func commit(h,changed):
- edits.append([changed,clear_fittings(h,changed)])
+func commit(h,changed,prior_fittings=null):
+ if prior_fittings==null:edits.append([changed,clear_fittings(h,changed)])
+ else:edits.append([changed,{},prior_fittings])
  if edits.size()>20:edits.pop_front()
  store(h)
 
@@ -158,6 +159,10 @@ func undo(h):
  if edits.is_empty():return h.toast("Nothing to undo")
  var item_old=edits.pop_back()
  var prev=item_old[0]
+ if item_old.size()==3:
+  var room=h.s.extensions.lights.get("hearth",{})
+  if not room.is_empty():
+   for field in item_old[2]:room[field]=item_old[2][field]
  for field in item_old[1]:h.s.extensions.lights.hearth[field].merge(item_old[1][field],true)
  for j in prev:plan.cells[j]=prev[j]
  level=int(prev.keys()[0])/Plan.SIZE
@@ -349,6 +354,8 @@ func invite(h):
  if h.s.time<480 or h.s.time>=1260:
   h.toast("Invite friends between 8 AM and 9 PM")
   return
+ var unfinished=h.sim.Lights.Calls.pending(h.s)
+ if unfinished!="":return h.toast(unfinished)
  if Neighbor.visitor(h.s)>0:
   h.toast("You have guests at the apartment")
   return
@@ -359,6 +366,7 @@ func invite(h):
  plan.host=who
  plan.bond=false
  plan.until=minf(1439,ceili(h.s.time)+180)
+ h.sim.Lights.Calls.begin(h.sim,who,true)
  h.sim.event(h.sim.PEOPLE[who]+" came to see the new house.")
  store(h)
  next_guest=0.

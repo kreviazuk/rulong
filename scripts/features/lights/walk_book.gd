@@ -8,6 +8,7 @@ const Num=N.Learning
 const IDS=N.Date.ADULTS
 const STOPS=[15,16,17,18,14,0,4,10,9,1,2,3,5,6,7,8,11,12,13,19,20,21,22,23,24]
 const CAP=6
+const LEG=1200 # 12 metres, stored in centimetres
 const MAX_PHOTO=65536
 const KEY="walk"
 
@@ -36,7 +37,14 @@ static func valid(d,s):
  if d.size()!=5 or not d.get("route") is Dictionary or not d.get("cards") is Dictionary:return false
  if not Num.integer(d.get("today"),0,s.day) or not Num.integer(d.get("passed"),0,s.day):return false
  if not d.route.is_empty():
-  if d.route.size()!=4 or not _party(d.route,s) or not Num.integer(d.route.get("site"),0,24):return false
+  if not _party(d.route,s) or not Num.integer(d.route.get("site"),0,24):return false
+  if d.route.size()!=(5 if d.route.has("relay") else 4):return false
+  if d.route.has("relay"):
+   var r=d.route.relay
+   if not r is Array or r.size()!=4 or not Num.integer(r[0],0,1 if d.route.kid=="" else 2):return false
+   for i in range(1,4):
+    if not Num.integer(r[i],0,LEG):return false
+   if d.route.kid=="" and r[3]!=0:return false
  if d.cards.size()>25 or not d.get("photos") is Array or d.photos.size()>CAP:return false
  var recent=0
  for key in d.cards:
@@ -103,13 +111,65 @@ static func state(sim):
  if d.is_empty():d.merge({"route":{},"today":0,"passed":0,"cards":{},"photos":[]})
  return d
 
-static func begin(sim,who,site,kid):
+static func begin(sim,who,site,kid,lead=0):
  if not sim.is_solo() or not Num.integer(site,0,24) or blocked(sim.s,who,kid)!="":return false
  if not route(sim.s).is_empty():return false
- state(sim).route={"day":sim.s.day,"who":who,"kid":kid,"site":site}
+ if not Num.integer(lead,0,1 if kid=="" else 2) or (lead and N.family(sim.s).get("who",-1)!=who):return false
+ var r={"day":sim.s.day,"who":who,"kid":kid,"site":site}
+ if lead:r.relay=[lead,0,0,0]
+ state(sim).route=r
  sim.dirty=true
  sim.save()
  return true
+
+static func family_walk(s):
+ var trip=route(s)
+ return not trip.is_empty() and N.family(s).get("who",-1)==trip.who
+
+static func leader(s):
+ if not family_walk(s):return 0
+ return int(route(s).get("relay",[0])[0])
+
+static func take_lead(sim,index):
+ var s=sim.s
+ var trip=route(s)
+ if not family_walk(s) or not Num.integer(index,0,1 if trip.kid=="" else 2):return false
+ if blocked(s,trip.who,trip.kid)!="":return false
+ var relay=trip.get_or_add("relay",[0,0,0,0])
+ if relay[0]==index:return false
+ relay[0]=index
+ sim.dirty=true
+ sim.save()
+ return true
+
+static func pace(sim,distance):
+ if distance<=0. or distance>1.2 or not family_walk(sim.s):return false
+ var relay=route(sim.s).get_or_add("relay",[0,0,0,0])
+ var i=int(relay[0])+1
+ if relay[i]>=LEG:return false
+ relay[i]=mini(LEG,int(relay[i])+roundi(distance*100))
+ sim.dirty=true
+ if relay[i]<LEG:return false
+ sim.save()
+ return true
+
+static func family_reward(sim,trip):
+ var turns=trip.get("relay",[])
+ if turns.is_empty() or N.family(sim.s).get("who",-1)!=trip.who:return ""
+ var gains=[]
+ if turns[1]==LEG:
+  N.Daily.benefit(sim,{"fun":8},"sport")
+  gains.append("Fitness")
+ if turns[2]==LEG:
+  sim.Lights.Bonds.remember(sim,int(trip.who),"family","You let me lead our walk by the bay.",3)
+  gains.append("Trust")
+ if trip.kid!="" and turns[3]==LEG:
+  Kids.add_bond(sim.s,trip.kid,3)
+  gains.append(trip.kid+" led the way")
+ if gains.is_empty():return ""
+ var summary="Family walk  ·  "+" / ".join(gains)
+ sim.event(summary)
+ return summary
 
 static func cancel(sim):
  if route(sim.s).is_empty():return
@@ -160,5 +220,7 @@ static func finish(sim,site,pick,jpg,title):
   sim.event(note)
   Visits.remember(sim,who,title)
   if Residents.active(s):Residents.bulletin(sim,note)
+  var bonus=family_reward(sim,r)
+  if bonus!="":detail=bonus
  sim.save()
  return detail

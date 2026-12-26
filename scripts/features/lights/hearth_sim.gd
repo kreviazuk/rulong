@@ -179,6 +179,46 @@ func cancel(h,k,index):
  if index==0:reset(h,k)
  h.save()
 
+const PRIORITIES=[["6","3","31","juice","7"],["29","1","21","2"],["4","wash","26"],["5"],["cards","tale"],["25","2","11","13","9","16"]]
+
+# A tap requests a single task, even if autonomy is off. Compare routes
+# after the normal checks for age, access, wear and available supplies.
+func meet_need(h,k,n):
+ if not plan.owned or n<0 or n>=PRIORITIES.size():return false
+ var best=[]
+ var score=INF
+ var r=h.data.actors[k]
+ if n==4:
+  for other in members:
+   if other==k or Together.busy(h.data,other) or not h.data.actors[other].queue.is_empty():continue
+   var cell=int(h.data.actors[other].cell)
+   if reason(h,k,[cell,"chat",other],true)!="":continue
+   var steps=path(h,k,cell)
+   if not steps.is_empty() and steps.size()<score:
+    best=[cell,"chat",other]
+    score=steps.size()
+ if best.is_empty():
+  var prefer=0.
+  for op in PRIORITIES[n]:
+   var ids=A.info(op)[0]
+   for i in plan.cells.size():
+    if int(plan.cells[i][1]) not in ids or reason(h,k,[i,op,""],true)!="":continue
+    var steps=path(h,k,i)
+    if steps.is_empty():continue
+    var cost=steps.size()+prefer+(24 if busy.get(i,k)!=k else 0)
+    if cost<score:
+     best=[i,op,""]
+     score=cost
+   prefer+=3.
+ if best.is_empty():
+  h.toast("No suitable action for "+D.LABELS[n]+" right now")
+  return false
+ for task in r.queue:
+  if task[1]==best[1] and task[2]==best[2]:
+   h.toast(A.info(best[1])[1]+" is already queued")
+   return false
+ return queue(h,k,best[0],best[1],best[2])
+
 # Score personal wishes and unfinished household work alongside basic needs.
 # A task still goes through the same path, lock and resource checks as a tap.
 func auto(h,k):
@@ -201,11 +241,10 @@ func auto(h,k):
    if first[2]=="":taken[int(first[0])]=key
    else:caring.append(first[2])
  if k in caring:return
- var priorities=[["6","3","31","juice","7"],["29","1","21","2"],["4","wash","26"],["5"],["cards","tale","12"],["25","2","11","13","9","16"]]
  for n in 6:
   if stats[n]>=55:continue
   var pressure=(60-int(stats[n]))*3
-  candidates.append([pressure,priorities[n],D.LABELS[n],""])
+  candidates.append([pressure,PRIORITIES[n],D.LABELS[n],""])
  for who in members:
   if who==k or who in caring or Together.busy(d,who):continue
   var other=d.actors[who]

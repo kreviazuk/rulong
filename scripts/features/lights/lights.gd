@@ -4,11 +4,12 @@ const Book=preload("res://scripts/features/lights/book.gd")
 const Desk=preload("res://scripts/features/lights/desk.gd")
 const WalkPage=preload("res://scripts/features/lights/walk_page.gd")
 const House=preload("res://scripts/features/lights/hearth.gd")
+const Calls=preload("res://scripts/features/lights/open_house.gd")
 const Visits=preload("res://scripts/features/lights/visits.gd")
 const Stories=preload("res://scripts/features/lights/stories.gd")
-const SUB={"walk":WalkPage,"hearth":House,"visits":Visits,"stories":Stories,"bonds":Book.Bonds,"vitality":Book.Vitality}
+const SUB={"calls":Calls,"walk":WalkPage,"hearth":House,"visits":Visits,"stories":Stories,"bonds":Book.Bonds,"vitality":Book.Vitality}
 const MORE=["stories","bonds","vitality"]
-const TITLES={"sidewalk":"Street Life","walk":"Walks & Postcards","hearth":"Family Time","visits":"Visits & Memories","stories":"Life Stories","bonds":"Relationships","vitality":"Health & Work"}
+const TITLES={"calls":"House Visit","sidewalk":"Street Life","walk":"Walks & Postcards","hearth":"Family Time","visits":"Visits & Memories","stories":"Life Stories","bonds":"Relationships","vitality":"Health & Work"}
 var trail=[]
 const PAGE="screen/lights"
 const C=PAGE+"/"
@@ -42,7 +43,7 @@ func push_page(g,key,who=-1):
  desk=Desk.new()
  desk.action=jump.bind(g)
  desk.open(g.sim,key,SUB[key] if SUB.has(key) else Book.MODULES[key])
- if key=="hearth":desk.game.mount(desk,g)
+ if key in ["hearth","calls"]:desk.game.mount(desk,g)
  if key=="stories":desk.game.focus(who)
  if key=="bonds" and Book.Residents.Date._adult(who):
   desk.game.who=who
@@ -78,6 +79,8 @@ func jump(kind,id,g):
   c.guide.start(g,c,site,false,"pair:%d:%d:%d"%[id,friend,site])
   return
  if kind in MORE and desk.key!=kind:return push_page(g,kind,id)
+ if kind=="end_visit" and desk.key=="calls" and Book.Calls.leave_now(g.sim):return back(g)
+ if kind=="calls" and desk.key in ["hearth","visits"] and id>0 and Book.Calls.active(g.s)==id:return push_page(g,"calls",id)
  if kind=="visits":return push_page(g,"visits",id)
  if kind=="visit_walk":return push_page(g,"walk",id)
  if kind=="design":return push_page(g,"build")
@@ -104,7 +107,7 @@ func suspend():
 
 func close_page():
  suspend()
- if desk.key=="hearth":desk.game.release()
+ if desk.key in ["hearth","calls"]:desk.game.release()
  desk.action=Callable()
  desk.game=null
  desk.key=""
@@ -114,7 +117,7 @@ func close_page():
 
 func release(g):
  for old in trail:
-  if old.key=="hearth":old.game.release()
+  if old.key in ["hearth","calls"]:old.game.release()
   old.action=Callable()
  trail.clear()
  close_page()
@@ -128,14 +131,18 @@ func release(g):
 func back(g):
  if g.page!=PAGE:return
  if desk.key=="sidewalk":return jump("leave_pair",0,g)
- if desk.key in ["hearth","stories"] and desk.game.back(desk):return
+ if desk.key in ["hearth","stories","vitality"] and desk.game.back(desk):return
  if desk.key=="walk" and desk.game.full:
   desk.game.full=false
   return
  if desk.key!="":
+  var was_visit=desk.key=="calls"
   close_page()
   if not trail.is_empty():
    desk=trail.pop_back()
+   if was_visit and desk.key=="visits":
+    desk.game.response=""
+    desk.game.event=Visits.scene(g.s)
    if desk.key=="hearth":desk.game.resume(desk)
    if desk.key=="build":
     desk.game.start(desk)
@@ -208,13 +215,15 @@ func walk_label(g):
    if desk.game.mode!="map":return ""
   "family":
    if desk.game.ask!="" or desk.game.outing>=0:return ""
+  "hearth":
+   if not desk.game.world.plan.owned or desk.game.mode!="home" or Book.Walk.N.family(g.s).get("who",-1)<1:return ""
   "kids":
    if desk.game.ask!="" or desk.game.lesson>=0:return ""
   _:return ""
  if not Book.Walk.route(g.s).is_empty():return "Keep walking"
  match desk.key:
   "residents","family":return "Ask for a walk"
-  "kids":return "Family outing" if Book.Walk.N.partner(g.s)>0 else "Walk together"
+  "kids","hearth":return "Family outing" if Book.Walk.N.partner(g.s)>0 else "Walk together"
   "town":return "Go there"
  var mail=Book.Walk.read(g.s)
  return "Walks & Postcards" if g.s.day in [int(mail.get("passed",0)),int(mail.get("today",0))] else "Walk invites"
@@ -260,7 +269,7 @@ func draw(g):
   desk.btn(803,2,185,44,shortcut,"ffcc6a","244752",18)
   g.hit(g.rect(803,2,185,44),C+"walk")
   if shortcut=="Walk invites":desk.dot(963,15,5,"ce5532")
-  if desk.key=="residents":desk.text(label,657,24,18,"ffdb8d",272)
+  if desk.key in ["hearth","residents"]:desk.text(label,657,24,18,"ffdb8d",272)
   elif not can_live():desk.text(label,562,24,18,"ffdb8d",450)
  elif not can_live():
   if desk.key in ["hearth","residents"]:desk.text(label,753,24,18,"ffdb8d",463)

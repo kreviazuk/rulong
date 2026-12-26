@@ -157,12 +157,15 @@ func home(h,g,r,k):
  h.text(A.NATURE[r.trait]+"   /   "+A.MOODS[mood],888,56,17,SEA,169)
  hot.append([Rect2(734,8,244,71),"go","profile"])
  for idx in 6:
-  var y=94+idx*21
-  h.text(B.Daily.LABELS[idx],762,y,15,INK,69)
-  h.box(803,y-4,136,9,"e9dfcb",4)
-  h.box(803,y-4,1.36*stats[idx],9,"d66349" if stats[idx]<25 else BARS[idx],4)
-  h.text(stats[idx],960,y,14,INK)
- var title="Tap furniture for actions"
+  var y=81+(idx/2)*43
+  var x=737+(idx%2)*124
+  h.box(x,y,117,40,MILK,9)
+  h.text(B.Daily.LABELS[idx],x+40,y+13,15,INK,68)
+  h.text(stats[idx],x+94,y+13,15,INK)
+  h.box(x+8,y+26,100,7,"dbd2bb",3)
+  if stats[idx]>0:h.box(x+8,y+26,stats[idx],7,"d66349" if stats[idx]<25 else BARS[idx],3)
+  hot.append([Rect2(x,y,117,40),"need",idx])
+ var title="Tap a need to queue a task"
  if not r.queue.is_empty():
   var task=r.queue[0]
   title=A.info(task[1])[1]+"   ·   "+("Walking" if r.progress==0 else "%d min left"%maxi(1,A.cost(task[1],int(r.trait))-r.progress))

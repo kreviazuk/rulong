@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Romance=preload("res://scripts/features/lights/romance.gd")
 const Neighborhood=preload("res://scripts/features/neighborhood_book.gd")
 const Num=preload("res://scripts/features/learning_book.gd")
 const Date=preload("res://scripts/features/first_date_book.gd")
@@ -15,6 +16,8 @@ const VERBS=["Shop","Read","See art","Buy bread","Play chess","Grab a snack","Pi
 const TRAITS=["Shy","Kind","Competitive","Homebody","Romantic"]
 var index=0
 var logs=false
+var love=false
+var other_id=-1
 var offset=0
 
 static func world(s):
@@ -26,7 +29,8 @@ static func active(s):
 static func valid(d,s):
  if not d is Dictionary:return false
  if d.is_empty():return true
- if d.size()!=7 or not d.get("on") is bool or not Num.integer(d.get("day"),1,s.day) or not Num.integer(d.get("help"),0,s.day):return false
+ if d.has("romance") and not Romance.valid(d.romance,s,IDS):return false
+ if d.size()!=7+int(d.has("romance")) or not d.get("on") is bool or not Num.integer(d.get("day"),1,s.day) or not Num.integer(d.get("help"),0,s.day):return false
  if not d.get("news") is Array or d.news.size()>36:return false
  for text in d.news:
   if not text is String or text.length()>96:return false
@@ -130,33 +134,7 @@ static func checkin(sim):
     r.money-=cost
     r.items=mini(9999,int(r.items)+1)
     bulletin(sim,name+" "+SPEND[k])
- for i in 9:
-  var link=d.links[i]
-  var a=int(d.order[i*2])
-  var b=int(d.order[i*2+1])
-  var names=sim.PEOPLE[a]+" and "+sim.PEOPLE[b]
-  var roll=number(s,int(s.day)*79+i*11)
-  var safe=protected(s,a) or protected(s,b)
-  if safe and link.phase:
-   link.phase=0
-   link.since=s.day
-  if link.fight:
-   if s.day-link.fight>=3:
-    link.fight=0
-    bulletin(sim,names+" are talking again")
-   continue
-  if roll%13==0:
-   link.fight=s.day
-   link.trust=maxi(0,int(link.trust)-12)
-   bulletin(sim,names+" fell out over a game")
-   continue
-  link.trust=mini(100,int(link.trust)+3+roll%6)
-  if safe or link.trust<65 or s.day-link.since<3 or link.phase==3:continue
-  if link.phase==0 and (sim.greet(a)>=6 or sim.greet(b)>=6 or roll%6!=0):continue
-  if link.phase>0 and roll%3!=0:continue
-  link.phase+=1
-  link.since=s.day
-  bulletin(sim,names+[""," started dating"," married by the sea"," had a baby"][link.phase])
+ Romance.overnight(sim,d)
  var solo=int(d.order[18])
  bulletin(sim,sim.PEOPLE[solo]+" is going solo today · "+VERBS[(9+int(s.day))%10])
  sim.dirty=true
@@ -180,6 +158,8 @@ static func new_date(sim,id):
  var link=d.links[pos(d,id)/2]
  link.phase=0
  link.since=s.day
+ var r=Romance.record(sim,id,other,true)
+ Romance.note(r,s,"friends",-24,-30)
  bulletin(sim,sim.PEOPLE[id]+" and "+sim.PEOPLE[other]+" chose to stay friends.")
 
 static func outing(g,id):
@@ -219,15 +199,21 @@ func help_out(h,romance):
  var link=d.links[pos(d,id)/2]
  if romance and (link.phase!=0 or link.fight or link.trust<35 or protected(s,id) or protected(s,other)):
   return h.toast("Both friends need to be single. Check their status.")
+ if romance and Romance.cooling(Romance.record(h.sim,id,other),s.day):return h.toast("Give them three days after a breakup.")
  if s.time+25>1439:return h.toast("Too late. Invite tomorrow.")
+ var pair=Romance.record(h.sim,id,other,true)
  var text="shared tea and a chat"
  if romance:
   link.phase=1
   link.since=s.day
   text="started dating thanks to you"
+  Romance.note(pair,s,"again" if pair.split else "date",18,-28)
+  pair.split=0
  elif link.fight:
   link.fight=0
   text="made up with your help"
+  Romance.note(pair,s,"help",8,-30)
+ else:Romance.note(pair,s,"coffee",5,-8)
  link.trust=mini(100,int(link.trust)+15)
  d.help=s.day
  h.sim.advance(25)
@@ -244,7 +230,12 @@ func input(h,kind,p):
  if kind!="down":return
  if Rect2(20,14,174,50).has_point(p):
   logs=not logs
+  love=false
   offset=0
+ elif Rect2(204,14,184,50).has_point(p):
+  love=not love
+  logs=false
+  other_id=-1
  elif Rect2(770,14,210,50).has_point(p):
   h.data.on=not h.data.on
   h.data.day=h.s.day
@@ -255,7 +246,13 @@ func input(h,kind,p):
   if Rect2(810,378,160,54).has_point(p) and offset+6<h.data.news.size():offset+=6
  else:
   for i in 19:
-   if seat(i).has_point(p):index=i
+   if seat(i).has_point(p):
+    index=i
+    other_id=-1
+    return
+  if love:
+   other_id=Romance.input(h,p,other_id)
+   return
   if Rect2(459,366,246,58).has_point(p):help_out(h,false)
   if Rect2(719,366,247,58).has_point(p):help_out(h,true)
 
@@ -267,7 +264,9 @@ func draw(h):
  var d=h.data
  h.box(0,0,1000,450,"f6ebd7")
  h.btn(20,14,174,50,"Neighbors" if logs else "Town News","237269","ffffff")
- h.text(d.news[0] if d.news.size() else "Around town",479,38,18,"244456",530)
+ h.btn(204,14,184,50,"Profiles" if love else "Love Lives","f9baab","224656")
+ var advice="Select a neighbor, then a friend" if love else "Around town"
+ h.text(advice if love or not d.news.size() else d.news[0],580,38,17,"244456",356)
  h.btn(770,14,210,50,"Schedules  ·  On" if d.on else "Schedules  ·  Off","c5ebd8" if d.on else "fffdf7")
  if logs:
   h.box(19,79,961,282,"fffdf7",18)
@@ -285,6 +284,7 @@ func draw(h):
   h.face(IDS[i],c.x,c.y-11,44)
   h.text(h.sim.PEOPLE[IDS[i]],c.x,c.y+21,14)
  var id=IDS[index]
+ if love:return Romance.draw(h,id,other_id)
  var a=d.people[index]
  var other=peer(s,id)
  var label=status(s,id)

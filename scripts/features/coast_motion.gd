@@ -35,6 +35,9 @@ class Actor:
  var reach:=Vector3.ZERO
 
 var family:Array[Actor]=[]
+# The normal family list owns the protagonist and the wardrobe. During
+# an outing a companion can take over the same walk and collision path.
+var walk_leader:Actor
 var crowd:Array[Actor]=[]
 var quality:=0
 var show_pair:=true
@@ -360,6 +363,9 @@ func tick(dt:float,point:Vector2,heading:float,moving:bool,camera_position:Vecto
  idle_turn=lerpf(idle_turn,target,1.-exp(-dt*9.))
  for i in family.size():
   var a:=family[i]
+  if i==0 and family.size()==1 and walk_leader!=null and is_instance_valid(walk_leader.body):
+   a=walk_leader
+   a.body.visible=show_pair
   var at:=point if i==0 else child
   a.ground=stage.ground_height(at)
   a.body.position=Vector3(at.x,a.ground,at.y)
@@ -375,7 +381,7 @@ func tick(dt:float,point:Vector2,heading:float,moving:bool,camera_position:Vecto
    _ride(a,travel)
    continue
   var run:=travel_style=="run"
-  var stride:=RUN_STRIDE if run else a.stride
+  var stride:=(RUN_STRIDE if run else a.stride)*a.body.scale.y
   var advance:=minf(travel+turn*(.11 if i==0 else .65),dt*stride*(2.9 if run else 2.18))
   a.phase=fposmod(a.phase+advance/stride,1.)
   if show_pair:

@@ -442,6 +442,9 @@ func command(g,op):
   if op in ["answer:0","answer:1","answer:2"]:answer(g,int(op.right(1)))
   return
  if mode!="walk":return
+ if op in ["lead:0","lead:1","lead:2"]:
+  stroll.take_turn(g,self,int(op.right(1)))
+  return
  if op in ["walk_resume","walk_scene"]:
   if primary(g)==op:
    if op=="walk_scene":stroll.arrive(g,self)

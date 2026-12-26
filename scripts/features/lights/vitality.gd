@@ -8,6 +8,7 @@ const KEY=Body.KEY
 const ACTIVITIES=["Coast run","Lift weights","Beach picnic","Garden soup","Power nap","Clinic call"]
 const TIME=[35,40,25,20,45,15]
 const COST=[0,0,9,5,0,15]
+var on_duty=preload("res://scripts/features/lights/workday.gd").new()
 var tab=0
 var key="barista"
 var offset=0
@@ -109,7 +110,14 @@ func start(h):
  Work.state(h.sim,key)
  h.save()
 
-func tick(h,_dt):
+func back(_h):
+ if confirm:
+  confirm=false
+  return true
+ return on_duty.back()
+
+func tick(h,dt):
+ if tab==4:on_duty.tick(dt)
  if h.time>=until:motion=-1
 
 func draw(h):
@@ -194,6 +202,9 @@ func respond(h,op):
  return ""
 
 func input(h,kind,p):
+ if tab==4 and on_duty.mode!="lobby":
+  on_duty.input(h,kind,p)
+  return
  if kind!="down":return
  var result=""
  if confirm:
@@ -201,7 +212,7 @@ func input(h,kind,p):
   elif UI.NO.has_point(p):confirm=false
   else:return
  else:
-  for i in 4:
+  for i in 5:
    if UI.tab_at(i).has_point(p):
     tab=i
     offset=0
@@ -235,6 +246,13 @@ func input(h,kind,p):
      if UI.RIGHT.has_point(p):tab=1
     elif UI.LEFT.has_point(p):result=respond(h,"share" if o.due else "pair")
     elif UI.RIGHT.has_point(p):result=respond(h,"claim" if o.due else "solo")
+  elif tab==4:
+   for i in Work.KEYS.size():
+    if UI.job_at(i).has_point(p):
+     key=Work.KEYS[i]
+     Work.state(h.sim,key)
+     return
+   on_duty.lobby_input(h,self,p)
   elif tab==3:
    if UI.LEFT.has_point(p):offset=maxi(0,offset-6)
    if UI.RIGHT.has_point(p) and offset+6<h.data.notes.size():offset+=6

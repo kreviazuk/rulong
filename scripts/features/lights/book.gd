@@ -21,7 +21,8 @@ const MODULES={
  "town":preload("res://scripts/features/lights/town.gd")
 }
 
-const EXTRA={"sidewalk":Street,"circles":Circles,"bonds":Bonds,"vitality":Vitality,"stories":Town,"hearth":Hearth,"visits":Hearth.Visits,"walk":Walk}
+const Calls=preload("res://scripts/features/lights/call_book.gd")
+const EXTRA={"calls":Calls,"sidewalk":Street,"circles":Circles,"bonds":Bonds,"vitality":Vitality,"stories":Town,"hearth":Hearth,"visits":Hearth.Visits,"walk":Walk}
 
 static func valid(s):
  if not s.get("extensions",{}).has("lights"):return true

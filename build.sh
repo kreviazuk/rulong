@@ -43,6 +43,7 @@ case "${1:-}" in
     extra_suites+=(stars_book_test coast_stars_test)
     extra_suites+=(lights_circles_test lights_sidewalk_test lights_together_test coast_duo_test coast_sidewalk_test)
     extra_suites+=(lights_stories_test lights_bonds_test lights_vitality_test lights_architecture_test coast_stories_test)
+    extra_suites+=(lights_romance_test lights_workday_test lights_renovation_test lights_calls_test coast_openhouse_test)
     extra_suites+=(lights_hearth_test lights_stage_test lights_growth_test lights_visits_test coast_hearth_test)
     extra_suites+=(lights_walk_test lights_landmarks_test lights_escort_test coast_walk_test)
     extra_suites+=(lights_life_test lights_build_test lights_family_test lights_town_test coast_lights_test)

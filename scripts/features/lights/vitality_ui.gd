@@ -16,7 +16,7 @@ const MINT="c6edde"
 const BRICK="aa4939"
 const CORAL="ef8d69"
 
-static func tab_at(i):return Rect2(17+i*243,12,236,47)
+static func tab_at(i):return Rect2(17+i*195,12,187,47)
 static func act_at(i):return Rect2(387+(i%2)*295,135+(i/2)*76,284,67)
 static func job_at(i):return Rect2(16,75+i*73,224,65)
 static func meet_at(i):return Rect2(270+i*236,142,224,174)
@@ -26,11 +26,14 @@ static func button(h,r,label,paint=GOLD,ink=BLUE,size=18):
 
 static func draw(h,v):
  h.box(0,0,1000,450,Art.PAPER)
- for i in 4:
-  button(h,tab_at(i),["Wellbeing","Workmates","Projects","Journal"][i],GREEN if v.tab==i else CREAM,CREAM if v.tab==i else BLUE,19)
+ if v.tab==4 and v.on_duty.mode!="lobby":
+  v.on_duty.draw(h)
+  return
+ for i in 5:
+  button(h,tab_at(i),["Wellbeing","Workmates","Projects","Journal","On Shift"][i],GREEN if v.tab==i else CREAM,CREAM if v.tab==i else BLUE,19)
  match v.tab:
   0:wellbeing(h,v)
-  1,2:work(h,v)
+  1,2,4:work(h,v)
   3:journal(h,v)
  if v.confirm:
   h.box(0,0,1000,450,"102738b3")
@@ -150,6 +153,9 @@ static func work(h,v):
  var venue=h.sim.EN[h.sim.KEY.find(c.jobs[k].place)]
  h.text(venue+"   ·   $%d base"%c.base(k),444,105,20,BLUE,336)
  h.text((c.promoted(k)+"   ·   " if hired else "")+Work.TITLES[o.rank],790,105,18,GREEN,340)
+ if v.tab==4:
+  v.on_duty.lobby(h,v)
+  return
  if v.tab==2:
   project(h,v,k,o,hired,venue)
   return

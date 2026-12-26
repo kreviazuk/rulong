@@ -14,6 +14,12 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 
 海岸开发版的游戏语言为 English。Mac 双击[试玩海岸大道.command](试玩海岸大道.command)，点左上角的[时钟](docs/screenshots/hearth/shortcut.png)，进入 **My Life → Town Life → Home Life**。街坊来访在 **Visits & Memories**，十款小游戏在 **Bay Festival**。**Hints** 可以开关英文提示。[商店招牌与货架](docs/screenshots/english/shop.png)也改用了英文。开发说明仍用中文，旧版截图记录的是当时的界面。
 
+### 一起过周末
+
+试试[五条生活路线](OPEN_HOUSE.md)。在 **Health & Work → On Shift** 冲咖啡、扫码收银、开出租、发房卡或接通电路。下班后去朋友家喝茶、做时间胶囊，再把家里的家具换个位置。孩子满三岁后，还可以让孩子带全家去海边。
+
+[![在邻居家一起玩，Godot 桌面实渲](docs/screenshots/openhouse/together.png)](OPEN_HOUSE.md)
+
 ### 街坊和家人的邀请
 
 [沿街走一趟](STREET_LIFE.md)，找两位正在聊天的街坊，一起办水果交换、雨天棋赛或流动图书馆。点 **My Life → Town Life → Life Stories → Street Life**，选 **Walk over**，到场后点 **Join**。次日再来开场，点印章能回看当天的搭档和故事。家人也会主动走近，邀请你聊天、一起编故事或者和好。

@@ -107,7 +107,7 @@ func enqueue(h,id,op,to=""):
 
 func choose(h,k):
  if k=="guest":
-  h.action.call("visits",V.visitor(h.s))
+  h.action.call("calls",V.visitor(h.s))
   return
  if not world.members.has(k) or not world.plan.owned:return
  h.data.selected=k
@@ -209,6 +209,8 @@ func command(h,op,value=null):
  match op:
   "back":back(h)
   "select":choose(h,value)
+  "need":
+   if world.meet_need(h,k,value):floor_follow=true
   "go":
    if value=="family":partner=""
    change(value)

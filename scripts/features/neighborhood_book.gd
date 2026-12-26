@@ -99,6 +99,8 @@ static func blocked(sim,id,op):
   if s.time<480 or s.time>=1260:return "Visit between 08:00 and 21:00."
   if n.get("invited" if op=="invite" else "visited",0)==s.day:return "You've made plans today. Try tomorrow."
   if op=="visit":return ""
+  var unfinished=sim.Lights.Calls.pending(s)
+  if unfinished!="":return unfinished
   if sim.greet(id)<2:return "Visit once and reach bond 2 first."
  if not sim.housed():return "First rent or buy the bayview apartment."
  if op=="invite":return ""
@@ -141,11 +143,13 @@ static func finish(sim,id,op,child=""):
    note="I walked %s to the door."%person
   "visit":
    n.visited=s.day
+   sim.Lights.Calls.begin(sim,id)
    note="I visited %s for tea."%person
   "invite":
    n.invited=s.day
    n.guest=id
    n.until=mini(1439,ceili(s.time)+180)
+   sim.Lights.Calls.begin(sim,id,true)
    note="%s came over to my place."%person
   "talk","share":
    n[op]=s.day

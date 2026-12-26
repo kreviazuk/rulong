@@ -9,6 +9,7 @@ const CODE="together"
 var escort=Escort.new()
 var h=Desk.new()
 var who=-1
+var last_point=Vector2.INF
 var site=-1
 var kid=""
 var age=-1
@@ -22,6 +23,7 @@ func active():return who>0
 
 func pause():
  escort.clear()
+ last_point=Vector2.INF
  who=-1
  site=-1
  age=-1
@@ -57,7 +59,12 @@ func tick(g,c,dt):
  if Book.route(g.s).is_empty() or c.guide.destination>=0 and c.guide.story!=CODE:
   pause()
   return
- escort.update(g,c,dt,who,age)
+ var lead=Book.leader(g.s)
+ if last_point.is_finite() and dt>0 and Book.pace(g.sim,last_point.distance_to(c.point)):
+  var thanks=["A good stretch!","Thanks for letting me lead!","Look, I found the way!"][lead]
+  g.notice(names(g)[lead]+"  ·  "+thanks)
+ last_point=c.point
+ escort.update(g,c,dt,who,age,lead)
 
 func arrive(g,c):
  if not near(c) or c.mode!="walk" or Book.route(g.s).is_empty():return
@@ -84,7 +91,7 @@ func frame(g,c):
  c._travel(g)
  stage.update(0.,c.point,c.heading,false,true)
  c.neighbors.update(g,c,0.)
- escort.pose(g,c,who,age)
+ escort.pose(g,c,who,age,Book.leader(g.s))
  # The first redraw still contains the last frame of the approach.
  rendered=false
 
@@ -110,6 +117,38 @@ func close(g,c):
   c.stage.zoom=lens[2]
  pause()
  c.show(g,"walk")
+
+func names(g):
+ var list=[Book.N.Daily.name_of(g.s),g.Life.PEOPLE[who]]
+ if kid!="":list.append(kid)
+ return list
+
+func take_turn(g,c,i):
+ if not active() or c.mode!="walk" or not Book.take_lead(g.sim,i):return
+ escort.update(g,c,0.,who,age,i)
+ last_point=c.point
+ g.notice(names(g)[i]+" is leading. Walk 12 m each for a bonus.")
+
+func controls(g,c):
+ if not active() or not Book.family_walk(g.s):return
+ var people=names(g)
+ var r=Book.route(g.s).get("relay",[0,0,0,0])
+ var w=111
+ var left=g.view.x-g.margin-people.size()*w
+ for i in people.size():
+  var x=left+i*w
+  var current=i==r[0]
+  var progress=int(r[i+1])
+  var rect=g.rect(x,14,w-4,52)
+  g.card(rect,g.GOLD if current else Color("163848eb"),15,2)
+  var ink=Color("163848") if current else g.WHITE
+  g.txt(people[i],x+53,29,17,ink,1,w-14)
+  var text="Leading" if current else "Take lead"
+  if progress>=Book.LEG:text="Leading  ·  Done" if current else "Done"
+  g.txt(text,x+53,48,13,ink,1,w-13)
+  g.ui.draw_rect(g.rect(x+9,59,89,3),Color("fffaed55"))
+  g.ui.draw_rect(g.rect(x+9,59,89.*progress/Book.LEG,3),Color("21867b") if current else g.MINT)
+  g.hit(rect,c.CMD+"lead:"+str(i))
 
 func command(g,c,op):
  match op:

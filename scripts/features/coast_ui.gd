@@ -41,6 +41,7 @@ func draw(g,f):
   return
  if not g.sim.with_ruby():
   g.quiet.clock_button(g,C+"menu")
+  if f.stroll.active():f.stroll.controls(g,f)
   if f.show_fps:
    g.card(g.rect(g.margin+126,23,79,32),SEA,16,0)
    g.txt(f.fps_label(),g.margin+165,38,14,g.PAPER,1,65)
