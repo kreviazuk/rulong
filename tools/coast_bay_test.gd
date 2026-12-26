@@ -1,5 +1,7 @@
 extends "res://tools/coast_test.gd"
 
+const BayFixture=preload("res://tools/quay_fixture/bay.gd")
+
 # Run headless with -- --smoke --coast. Use an in-memory solo game.
 func run():
  var args=OS.get_cmdline_user_args()
@@ -17,15 +19,19 @@ func run():
  f.open(g)
  check(g.testing and not g.sim.local and g.slots==null,"in-memory game")
  var d=f.stage.district
- check(f.guide.NAMES.size()==25 and d.bay.SPANS.size()==5,"twenty-five destinations and five bridges")
+ check(f.guide.FIRST_QUAY==25 and d.bay.SPANS.size()==5,"twenty-five destinations and five original bridges")
+ check(f.guide.NAMES.size()==(33 if f.guide.quay(d) else 25),"only installed destinations")
  if not failed:
   _bridges(d)
   _highlands(d)
   _routes(d,f.guide)
+  var original=BayFixture.install(f) if f.guide.quay(d)==null else null
+  _quay_routes(d,f.guide)
+  if original:BayFixture.restore(f,original)
  f.close(g)
  g.queue_free()
  for i in 3:await process_frame
- print("Coast bay: ",checks," checks, failures=",failed)
+ print("Coast bay: ",checks," checks, passed=",checks-failed,", failures=",failed)
  quit(mini(failed,1))
 
 func _traverse(a,b,mode):
@@ -116,7 +122,7 @@ func _leg(guide,a,b,via=null):
 func _routes(d,guide):
  var points=[]
  guide._build(f.stage)
- for i in guide.NAMES.size():
+ for i in guide.FIRST_QUAY:
   var p=guide.goal(d,i)
   points.append(p)
   check(not f.stage._blocked(p),"open goal "+str(i))
@@ -141,10 +147,30 @@ func _routes(d,guide):
  for k in range(-32,33):
   if f.stage._blocked(Vector2(guide.CROSS.x*k/32.,guide.CROSS.y)):clear_lane=false
  check(clear_lane,"signal crossing between curbs")
+ check(_pairs(guide,points,false)==600,"all directed routes on the original map")
+
+func _quay_routes(d,guide):
+ var q=guide.quay(d)
+ check(q!=null and q.SPANS.size()==2 and guide.NAMES.size()==33,"eight extra stops on two bridges")
+ if q==null:return
+ guide._build(f.stage)
+ check(guide.grid.is_in_boundsv(Vector2i(-90,110)),"walking grid reaches z=55")
+ var points=[]
+ for i in guide.NAMES.size():
+  var p=guide.goal(d,i)
+  points.append(p)
+  if i<25:continue
+  check(not f.stage._blocked(p) and q.nearby(p)==i-25,"walkable doorway "+str(i))
+ for span in q.SPANS:
+  var mid=span[0].lerp(span[1],.5)
+  check(_leg(guide,span[0],span[1],mid) and _leg(guide,span[1],span[0],mid),"both directions on quay bridge "+str(mid))
+ check(_pairs(guide,points,true)==456,"all additional directed routes to, from and around the quay")
+
+func _pairs(guide,points,quay):
  var total=0
  for i in points.size():
   for j in points.size():
-   if i==j:continue
+   if i==j or (quay and i<25 and j<25):continue
    var a=points[i]
    var b=points[j]
    var ok
@@ -154,4 +180,4 @@ func _routes(d,guide):
    else:ok=_leg(guide,a,b)
    check(ok,"AStar %d -> %d"%[i,j])
    total+=1
- check(total==600,"all directed routes")
+ return total

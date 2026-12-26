@@ -79,6 +79,9 @@ func draw(g,f):
   elif action=="short_ride":g.quiet.action_button(g,"Talk to Ben",C+action,"chat")
   elif action=="cafe":g.quiet.action_button(g,"Enter café",C+action,"cup")
   elif action=="drive":g.quiet.action_button(g,"Drive",C+action,"compass")
+  elif action.begins_with("quay:"):
+   var id=int(action.substr(5))
+   g.quiet.action_button(g,"Enter "+f.guide.NAMES[id],C+action,"play_stars")
   elif action=="word_park":g.quiet.action_button(g,"Enter Word Park",C+action,"book")
   elif action.begins_with("passer:"):g.quiet.action_button(g,"Say hello",C+action,"chat")
   elif action=="cross":g.quiet.action_button(g,"Cross street",C+action)

@@ -13,8 +13,15 @@ const AREAS={"Coast Avenue":"Coast Avenue","Shops":"Shopping Street","Maple Park
  "Homes":"the residential district","White Beach":"White Sand Beach","North Oak St":"North Oak Street","South Harbor St":"South Harbor Street",
  "Flower Island Park":"Flower Island Park","Lighthouse Island":"Lighthouse Island","Bay Airport":"Bay Airport","Pine Ridge":"the mountain trail",
  "Cloud Peak":"Cloud Peak","Sun Pyramid":"Sun Pyramid","Pine Ridge Bridge":"the mountain bridge","Tide Pier":"the boardwalk",
- "Maple Bridge":"the garden bridge","Sky Bridge":"the airport bridge","Sea Breeze Bridge":"the airport bridge","Word Park":"Word Park"}
+ "Maple Bridge":"the garden bridge","Sky Bridge":"the airport bridge","Sea Breeze Bridge":"the airport bridge","Word Park":"Word Park",
+ "Lantern Quay":"Lantern Quay","Lantern Bridge":"Lantern Bridge","Ribbon Pier":"Ribbon Pier"}
+const QUAY_HINTS=["in the northwest corner","between Ring Toss and Harbor Dash","at the east end of the north path",
+ "in the southwest corner","on the south path, east of Sky Wheel","in the southeast corner",
+ "between Pin Break and Pier Hoops","near the center, southeast of Star Catch"]
 const ALIASES={
+ 25:"ring toss|ring throw",26:"star catch|catch the stars",27:"harbou?r dash|speedboat race",
+ 28:"pin break|bowling",29:"pier hoops|basketball",30:"mole meadow|whack a mole",
+ 31:"sky wheel|lantern quay ferris wheel|ferris wheel (?:at|on|in) lantern quay",32:"lantern hall|aquarium|glass workshop|radio station|photo hall",
  0:"cafe|coffee shop",1:"apartment[s]?|my home",2:"market|supermarket|grocery store",3:"inn|hotel|hostel",
  4:"bakery|baker's",5:"clinic",6:"school",7:"garage|bike shop",8:"bank",9:"library",10:"florist|flower shop",
  11:"restaurant|diner",12:"post office",13:"museum|art gallery",14:"station",17:"flower island|island park",
@@ -30,6 +37,7 @@ static func name_en(id:int)->String:
  if id==Guide.DONKI:return "Don Quijote"
  if id==Guide.WORD_PARK:return "Word Park"
  if id==Guide.ARCADE:return "Maple Arcade"
+ if id>=Guide.FIRST_QUAY:return Guide.NAMES[id]
  return Life.EN[id] if id<Guide.PARK else LANDMARKS[id-Guide.PARK]
 
 static func name_zh(id:int)->String:
@@ -45,7 +53,7 @@ static func _map(d):
  if not goals.is_empty():return
  if d==null:d=District.new()
  var guide=Guide.new()
- for i in Guide.NAMES.size():
+ for i in Guide.FIRST_QUAY:
   var goal=guide.goal(d,i)
   goals.append(goal)
   districts.append(d.name_at(goal))
@@ -70,20 +78,27 @@ static func locate(g)->Dictionary:
  var result={"here":-1,"nearby":[],"hint":"","inside":inside,"area":""}
  if not inside and not point is Vector2:return result
  _map(district)
+ # Keep the optional goals out of the permanent cache. They come from the
+ # active district and their doors use exactly the same radius as the HUD.
+ var q=Guide.quay(district)
+ var targets=goals if q==null else goals+Array(q.GOALS)
  if inside:
   result.here=room
   point=goals[room]
  elif district!=null:
   result.here=district.entrance(point)
   result.area=district.name_at(point)
+  if q!=null:
+   var gate=q.nearby(point)
+   if gate is int and gate>=0 and gate<Guide.QUAY_COUNT:result.here=Guide.FIRST_QUAY+gate
  if not inside and coast is Object and coast.has_method("at_cafe") and coast.at_cafe():result.here=0
  var distances=[]
- for i in goals.size():
-  var gap=_distance(point,goals[i])
-  if not inside and result.here<0 and gap<(4. if i>=Guide.PARK and i not in District.ENTRIES else 2.):result.here=i
+ for i in targets.size():
+  var gap=_distance(point,targets[i])
+  if i<Guide.FIRST_QUAY and not inside and result.here<0 and gap<(4. if i>=Guide.PARK and i not in District.ENTRIES else 2.):result.here=i
   distances.append(gap)
  result.point=point
- var ids=range(goals.size())
+ var ids=range(targets.size())
  ids.sort_custom(func(a,b):return distances[a]<distances[b])
  var labels=PackedStringArray()
  for i in ids:
@@ -103,6 +118,7 @@ static func _reply(en,zh,target=-1)->Dictionary:
  return {"pair":[en,zh],"target":target}
 
 static func route(id,places):
+ if id<0 or id>=Guide.NAMES.size():return _reply("I can't find that stop on this map.","That stop isn't on this map.")
  _map(null)
  var en=name_en(id)
  var zh=name_zh(id)
@@ -110,6 +126,11 @@ static func route(id,places):
   if places.get("inside",false):return _reply("You're already inside "+en+".","You're at "+zh+".")
   return _reply("You're right at "+en+".","You're at "+zh+" already.",id)
  var point=places.get("point")
+ if id>=Guide.FIRST_QUAY:
+  var where=QUAY_HINTS[id-Guide.FIRST_QUAY]
+  if point is Vector2 and point.x>0.:
+   return _reply("Use the Coast Avenue crosswalk, then take the bridge to Lantern Quay for "+en+".",en+" is "+where+" on Lantern Quay.",id)
+  return _reply(en+" is "+where+" on Lantern Quay.","Open Lantern Quay on the Town Map and choose "+zh+".",id)
  if point is Vector2 and point.x*goals[id].x<0.:
   return _reply("Use the crosswalk on Coast Avenue, then follow the route to "+en+".","Cross Coast Avenue at the crosswalk, then head to "+zh+".",id)
  if id==Guide.DONKI:
@@ -192,9 +213,11 @@ static func answer(g,text:String,places:Dictionary,budget:int)->Dictionary:
  var minutes=_read(state,"time")
  var id=-1
  for candidate in ALIASES:
+  if candidate>=Guide.NAMES.size():continue
   if _has(t,ALIASES[candidate]):
    id=candidate
    break
+ if id<0 and Guide.NAMES.size()>Guide.FIRST_QUAY and _has(t,"lantern quay"):id=Guide.FIRST_QUAY
  if wants_hours and id<0 and _has(t,"this (?:shop|store|place)|are you (?:still )?open|do you (?:open|close)|is it (?:still )?open"):id=places.get("here",-1)
  if id>=0:
   if wants_hours and minutes!=null:return hours(id,minutes,-1 if places.get("inside",false) and places.get("here")==id else id)

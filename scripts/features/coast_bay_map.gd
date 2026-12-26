@@ -3,6 +3,7 @@ extends RefCounted
 # A folded tourist map. Give the shop entrances and the four small islands
 # more room than the northern range. The marker uses this same projection.
 const Bay=preload("res://scripts/features/coast_bay.gd")
+const QuayMap=preload("res://scripts/features/quay/map.gd")
 const SHEET=Vector2(970,470)
 const SEA=Color("79c9cb")
 const WHITE=Color("fff9df")
@@ -127,6 +128,10 @@ static func draw(g,f,guide):
  g.ui.draw_rect(Rect2(Vector2.ZERO,g.view),Color("102c3896"))
  g.origin=((g.view-SHEET)*.5).round()
  g.card(g.rect(0,0,SHEET.x,SHEET.y),g.PAPER,26,5)
+ var quay=guide.quay(d)
+ if quay!=null and guide.quay_page:
+  QuayMap.draw(g,f,guide,quay)
+  return
  g.pic("map",38,32,33)
  g.txt("Maple Bay",63,31,24)
  var sun=g.venues.sun.destination(g) if g.venues.get("sun") else -1
@@ -147,7 +152,7 @@ static func draw(g,f,guide):
  for pos in [Vector2(43,181),Vector2(168,213),Vector2(335,213),Vector2(175,299),Vector2(98,396),Vector2(331,408),Vector2(880,429)]:
   for i in 3:g.ui.draw_arc(g.origin+pos+Vector2(10*i,0),6.,.56,2.58,10,Color("c0f2e5"),1.6,true)
  _boat(g,Vector2(115,206),1.1)
- _boat(g,Vector2(219,411),.83)
+ if quay==null:_boat(g,Vector2(219,411),.83)
  _boat(g,Vector2(358,307),.72)
  var peninsula=bay.peninsula.duplicate()
  # Clip the two continuing ends of the coast road to the sheet.
@@ -198,7 +203,7 @@ static func draw(g,f,guide):
  var n=g.origin+Vector2(39,95)
  g.ui.draw_colored_polygon(PackedVector2Array([n+Vector2(0,-7),n+Vector2(-6,7),n+Vector2(0,4),n+Vector2(6,7)]),DEEP)
  var camp=g.venues.camp.Book.pending(g.s).get("site",-1) if g.venues.get("camp") else -1
- for id in guide.NAMES.size():
+ for id in guide.FIRST_QUAY:
   var p=paper(guide.goal(d,id))
   var outdoor=id>=guide.PARK and id not in d.ENTRIES
   if id==0:p+=Vector2(40.,-6.)
@@ -230,7 +235,14 @@ static func draw(g,f,guide):
    g.ui.draw_circle(box.position+Vector2(4,3),4.,g.SLATE if closed else g.TEAL,true,-1,true)
   g.txt(label,p.x,p.y-1,15,g.PAPER if outdoor and id!=camp else g.INK,1,w-3)
   g.hit(box.grow_individual(2.,27. if outdoor and id>=guide.BEACH else 2.,2.,2.),guide.C+"route:"+str(id))
- var marker=g.origin+paper(f.point)
+ var marker=paper(f.point)
+ if quay!=null:
+  # The southern island is beyond the edge of this sheet. Mark its tab
+  # while there and show the precise position on the unfolded inset.
+  QuayMap.tab(g,guide)
+  if marker.y>444. or QuayMap.TAB.grow(9.).has_point(marker):
+   marker=QuayMap.TAB.position+Vector2(8,7)
+ marker+=g.origin
  for box in g.hitboxes:
   if box[1].begins_with(guide.C+"route:") and box[0].grow(7.).has_point(marker):
    marker.y=box[0].end.y+7. if marker.y>box[0].get_center().y else box[0].position.y-7.

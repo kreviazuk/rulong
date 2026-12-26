@@ -2,6 +2,7 @@ extends "res://tools/coast_test.gd"
 
 const OUT="res://output/coast_guide/"
 const Places=preload("res://scripts/features/world_places.gd")
+const BayFixture=preload("res://tools/quay_fixture/bay.gd")
 
 func run():
  var args=OS.get_cmdline_user_args()
@@ -27,17 +28,10 @@ func run():
  await snap("menu")
  await tap(C+"guide")
  await frame()
- var routes=[]
- for hit in g.hitboxes:
-  if hit[1].begins_with(C+"route:"):routes.append(hit[1].get_slice(":",1).to_int())
-  if hit[1] in [C+"route:20",C+"route:21",C+"route:22",C+"route:23",C+"route:24"]:
-   var clear=true
-   for other in g.hitboxes:
-    if other[1]!=hit[1] and hit[0].intersects(other[0]):clear=false
-   check(clear,"unobstructed map target "+hit[1])
- routes.sort()
- check(f.guide.NAMES.size()==25 and f.guide.PARK==15 and f.guide.BEACH==16,"seventeen venues and eight outdoor stops")
- check(routes==range(25),"one map shows all twenty-five destinations once")
+ var island=f.guide.quay(f.stage.district)
+ check(f.guide.FIRST_QUAY==25 and f.guide.PARK==15 and f.guide.BEACH==16,"seventeen venues and eight outdoor stops")
+ check(f.guide.NAMES.size()==(33 if island else 25),"only available place names")
+ _targets(range(25),island!=null)
  check(f.guide.ARCADE==24 and f.guide.NAMES[24]=="Arcade","arcade appended after Word Park")
  check(f.guide.NAMES.slice(20,22)==["Cloud Peak","Sun Pyramid"],"mainland destinations follow the islands")
  check(f.guide.DONKI==22 and f.guide.NAMES[22]=="Don Quijote","new shop follows all previous destinations")
@@ -51,8 +45,18 @@ func run():
   var reply=Places.answer(g,"Where is "+alias+"?",Places.locate(g),0)
   check(reply.get("target",-1)==24 and "east of the post office" in reply.pair[0],"directions to "+alias)
  g.activate(C+"route:25")
- check(f.mode=="guide" and f.guide.destination==-1,"ignore an out-of-range destination")
+ check(f.mode=="guide" and f.guide.destination==-1,"ignore quay ID on the main sheet")
  await snap("map")
+ if island==null:
+  g.activate(C+"quay_map")
+  f.guide.start(g,f,25)
+  check(f.mode=="guide" and not f.guide.quay_page and f.guide.destination==-1,"no island without terrain")
+  check(Places.answer(g,"Where is Ring Toss?",Places.locate(g),0).get("target",-1)==-1,"no directions to a missing island")
+  var original=BayFixture.install(f)
+  await _inset()
+  BayFixture.restore(f,original)
+  check(f.guide.NAMES.size()==25 and f.guide.quay(f.stage.district)==null,"restore original bay")
+ else:await _inset()
  await tap(C+"route:10")
  check(f.guide.destination==10 and f.at_cafe(),"route starts without jumping")
  await tap(C+"stop")
@@ -121,8 +125,57 @@ func run():
  f.close(g)
  g.queue_free()
  for i in 3:await process_frame
- print("Coast guide tests: ",checks," checks, failures=",failed)
+ print("Coast guide tests: ",checks," checks, passed=",checks-failed,", failures=",failed)
  quit(mini(1,failed))
+
+func _targets(expected,tab):
+ var routes=[]
+ var tabs=0
+ for i in g.hitboxes.size():
+  var hit=g.hitboxes[i]
+  if hit[1].begins_with(C+"route:"):routes.append(hit[1].get_slice(":",1).to_int())
+  if hit[1]==C+"quay_map":tabs+=1
+  var clear=true
+  for j in range(i):
+   if hit[0].intersects(g.hitboxes[j][0]):
+    clear=false
+    printerr("Map overlap: ",hit," / ",g.hitboxes[j])
+  check(clear and Rect2(Vector2.ZERO,g.view).encloses(hit[0]) and g.get_hit(hit[0].get_center())==hit[1],"unobstructed map target "+hit[1])
+ routes.sort()
+ check(routes==expected,"one map shows each of its "+str(expected.size())+" destinations once")
+ check(tabs==int(tab),"exactly one island tab when available on the main sheet")
+
+func _inset():
+ var d=f.stage.district
+ var point=f.point
+ await frame()
+ _targets(range(25),true)
+ await tap(C+"quay_map")
+ await frame()
+ check(f.guide.quay_page and f.mode=="guide" and f.point==point,"unfold island without moving")
+ _targets(range(25,33),false)
+ for id in [-1,0,24,33]:g.activate(C+"route:"+str(id))
+ check(f.guide.quay_page and f.guide.destination==-1 and f.point==point,"reject hidden and unknown routes")
+ var aliases=["ring throw","catch the stars","Harbour Dash","bowling","basketball","whack-a-mole","Ferris wheel on Lantern Quay","radio station"]
+ for i in 8:
+  var id=25+i
+  var name_en=BayFixture.Quay.NAMES[i]
+  check(Places.name_en(id)==name_en and f.guide.goal(d,id)==f.guide.quay(d).GOALS[i],"fixed gate "+name_en)
+  for alias in [name_en,aliases[i]]:
+   var reply=Places.answer(g,"Where is "+alias+"?",Places.locate(g),0)
+   check(reply.get("target",-1)==id and name_en in reply.pair[0] and "crosswalk" in reply.pair[0],"cross-town directions to "+alias)
+  var at_gate=Places.locate({"room":-1,"venues":{"coast":{"stage":f.stage,"point":f.guide.goal(d,id)}}})
+  check(at_gate.here==id and not at_gate.inside and name_en in at_gate.hint,"recognize outdoor stop "+name_en)
+  var hours_reply=Places.answer(g,"Is this place open?",at_gate,0)
+  check(hours_reply.get("target",-1)==id and "opening hours" in hours_reply.pair[0],"no invented hours at "+name_en)
+  f.guide.start(g,f,id,true,"pair:1:2")
+  check(f.guide.destination==-1 and f.guide.quay_page,"no legacy story at "+name_en)
+ check(Places.answer(g,"Where is the Ferris wheel?",Places.locate(g),0).get("target")==23,"preserve Word Park directions")
+ await snap("quay")
+ await tap(C+"back")
+ await frame()
+ check(not f.guide.quay_page and f.mode=="guide" and f.point==point,"first back opens main sheet")
+ _targets(range(25),true)
 
 func check_park():
  var stage=f.stage

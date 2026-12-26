@@ -3,7 +3,11 @@ extends RefCounted
 # The map and walking assistance share exact doorstep coordinates with the
 # player and the neighbourhood timetable. Never move the player directly.
 const C="screen/coast/"
-const NAMES=["Café","Apartments","Market","Inn","Bakery","Clinic","School","Garage","Bank","Library","Florist","Diner","Post Office","Gallery","Station","Park","Beach","Flower Island Park","Lighthouse Island","Bay Airport","Cloud Peak","Sun Pyramid","Don Quijote","Word Park","Arcade"]
+const BASE_NAMES=["Café","Apartments","Market","Inn","Bakery","Clinic","School","Garage","Bank","Library","Florist","Diner","Post Office","Gallery","Station","Park","Beach","Flower Island Park","Lighthouse Island","Bay Airport","Cloud Peak","Sun Pyramid","Don Quijote","Word Park","Arcade"]
+const FIRST_QUAY=25
+const QUAY_COUNT=8
+# The street and dialogue share this directory even while indoors.
+static var NAMES=BASE_NAMES
 const DONKI=preload("res://scripts/features/coast_district.gd").DONKI
 const WORD_PARK=23
 const ARCADE=preload("res://scripts/features/coast_district.gd").ARCADE
@@ -24,8 +28,24 @@ var story_arrival=""
 var crossing=false
 var stuck=0.
 var dismount=0.
+var quay_page=false
+
+static func _island(bay):
+ var q=bay.get("quay")
+ return q if q!=null and q.NAMES.size()==QUAY_COUNT and q.GOALS.size()==QUAY_COUNT else null
+
+# Read the actual district after stage composition. No second terrain
+# instance, and no assumption about when the optional island is built.
+func bind_district(d):
+ var q=quay(d)
+ NAMES=BASE_NAMES+Array(q.NAMES) if q!=null else BASE_NAMES
+ grid=null
+
+static func quay(d):
+ return _island(d.bay) if d!=null else null
 
 func clear():
+ quay_page=false
  path.clear()
  cursor=0
  destination=-1
@@ -38,12 +58,16 @@ func clear():
  dismount=0.
 
 func goal(d,id):
+ if id<0 or id>=NAMES.size():return null
+ if id>=FIRST_QUAY:
+  var q=quay(d)
+  return q.GOALS[id-FIRST_QUAY] if q!=null else null
  if id==WORD_PARK:return d.Fair.GATE
  if id in d.ENTRIES:return d.door(id)
  if id==PARK:return d.PARK+Vector2(0,7.)
  if id==BEACH:return d.BEACH
- if id>=FIRST_HIGHLAND:return d.bay.highlands.GOALS[id-FIRST_HIGHLAND]
- if id>=FIRST_ISLAND:return d.bay.GOALS[id-FIRST_ISLAND]
+ if id>=FIRST_HIGHLAND and id<DONKI:return d.bay.highlands.GOALS[id-FIRST_HIGHLAND]
+ if id>=FIRST_ISLAND and id<FIRST_HIGHLAND:return d.bay.GOALS[id-FIRST_ISLAND]
  return d.door(id)
 
 func _wall(box,solid=true):
@@ -55,8 +79,8 @@ func _wall(box,solid=true):
 func _build(stage):
  var d=stage.district
  grid=AStarGrid2D.new()
- # Cover the paths and the plaza, without allocating cells for the north cliffs.
- grid.region=Rect2i(-322,-374,612,421)
+ # Include the south pier through z=55 only when the island is present.
+ grid.region=Rect2i(-322,-374,612,490 if quay(d)!=null else 421)
  grid.cell_size=Vector2.ONE*STEP
  grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
  grid.update()
@@ -94,6 +118,9 @@ func _nearest(p):
 
 func start(g,f,id,enter_room=false,story_route=""):
  if id<0 or id>=NAMES.size():return
+ # Park gates are walking destinations only. Story routes may look up an
+ # old building plot, even when they never enter the room.
+ if id>=FIRST_QUAY and (story_route!="" or quay(f.stage.district)==null):return
  clear()
  if absf(f.point.x)<6.5:
   g.notice("Step onto the sidewalk to check your route.")
@@ -143,6 +170,7 @@ func start(g,f,id,enter_room=false,story_route=""):
  f.stage.elevation=.31
 
 func frame_stop(f,site):
+ if site<0 or site>=NAMES.size():return
  if site==0:f.reset_lens(0)
  elif site==PARK:f.stage.orbit=.09
  elif site==BEACH:f.stage.orbit=1.37
@@ -155,6 +183,13 @@ func frame_stop(f,site):
   f.stage.orbit=.0 if f.stage.district.ENTRIES[site][2]<0. else PI
   f.stage.elevation=.19
   f.stage.zoom=8.85
+ elif site>=FIRST_QUAY:
+  # Look out from the promenade at the two rows of booths.
+  var wheel=site==31
+  f.stage.orbit=PI if site>=28 and site<=31 else 0.
+  f.stage.elevation=.04 if wheel else .13
+  f.stage.zoom=9. if wheel else 7.9
+  f.heading=f.stage.orbit
  elif site>=FIRST_HIGHLAND:
   var summit=site==FIRST_HIGHLAND
   f.stage.orbit=-1.91 if summit else 0.
@@ -170,9 +205,14 @@ func frame_stop(f,site):
 
 func advance(g,f,dt):
  dismount=maxf(0.,dismount-dt)
- if crossing and f.point.x*goal(f.stage.district,destination).x>0.:
-  start(g,f,destination,enter_on_arrival,story)
-  return Vector2.ZERO
+ if crossing:
+  var target=goal(f.stage.district,destination)
+  if target==null:
+   clear()
+   return Vector2.ZERO
+  if f.point.x*target.x>0.:
+   start(g,f,destination,enter_on_arrival,story)
+   return Vector2.ZERO
  while cursor<path.size() and path[cursor].distance_squared_to(f.point)<.0625:cursor+=1
  if cursor>=path.size():
   if crossing and f.town.curb(f):
