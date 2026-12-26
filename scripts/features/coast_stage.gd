@@ -8,6 +8,7 @@ const WIDTH=[896,1600,1920]
 const ANDROID_WIDTH=[1152,1920,2340]
 var handheld=OS.has_feature("android") and RenderingServer.get_current_rendering_method()=="gl_compatibility"
 const DEFAULT_FOV=44.6
+const PIER_GAP=2.9
 var tables=[]
 var last_feet=Vector2.INF
 var traffic=Traffic.new()
@@ -91,6 +92,7 @@ func model(key,pos,ry=0.,sz=1.,role=0,variant=0.):
   item.mesh=mesh_for("far_"+key)
   var near=REDUCED[key]*[.6,.84,1.9][quality]
   if pos.x>18.:near*=[.42,.81,.86][quality]
+  if key=="tree_a" and pos.x< -17. and pos.z>16.:near=[0.,19.,31.][quality]
   if absf(pos.z)<9. and pos.x>10. and key in ["tree_a","planter","verge"]:near=22.5
   if quality<2 and (key.begins_with("tower") or key=="coastal_bush"):near=0.
   if quality==0 and absf(pos.z)>6. and key in ["palm_a","palm_b","tree_a","planter","verge","suv","coupe"]:near=0.
@@ -437,11 +439,17 @@ func avenue():
  for sign in [-1.,1.]:
   slab(Vector3(6.515*sign,.064,-45),Vector3(.143,.15,425.),pigment("aea590"),2,false)
   if sign<0:
-   for span in [Vector2(-257.5,-52.),Vector2(-44.,167.5)]:
+   var pier=district.bay.quay.EAST_Z
+   for span in [Vector2(-257.5,-52.),Vector2(-44.,pier-PIER_GAP),Vector2(pier+PIER_GAP,167.5)]:
     var z=(span.x+span.y)*.5
     slab(Vector3(-9.453,.273,z),Vector3(.475,.55,span.y-span.x),pigment("b9ad9a"))
     for h in [.83,1.085]:
      slab(Vector3(-9.453,h,z),Vector3(.058,.06,span.y-span.x),pigment("7c8a8e"))
+   for end in [-1.,1.]:
+    # Close the cut rail against the pier's timber parapet.
+    var at=Vector3(-9.478,.643,pier+end*(PIER_GAP+.03))
+    slab(at,Vector3(.469,1.07,.216),pigment("235475"))
+    slab(at+Vector3.UP*.565,Vector3(.489,.067,.237),pigment("eeb556"))
    add_rails()
  # Broadleaf shade on the promenade, with a clear lane by the crossing.
  for z in [16.,-10.,-14.9,-24.,-35.,-45.,-53.,-66.,-76.,-88.,-105.,-121.]:
@@ -490,7 +498,7 @@ func shops():
   model("tree_a",Vector3(19.83,.15,s*3.74),s,1.71,3)
  garden.setup(self)
  # Moor beyond the island chain and clear the bridge approaches.
- for at in [Vector2(-48,-92),Vector2(-28,-11),Vector2(-93,7),Vector2(-84,-78),Vector2(-75,14),Vector2(-144,-21),Vector2(-101,-96),Vector2(-49,18)]:
+ for at in [Vector2(-48,-92),Vector2(-28,-11),Vector2(-93,7),Vector2(-84,-78),Vector2(-75,14),Vector2(-144,-21),Vector2(-101,-96),Vector2(-43,8)]:
   model("sailboat",Vector3(at.x,-.82,at.y),rng.randf_range(0.,PI),rng.randf_range(.9,2.3))
 
 func seafront():
@@ -554,7 +562,7 @@ func add_rails():
  var posts=[]
  for i in 60:
   var z=(12-i)*3.41
-  if absf(z+48.)>=4.:posts.append(z)
+  if absf(z+48.)>=4. and absf(z-district.bay.quay.EAST_Z)>=PIER_GAP:posts.append(z)
  batch.instance_count=posts.size()
  for i in posts.size():batch.set_instance_transform(i,Transform3D(Basis.IDENTITY,Vector3(-9.453,.79,posts[i])))
  var fence=MultiMeshInstance3D.new()
@@ -642,7 +650,14 @@ func _camera(point,heading,blend):
  eye.y+=fair*.95*smoothstep(3.4,7.3,lens)
  if center.distance_squared_to(district.Fair.GATE)<6400.:district.fair.turn(seconds)
  cam.fov=DEFAULT_FOV+sea*2.8+beacon*13.2+pyramid*13.+summit*7.
- if lens_filter:lens_filter.set_shader_parameter("bay_view",sea)
+ var quay_lift=district.bay.quay.frame(center,seconds,angle,lens)
+ eye.y+=quay_lift
+ cam.fov+=quay_lift*4.2
+ var pier_gap=absf(center.y-district.bay.quay.EAST_Z)
+ if lens_filter:
+  # The café portrait filter otherwise blurs the far end of Ribbon Pier.
+  var quay_view=smoothstep(6.5,11.,-center.x)*smoothstep(3.,8.,center.y)
+  lens_filter.set_shader_parameter("bay_view",maxf(sea,quay_view))
  if center.x< -38.:
   var lift=0.
   for i in district.bay.GOALS.size():
@@ -652,7 +667,9 @@ func _camera(point,heading,blend):
  var ray=Vector3(sin(angle)*cos(pitch),sin(pitch),cos(angle)*cos(pitch))
  var back=lens
  if ray.x>0. and center.x<11.8 and absf(center.y)<6.:back=minf(back,(11.94-focus.x)/ray.x)
- if ray.x<0. and center.x>=-9.02 and absf(center.y+48.)>4.:back=minf(back,(-10.3-focus.x)/ray.x)
+ if ray.x<0. and center.x>=-9.02 and absf(center.y+48.)>4.:
+  var clipped=minf(back,(-10.3-focus.x)/ray.x)
+  back=lerpf(back,clipped,smoothstep(district.bay.quay.HALF,PIER_GAP+1.,pier_gap))
  # Reframe the family when the shop wall forces the camera forward.
  var clearance=1.-smoothstep(2.,5.,back)
  focus.y-=blend*.51*clearance

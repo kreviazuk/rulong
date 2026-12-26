@@ -3,6 +3,7 @@ extends RefCounted
 # One shoreline in X/Z metres for the 3D terrain, foot traffic and paper map.
 # Land at the boardwalk, the garden, the lighthouse, then the airfield.
 const Highlands=preload("res://scripts/features/coast_highlands.gd")
+const Quay=preload("res://scripts/features/coast_quay.gd")
 const SPANS=[
  [Vector2(-36,-54),Vector2(-51,-60),"Maple Bridge"],
  [Vector2(-30,-38.6),Vector2(-45,-19),"Tide Pier"],
@@ -14,6 +15,7 @@ const NAMES=["White Beach","Flower Island Park","Lighthouse Island","Bay Airport
 const GOALS=[Vector2(-63,-60),Vector2(-48,-9),Vector2(-96,-34)]
 const HALF=2.27
 var highlands=Highlands.new()
+var quay=Quay.new()
 var shores=[]
 var inland=[]
 var decks=[]
@@ -55,6 +57,7 @@ func _round(points):
  return outline
 
 func contains(p):
+ if p.y>=2. and quay.contains(p):return true
  if p.y< -80.:return Geometry2D.is_point_in_polygon(p,decks[-1]) or highlands.contains(p)
  if p.x< -131. or p.y>6.:return false
  for deck in decks:
@@ -64,6 +67,7 @@ func contains(p):
  return false
 
 func label(p):
+ if p.y>=2. and quay.contains(p):return quay.label(p)
  for i in decks.size():
   if Geometry2D.is_point_in_polygon(p,decks[i]):return SPANS[i][2]
  if p.y< -80. and highlands.contains(p):return highlands.label(p)
@@ -74,11 +78,16 @@ func label(p):
 # Rasterise polygon spans once when the first route is requested. A small
 # inset keeps the steering tolerance clear of shorelines and parapets.
 func open_grid(grid,step):
- for shape in inland+decks+highlands.paths:
+ # An older map may only cover the first part of the island. Clip each
+ # scanline to the caller's region without reopening cells outside it.
+ var region=grid.region
+ for shape in inland+decks+highlands.paths+quay.paths:
   var poly=Geometry2D.offset_polygon(shape,-.31)[0]
   var bounds=Rect2(poly[0],Vector2.ZERO)
   for p in poly:bounds=bounds.expand(p)
-  for y in range(ceili(bounds.position.y/step),floori(bounds.end.y/step)+1):
+  var first=maxi(ceili(bounds.position.y/step),region.position.y)
+  var end=mini(floori(bounds.end.y/step)+1,region.end.y)
+  for y in range(first,end):
    var z=y*step
    var cuts=[]
    for k in poly.size():
@@ -87,8 +96,8 @@ func open_grid(grid,step):
     if (a.y>z)!=(b.y>z):cuts.append(lerpf(a.x,b.x,(z-a.y)/(b.y-a.y)))
    cuts.sort()
    for j in range(0,cuts.size(),2):
-    var x=ceili(cuts[j]/step)
-    var w=floori(cuts[j+1]/step)-x+1
+    var x=maxi(ceili(cuts[j]/step),region.position.x)
+    var w=mini(floori(cuts[j+1]/step)+1,region.end.x)-x
     if w>0:grid.fill_solid_region(Rect2i(x,y,w,1),false)
 
 func build(s):
@@ -97,6 +106,8 @@ func build(s):
   _land(s,shores[i],[4,5,4,6][i],"Island"+str(i))
  var bridges=preload("res://scripts/features/coast_spans.gd").new()
  for i in SPANS.size():bridges.build(s,SPANS[i][0],SPANS[i][1],i)
+ _land(s,quay.polygons[0],2,"LanternQuay")
+ quay.build(s)
  highlands.build(s)
  preload("res://scripts/features/coast_island_life.gd").new().build(s)
  preload("res://scripts/features/coast_airport.gd").new().build(s)
@@ -123,7 +134,7 @@ func _rocks(s):
  stone.rings=3
  var rng=RandomNumberGenerator.new()
  rng.seed=207
- for poly in shores:
+ for poly in shores+[quay.polygons[0]]:
   for i in range(0,poly.size(),3):
    var mid=poly[i].lerp(poly[i-1],.5)
    if mid.x> -15.:continue
@@ -161,13 +172,18 @@ func _land(s,poly,kind,label_text):
  var rim=[]
  var sandy=kind==4
  var colors=["e5bb7e","c59356","926b45","a0d9c9","fbf9d8","549e9a"] if sandy else ["92a66b" if kind==5 else "bdafa1","897863","726058","5c948e","9ed3c0","367e81"]
+ # The quay's stone cap overhangs a glazed retaining wall. Build the
+ # bevel and tidal bands into the bank, sharing its draw and normals.
+ if kind==2:colors=["ffdfa3","dc9c5d","82523f","268685","215463","79c6bd","d3f6df","529b9b"]
  var clockwise=Geometry2D.is_polygon_clockwise(poly)
  for i in poly.size():
   var p=poly[i]
   var outward=(poly[(i+1)%poly.size()]-poly[i-1]).normalized().orthogonal()*(-1. if clockwise else 1.)
   var edge=[]
   var slope=(1.38 if sandy else .67)+.13*cos(i*3.7)
-  for tick in [[0.,.15],[slope*.56,-.18],[slope,-.76],[slope+.18,-.781],[slope+.34,-.794],[slope+.85,-.845]]:
+  var profile=[[0.,.15],[slope*.56,-.18],[slope,-.76]]
+  if kind==2:profile=[[0.,.15],[.13,.115],[.13,-.042],[.055,-.08],[.055,-.57],[slope,-.76]]
+  for tick in profile+[[slope+.18,-.781],[slope+.34,-.794],[slope+.85,-.845]]:
    var q=p+outward*tick[0]
    edge.append(Vector3(q.x,tick[1],q.y))
   rim.append(edge)
