@@ -56,9 +56,10 @@ static func draw(g,f):
   g.button(right-96,16,96,46,"出门",C+"exit")
   g.quiet.stick(g)
   if f.nearby(g):g.quiet.action_button(g,"Play",C+"use")
+  elif f.at_pool(g):g.quiet.action_button(g,"8-Ball",C+"pool")
   elif g.path.is_empty():
    g.card(g.rect(g.view.x*.5-135,bottom-44,270,43),NIGHT,20,2)
-   g.txt("点抓娃娃机，走近就能玩",g.view.x*.5,bottom-23,16,MILK,1)
+   g.txt("点抓娃娃机或球桌，走近就能玩",g.view.x*.5,bottom-23,16,MILK,1)
   return
  g.button(left,16,100,45,"返回" if f.translated else "Back","back")
  g.button(right-92,16,92,45,"English" if f.translated else "中文",C+"translate",g.PAPER,"",16)

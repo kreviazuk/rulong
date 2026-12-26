@@ -47,7 +47,7 @@ func run():
  for alias in ["Word Park","the Ferris wheel","the amusement park"]:
   var reply=Places.answer(g,"Where is "+alias+"?",Places.locate(g),0)
   check(reply.get("target",-1)==23 and "North Oak Street" in reply.pair[0],"directions to "+alias)
- for alias in ["the arcade","the claw machine","the entertainment centre"]:
+ for alias in ["the arcade","the claw machine","the entertainment centre","the pool table","the pool hall"]:
   var reply=Places.answer(g,"Where is "+alias+"?",Places.locate(g),0)
   check(reply.get("target",-1)==24 and "east of the post office" in reply.pair[0],"directions to "+alias)
  g.activate(C+"route:25")

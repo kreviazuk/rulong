@@ -25,7 +25,7 @@
 | 可以进门的 17 个场所 | 咖啡馆、公寓、超市、旅舍、面包房、诊所、学校、车行、银行、图书馆、花店、餐厅、邮局、美术馆、车站、唐吉诃德、[娱乐中心](#娱乐中心--抓娃娃) |
 | 户外 8 处 | 枫叶公园、白沙滩、花屿公园、灯塔岛、海湾机场、云顶峰、太阳金字塔、单词游乐场 |
 
-**去娱乐中心**　点[街区地图](docs/screenshots/arcade/map.png)上的「娱乐中心」，到商业街邮局东侧的 [ARCADE 门口](docs/screenshots/arcade/door.png)进店。[抓只小狐带回家](#娱乐中心--抓娃娃)，也可以先用英语问街坊 *Where is the claw machine?*
+**去娱乐中心**　点[街区地图](docs/screenshots/arcade/map.png)上的「娱乐中心」，到商业街邮局东侧的 [ARCADE 门口](docs/screenshots/arcade/door.png)进店。可以[抓只小狐带回家](#娱乐中心--抓娃娃)，或[约街坊打八球](#娱乐中心--街坊八球)。找不到店时，可以用英语问街坊 *Where can I play pool?*
 
 **去单词游乐场（当前源码）**　点左上角时间 → 街区地图 → 单词游乐场。跟着路线走到学校东边的摩天轮下，点「进单词游乐场」。也可以用英语问街坊 *Where is Word Park?*
 
@@ -75,6 +75,19 @@
 - **瞄准**　看左上角的俯视图。Left、Right 调整左右，Far 往机器深处移，Near 往自己这边移。白圈对准小狐时出现 Ready，点 **Drop** 放爪。也可用方向键和空格键。抓偏会滑落，点 Try again 再来。
 - **领奖**　看着[抓爪把小狐送到左边](docs/screenshots/arcade/carry.png)。只有[落进出奖口](docs/screenshots/arcade/prize.png)后才自动收藏。点 **Take it**，听 [Eli 问你](docs/screenshots/arcade/chat.png) *Where will you put it?* 试着答 *On the shelf by my bed.* 右上角可切换中文提示。下次再玩是练习，同一只玩偶只送一次。
 - **带回家**　返回大厅、出门，点时间 → 家与住宿 → 回家 → 布置家具 → [More](docs/screenshots/coast_home_layout/fox_catalogue.png)。选 **Maple fox plush**，点空地再点 Place。走近能抱抱小狐，也可以在 [Room English](docs/screenshots/home_words/fox.png) 里点它听词、猜谜。没有租房也能先收藏和试摆，入住后才会保存摆放位置。
+
+## 娱乐中心 · 街坊八球
+
+进店后点[右侧的球桌](docs/screenshots/pool/near.png)，走近点 **8-Ball**。在[邀请界面](docs/screenshots/pool/rivals.png)选 Lily（新手）、Kai（熟手）或 Ben（高手）。对方问 *Want to play a game of pool?* 选 [*Sure, I'll break.*](docs/screenshots/pool/invite.png) 自己开球，或选 *Sure, you break.* [请对方开球](docs/screenshots/pool/rival_break.png)。右上角能切换中文。
+
+![八球开球，瞄准白球并调整力度，Godot 桌面实渲](docs/screenshots/pool/aim.png)
+
+- **出杆**　点按或拖动桌面瞄准，箭头微调。白圈表示白球首次接触时的位置，先碰错球时变红。滑动 Power 调力度，点 **Shoot** 出杆。Hint 会推荐角度和力度，由你决定是否照打。
+- **分组**　开球进球能继续打，进八号球则重摆。开球后首次合法进球决定双方是全色球还是花色球。[头像旁](docs/screenshots/pool/midgame.png)是各自剩下的目标球。清完本组后，下一杆起才能打八号球，六个袋口都算。提前打进八号球或进黑时犯规判负。
+- **自由球**　白球落袋、没碰球、先碰错球，或碰球后没有任何球进袋或碰库，都会给对方自由球。轮到你时点空位，确认 [Place ball](docs/screenshots/pool/place.png) 后再瞄准。点 Pause 可以[查看规则](docs/screenshots/pool/rules.png)、继续或放弃本局。
+- **再来一局**　[打完一局](docs/screenshots/pool/result.png)用时 15 个游戏分钟，增加娱乐和社交，每天与每位街坊首次完赛增加 1 点好感，最多 100。分对手保存总局数、胜场和获胜时最少的双方总杆数。中途离开不记战绩，不扣这 15 分钟。
+
+键盘 Q / E 转动球杆，方向键左右微调、上下调力度，H 看提示，空格击球。手柄可用左摇杆瞄准、方向键微调和调力度、X 看提示、A 击球。自由球时方向键移动白球，空格或 A 确认摆放。
 
 ## 约朋友出门
 

@@ -8,6 +8,10 @@ const PAGE="screen/arcade"
 const C=PAGE+"/"
 const LIMITS=Rect2(-5.61,1.84,11.22,3.95)
 const SEAT=Vector2(0,2.32)
+const POOL_CENTER=Stage.Pool.CENTER
+const POOL_SEAT=Vector2(1.45,3.48)
+# Include the player's radius. Only the left end has room to walk around.
+const POOL_BOX=Rect2(1.71,2.07,4.44,2.82)
 const DIR={"left":Vector2.LEFT,"right":Vector2.RIGHT,"far":Vector2.UP,"near":Vector2.DOWN}
 var hall
 var mode=""
@@ -69,6 +73,12 @@ func free_roam(g):
 func nearby(g):
  return free_roam(g) and absf(g.pos.x)<1.96 and g.pos.y<2.96
 
+func at_pool(g):
+ if not free_roam(g) or nearby(g) or POOL_BOX.has_point(g.pos):return false
+ if g.pos!=g.pos.clamp(LIMITS.position,LIMITS.end):return false
+ var table=Stage.Pool.FOOTPRINT
+ return g.pos.distance_to(g.pos.clamp(table.position,table.end))<=1.12
+
 func zoom_by(amount):
  zoom=clampf(zoom+amount,8.,11.3)
 
@@ -80,19 +90,47 @@ func camera(g,fade):
   return
  g.yaw=lerp_angle(g.yaw,g.orbit,fade)
  var look=Vector3(g.pos.x*.52,1.34,g.pos.y*.52-.47)
- g.cam.position=look+Vector3(sin(g.yaw)*.865,.501,cos(g.yaw)*.865)*zoom
+ # Leave the rack in view at the entrance on narrower tablet screens.
+ var aspect=g.view.x/g.view.y
+ look.x+=.72*clampf((2.-aspect)*5.,0.,1.)
+ var distance=zoom*maxf(1.,1.8/aspect)
+ g.cam.position=look+Vector3(sin(g.yaw)*.865,.501,cos(g.yaw)*.865)*distance
  g.cam.look_at(look)
 
 func tap(g,p):
  if not free_roam(g):return
  var eye=g.cam.project_ray_origin(p)
  var dir=g.cam.project_ray_normal(p)
+ if Stage.Pool.PICK.intersects_ray(eye,dir)!=null:
+  route(g,POOL_SEAT)
+  return
  if Stage.CABINET.intersects_ray(eye,dir)!=null:
-  g.path=PackedVector2Array([SEAT])
+  route(g,SEAT)
   return
  var floor_point=Plane(Vector3.UP,.08).intersects_ray(eye,dir)
  if floor_point!=null:
-  g.path=PackedVector2Array([g.two(floor_point).clamp(LIMITS.position,LIMITS.end)])
+  var dest=g.two(floor_point).clamp(LIMITS.position,LIMITS.end)
+  route(g,POOL_SEAT if POOL_BOX.has_point(dest) else dest)
+
+func route(g,dest):
+ var path=PackedVector2Array()
+ var a=POOL_BOX.position-Vector2(.02,.02)
+ var b=Vector2(a.x,POOL_BOX.end.y+.02)
+ # A direct segment is safe within either aisle. Otherwise use the open end.
+ if maxf(g.pos.y,dest.y)>=POOL_BOX.position.y and minf(g.pos.y,dest.y)<POOL_BOX.end.y:
+  if g.pos.x>=POOL_BOX.position.x:path.append(a if g.pos.y<POOL_BOX.position.y else b)
+  if dest.x>=POOL_BOX.position.x:path.append(a if dest.y<POOL_BOX.position.y else b)
+ path.append(dest)
+ g.path=path
+
+func slide(pos,step):
+ var next=(pos+step).clamp(LIMITS.position,LIMITS.end)
+ if pos.y>=POOL_BOX.position.y and pos.y<POOL_BOX.end.y:
+  next.x=minf(next.x,POOL_BOX.position.x-.001)
+ elif maxf(pos.x,next.x)>=POOL_BOX.position.x:
+  if pos.y<POOL_BOX.position.y:next.y=minf(next.y,POOL_BOX.position.y-.001)
+  else:next.y=maxf(next.y,POOL_BOX.end.y)
+ return next
 
 func walk(g,dt):
  g.sim.passive(dt)
@@ -106,10 +144,10 @@ func walk(g,dt):
  var old=g.pos
  if dir.length()>.08:
   g.path.clear()
-  g.pos=(g.pos+dir.limit_length().rotated(-g.yaw)*dt*3.7).clamp(LIMITS.position,LIMITS.end)
+  g.pos=slide(g.pos,dir.limit_length().rotated(-g.yaw)*dt*3.7)
  elif not g.path.is_empty():
   g.pos=g.pos.move_toward(g.path[0],dt*4.1)
-  if g.pos.is_equal_approx(g.path[0]):g.path.clear()
+  if g.pos.is_equal_approx(g.path[0]):g.path.remove_at(0)
  g.hero.node.position=g.at(g.pos,.09)
  g.animate(g.hero,(g.pos-old)/dt,dt)
  camera(g,1.-exp(-12.*dt))
@@ -118,6 +156,7 @@ func show(g,state):
  mode=state
  g.display(PAGE)
  g.hero.node.visible=mode=="walk"
+ hall.table.visible=mode=="walk"
  camera(g,1.)
 
 func start(g):
@@ -148,8 +187,9 @@ func capture_input(g,e):
  return true
 
 func command(g,op):
- if not is_instance_valid(hall):return
+ if g.page!=PAGE or not is_instance_valid(hall):return
  if op=="exit" and mode=="walk":leave(g)
+ elif op in ["pool","use"] and at_pool(g):g.venues.pool.open(g)
  elif op=="use" and nearby(g):start(g)
  elif op=="translate" and mode!="walk":translated=not translated
  elif mode=="play" and play.phase=="aim":

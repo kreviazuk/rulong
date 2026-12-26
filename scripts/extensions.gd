@@ -32,6 +32,7 @@ static func configure(venues,sim,coast=false):
  for module in FEATURES:venues.install(module.new())
  if coast:
   venues.install(preload("res://scripts/features/arcade.gd").new())
+  venues.install(preload("res://scripts/features/pool.gd").new())
   venues.install(preload("res://scripts/features/donki_floor.gd").new())
   venues.install(preload("res://scripts/features/word_park.gd").new())
   venues.install(preload("res://scripts/features/venue_visit.gd").new())

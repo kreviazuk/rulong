@@ -2,6 +2,7 @@ extends Node3D
 
 const Art=preload("res://scripts/features/claw_art.gd")
 const Round=preload("res://scripts/features/claw_round.gd")
+const Pool=preload("res://scripts/features/pool_furniture.gd")
 const INK="233451"
 const PLUM="773453"
 const TEAL="128d91"
@@ -19,6 +20,7 @@ var cord
 var fingers=[]
 var pointer=MeshInstance3D.new()
 var slider
+var table
 
 func part(parent,mesh,pos=Vector3.ZERO):
  var node=MeshInstance3D.new()
@@ -44,6 +46,8 @@ func compose():
  room(p)
  cabinet(p)
  part(self,p._mesh())
+ Pool.build(p)
+ table=part(self,p._mesh(),Vector3(Pool.CENTER.x,0,Pool.CENTER.z))
  var fox=Art.fox()
  var prize_mesh=fox.mesh
  for i in Round.TOYS.size():

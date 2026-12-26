@@ -19,7 +19,7 @@ const ALIASES={
  4:"bakery|baker's",5:"clinic",6:"school",7:"garage|bike shop",8:"bank",9:"library",10:"florist|flower shop",
  11:"restaurant|diner",12:"post office",13:"museum|art gallery",14:"station",17:"flower island|island park",
  Guide.WORD_PARK:"word park|word playground|amusement park|ferris wheel|vocabulary park",
- Guide.ARCADE:"arcade|entertainment cent(?:er|re)|claw machine|claw game",
+ Guide.ARCADE:"arcade|entertainment cent(?:er|re)|claw machine|claw game|pool table|pool hall|play pool|billiards|eight ball",
  15:"park",16:"beach",18:"lighthouse",19:"airport",21:"pyramid",20:"peak|mountain[s]?|summit",
  Guide.DONKI:"don quijote|don quixote|donki|convenience store|discount store"}
 static var goals=[]
@@ -60,7 +60,7 @@ static func locate(g)->Dictionary:
  var room=_read(g,"room")
  # These storefronts have their own scenes and no legacy Life room index.
  if _read(g,"page")=="screen/donki":room=Guide.DONKI
- elif _read(g,"page")=="screen/arcade":room=Guide.ARCADE
+ elif _read(g,"page") in ["screen/arcade","screen/pool"]:room=Guide.ARCADE
  var coast=_read(_read(g,"venues"),"coast")
  var point=_read(coast,"point")
  var district=_read(_read(coast,"stage"),"district")

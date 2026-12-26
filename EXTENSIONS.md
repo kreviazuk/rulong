@@ -250,6 +250,14 @@ python3 -B art/bicycle.py --coast
 - `Layout.catalogue(s)` 在原有 34 件目录末尾按所有权追加 `maple_fox`。公寓室内、目录和词卡使用同一份清单。玩偶不能用钱购买，位置与旋转保存在 `home_layout.items`。读档时检查奖品、摆放和词卡进度，防止凭空解锁。
 - 在隔离用户目录中运行 `godot --headless --audio-driver Dummy -s tools/coast_arcade_test.gd -- --smoke --coast`。另跑 `coast_home_prize_test.gd` 检查摆放和练习，`coast_guide_test.gd` 检查地图与问路。实渲参数同下方 Room English，输出依次在 `output/arcade/`、`output/coast_home_layout/`、`output/coast_guide/`。
 
+## 娱乐中心 · 街坊八球
+
+- `pool_furniture.gd` 生成三维球桌。大厅共用一套拾取范围、桌边站位与绕行逻辑。通过 `arcade.at_pool(g)` 检查后，`screen/arcade/pool` 打开 `screen/pool`。保留大厅，返回时仍在原处。海岸地图沿用娱乐中心 ID 24。
+- `pool_table.gd` 使用 1000 × 500 的桌面坐标，白球编号 0。每秒 90 步，每步按发生顺序处理球与球、库边和袋口接触。`trace` 同时用于瞄准线和对手选球。`pool_match.gd` 在出杆前记下合法目标，全部球停稳后判定进袋次序、犯规和胜负。开球入黑重摆，之后无需报袋。
+- `pool_ai.gd` 按目标、袋口和白球的接触点选择线路，等级影响选球、偏角和力度。重赛时根据已完成局数改变开球，同一杆的预览保持稳定。`pool.gd` 负责回合、暂停和输入，`pool_ui.gd` 与 `pool_art.gd` 共用触点和绘图坐标。暂停时停止物理和对手倒计时。
+- `pool_book.gd` 仅在完整结算后写入 `extensions.pool_matches`。键为街坊 ID 字符串（Lily 20、Kai 3、Ben 15），记录最近比赛日 `day`、总场次 `played`、胜场 `wins` 和最快获胜的双方总杆数 `best`（未胜为 0）。旧档可缺此项，家庭档不写入。每人每天首次完赛给好感并写日记。英语问句和所选答句用 `pool-ask`、`pool-break-0` 或 `pool-break-1` 去重。未完局只存在内存。
+- 在隔离目录用 `godot --headless --audio-driver Dummy -s tools/coast_pool_test.gd -- --smoke --coast` 检查进出门、触控、整局、自由球和读档。物理、规则与对手、存档分别运行 `pool_table_test.gd`、`pool_match_test.gd`、`pool_book_test.gd`，加 `-- --smoke`。四组均已加入海岸版构建检查。图形模式在用户参数追加 `--visual`，图像写入 `output/pool/`。
+
 ## Room English · 在家学英语
 
 - `coast_home.gd` 的 `words` 状态复用布置镜头、模型和目录图集。使用 `home_words.gd` 处理点击、翻页、听词、猜谜和复习，`home_words_ui.gd` 投影当前家具的包围盒并摆放字母标记。图卡保留为遮挡、小物件和未摆放物品的备选操作。退出练习时恢复房间镜头和光照。
