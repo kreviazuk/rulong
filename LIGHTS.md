@@ -1,16 +1,22 @@
 # 枫叶湾 · 万家灯火开发清单
 
-2026 年 12 月 26 日，八项首版均接入海岸开发分支。可从街头的时间菜单或公寓进入[我的生活](docs/screenshots/lights/daily.png)，点「Town Life」。单身也可以参加社团、造家、开店和上兴趣课。安卓 0.27.0 发布包尚未包含本次内容。
+海岸开发分支 `coast-only` 使用英文界面。在街头点左上角时钟，或从公寓打开 **My Life → Town Life**。下列内容在安卓 0.27.0 发布后加入。
 
-[小店与家业](SHORE_LIFE.md)在生活目录底部新增 **Pet Families**、**Bay Weather**、**Shop Counter**、**Moving Day** 和 **Family Fund**。原店的进度可继续使用。
+## 英文菜单速查
 
-从 **Household** 打开家谱、作息和家庭谈话。在 **Bay Commons** 和街坊一起筹办野餐、风筝摊和花园。详见[家族与社区](COMMONS.md)。
+![Town Life 的八张场景卡和下方两排快捷入口](docs/screenshots/shore/directory.png)
 
-新增「Home Life」和「Visits & Memories」。[十二项家庭玩法](HEARTH.md)包括三维布置、家人自主行动、亲子翻牌、职业实操和跨代经营。
+| 想做什么 | 从 Town Life 进入 | 试玩指南 |
+| --- | --- | --- |
+| 回家操控家人、接待客人或去朋友家 | Home Life、Visits & Memories | [家庭生活](HEARTH.md) · [串门和装修](OPEN_HOUSE.md) |
+| 约人散步、继续行程或查看明信片 | 右上角随进度显示 Walk invites、Keep walking 或 Walks & Postcards | [一起散步](#一起散步) |
+| 找街坊、安排一天、加入社团或建房 | Neighbors、My Day、Clubs & Parties、Build a Home | [第一排场景卡](#逐项试玩) |
+| 一起生活、陪孩子成长、找兼职或参加节庆 | Life Together、Family Tree、Jobs & Shops、Town & Festivals | [第二排场景卡](#逐项试玩) |
+| 回复邀请、聊感情、照顾健康或上班 | Life Stories、Heart to Heart、Health & Work | [两天试玩](LIFE_STORIES.md#先玩两天) |
+| 看家谱、排作息、调解分歧或共建集市 | Household、Bay Commons | [家族与社区](COMMONS.md) |
+| 养育幼崽、看预报、进货收银、帮忙搬家或存钱 | Pet Families、Bay Weather、Shop Counter、Moving Day、Family Fund | [小店与家业](SHORE_LIFE.md) |
 
-[十项生活玩法](LIFE_STORIES.md)接入街坊日程、家庭关系、连锁事件、健康、职业与房屋改造。
-
-![Town Life 和三个新入口](docs/screenshots/lifestories/directory.png)
+**两组容易混淆的入口**　已有店铺可以在 **Jobs & Shops** 管理员工和广告，再去 **Shop Counter** 逐单接待，两边共用库存和营业日。**Family Tree** 可以指定成年子女为继承人，**Family Fund** 用来预览资金分配，最终交接要回到 **My Life → Family Album** 确认。
 
 ## 一起散步
 
@@ -38,6 +44,10 @@
 - 本版实渲来自 Godot 桌面。安卓横屏触控、性能、切后台和旧档升级体验待真机验收。
 
 ## 验收记录
+
+截至 2026 年 12 月 26 日，海岸开发版在隔离存档中通过 188 组构建回归和 5 组补充回归。[小店与家业](SHORE_LIFE.md)新增的六组共 5,077 项检查，包含货架换位、货车续装、接班重启和分期到账。Godot 桌面实渲在 1544×696 和 1024×768 各通过 173 项检查。安卓实机验收见[交接清单](HANDOFF.md#下一步--海岸版生活体验验收)。
+
+以下保留早期各阶段的专项测试记录。
 
 | 测试 | 主要验证内容 | 结果 |
 | --- | --- | --- |

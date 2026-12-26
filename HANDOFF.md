@@ -4,6 +4,12 @@
 
 [版本路线图](ROADMAP.md) · [玩法与实渲截图](README.md) · [扩展接口](EXTENSIONS.md) · [场所图片归档](assets/venues/README.md) · [Gemini 协作](GEMINI.md)
 
+## 当前开发进度
+
+截至 2026 年 12 月 26 日，`coast-only` 最近一次玩法提交为 `efc4d65`。游戏内使用英文，开发文档保留中文。从 **时钟 → My Life → Town Life** 进入，先看[当前菜单和入口](LIGHTS.md#英文菜单速查)。下方各阶段保留当时的截图与验收记录。README 顶部的安卓 0.27.0 下载包尚未包含这些开发版玩法。
+
+最近三轮可以依次看[家庭出游、串门与装修](OPEN_HOUSE.md)、[个性、作息和社区共建](COMMONS.md)、[开店、搬家、育宠、天气与传承](SHORE_LIFE.md)。[人物关系与生活事件的六项提案](ROADMAP.md#候选方向--人物关系与生活事件)尚未排期。继续开发时先检查已有的秘密、嫉妒、友情、派对与跨日事件，避免重复添加入口。
+
 ## 小店与家业 · 海岸开发版
 
 2026 年 12 月 26 日，[五条试玩路线和 27 张桌面实渲图](SHORE_LIFE.md)。**时钟 → My Life → Town Life** 底部一排新增 **Pet Families** 猫狗繁育和训练、**Bay Weather** 七天预报与街头观察、**Shop Counter** 十类店铺逐单经营、**Moving Day** 邻居选房搬家和装车、**Family Fund** 分配家庭储蓄。旧的宠物和店铺沿用原进度。仍为单身开局、英文界面，完整交接要在 **Family Album** 最终确认。详见[存档与测试约定](EXTENSIONS.md#小店与家业)。

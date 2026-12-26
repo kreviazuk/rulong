@@ -8,7 +8,7 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 
 [新会话交接](HANDOFF.md) · [版本路线图](ROADMAP.md) · [扩展约定](EXTENSIONS.md)
 
-**海岸开发版**　打开「我的生活」可以进入[万家灯火](#万家灯火)。从[时间菜单](docs/screenshots/festival/menu.png)进入[海湾游乐节](#海湾游乐节)，也可以约街坊[海岛露营](#海岛露营)、[看星星](#海边观星与星座收藏)，或者去[白沙滩浮潜](#海底探索与海洋生物图鉴)。这些内容在 0.27.0 发布后加入，当前下载的 APK 尚未包含。
+**海岸开发版 · `coast-only`**　以下玩法在安卓 0.27.0 发布后加入，页面顶部的 APK 尚未包含。想试生活模拟，可以从[开店、养宠物和传承家业](SHORE_LIFE.md)开始，或看看[家人和街坊的一天](COMMONS.md)。想直接玩一局，从[时间菜单](docs/screenshots/festival/menu.png)进入[海湾游乐节](#海湾游乐节)，还可以约街坊[海岛露营](#海岛露营)、[看星星](#海边观星与星座收藏)，或者去[白沙滩浮潜](#海底探索与海洋生物图鉴)。
 
 ### 英文版试玩
 
@@ -40,15 +40,15 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 
 ### 小镇里的每一天
 
-从 [Town Life](docs/screenshots/lifestories/directory.png) 底部打开 **Life Stories**，看看今天谁想约你出门。答应之后可以去工作，傍晚再碰面。第二天打开 **Heart to Heart**，看看对方记住了什么。**Health & Work** 里可以接项目、认识同事或安排训练。想换个住法，可以在 **Build a Home → Build → Rooms & Yard** 拖出新房间。
+从 [Town Life](docs/screenshots/shore/directory.png) 倒数第二排打开 **Life Stories**，看看今天谁想约你出门。答应之后可以去工作，傍晚再碰面。第二天打开 **Heart to Heart**，看看对方记住了什么。**Health & Work** 里可以接项目、认识同事或安排训练。想换个住法，可以在 **Build a Home → Build → Rooms & Yard** 拖出新房间。
 
 [十项玩法与两天试玩指南](LIFE_STORIES.md) · [家人分工](docs/screenshots/lifestories/council.png) · [厨房突发事件](docs/screenshots/lifestories/kitchen.png) · [房间改造](docs/screenshots/lifestories/rooms.png)
 
 ## 万家灯火
 
-在海岸大道点 **时钟 → My Life → Town Life**，或从公寓里的「我的生活」进入。八项玩法可以自由选择。详见[逐项试玩清单和验收记录](LIGHTS.md)。
+在海岸大道点 **时钟 → My Life → Town Life**，或从公寓里的 **My Life** 进入。单身就能开店、养宠物、交朋友和办集市。恋爱和成家由你决定。详见[英文菜单速查和试玩清单](LIGHTS.md)。
 
-[![万家灯火入口，Godot 桌面实渲](docs/screenshots/hearth/directory.png)](LIGHTS.md)
+[![Town Life 当前菜单，Godot 桌面实渲](docs/screenshots/shore/directory.png)](LIGHTS.md)
 
 第一次玩可以在「我的一天」选“快手”和“艺术家”，排好午睡与写生。去社团跑一场四驱车，带着奖金挑块地。到「海边造家」改门窗和花园，入住后请朋友来喝茶。想先赚钱可以选一份兼职或开店，攒下贝壳能帮小镇修码头。当天过夜后，记得看看街坊通讯。
 
