@@ -2,6 +2,8 @@
 
 2026 年 12 月 26 日，八项首版均接入海岸开发分支。可从街头的时间菜单或公寓进入[我的生活](docs/screenshots/lights/daily.png)，点「Town Life」。单身也可以参加社团、造家、开店和上兴趣课。安卓 0.27.0 发布包尚未包含本次内容。
 
+[小店与家业](SHORE_LIFE.md)在生活目录底部新增 **Pet Families**、**Bay Weather**、**Shop Counter**、**Moving Day** 和 **Family Fund**。原店的进度可继续使用。
+
 从 **Household** 打开家谱、作息和家庭谈话。在 **Bay Commons** 和街坊一起筹办野餐、风筝摊和花园。详见[家族与社区](COMMONS.md)。
 
 新增「Home Life」和「Visits & Memories」。[十二项家庭玩法](HEARTH.md)包括三维布置、家人自主行动、亲子翻牌、职业实操和跨代经营。

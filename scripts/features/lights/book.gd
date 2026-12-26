@@ -26,6 +26,12 @@ const Roots=preload("res://scripts/features/lights/roots.gd")
 const Tensions=preload("res://scripts/features/lights/tensions.gd")
 const Routines=preload("res://scripts/features/lights/routines.gd")
 const Commons=preload("res://scripts/features/lights/commons.gd")
+const Pets=preload("res://scripts/features/lights/pets.gd")
+const Moving=preload("res://scripts/features/lights/moving.gd")
+const Shopfront=preload("res://scripts/features/lights/shopfront.gd")
+const Forecast=preload("res://scripts/features/lights/forecast.gd")
+const Bequest=preload("res://scripts/features/lights/bequest.gd")
+const SHORE={"pets":Pets,"forecast":Forecast,"shopfront":Shopfront,"moving":Moving,"bequest":Bequest}
 const EXTRA={"commons":Commons,"roots":Roots,"tensions":Tensions,"routines":Routines,"calls":Calls,"sidewalk":Street,"circles":Circles,"bonds":Bonds,"vitality":Vitality,"stories":Town,"hearth":Hearth,"visits":Hearth.Visits,"walk":Walk}
 
 static func valid(s):
@@ -34,6 +40,6 @@ static func valid(s):
  var l=s.extensions.lights
  for id in l:
   if id=="years":continue # Validated before any use of age.
-  var book=EXTRA.get(id,MODULES.get(id))
+  var book=EXTRA.get(id,SHORE.get(id,MODULES.get(id)))
   if book==null or not book.valid(l[id],s):return false
  return true

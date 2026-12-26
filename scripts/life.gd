@@ -279,7 +279,9 @@ func advance(minutes,drain=0,away=true):
  s.time=minf(1439,s.time+minutes)
  if before!=int(s.time):
   Daily.elapse(self,before,int(s.time))
-  if is_solo():Lights.Town.advance(self,s.time,away)
+  if is_solo():
+   Lights.Forecast.elapse(self,before,int(s.time))
+   Lights.Town.advance(self,s.time,away)
  s.energy=clampi(s.energy-drain,0,100)
  dirty=true
 func passive(dt):
@@ -371,6 +373,7 @@ func sleep_at(which):
  if s.today.is_empty():event("I spent a quiet day exploring the town.")
  s.diary.append({"day":s.day,"earned":s.pay,"cash":s.cash,"talk":LearningBook.count_all(s),"lines":s.today.duplicate()})
  if s.diary.size()>120:s.diary.pop_front()
+ var earnings=s.pay
  s.day+=1
  s.time=480.0
  s.shift=0
@@ -388,5 +391,8 @@ func sleep_at(which):
   Lights.Bonds.overnight(self)
   Lights.Tensions.overnight(self)
   Lights.Town.overnight(self)
+  Lights.Moving.overnight(self)
+  Lights.Bequest.overnight(self,earnings)
+  Lights.Forecast.overnight(self)
  save()
  return true

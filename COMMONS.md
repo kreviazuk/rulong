@@ -2,6 +2,8 @@
 
 在 Mac 上双击[试玩海岸大道.command](试玩海岸大道.command)。打开 **时钟 → My Life → [Town Life](docs/screenshots/commons/directory.png)**，底部有两个新入口。想直接出门玩，选 **Bay Commons**。想看家人的一天，选 **Household**。单身开局也能参加集市、培养个性和安排作息。下文的 21 张图来自 Godot 4.5.1 桌面实渲，尺寸为 1544×696。
 
+想接着经营家业，可看[开店、帮街坊搬家、观察天气、培养幼崽和规划继承](SHORE_LIFE.md)。
+
 ## 第一天先去办野餐会
 
 早上 8 点到晚上 9 点之间打开 [Bay Commons](docs/screenshots/commons/list.png)，选 **The picnic club → Walk to Maple Park**。有家庭散步时先结束散步。沿街走到绿拱门，三位街坊已经分好了工。

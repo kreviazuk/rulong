@@ -17,6 +17,9 @@ var pet_step=0.
 var pet_path=[]
 var pet_cell=-1
 var pet_next=0
+var little
+var little_look=[]
+var trail=[]
 var marker
 
 func layout(_room,all_cells,floor_id):
@@ -24,6 +27,7 @@ func layout(_room,all_cells,floor_id):
  level=floor_id
  pet_cell=-1
  pet_path.clear()
+ trail.clear()
 
 func actor_at(camera,p):
  var key=""
@@ -195,6 +199,38 @@ func _move(entry,p,decor,hour,dt):
  entry.feet=pos+basis.y*entry.height*(.42 if pose=="sit" else .126)
  entry.head=pos+basis.y*entry.height*1.28
 
+# Trail the adult along its actual path. Rebuild on floor or appearance
+# changes instead of cutting through furniture to catch up.
+func _little(room,info,dt):
+ var look=[] if info.get("kind")!=pet_kind or not pet else [pet_kind,info.coat]
+ if little_look!=look:
+  if little:little.free()
+  little=null
+  trail.clear()
+  little_look=look
+  if not look.is_empty():
+   little=MeshInstance3D.new()
+   little.mesh=room.pet(pet_kind,info.coat)
+   room.add_child(little)
+ if not little:return
+ little.scale=Vector3.ONE*(.56+info.stage*.10)
+ var spot=Vector3(pet.position.x,0.,pet.position.z)
+ if trail.is_empty():
+  little.position=spot+Vector3(.59,0.,.42)
+  trail.append(spot)
+ if trail.back().distance_to(spot)>.19:trail.append(spot)
+ var foot=Vector3(little.position.x,0.,little.position.z)
+ if foot.distance_to(spot)<.91 and trail.size()<8:
+  little.position.y=.015*absf(sin(animation.clock*3.))
+  little.rotation.y=lerp_angle(little.rotation.y,sin(animation.clock*1.67)*.34,minf(1.,dt*3.))
+  return
+ var goal=trail[0]
+ var delta=goal-foot
+ little.rotation.y=lerp_angle(little.rotation.y,atan2(delta.x,delta.z),minf(1.,dt*12.))
+ little.position=foot.move_toward(goal,dt*(1.91+info.trait*.15))
+ if little.position.is_equal_approx(goal) and trail.size()>1:trail.pop_front()
+ little.position.y=absf(sin(animation.clock*13.))*.065
+
 func _pet(room,kind,dt):
  if pet_kind!=kind:
   if pet:pet.free()
@@ -283,5 +319,6 @@ func update(room,people,decor,hour,dt):
    actors.erase(key)
  _mark(room,Vector3(active.x,.085,active.z))
  _pet(room,int(decor.get("pet",0)),dt)
+ _little(room,decor.get("young",{}),dt)
  if in_pair and pair_count==2:return pair_center*.5
  return active if active.is_finite() else Vector3.ZERO

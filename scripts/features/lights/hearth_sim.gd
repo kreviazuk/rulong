@@ -1,4 +1,5 @@
 extends RefCounted
+const Pets=preload("res://scripts/features/lights/pets_book.gd")
 const B=preload("res://scripts/features/lights/hearth_book.gd")
 const Together=B.Together
 const P=B.P
@@ -483,6 +484,8 @@ func finish(h,k):
    if op=="feed":dog.feed=h.s.day
    dog.bond=mini(100,int(dog.bond)+4)
   result+="  ·  Bond %d"%dog.get("bond",d.bond)
+  var bonus=Pets.together(h.s,B.pet(h.s,d),op)
+  if bonus!="":result+="  ·  "+bonus
  elif op in A.CREATIVE:
   d.works=mini(999999,int(d.works)+1)
   result="Work no. %d done  ·  "%d.works+result
@@ -559,7 +562,7 @@ func people(h,level):
 
 func decor(h):
  return {"body":h.sim.Lights.Vitality.body(h.s),"theme":int(h.data.theme),"turns":h.data.turns,"locks":h.data.locks,
-  "pet":B.pet(h.s,h.data),"plants":B.plants(h.s,h.data),"style":h.s.extensions.get("wardrobe",{}).get("style",[0,0,0,0])}
+  "young":Pets.describe(h.s),"pet":B.pet(h.s,h.data),"plants":B.plants(h.s,h.data),"style":h.s.extensions.get("wardrobe",{}).get("style",[0,0,0,0])}
 
 # Moves and structural changes are transactional. Reject a layout that would
 # trap an occupant or leave an inaccessible piece of furniture on this floor.
@@ -585,12 +588,7 @@ func edit(h,level,proposed):
  return true
 
 func adoption(h,cat):
- if B.pet(h.s,h.data)>0:return
- if cat:
-  h.data.cat=true
-  h.data.bond=1
- else:
-  h.sim.extension_state("pastimes").dog={"id":0,"day":h.s.day,"follow":true,"feed":0,"pat":0,"walk":0,"log":0,"meters":0.,"bond":1}
+ if not Pets.adopt(h.sim,1 if cat else 2):return
  h.sim.event("Froth is home!" if cat else "Chestnut is home!")
  B.note(h,("Froth" if cat else "Chestnut")+" moved in and wants to play!")
  h.save()

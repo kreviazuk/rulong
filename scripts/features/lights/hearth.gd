@@ -312,6 +312,7 @@ func command(h,op,value=null):
    d.quality[str(pick)]=quality+1
    undo.clear()
    h.save()
+  "nursery":h.action.call("pets",0)
   "adopt":world.adoption(h,value)
   "pet_swap":
    if d.cat and not B.dog(h.s).is_empty():

@@ -4,6 +4,18 @@
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
 
+## 小店与家业
+
+[试玩流程和桌面实渲图](SHORE_LIFE.md)。五个新入口通过 `Book.SHORE` 注册，显示顺序与登记顺序相同。各模块在 `extensions.lights` 下使用可选字典，旧档可缺省。保持原有八张图卡顺序和生活目录命令。
+
+- `pets` 用 `nest` 保存一只幼崽的成年宠物种类、伙伴、开始日、毯子、名字、亲密度和训练记录。与原住宅共用猫狗和每日照料，`hearth_3d_family.gd` 显示跟随的幼崽。确认送养后清空当前记录，`album` 保留最近六次。
+- `forecast` 保存五种天气最后结算日和最佳成绩，以及接雨开关与最近浇水日。`Climate.at_time` 为实际天气，`weather_light` 复用海岸的降水实例。`Life.advance` 同时检查跨过的降雨时段，`sleep_at` 检查新一天。预报预览不改变时间。街头 `sky_watch` 的取景圈和未完成尝试仅保留在场景中。
+- `shopfront` 使用 `business.stores` 的店铺编号字符串。主商品、职员、广告、累计收益、营业日和装饰颜色沿用原店铺。三种新货品、货架、招牌、当日人数和最近八笔交易单独存。顾客按日期、店铺和接待序号确定。使用 `slot_for` 比对货架编号，避免 JSON 数字类型影响查找。
+- `moving` 保存搬家提议、三件家具的位置和十二次搬家记录。货车格位 0 至 11，旋转时加 12，未装为 -1。先检查居民预约、资金和当前住址再结算。`residents` 继续持有住处编号，串门按该编号布置。换日先跑原街坊日程，再处理搬家。关闭日程不积攒搬家任务。
+- `bequest` 的储蓄来自钱包，手动操作和按上一日收入自动存款都不增加总额。继承前按当前继承人和其他孩子重算赠与，`daily_legacy.gd` 在候选存档上结算并归档。校验成功后同时切换银行余额和角色，写入失败一并回滚。后续应收保存在 `left` 和 `due`，过夜只支付一次，家业与住宅按原流程保留。
+
+新增 `lights_pets_test`、`lights_forecast_test`、`lights_shopfront_test`、`lights_moving_test`、`lights_bequest_test` 和 `coast_shore_test`。最后一组用隔离目录和 `--smoke --coast`，从开店、搬家和观察天气一路走到成家、育宠、接班、冷重启和分期到账。桌面加 `--visual` 输出 `output/shore/`，加 `--tablet` 输出 `output/shore_tablet/`。
+
 ## 家族与社区
 
 [试玩路线](COMMONS.md)有两个入口。`lights.gd` 负责从生活目录和住宅打开家庭页、切换跟随对象、交给海岸向导带路。四个可选存档区由 `scripts/features/lights/book.gd` 的 `EXTRA` 校验，均在 `extensions.lights` 下，缺省不要求补全。

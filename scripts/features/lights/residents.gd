@@ -123,7 +123,7 @@ static func checkin(sim):
    r.level=0
    r.worked=0
    bulletin(sim,name+" switched jobs to "+title(r))
-  if r.money>=210 and r.home<3 and roll%3==0:
+  if r.money>=210 and r.home<3 and roll%3==0 and sim.Lights.Moving.read(s).is_empty():
    r.money-=155
    r.home+=1
    bulletin(sim,name+" moved to "+HOMES[r.home])
@@ -240,6 +240,7 @@ func input(h,kind,p):
   h.data.on=not h.data.on
   h.data.day=h.s.day
   h.sim.Lights.Town.paused(h.sim)
+  if h.data.on:h.sim.Lights.Moving.resume(h.sim)
   h.save()
  elif logs:
   if Rect2(647,378,150,54).has_point(p):offset=maxi(0,offset-6)

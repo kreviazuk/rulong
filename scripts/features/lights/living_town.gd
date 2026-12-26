@@ -110,7 +110,8 @@ static func reach(sim,d,id,steps):
  p.goal=(goal+1+R.number(s,int(id)*87+int(p.wins))%7)%8
  if p.action==6:p.at=PLACE[p.goal]
  r.money=mini(999999,int(r.money)+28)
- if goal==1 and r.home<3:r.home+=1
+ # Once Moving Day opens, only the moving crew may change an address.
+ if goal==1 and r.home<3 and sim.Lights.Moving.read(s).is_empty():r.home+=1
  elif goal in [0,2,5]:r.items=mini(9999,int(r.items)+1)
  elif goal in [4,7]:r.worked=mini(99999,int(r.worked)+2)
  var news=sim.PEOPLE[id]+" fulfilled a wish  ·  "+GOALS[goal]

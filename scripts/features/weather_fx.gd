@@ -4,18 +4,18 @@ extends RefCounted
 # never receive a second layer of rain, and no gameplay RNG is consumed.
 const PINK=[Color("fff0f2eb"),Color("ffa9bfc9"),Color("fff1e5db")]
 const LEAVES=[Color("fc9947e2"),Color("d95424e2"),Color("fbd04fe7")]
-func draw(g):
- if g.room>=0 or (g.page!="" and not g.sky.preview):return
+func draw(g,coast=false):
+ if g.room>=0 or (not coast and g.page!="" and not g.sky.preview):return
  var sky=g.sky
  var season=sky.current_season(g.s)
  var weather=sky.weather(g.s)
  var t=g.time
  var size=g.view
  if weather=="Light rain":
-  for i in 132:
+  for i in (62 if coast else 132):
    var p=Vector2(fposmod(i*491.71-t*99,size.x),fposmod(i*376.37+t*(438+i%11*15),size.y))
    g.ui.draw_line(p,p+Vector2(-2,10+i%7),Color(.87,.96,1,.41),1.2,true)
-  for i in 17:
+  for i in (6 if coast else 17):
    var age=t*2.5+i*.27
    var u=fmod(age,1.)
    var p=Vector2(fposmod(i*836.12+floor(age)*672.1,size.x),size.y*(.74+.26*fposmod(i*.71+floor(age)*.27,1.)))
@@ -24,10 +24,11 @@ func draw(g):
    g.ui.draw_arc(Vector2.ZERO,r,0,TAU,10,Color(1,1,1,(1.-u)*.48),1.8,true)
   g.ui.draw_set_transform(Vector2.ZERO)
  elif weather=="Light snow":
-  for i in 104:
+  for i in (65 if coast else 104):
    var x=fposmod(i*343.74-t*16+sin(t*1.2+i)*21,size.x)
    var y=fposmod(i*529.68+t*(33+i%13*2.6),size.y)
    g.ui.draw_circle(Vector2(x,y),1.05+(i%6)*.36,Color(1,1,1,.48+(i%3)*.18),true,-1,true)
+ elif coast:return
  elif season==0 or season==2:
   var gust=weather=="Breezy"
   for i in (23 if gust else 13):

@@ -50,6 +50,7 @@ static func inherit_home(sim):
    business.get("stores",{}).size(),business.get("rentals",{}).size(),
    s.extensions.get("lights",{}).get("walk",{}).get("cards",{}).size()],
   "story":story}
+ sim.Lights.Bequest.pass_on(s,candidate,history)
  Kids.archive(candidate,history)
  sim.Lights.Roots.inherit_home(s,candidate,history,heir(s))
  House.inherit_house(candidate,history)
@@ -89,8 +90,8 @@ static func inherit_home(sim):
  candidate.met={}
  if parent>0:candidate.friends[str(parent)]=12
  if not sim.valid(candidate):return false
- var old={"extensions":s.extensions,"friends":s.friends,"met":s.met,"today":s.today.duplicate(),"done":s.done.duplicate()}
- for k in ["extensions","friends","met"]:s[k]=candidate[k]
+ var old={"bank":s.bank,"extensions":s.extensions,"friends":s.friends,"met":s.met,"today":s.today.duplicate(),"done":s.done.duplicate()}
+ for k in ["bank","extensions","friends","met"]:s[k]=candidate[k]
  sim.event("%s passed away peacefully. %s began a new chapter in Maple Bay."%[current.name,successor.name])
  sim.save()
  if sim.local and not sim.saved:

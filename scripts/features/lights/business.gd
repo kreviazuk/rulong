@@ -379,6 +379,9 @@ func input(h,kind,p):
    if Rect2(390,337,205,68).has_point(p):mode="shops"
    elif Rect2(610,337,333,68).has_point(p):launch(h)
   "manage":
+   if Rect2(28,349,332,42).has_point(p) and h.action.is_valid():
+    h.action.call("shopfront",shop)
+    return
    for i in 6:
     if UI.action(i).has_point(p):
      tool=i

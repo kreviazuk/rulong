@@ -34,6 +34,7 @@ var textures={}
 var library={}
 var hours=-1
 var rain=false
+var front=-1
 var lights=[]
 var advanced=false
 var lightmats=[]
@@ -360,6 +361,31 @@ func setup_sky():
  add_child(bounce)
  bounce.look_at(Vector3(-1.,-.44,-.26),Vector3.UP)
 
+func weather_light(t,sky,season):
+ var effect=0
+ match sky:
+  "Light rain":effect=1
+  "Light snow":effect=2
+  "Cloudy":effect=3
+  "Breezy":effect=4+int(season)
+ if front==effect and hours==t:return
+ front=effect
+ hours=-1
+ daylight(t,effect==1)
+ if effect in [1,2,3]:
+  sun.light_energy*=.67 if effect==3 else .54
+  env.ambient_light_color=env.ambient_light_color.lerp(Color("bfdbef"),.42)
+  env.ambient_light_energy*=1.24
+  env.fog_density*=2.6 if effect==2 else 1.69
+  env.fog_light_color=env.fog_light_color.lerp(Color("b9d5e5"),.69)
+ if not shower:return
+ var field=shower.multimesh
+ shower.visible=effect in [1,2] or effect>=4
+ field.visible_instance_count=field.instance_count/7 if effect>=4 else -1
+ var mat=field.mesh.material
+ mat.set_shader_parameter("effect",2 if effect>=4 else (1 if effect==2 else 0))
+ mat.set_shader_parameter("tint",Color(["ffbad0","b6dd83","ff9947","d6ebff"][season]) if effect>=4 else Color("f3fbff"))
+
 func daylight(t,wet):
  if hours==t and rain==wet:return
  hours=t
@@ -663,7 +689,7 @@ func _camera(point,heading,blend):
   if center.x< -6.5 and sin(angle)>.3:mirror.position.y-=1.68
   mirror.rotation=Vector3(-cam.rotation.x,cam.rotation.y,-cam.rotation.z)
   mirror.fov=cam.fov
- if shower and rain:shower.position=cam.position-cam.basis.z*10.
+ if shower and shower.visible:shower.position=cam.position-cam.basis.z*10.
 
 func update(dt,point,heading,moving,snap=false):
  seconds+=dt

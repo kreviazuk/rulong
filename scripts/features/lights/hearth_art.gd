@@ -334,9 +334,9 @@ func _car():
    b(.281*s,.774,.54*i,.42,.29,.038,"77bfc1")
   b(.56*s,.766,0,.037,.31,1.056,SKY,-13*s)
 
-func pet(kind):
+func pet(kind,young_coat=""):
  var dog=kind==2
- var coat="b88656" if dog else "ef9146"
+ var coat=young_coat if young_coat!="" else ("b88656" if dog else "ef9146")
  oval(0,.384,-.062,.239,.235,.373,coat)
  oval(0,.655,.176,.344,.306,.276,coat)
  for s in [-1,1]:
@@ -350,7 +350,10 @@ func pet(kind):
   oval(.128*s+.009,.694,.462,.013,.015,.012,WHITE)
   oval(.056*s,.583,.461,.093,.071,.045,IVORY)
  oval(0,.611,.497,.048,.032,.037,NAVY if dog else TOMATO)
- tube(0,.456,.142,.241,.061,BLUE)
+ if young_coat!="":
+  oval(0,.812,.361,.047,.104,.053,IVORY)
+  oval(0,.418,-.233,.262,.135,.127,IVORY)
+ tube(0,.456,.142,.241,.061,BLUE if young_coat=="" else TOMATO)
  oval(0,.393,.376,.061,.069,.056,GOLD)
  oval(0,.514,-.414,.071,.274,.075,coat,0,0,-28)
  return _mesh()

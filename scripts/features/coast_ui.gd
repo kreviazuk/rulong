@@ -20,6 +20,8 @@ func pill(g,x,y,w,text,id,icon="",gold=false):
 func draw(g,f):
  if f.mode=="commons":return f.commons.draw(g,f)
  g.ui.draw_texture_rect(f.stage.viewport.get_texture(),Rect2(Vector2.ZERO,g.view),false)
+ if f.mode in ["walk","sky_watch"] and f.preview<0 and (f.stage.rain or f.stage.front==2):g.air.draw(g,true)
+ if f.mode=="sky_watch":return f.sky_watch.draw(g,f)
  if f.mode in ["photo","detail"]:return
  if District.overlay(g,f):return
  if f.mode=="night":

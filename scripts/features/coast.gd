@@ -22,6 +22,7 @@ const SOLO_LESSONS=[
  [1,[1,6,5]],    # Apartment viewing
 ]
 var stage
+var sky_watch=preload("res://scripts/features/lights/sky_watch.gd").new()
 var commons=preload("res://scripts/features/lights/commons_stage.gd").new()
 var landmarks=preload("res://scripts/features/lights/landmarks.gd").new()
 var stroll=preload("res://scripts/features/lights/walk_trip.gd").new()
@@ -192,7 +193,8 @@ func sync_light(g):
  if t<0:
   var mins=g.s.time
   t=2 if mins<360 or mins>=1170 else (1 if mins>=1020 or mins<405 else 0)
- stage.daylight(t,preview==2 or (preview<0 and g.sky.weather(g.s)=="Light rain"))
+ var sky=g.sky.weather(g.s) if preview<0 else ("Light rain" if preview==2 else "Clear")
+ stage.weather_light(t,sky,g.sky.current_season(g.s))
  stage.district.night_lights(stage,g.s.time)
  landmarks.sync(g,self)
  night_walk.active=night_walk.Book.current(g.s.time) if g.sim.is_solo() else -1
@@ -325,6 +327,7 @@ func command(g,op):
  if op=="back":
   back(g)
   return
+ if mode=="sky_watch":return sky_watch.command(g,self,op)
  if mode=="commons" or (mode=="walk" and op.begins_with("fair")):
   commons.command(g,self,op)
   return
@@ -576,6 +579,7 @@ func tick(g,dt):
   home.tick(g,dt)
   return
  stage.resize(g.view)
+ if mode=="sky_watch":sky_watch.step(dt)
  _travel(g)
  var old=point
  if mode=="walk":
@@ -674,7 +678,7 @@ func press(g,id,p,down):
   if g.dragged or p.distance_to(g.pressed_at)>20.:return
   if g.pressed_on!="":
    if g.pressed_on==g.get_hit(p):g.activate(g.pressed_on)
-  elif mode=="commons":return
+  elif mode in ["commons","sky_watch"]:return
   elif mode in ["photo","detail"]:back(g)
   else:
    if mode=="walk":guide.clear()

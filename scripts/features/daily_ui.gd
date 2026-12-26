@@ -220,7 +220,7 @@ static func handoff(g):
  var next=Legacy.heir(g.s)
  var who="adult child" if Legacy.family(g.s).get("born",0) else "young heir"
  g.txt("%s will pass peacefully. Your %s %s will start a new life at age 18."%[Book.name_of(g.s),who,next],48,162,18,g.INK,0,814)
- g.txt("Keep homes, savings, pets, jobs, diaries and progress.",48,209,18,g.INK)
+ g.txt(g.Life.Lights.Bequest.summary(g.s),48,209,18,g.INK,0,808)
  g.txt("Relationships and skills will be archived. Your heir starts single with no skills.",48,251,18,g.INK,0,804)
  g.txt("You can't undo this. Cancel to keep playing as usual.",48,305,18,RUST)
  g.button(20,376,465,66,"Cancel and keep playing",C+"back",g.MINT)

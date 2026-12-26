@@ -10,7 +10,7 @@ const Stories=preload("res://scripts/features/lights/stories.gd")
 const PERSONAL=["roots","routines","tensions"]
 const SUB={"commons":Book.Commons,"roots":Book.Roots,"tensions":Book.Tensions,"routines":Book.Routines,"calls":Calls,"walk":WalkPage,"hearth":House,"visits":Visits,"stories":Stories,"bonds":Book.Bonds,"vitality":Book.Vitality}
 const MORE=["stories","bonds","vitality"]
-const TITLES={"commons":"Bay Commons","roots":"Family Roots","tensions":"Family Matters","routines":"Daily Routines","calls":"House Visit","sidewalk":"Street Life","walk":"Walks & Postcards","hearth":"Family Time","visits":"Visits & Memories","stories":"Life Stories","bonds":"Relationships","vitality":"Health & Work"}
+const TITLES={"pets":"Pet Families","forecast":"Bay Weather","shopfront":"Shop Counter","moving":"Moving Day","bequest":"Family Fund","commons":"Bay Commons","roots":"Family Roots","tensions":"Family Matters","routines":"Daily Routines","calls":"House Visit","sidewalk":"Street Life","walk":"Walks & Postcards","hearth":"Family Time","visits":"Visits & Memories","stories":"Life Stories","bonds":"Relationships","vitality":"Health & Work"}
 var trail=[]
 const PAGE="screen/lights"
 const C=PAGE+"/"
@@ -43,7 +43,7 @@ func push_page(g,key,who=-1):
  trail.append(old)
  desk=Desk.new()
  desk.action=jump.bind(g)
- desk.open(g.sim,key,SUB[key] if SUB.has(key) else Book.MODULES[key])
+ desk.open(g.sim,key,Book.SHORE.get(key,SUB.get(key,Book.MODULES.get(key))))
  if key in ["hearth","calls"]:desk.game.mount(desk,g)
  if key=="stories":desk.game.focus(who)
  if key=="bonds" and Book.Residents.Date._adult(who):
@@ -61,11 +61,30 @@ func push_page(g,key,who=-1):
 
 func jump(kind,id,g):
  if g.page!=PAGE:return
+ if kind=="album" and desk.key=="bequest":
+  release(g)
+  var daily=g.venues.daily
+  daily.album=g.Life.Daily.read(g.s).get("archive",[]).size()-1
+  daily.show(g,"legacy")
+  return
+ if kind=="pets" and desk.key=="hearth":return push_page(g,"pets")
+ if kind=="shopfront" and desk.key=="business":
+  push_page(g,"shopfront")
+  desk.game.select(desk,id)
+  return
  if kind in ["leave_pair","talk_alone"] and desk.key=="sidewalk":
   var c=g.venues.coast
   release(g)
   c.show(g,"walk")
   if kind=="talk_alone":c.neighbors.solo_chat(g,c,id)
+  return
+ if kind=="sky_watch" and desk.key=="forecast":
+  var c=g.venues.coast
+  release(g)
+  if c.mode=="home":c.leave_home(g)
+  c.preview=-1
+  c.sync_light(g)
+  c.sky_watch.start(g,c)
   return
  if kind=="commons_walk" and desk.key=="commons":
   var c=g.venues.coast
@@ -172,7 +191,7 @@ func back(g):
 func command(g,op):
  if g.page!=PAGE or not g.sim.is_solo():return
  if op=="back":back(g)
- elif op=="commons" and desk.key=="":push_page(g,op)
+ elif (op=="commons" or op in Book.SHORE) and desk.key=="":push_page(g,op)
  elif op in PERSONAL and desk.key in ["","hearth","roots","routines","tensions"]:
   if op==desk.key:return
   if desk.key in PERSONAL:
@@ -328,14 +347,16 @@ func directory(g,h):
  h.box(0,0,1000,450,"153849")
  for i in 8:
   var x=16+(i%4)*245
-  var y=4+(i/4)*191
-  h.box(x,y+4,232,181,"0b2d3f",18)
-  h.box(x,y,232,181,"fff8e9",18)
-  h.box(x+6,y+6,220,114,SKIES[i],15)
-  scene(h,x+116,y+58,i,g.time)
-  h.text(NAMES[i],x+116,y+139,21,"174e54",217)
-  h.text(HINTS[i],x+116,y+164,15,"576b69",212)
-  g.hit(g.rect(x,50+y,232,181),C+Book.MODULES.keys()[i])
+  var y=4+(i/4)*165
+  h.box(x,y+4,232,157,"0b2d3f",18)
+  h.box(x,y,232,157,"fff8e9",18)
+  h.box(x+6,y+6,220,91,SKIES[i],15)
+  h.ui.draw_set_transform(g.origin+Vector2(x+116,y+148),0.,Vector2(.8,.8))
+  scene(h,0,-62,i,g.time)
+  h.ui.draw_set_transform(g.origin+Vector2(0,50))
+  h.text(NAMES[i],x+116,y+114,21,"174e54",217)
+  h.text(HINTS[i],x+116,y+139,15,"576b69",212)
+  g.hit(g.rect(x,50+y,232,157),C+Book.MODULES.keys()[i])
  var notice=Book.Street.notice(g.s)
  var messages=g.s.extensions.get("lights",{}).get("bonds",{})
  var health=Book.Vitality.notice(g.s)
@@ -345,9 +366,15 @@ func directory(g,h):
  for i in keys.size():
   var x=16+i*196
   var label=["Life Stories","Heart to Heart","Health & Work","Household","Bay Commons"][i]
-  h.btn(x,387,185,54,label,["ffca68","ffc5b6","b5e3d4","ffe2a8","afddef"][i],"173f49",19)
-  if alerts[i]:h.dot(x+171,399,6,"d45138")
-  g.hit(g.rect(x,437,185,54),C+keys[i])
+  h.btn(x,337,185,48,label,["ffca68","ffc5b6","b5e3d4","ffe2a8","afddef"][i],"173f49",19)
+  if alerts[i]:h.dot(x+171,348,6,"d45138")
+  g.hit(g.rect(x,387,185,48),C+keys[i])
+ for i in Book.SHORE.size():
+  var key=Book.SHORE.keys()[i]
+  var x=16+i*196
+  h.btn(x,394,185,48,TITLES[key],["f7d2c0","afddef","ffda8a","b5e3d4","dfdafc"][i],"173f49",19)
+  if key=="moving" and Book.Moving.notice(g.s)!="":h.dot(x+171,405,6,"d45138")
+  g.hit(g.rect(x,444,185,48),C+key)
 
 func scene(h,x,y,i,t):
  var paint=PAINT[i]
@@ -357,7 +384,7 @@ func scene(h,x,y,i,t):
   var px=x-88+19*j
   var py=y-32-13*sin(j*.94+i)
   h.dot(px,py,1.9,"fff9ce")
- h.box(x-110,y+26,220,36,"679d7c" if i!=7 else "405477",15)
+ h.box(x-137,y+26,274,36,"679d7c" if i!=7 else "405477",15)
  for k in 2:
   var tx=x+86-k*170
   h.box(tx-3,y+15,6,33,"955a3d")

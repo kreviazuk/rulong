@@ -143,13 +143,14 @@ static func storefront(h,x,y,s,style,shop,lights):
  h.text(badge,x,y-75*s,roundi(17*s),INK)
  if lights:h.text("★",x-25*s,y-36*s,roundi(11*s),"fff5be")
 
-static func shops(h,f):
+static func shops(h,f,owned_stores=null):
+ var shops_owned=h.data.stores if owned_stores==null else owned_stores
  for i in 10:
   var r=slot(i)
   var m=r.get_center()
   var x=m.x
   var y=m.y
-  var a=h.data.stores.get(str(i),{})
+  var a=shops_owned.get(str(i),{})
   var owned=not a.is_empty()
   h.box(x-93,y-84,186,168,"d0e8d4" if owned else MILK,18)
   storefront(h,x,y+10,.9,int(a.get("style",i%4)),i,owned)
@@ -189,8 +190,8 @@ static func manage(h,f):
   h.box(239,147,102,32,PINK,13)
   h.text("Ad active",290,163,15,MILK)
  h.text(("Staff "+h.sim.PEOPLE[int(a.staff)] if a.staff else "Self-run")+"  ·  Pay $%d"%sale.salary,194,329,18,INK,335)
- h.text("Sold %d total"%a.sold,194,365,17,TEAL)
- h.text("Profit $%d  ·  Excludes setup and decor"%a.profit,194,403,15,"81523e",328)
+ h.btn(28,349,332,42,"Shop Counter   ·   %d sold"%a.sold,GOLD,INK,17)
+ h.text("Profit $%d  ·  Excludes setup and decor"%a.profit,194,414,15,"81523e",328)
  h.box(388,83,597,89,INK,16)
  h.text("%s  ·  Stock %d/%d     Price $%d    Cost $%d"%[item[1],a.stock,20+tier*10,sale.unit,item[3]],685,108,19,GOLD,550)
  h.text("Visitors %d    Capacity %d    Sales %d    Profit $%d"%[sale.orders,sale.capacity,sale.sold,sale.margin],685,145,18,MILK,550)

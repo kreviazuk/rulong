@@ -361,12 +361,12 @@ func extras(h,g):
    label(h,"Adopt a new friend",175,INK,20)
    row(h,225,"Adopt Froth the cat","adopt",true,GOLD)
    row(h,284,"Adopt Chestnut the dog","adopt",false,MINT)
-   label(h,"Your dog can move in too",377,SEA)
+   row(h,354,"Pet nursery","nursery",null,SKY)
   else:
    var dog=B.dog(h.s)
    var name="Froth" if kind==1 else ["Chestnut","Cream"][dog.id]
    label(h,name+"   Bond %d"%(d.bond if kind==1 else dog.bond),180,INK,21)
-   label(h,"Feed, brush or teach a trick",224,SEA)
+   row(h,207,"Pet nursery","nursery",null,MINT)
    row(h,267,"Play together","find",[22,30],GOLD)
    row(h,323,"Add a pet corner","go","paint",SKY)
    if d.cat and not dog.is_empty():row(h,380,"Play with dog" if kind==1 else "Play with Froth","pet_swap",null,MILK)

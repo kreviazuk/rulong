@@ -4,6 +4,12 @@
 
 [版本路线图](ROADMAP.md) · [玩法与实渲截图](README.md) · [扩展接口](EXTENSIONS.md) · [场所图片归档](assets/venues/README.md) · [Gemini 协作](GEMINI.md)
 
+## 小店与家业 · 海岸开发版
+
+2026 年 12 月 26 日，[五条试玩路线和 27 张桌面实渲图](SHORE_LIFE.md)。**时钟 → My Life → Town Life** 底部一排新增 **Pet Families** 猫狗繁育和训练、**Bay Weather** 七天预报与街头观察、**Shop Counter** 十类店铺逐单经营、**Moving Day** 邻居选房搬家和装车、**Family Fund** 分配家庭储蓄。旧的宠物和店铺沿用原进度。仍为单身开局、英文界面，完整交接要在 **Family Album** 最终确认。详见[存档与测试约定](EXTENSIONS.md#小店与家业)。
+
+188 组构建回归与 5 组补充回归通过，新增六组共 5,077 项检查。Godot 4.5.1 桌面 OpenGL 在 1544×696、1024×768 各通过 173 项检查，覆盖开店、搬家后串门、天气观察、幼崽在家跟随、接班与重启后分期到账。已针对读回 JSON 后的货架换位和货车续装补回归。用 fdbf3c0 在临时目录生成旧家庭档与人生档，升级读取通过。静音隔离测试，无窗口日志含 macOS 系统证书沙箱提示。未操作玩家存档，未打包、安装或实测安卓。
+
 ## 家族与社区 · 海岸开发版
 
 2026 年 12 月 26 日，[试玩路线和 21 张桌面实渲图](COMMONS.md)。打开 **时钟 → My Life → Town Life**。单身就能从 **Bay Commons** 步行到公园、白沙滩或灯塔岛，与三位街坊选材料、送货、开场和升级摊位。**Household → Roots** 让性格与才能通过分龄故事和在家练习逐渐变化，孩子继承父母当时的倾向。**Routines** 为每人分别安排工作日和周末，**Family talks** 让同住家人就五种分歧沟通、协商和履约。英文界面与单身开局保留，详见[存档与测试](EXTENSIONS.md#家族与社区)。
@@ -370,6 +376,8 @@ Mac 上已下载官方 Q4_K_M 文件并核对 SHA-256，保存在 `.tools/voice/
 实机截图只留本机，目录为 `output/coast_0214/`。初测有 `phone_portrait.png`、`phone_brunch.png`、`phone_flower.png`、`phone_florist.png`、`phone_return.png`、`phone_arch.png` 和 `phone_station.png`。修正版见 `phone_signal_1.png` 至 `phone_signal_5.png`、`phone_sand.png`、`phone_day_cafe.png`、`phone_rain_cafe.png` 和 `phone_final_map.png`。
 
 ## 下一步 · 海岸版生活体验验收
+
+下次安卓验收加入[小店与家业](SHORE_LIFE.md)。在隔离测试档试货架换位、拖动商品包装、装车中断续玩、幼崽跟随和天气变化时的帧率。验证分期到账时的后台切换和存档恢复，使用测试档验证最终交接。
 
 下次安卓实机用隔离测试档走完[家族与社区](COMMONS.md)。在海边手动走向街坊，检查摇杆和人名按钮是否互相干扰。拎着材料时切后台，次日重新进场，核对结算和摊位升级。回家后切人、快进、跟随、离家再返回，留意作息日志、家庭承诺和住宅队列。
 
