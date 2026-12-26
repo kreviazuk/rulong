@@ -46,7 +46,7 @@
 
 [花艺小铺](docs/previews/visits/florist.png) · [蜂蜜面包房](docs/previews/visits/bakery.png) · [日落餐厅](docs/previews/visits/diner.png) · [图书馆](docs/previews/visits/library.png) · [美术馆](docs/previews/visits/museum.png)（室内模型离线预览，不含角色和操作界面）
 
-**去松岚山脉看金字塔**　按 X，在地图左上方选「云顶峰」。Alex 会经过花屿公园，从凉亭背后过松岚大桥，跟着桥头的路牌左转。沿林间弯道爬升约 30 米，站到[云顶峰](docs/previews/highlands/云顶峰.jpg)的红旗下向东看，山谷对面就是金色塔尖。再点「太阳金字塔」，沿另一侧山路下山，走到[两座方尖碑](docs/previews/highlands/太阳金字塔.jpg)前。想直接去金字塔，过桥后往右走。山路可以步行、跑步或骑车。北侧雪峰为远景，金字塔目前开放室外前庭。
+**去松岚山脉看金字塔**　按 X，在地图左上方选「云顶峰」。Alex 会经过花屿公园，从凉亭背后过松岚大桥，跟着桥头的路牌左转。沿林间弯道爬升约 30 米，站到[云顶峰](docs/previews/highlands/云顶峰.jpg)的红旗下向东看，山谷对面就是金色塔尖。再点「太阳金字塔」，沿另一侧山路下山，走到[两座方尖碑](docs/previews/highlands/太阳金字塔.jpg)前。想直接去金字塔，过桥后往右走。山路可以步行、跑步或骑车。北侧雪峰为远景。前庭的石门通往[金字塔密室](#隐藏支线--金字塔密室)。
 
 ![松岚大陆的山路与金字塔，离线模型预览](docs/previews/highlands/松岚大陆.jpg)
 
@@ -150,6 +150,30 @@
 ![清晨礁石上的海鸥，Godot 桌面实渲](docs/screenshots/dawn/flock.png)
 
 礁石上有三到五只海鸥。数不清可以点「提示」给它们标上序号，答错可以重试。数对后，选一句英文，帮 Rowan [画下海鸥](docs/screenshots/dawn/card.png)或[记下数量](docs/screenshots/dawn/tally.png)。他会送你一张观鸟卡。回来找他可以重看录像，卡片保留最初的选择。
+
+</details>
+
+## 隐藏支线 · 金字塔密室
+
+Mia 在旧咖啡罐里找到一张缺角的明信片。背面只写着一句话，*Look east from the red flag.*
+
+进咖啡馆点「更多 → [Mia 的旧咖啡罐](docs/screenshots/sun/tin.png)」，收好卡片后 Alex 会出门上山。也可以直接从「时间 → 街区地图」去[云顶峰](docs/screenshots/sun/summit.png)，在红旗下拿起相机。先到了金字塔也没关系，石门上的字会指路。
+
+![站在云顶峰对准金色塔尖，Godot 桌面实渲](docs/screenshots/sun/aligned.png)
+
+左右拖动画面，或点「向左看」「向右看」。把金色塔尖移进圆圈，等边框变成金色再点 **Snap**。[补全明信片](docs/screenshots/sun/photo.png)后，沿山路前往太阳金字塔。点左右两块[石盘](docs/screenshots/sun/dial.png)，每次转四分之一圈。每转一次都会保存，离开后从[地图上的明信片标签](docs/screenshots/sun/route.png)继续。点喇叭可以重听英文，点「中文」可以看译文。
+
+<details>
+<summary>查看石盘解法、旧邮局和两封回信</summary>
+
+让两边的金线都朝向中央，[太阳纹就会亮起](docs/screenshots/sun/solved.png)。点「打开石门」，等[两扇门滑开](docs/screenshots/sun/opening.png)，点柜台上的信封[选择收件人](docs/screenshots/sun/address.png)。确认前可以改选。
+
+![太阳金字塔里的旧邮局，Godot 桌面实渲](docs/screenshots/sun/room.png)
+
+- **寄回咖啡馆**　隔天进店，点「更多 → 照片墙」读 [Mia 的回信](docs/screenshots/sun/mia.png)。
+- **留给下一位登山客**　隔天回云顶峰，在红旗下翻开[山顶留言簿](docs/screenshots/sun/hiker.png)。
+
+读信时会盖上太阳纪念邮戳。之后可以在原处重读，也可以回旧邮局点「查看投递记录」。每一代只收一次邮戳。
 
 </details>
 

@@ -129,7 +129,12 @@ static func draw(g,f,guide):
  g.card(g.rect(0,0,SHEET.x,SHEET.y),g.PAPER,26,5)
  g.pic("map",38,32,33)
  g.txt("枫叶湾",63,31,24)
- g.txt("点选地点开始带路，拨动摇杆可随时接手",192,32,16,g.SLATE)
+ var sun=g.venues.sun.destination(g) if g.venues.get("sun") else -1
+ if sun>=0:
+  g.card(g.rect(260,13,224,38),g.MINT,18,1)
+  g.txt("明信片  ·  "+guide.NAMES[sun],372,31,16,g.INK,1,209)
+  g.hit(g.rect(260,10,224,44),guide.C+"route:"+str(sun))
+ else:g.txt("点选地点开始带路，拨动摇杆可随时接手",192,32,16,g.SLATE)
  var clue=g.venues.dawn.destination(g) if g.venues.get("dawn") else -1
  if clue>=0:
   g.card(g.rect(502,13,211,38),g.GOLD,18,1)

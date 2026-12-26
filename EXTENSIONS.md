@@ -15,7 +15,7 @@
 | 15 | 枫叶公园，`district.PARK + Vector2(0, 7)` | 室外，避开中央喷泉 |
 | 16 | 白沙滩，`district.BEACH` | 室外，从镇上出发需过斑马线 |
 | 17–19 | 花屿公园、灯塔岛、海湾机场，依次对应 `district.bay.GOALS` | 室外，机场仅开放外景 |
-| 20–21 | 云顶峰、太阳金字塔，依次对应 `district.bay.highlands.GOALS` | 室外，分别停在峰顶和前庭 |
+| 20–21 | 云顶峰、太阳金字塔，依次对应 `district.bay.highlands.GOALS` | 分别停在峰顶和前庭，旧邮局由前庭的石门进入 |
 | 22 | 唐吉诃德，使用 `district.door(22)` | 独立商店页面 |
 | 23 | 单词游乐场，使用 `district.Fair.GATE` | 在售票亭前由 `Fair.at_gate()` 判定，进入 `screen/word_park` |
 | 24 | 娱乐中心，使用 `district.door(24)` | 校验门口后进入 `screen/arcade` |
@@ -293,6 +293,14 @@ python3 -B art/bicycle.py --coast
 - `dawn_people.gd` 复用店员的近景头部骨架，归还徽章时更换 Rowan 的身体网格。`dawn_ui.gd` 绘制对话、可转动的素描及观鸟卡。`dawn_flock.gd` 在独立的 SubViewport 中渲染清晨的海面、灯塔与海鸥，提示序号跟随海鸥的屏幕坐标。离开对话释放视口，户外时钟无需调到清晨。
 - 人生档可选字段 `extensions.dawn` 由 `dawn_book.gd` 校验。`stage` 从 0 到 5 依次表示未接、接下徽章、看到素描、认出灯塔岛、归还徽章、拿到观鸟卡。接下徽章时根据季节种子和游戏日确定 `birds`（3 至 5），跨天和重开保持不变。`choice` 完成前为 -1，结局 0 为素描，1 为记数。每步首次完成才写入日记和英语表达。存盘失败回滚，交接下一代时随个人记录归档。
 - 在隔离用户目录运行 `godot --headless --audio-driver Dummy -s tools/dawn_book_test.gd -- --smoke`，换用 `tools/dawn_flock_test.gd` 验证三种海鸥布局。完整流程使用 `tools/coast_dawn_test.gd` 和用户参数 `-- --smoke --coast`。桌面实渲去掉 `--headless`，加 `--disable-render-loop --fixed-fps 30 --resolution 1544x696` 和用户参数 `--visual`。改用 `1024x768` 验证另一结局。截图输出到 `output/dawn/`，再次运行会覆盖同名截图。
+
+## 隐藏支线 · 金字塔密室
+
+- 海岸版注册 `screen/sun`。咖啡馆 0 在「更多」提供 `ext/cafe/tin` 和 `ext/cafe/wall`，云顶峰 20 与太阳金字塔 21 沿用原有停靠点和附近动作。地图里的「明信片」和「神秘邻居」可同时显示，各自调用原有带路功能。旧邮局只有一个场景，退出后回到前庭原位。
+- `sun.gd` 借用海岸摄影机，按 `SunPyramid` 节点的实际位置加 20.5 米找到金色塔尖。把投影坐标换算到 UI 尺寸，落在瞄准圈内才允许拍照。拖动与左右按钮共用水平转角。回到街头时恢复人物和跟随镜头。`sun_ui.gd` 管理双语提示、回信和收件人确认，`sun_art.gd` 绘制缺角、完整卡面和纪念邮戳，存档无需保存图片。
+- `sun_dial.gd` 画出两个独立的石盘，每转一次加 90 度，金线朝内时中心对应的半边点亮。`sun_room.gd` 与 `sun_room_art.gd` 在独立 SubViewport 中渲染旧邮局。首次开门后才能点柜台，重进跳过开门。室内暂停海岸主视口和水面倒影，离开时释放室内视口并恢复街景。
+- `sun_book.gd` 校验人生档可选字段 `extensions.sun`。`stage` 从 0 到 5 依次为未接、读到提示、补全照片、打开石门、交出明信片、收到邮戳。阶段 2 保存 `left` 和 `right` 的四分之一圈数，初值为 1 和 3，两边为 0 方可开门。确认收件人后写入 `day` 和 `choice`，0 为咖啡馆，1 为登山客。游戏日大于投递日且来到对应地点才能首次领取。阶段推进才记日记与英语表达，转动与重读不重复记。保存失败回滚，交接时归档。
+- 在隔离用户目录执行 `godot --headless --audio-driver Dummy -s tools/sun_book_test.gd -- --smoke`，再换成 `tools/sun_room_test.gd`。完整流程用 `tools/coast_sun_test.gd` 和用户参数 `-- --smoke --coast`。桌面实渲去掉 `--headless`，加 `--disable-render-loop --fixed-fps 30 --resolution 1544x696` 和用户参数 `--visual`。宽屏从石门回山顶，寄回咖啡馆。换为 `1024x768` 从咖啡馆直接出发，留给登山客。截图写入 `output/sun/`，两条路线共用文件名。
 
 ## Room English · 在家学英语
 

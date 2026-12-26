@@ -24,6 +24,7 @@ var first_date
 var bay_games
 var midnight
 var dawn
+var sun
 var daily
 var picnic
 var neighborhood

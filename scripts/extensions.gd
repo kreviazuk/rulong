@@ -43,6 +43,7 @@ static func configure(venues,sim,coast=false):
   venues.install(preload("res://scripts/features/bay_games.gd").new())
   venues.install(preload("res://scripts/features/midnight.gd").new())
   venues.install(preload("res://scripts/features/dawn.gd").new())
+  venues.install(preload("res://scripts/features/sun.gd").new())
   venues.install(preload("res://scripts/features/daily.gd").new())
   venues.install(preload("res://scripts/features/picnic.gd").new())
   venues.install(preload("res://scripts/features/neighborhood.gd").new())

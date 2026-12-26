@@ -41,6 +41,7 @@ const LegendBook=preload("res://scripts/features/legend_book.gd")
 const HandoverBook=preload("res://scripts/features/handover_book.gd")
 const MidnightBook=preload("res://scripts/features/midnight_book.gd")
 const DawnBook=preload("res://scripts/features/dawn_book.gd")
+const SunBook=preload("res://scripts/features/sun_book.gd")
 const PoolBook=preload("res://scripts/features/pool_book.gd")
 const ClawPrize=preload("res://scripts/features/claw_prize.gd")
 const Daily=preload("res://scripts/features/daily_book.gd")
@@ -142,6 +143,7 @@ func valid(record):
  if not HandoverBook.valid(record):return false
  if not MidnightBook.valid(record):return false
  if not DawnBook.valid(record):return false
+ if not SunBook.valid(record):return false
  if not Furnish.valid(record):return false
  if not HomeWords.valid(record):return false
  if not BayGames.valid(record):return false

@@ -59,6 +59,7 @@ func draw(g,f):
   elif action=="beach_date":g.quiet.action_button(g,"和 "+g.Life.PEOPLE[g.Life.FirstDate.active(g.s).who]+" 约会",C+action,"chat")
   elif action=="walter":g.quiet.action_button(g,"听老人聊球",C+action,"chat")
   elif action=="dawn":g.quiet.action_button(g,g.venues.dawn.label(),C+action,"chat")
+  elif action=="sun":g.quiet.action_button(g,g.venues.sun.label(g,f),C+action,"compass")
   elif action=="picnic":g.quiet.action_button(g,"参加生日野餐",C+action,"cupcake")
   elif action=="pastime":g.quiet.action_button(g,g.venues.pastimes.near(f),C+action,"compass")
   elif action=="night_meet":

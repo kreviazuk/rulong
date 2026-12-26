@@ -293,6 +293,7 @@ func primary(g):
  if g.venues.legend.near(g,self):return "walter"
  if g.venues.picnic.near(g,self):return "picnic"
  if g.venues.dawn.near(g,self):return "dawn"
+ if g.venues.sun.near(g,self):return "sun"
  if g.sim.is_solo() and guide.destination<0 and g.venues.pastimes.near(self)!="":return "pastime"
  return nearby()
 
@@ -410,6 +411,9 @@ func command(g,op):
   return
  if op=="dawn":
   if primary(g)==op:g.venues.dawn.meet(g)
+  return
+ if op=="sun":
+  if primary(g)==op:g.venues.sun.enter(g,self)
   return
  if op=="picnic":
   if primary(g)==op:g.venues.picnic.open(g,true)
