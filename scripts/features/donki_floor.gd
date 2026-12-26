@@ -13,6 +13,7 @@ var hall
 var sections=[]
 var pictures={}
 var studio=preload("res://scripts/features/market_stock.gd").new()
+var shift=preload("res://scripts/features/handover.gd").new()
 var mode="walk"
 var aisle=0
 var slot=0
@@ -40,7 +41,7 @@ func blocked(p:Vector2)->bool:
  if not INSIDE.has_point(p):return true
  for box in boxes:
   if box.grow(.43).has_point(p):return true
- return false
+ return shift.blocked(p)
 
 func goal(index:int,_p:Vector2,_slot=-1)->Vector2:
  return anchors[index]+Vector2(0,1.68)
@@ -64,6 +65,8 @@ func enter(g):
  sections=JSON.parse_string(FileAccess.get_file_as_string("res://data/donki.json"))
  hall=load(ROOT+"interior/hall.tscn").instantiate()
  g.inside.add_child(hall)
+ shift.attach(g,hall)
+ initialized=false
  g.inside.visible=true
  var wood=g.town_art.room.duplicate()
  wood.set_shader_parameter("wall_start",Vector2(10.8,8.8))
@@ -87,6 +90,7 @@ func enter(g):
 
 func leave(g):
  if not is_instance_valid(hall):return
+ shift.release()
  studio.release()
  pictures.clear()
  hall.queue_free()
@@ -121,6 +125,9 @@ func _camera(g,fade):
  g.cam.look_at(g.target)
 
 func tick(g,dt):
+ if g.page==PAGE and mode=="handover":
+  shift.focus(g)
+  return
  if not free_roam(g):return
  g.sim.passive(dt)
  var dir=Vector2(g.held.get("right",0)-g.held.get("left",0),g.held.get("down",0)-g.held.get("up",0))+g.finger_axis
@@ -153,11 +160,19 @@ func tick(g,dt):
  if dest>=0 and g.path.is_empty():
   var index=dest
   dest=-1
+  if index>=sections.size():
+   var point=shift.POINTS[index-sections.size()]
+   g.hero.aim=atan2(point.x-g.pos.x,point.y-g.pos.y)
+   return
   g.hero.aim=PI
   _shelf(g,index)
 
 func tap(g,p):
  if not free_roam(g):return
+ var person=shift.picked(g,p)
+ if person>=0:
+  shift.approach(g,self,person)
+  return
  var index=picked(g.cam,p)
  if index>=0:
   _shelf(g,index)
@@ -182,22 +197,34 @@ func _shelf(g,index):
 func back(g):
  match mode:
   "walk":leave(g)
+  "handover":shift.close(g,self)
   "item":_show(g,"shelf")
   _:_show(g,"walk")
 
 func command(g,op):
  if not is_instance_valid(hall):return
+ if mode=="handover":
+  shift.command(g,self,op)
+  return
  var id=op.get_slice(":",1)
  var i=int(id) if id.is_valid_int() else -1
  match op.get_slice(":",0):
   "exit":leave(g)
   "map":_show(g,"map")
+  "counter":
+   if mode=="map" and not shift.staff.is_empty():
+    _show(g,"walk")
+    shift.approach(g,self,0)
   "browse":_show(g,"walk")
   "use":
    if mode!="walk":return
    if dest>=0:
     g.stop_walk()
     dest=-1
+    return
+   var person=shift.nearby(g)
+   if person>=0:
+    shift.meet(g,self,person)
     return
    var index=nearest(g.pos)
    if index>=0:_shelf(g,index)
@@ -226,19 +253,28 @@ func _picture(g,index,item,x,y,size):
 
 func draw(g):
  if not is_instance_valid(hall):return
+ if mode=="handover":
+  shift.draw(g)
+  return
  if mode=="walk":
   g.button(g.margin,16,211,46,"唐吉诃德  ·  导览",C+"map",g.GOLD,"compass",17)
   g.button(g.view.x-g.margin-90,16,90,46,"出门",C+"exit")
   g.quiet.stick(g)
   var index=nearest(g.pos)
   var label="查看商品" if index<0 else "%02d  %s"%[index+1,sections[index].zh]
-  if dest>=0:label="停止  ·  前往"+sections[dest].zh
-  g.quiet.action_button(g,label,C+"use","play_market")
+  var person=shift.nearby(g)
+  if dest>=0:
+   var place=sections[dest].zh if dest<sections.size() else shift.NAMES[dest-sections.size()]
+   label="停止  ·  前往"+place
+  elif person>=0:label="和 "+shift.NAMES[person]+" 聊聊"
+  else:shift.bubble(g)
+  g.quiet.action_button(g,label,C+"use","chat" if person>=0 and dest<0 else "play_market")
   return
  var group=sections[aisle]
  var title="唐吉诃德   /   Don Quijote" if mode=="map" else "%02d   %s   /   %s"%[aisle+1,group.zh,group.en]
  g.panel(914,446,title,"play_market")
  if mode=="map":
+  if not shift.staff.is_empty():g.button(571,12,265,45,shift.counter_label(g),C+"counter",g.GOLD,"chat",17)
   for i in sections.size():
    var x=21+437*(i%2)
    var y=69+88*(3-i/2)

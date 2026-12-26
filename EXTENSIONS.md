@@ -273,6 +273,13 @@ python3 -B art/bicycle.py --coast
 - `legend_book.gd` 在 `extensions.pool_legend` 保存最近推进日 `day` 和按顺序通关的 `cleared`。缺字段为尚未邀约，空数组为已相邀。每关记录首次通关那轮的尝试数 `shots` 和提示标记 `assisted`。未完的一杆不写入存档。三条记录即解锁蓝色巧粉、复练与故事回看。仅首次通关增加运动技能和纪念日记。邀请和三条击球提示分别用 `legend-invite`、`legend-shot-0` 至 `legend-shot-2` 收录，普通八球的 `pool_matches` 独立。
 - 隔离用户目录下，运行 `godot --headless --audio-driver Dummy -s tools/coast_legend_test.gd -- --smoke --coast` 验证从公园到结局的实际交互，包括中途退出、重启后续关和重温。存档和物理分别跑 `legend_book_test.gd`、`legend_shots_test.gd`，加 `-- --smoke`。图形模式去掉 `--headless`，在用户参数追加 `--visual`，输出在 `output/legend/`。
 
+## 隐藏支线 · 消失的富翁
+
+- `donki_floor.gd` 在 `screen/donki` 内增加 `handover` 对话。三人随店铺进出，独立于 `Life.PEOPLE` 和职业编号。店内 `dest` 先保留原商品分区，后面三项对应收银台 Reed、熟食区 Tess 和旅行杂货区 Finn。点击人物或导览只会走向他们，走近才能触发。店员占位计入原寻路网格，对话退出恢复 Alex 和店内镜头。
+- `handover.gd` 只接受当前页面上的选项，切换页面时清理旧触点。`handover_lines.gd` 管理证言、误答提示和两种结局。`handover_staff.gd` 每人缓存身体与头部两张网格，近景用独立材质柔化货架阴影。`handover_ui.gd` 和 `handover_art.gd` 绘制双语对话、便当与折纸船。
+- `handover_book.gd` 在接受调查后才写入单人档的 `extensions.handover`。证言 `deli` 和 `travel` 顺序不限，两者齐全才可推理。`ending` 为 -1 表示未选，0 为柜台留餐，1 为送到码头。游戏日期超过选择日 `day` 才能收下谢信和纸船。回看不重复记录，存盘失败时恢复原状态。交接时随当代个人记录归档。支线只记日记和英语表达，不改工资、工作次数和商品。
+- 使用隔离用户目录运行 `godot --headless --audio-driver Dummy -s tools/handover_book_test.gd -- --smoke`。海岸完整流程用 `tools/coast_handover_test.gd` 和 `-- --smoke --coast`，覆盖店内通行、两种收集顺序、重启续查和次日回信。桌面实渲去掉 `--headless`，加 `--disable-render-loop --fixed-fps 30` 和用户参数 `--visual`，输出到 `output/handover/`。商店原有功能另用 `tools/store_door_test.gd` 和 `tools/donki_test.gd` 验证。
+
 ## Room English · 在家学英语
 
 - `coast_home.gd` 的 `words` 状态复用布置镜头、模型和目录图集。使用 `home_words.gd` 处理点击、翻页、听词、猜谜和复习，`home_words_ui.gd` 投影当前家具的包围盒并摆放字母标记。图卡保留为遮挡、小物件和未摆放物品的备选操作。退出练习时恢复房间镜头和光照。

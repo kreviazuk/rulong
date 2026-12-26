@@ -38,7 +38,7 @@
 
 [摩天轮入口](docs/previews/word_park/entrance.png) · [主题与进度](docs/previews/word_park/hub.png) · [选关](docs/previews/word_park/levels.png) · [心情图卡](docs/previews/word_park/emotions.png) · [数字卡](docs/previews/word_park/numbers.png) · [无原书插图时的词表](docs/previews/word_park/study.png) · [错题反馈](docs/previews/word_park/wrong.png) · [收入明细](docs/previews/word_park/finish.png)（使用场景模型与界面绘制数据离线生成，背景与光照为示意）
 
-**去唐吉诃德**　点左上角时间 → 街区地图 → 唐吉诃德。沿商业街走到邮局对面，点「进唐吉诃德」。可用摇杆逛店，也可点「导览」选择分区，再点「带我去」。点商品可旋转模型、查看价格和听英文读音。点「出门」回到同一扇门外。便利店目前开放浏览，购买和结账可到生鲜超市体验。
+**去唐吉诃德**　点左上角时间 → 街区地图 → 唐吉诃德。沿商业街走到邮局对面，点「进唐吉诃德」。可用摇杆逛店，也可点「导览」选择分区，再点「带我去」。点商品可旋转模型、查看价格和听英文读音。收银台旁还有一段隐藏故事[消失的富翁](#隐藏支线--消失的富翁)。点「出门」回到同一扇门外。购买和结账可到生鲜超市体验。
 
 **进店自由参观（当前源码）**　花店、面包房、日落餐厅等 13 处室内扩大到和咖啡馆一样的 17.4 × 12 米。进门就能用摇杆走动，也能点地面前往、横拖转动镜头、双指缩放。试着点一下花店的向日葵花车，Alex 会绕开陈列架走过去，镜头会拉近。也可点上方「导览」，选择一个想看的地方。途中拨摇杆就能接手。
 
@@ -106,6 +106,23 @@
 每次只有一杆，先碰指定球，白球不能落袋。金圈标出目标球和袋口。卡住时点 **Hint** 听建议，再点 **Line up** 辅助瞄准，最后自己点 Shoot。右上角可以切换中文。失手能重试，过关自动保存，离开后从未完成的一关继续。
 
 打完第三杆，听 Walter 讲海湾杯决赛的往事。以后再找他，点[蓝色巧粉](docs/screenshots/legend/chalk.png)可以重听故事、看首次过关的记录或重练任一杆。练习不计入普通八球战绩。
+
+## 隐藏支线 · 消失的富翁
+
+进**唐吉诃德**，看看[收银台](docs/screenshots/handover/shop.png)旁那个戴圆眼镜、拿交班板的人。点他或 *Shift change* 气泡，走近后点「和 Reed 聊聊」。也可以在店内「导览」里选「收银台」。这段交班对话随时能开始，无需在店里等到晚上。
+
+![穿上店员制服的 Reed，Godot 桌面实渲](docs/screenshots/handover/reed.png)
+
+听完 Reed 的话，去找[熟食区的 Tess](docs/screenshots/handover/tess.png) 和[旅行杂货区的 Finn](docs/screenshots/handover/finn.png)。先找谁都行。留心 *half a dozen* 和 *ten past nine*，点喇叭重听，点「中文」看译文。答错会有提示，已经听懂的线索会保留。
+
+回到收银台，告诉 Reed 你猜到的原因。接下来由你选一个办法，**选定后会保存**。在游戏里过一夜，再回店看船员的回信，收下[纸船](docs/screenshots/handover/boat.png)。以后也能找 Reed 重读信、重听他的故事。支线不花钱，也不占用当天的工作班次。
+
+<details>
+<summary>两种结局的桌面实渲，含剧透</summary>
+
+[在柜台留餐](docs/screenshots/handover/reserve.png) · [柜台取餐后的信](docs/screenshots/handover/pickup_note.png) · [推车送到码头](docs/screenshots/handover/deliver.png) · [码头送餐后的信](docs/screenshots/handover/pier_note.png)
+
+</details>
 
 ## 约朋友出门
 
