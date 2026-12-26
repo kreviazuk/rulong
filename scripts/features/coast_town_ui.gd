@@ -35,7 +35,9 @@ static func crossing(g,f):
  g.card(g.rect(x,y,w,76),SEA,22,3,LINE)
  var color=g.GOLD if waiting else g.MINT
  g.ui.draw_circle(Vector2(x+24,y+24),6.,color,true,-1.,true)
- g.txt(t.crossing_line(g,waiting),x+41,y+23,18,g.PAPER,0,w-60)
+ var words=t.crossing_line(g,waiting)
+ if f.stroll.active():words="和 "+g.Life.PEOPLE[f.stroll.who]+" 一起去"+f.guide.NAMES[f.stroll.site]
+ g.txt(words,x+41,y+23,18,g.PAPER,0,w-60)
  var label="等待行人绿灯" if waiting else ("车辆已停稳，一起过街" if g.sim.with_ruby() else "车辆已停稳，可以过街了")
  if not g.s.cn:label="Wait" if waiting else "Walk"
  g.txt(label,x+40,y+51,16,color)

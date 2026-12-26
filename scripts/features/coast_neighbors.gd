@@ -272,13 +272,16 @@ func _spawn(stage,id):
 func update(g,c,dt):
  var stage=c.stage
  _schedule(g,stage.district)
- if paths.has(1):stage.mia.body.visible=false
+ if paths.has(1) or c.stroll.who==1:stage.mia.body.visible=false
  _place_ben(c)
  var lens=Vector2(stage.cam.position.x,stage.cam.position.z)
  var radius=DISTANCE[stage.quality]
  var portrait=c.mode in ["meet","heard","detail"]
  for id in paths:
   var p=paths[id]
+  if id==c.stroll.who:
+   if actors.has(id):actors[id].body.visible=false
+   continue
   if p.indoors and p.route.is_empty() and not (id==BEN and ben_stop!=-1):
    if actors.has(id):actors[id].body.visible=false
    continue
@@ -307,6 +310,7 @@ func nearby(c):
  var nearest=-1
  var range_sq=REACH*REACH
  for id in paths:
+  if id==c.stroll.who:continue
   if id==BEN and ben_stop==ESCORT:continue
   if paths[id].indoors and paths[id].route.is_empty() and not (id==BEN and ben_stop!=-1):continue
   var dist=c.point.distance_squared_to(paths[id].pos)

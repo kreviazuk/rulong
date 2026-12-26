@@ -14,7 +14,7 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 
 在海岸大道点 **时间 → 我的生活 → 万家灯火**，或从公寓里的「我的生活」进入。八项玩法可以自由选择。详见[逐项试玩清单和验收记录](LIGHTS.md)。
 
-[![万家灯火入口，Godot 桌面实渲](docs/screenshots/lights/directory.png)](LIGHTS.md)
+[![万家灯火入口，Godot 桌面实渲](docs/screenshots/together/directory.png)](LIGHTS.md)
 
 第一次玩可以在「我的一天」选“快手”和“艺术家”，排好午睡与写生。去社团跑一场四驱车，带着奖金挑块地。到「海边造家」改门窗和花园，入住后请朋友来喝茶。想先赚钱可以选一份兼职或开店，攒下贝壳能帮小镇修码头。当天过夜后，记得看看街坊通讯。
 
@@ -23,6 +23,18 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 | ![在新家待客](docs/screenshots/lights/villa.png) | ![和朋友去海边](docs/screenshots/lights/evening.png) |
 | [经营咖啡馆](docs/screenshots/lights/cafe.png) | [春季花雨接力](docs/screenshots/lights/spring.png) |
 | ![咖啡店经营](docs/screenshots/lights/cafe.png) | ![春季接花游戏](docs/screenshots/lights/spring.png) |
+
+### 散步来信与明信片
+
+点万家灯火右上角的[散步来信](docs/screenshots/together/invite.png)，约一位街坊去公园。松鼠抱走了松果保龄球的球瓶，要请它当裁判，还是临时改玩落叶比赛？下次再来试试另一个选择。全镇 25 处目的地各有两个结局，随时可以回到「明信片」[翻看合影](docs/screenshots/together/card.png)。
+
+想和家人一起出门，在「成长与家谱」选择一个满三岁的孩子，点「全家出门」。想看看刚修好的花廊，在「节庆与建设」选中海风花园，点「去现场看看」。路上可以自己走，也可以跟着导航走。中途离开，当天还能从[时间菜单](docs/screenshots/together/resume.png)继续。
+
+| [沿海岸散步](docs/screenshots/together/family_walk.png) | [花屿公园的风筝](docs/screenshots/together/island.png) |
+| --- | --- |
+| ![一家三口走向桥头，Godot 桌面实渲](docs/screenshots/together/family_walk.png) | ![在花廊下拍明信片，Godot 桌面实渲](docs/screenshots/together/island.png) |
+| [白沙滩的小螃蟹](docs/screenshots/together/family.png) | [夜晚的新月公寓](docs/screenshots/together/terrace.png) |
+| ![和孩子在海边合影，Godot 桌面实渲](docs/screenshots/together/family.png) | ![升级后的公寓露台，Godot 桌面实渲](docs/screenshots/together/terrace.png) |
 
 ## 海湾游乐节
 

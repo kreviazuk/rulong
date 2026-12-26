@@ -1,0 +1,144 @@
+extends RefCounted
+
+const N=preload("res://scripts/features/neighborhood_book.gd")
+const Kids=preload("res://scripts/features/lights/kids.gd")
+const Residents=preload("res://scripts/features/lights/residents.gd")
+const Num=N.Learning
+const IDS=N.Date.ADULTS
+const STOPS=[15,16,17,18,14,0,4,10,9,1,2,3,5,6,7,8,11,12,13,19,20,21,22,23,24]
+const CAP=6
+const MAX_PHOTO=65536
+const KEY="walk"
+
+static func read(s):
+ return s.get("extensions",{}).get("lights",{}).get(KEY,{})
+
+static func route(s):
+ var r=read(s).get("route",{})
+ return r if r.get("day",0)==s.day else {}
+
+static func _kid_name(k):
+ return k is String and (k=="" or k in Kids.NAMES or k in N.CHILDREN)
+
+static func _party(r,s):
+ return r is Dictionary and Num.integer(r.get("day"),1,s.day) and N.Date._adult(r.get("who")) and _kid_name(r.get("kid"))
+
+static func photo_ok(value):
+ if not value is String or value.length()<128 or value.length()>MAX_PHOTO:return false
+ if value.length()%4 or not value.begins_with("/9j/"):return false
+ var raw=Marshalls.base64_to_raw(value)
+ return raw.size()>90 and raw[-2]==255 and raw[-1]==217
+
+static func valid(d,s):
+ if not d is Dictionary:return false
+ if d.is_empty():return true
+ if d.size()!=5 or not d.get("route") is Dictionary or not d.get("cards") is Dictionary:return false
+ if not Num.integer(d.get("today"),0,s.day) or not Num.integer(d.get("passed"),0,s.day):return false
+ if not d.route.is_empty():
+  if d.route.size()!=4 or not _party(d.route,s) or not Num.integer(d.route.get("site"),0,24):return false
+ if d.cards.size()>25 or not d.get("photos") is Array or d.photos.size()>CAP:return false
+ var recent=0
+ for key in d.cards:
+  if not key is String or not key.is_valid_int() or str(int(key))!=key or int(key)<0 or int(key)>24:return false
+  var a=d.cards[key]
+  if not _party(a,s) or a.size()!=6:return false
+  if not Num.integer(a.get("pick"),0,1) or not Num.integer(a.get("seen"),1,3) or not (int(a.seen)&(1<<int(a.pick))):return false
+  if not Num.integer(a.get("time"),0,1439):return false
+  recent=maxi(recent,int(a.day))
+ if d.today!=recent:return false
+ var used=[]
+ for photo in d.photos:
+  if not photo is Dictionary or photo.size()!=2 or not Num.integer(photo.get("site"),0,24):return false
+  if not d.cards.has(str(int(photo.site))) or int(photo.site) in used:return false
+  if not photo_ok(photo.get("jpg")):return false
+  used.append(int(photo.site))
+ return true
+
+static func children(s,who):
+ var result=[]
+ var f=N.family(s)
+ if f.get("who",-1)!=who or not f.get("born",0):return result
+ for k in Kids.profiles(s):
+  if Kids.Years.age(s,k.born)>=3:result.append(k.name)
+ return result
+
+static func age(s,kid):
+ if kid!="":
+  for k in Kids.profiles(s):
+   if kid==k.name:return mini(22,Kids.Years.age(s,k.born))
+ return -1
+
+static func blocked(s,who,kid):
+ if not N.Date._adult(who):return "请先选位朋友"
+ if who==N.visitor(s) or who==N.villa_visitor(s):return "先送走正在家里做客的朋友吧"
+ if Residents.date_guest(s)==who:return "先赴白沙滩的约会吧"
+ var a=s.extensions.get("lights",{}).get("family",{})
+ if a.get("apart",false) and a.get("pair")==who and N.partner(s)==who:return "先到关系页谈谈，等和好再出发吧"
+ if kid!="" and kid not in children(s,who):return "孩子满三岁可以与父母一起出门"
+ if s.time+25>1439:return "太晚了，明早再出发吧"
+ return ""
+
+static func invitation(s):
+ var day=int(s.day)-1
+ var who=IDS[day*7%19]
+ var first=(day*7)%25
+ # Prefer unopened locations and rotate the invitation every day.
+ var cards=read(s).get("cards",{})
+ for i in 25:
+  var site=STOPS[(first+i)%25]
+  if not cards.has(str(site)):return [who,site]
+ return [who,STOPS[first]]
+
+static func state(sim):
+ var d=sim.extension_state("lights").get_or_add(KEY,{})
+ if d.is_empty():d.merge({"route":{},"today":0,"passed":0,"cards":{},"photos":[]})
+ return d
+
+static func begin(sim,who,site,kid):
+ if not sim.is_solo() or not Num.integer(site,0,24) or blocked(sim.s,who,kid)!="":return false
+ if not route(sim.s).is_empty():return false
+ state(sim).route={"day":sim.s.day,"who":who,"kid":kid,"site":site}
+ sim.dirty=true
+ sim.save()
+ return true
+
+static func cancel(sim):
+ if route(sim.s).is_empty():return
+ read(sim.s).route={}
+ sim.dirty=true
+ sim.save()
+
+static func finish(sim,site,pick,jpg,title):
+ var s=sim.s
+ var r=route(s)
+ if not sim.is_solo() or r.is_empty() or r.site!=site or not Num.integer(pick,0,1):return ""
+ if blocked(s,r.who,r.kid)!="":return ""
+ var d=read(s)
+ var key=str(int(site))
+ var seen=int(d.cards.get(key,{}).get("seen",0))
+ var first=d.today!=s.day
+ var fresh=not (seen&(1<<pick))
+ var who=int(r.who)
+ var name=sim.PEOPLE[who]+(" 和 "+r.kid if r.kid!="" else "")
+ d.cards[key]={"who":who,"day":s.day,"kid":r.kid,"time":int(s.time),"pick":pick,"seen":seen|(1<<pick)}
+ d.route={}
+ d.today=s.day
+ # Each place keeps its latest story. Bound the photo strip separately.
+ for i in d.photos.size():
+  if d.photos[i].site==site:
+   d.photos.remove_at(i)
+   break
+ if photo_ok(jpg):
+  d.photos.push_front({"site":site,"jpg":jpg})
+  if d.photos.size()>CAP:d.photos.pop_back()
+ sim.advance(25)
+ var detail="新结局" if fresh else "再游留念"
+ if first:
+  sim.reward(who,2)
+  N.Daily.benefit(sim,{"social":18,"fun":18},N.Daily.SKILLS[(int(site)+pick)%5])
+  detail+="  ·  好感 +2，技能 +1"
+  var note="和 "+name+" 一起散步  ·  "+title
+  sim.event(note)
+  if Residents.active(s):Residents.bulletin(sim,note)
+ sim.save()
+ return detail

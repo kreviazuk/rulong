@@ -41,6 +41,7 @@ case "${1:-}" in
     extra_suites+=(camp_book_test coast_camp_test)
     extra_suites+=(dive_book_test coast_dive_test)
     extra_suites+=(stars_book_test coast_stars_test)
+    extra_suites+=(lights_walk_test lights_landmarks_test lights_escort_test coast_walk_test)
     extra_suites+=(lights_life_test lights_build_test lights_family_test lights_town_test coast_lights_test)
     extra_suites+=(festival_book_test festival_races_test festival_physics_test festival_town_test coast_festival_test)
     ;;
@@ -73,7 +74,7 @@ function build_maple_game() {
   grep -E 'Full task play: .*failures=0' output/task_play.log
   for suite in job_extensions_test extensions_test careers_test service_test social_test taxi_test showroom_test drive_test decor_test ownership_test story_stage_test story_table_test stories_test stall_stage_test stall_packing_test stall_ledger_test stall_test drop_table_test parcel_art_test delivery_book_test deliveries_test ruby_book_test ruby_room_test neighbors_test town_life_test playhouse_stage_test playhouse_book_test playhouse_test quiet_ui_test horizon_test explore_ui_test season_book_test season_test growth_book_test growing_test estate_test journey_test learning_book_test learning_test wardrobe_test "${extra_suites[@]}"; do
     test_options=(--smoke)
-    if [[ "$suite" == coast_*test || "$suite" == trade_test || "$suite" == cafe_flow_test || "$suite" == world_context_test || "$suite" == first_day_test || "$suite" == terrace_test || "$suite" == *_solo_test ]]; then test_options+=(--coast); fi
+    if [[ "$suite" == coast_*test || "$suite" == lights_escort_test || "$suite" == trade_test || "$suite" == cafe_flow_test || "$suite" == world_context_test || "$suite" == first_day_test || "$suite" == terrace_test || "$suite" == *_solo_test ]]; then test_options+=(--coast); fi
     "$engine" --headless --audio-driver Dummy -s "tools/$suite.gd" --quit-after 500 -- "${test_options[@]}" >"output/$suite.log" 2>&1
     if grep -E 'SCRIPT ERROR|ERROR:|FAIL ' "output/$suite.log"; then exit 1; fi
     grep -E 'failures=0$' "output/$suite.log"

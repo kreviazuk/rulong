@@ -2,6 +2,8 @@ extends RefCounted
 
 const Book=preload("res://scripts/features/lights/book.gd")
 const Desk=preload("res://scripts/features/lights/desk.gd")
+const WalkPage=preload("res://scripts/features/lights/walk_page.gd")
+var previous
 const PAGE="screen/lights"
 const C=PAGE+"/"
 const NAMES=["街坊人生","我的一天","社团与趣事","海边造家","相伴与家务","成长与家谱","工作与开店","节庆与建设"]
@@ -27,6 +29,13 @@ func open(g):
  g.display(PAGE)
 
 func jump(kind,id,g):
+ if kind=="depart" and g.page==PAGE and desk.key=="walk":
+  var c=g.venues.coast
+  release(g)
+  if c.mode=="home":c.leave_home(g)
+  else:c.show(g,"walk")
+  c.stroll.start(g,c)
+  return
  if g.page!=PAGE or desk.key!="clubs" or kind!="game":return
  suspend()
  g.venues.festival.from_club(g,id)
@@ -46,6 +55,7 @@ func close_page():
  desk.s=null
 
 func release(g):
+ previous=null
  close_page()
  opened=false
  var c=g.venues.coast
@@ -54,8 +64,14 @@ func release(g):
 
 func back(g):
  if g.page!=PAGE:return
+ if desk.key=="walk" and desk.game.full:
+  desk.game.full=false
+  return
  if desk.key!="":
   close_page()
+  if previous:
+   desk=previous
+   previous=null
   g.display(PAGE)
  else:
   release(g)
@@ -64,6 +80,14 @@ func back(g):
 func command(g,op):
  if g.page!=PAGE or not g.sim.is_solo():return
  if op=="back":back(g)
+ elif op=="walk" and walk_label(g)!="":
+  suspend()
+  previous=desk
+  desk=Desk.new()
+  desk.action=jump.bind(g)
+  desk.open(g.sim,"walk",WalkPage)
+  desk.game.focus(desk,previous)
+  g.display(PAGE)
  elif desk.key=="" and Book.MODULES.has(op):
   desk.action=jump.bind(g)
   desk.open(g.sim,op,Book.MODULES[op])
@@ -99,6 +123,26 @@ func capture_input(g,e):
  if e is InputEventMouseMotion and e.device!=-1:return touch(g,99,"move",e.position)
  return false
 
+func walk_label(g):
+ match desk.key:
+  "":pass
+  "residents":
+   if desk.game.logs:return ""
+  "town":
+   if desk.game.mode!="map":return ""
+  "family":
+   if desk.game.ask!="" or desk.game.outing>=0:return ""
+  "kids":
+   if desk.game.ask!="" or desk.game.lesson>=0:return ""
+  _:return ""
+ if not Book.Walk.route(g.s).is_empty():return "继续同行"
+ match desk.key:
+  "residents","family":return "约对方散步"
+  "kids":return "全家出门" if Book.Walk.N.partner(g.s)>0 else "一起散步"
+  "town":return "去现场看看"
+ var mail=Book.Walk.read(g.s)
+ return "散步与明信片" if g.s.day in [int(mail.get("passed",0)),int(mail.get("today",0))] else "散步来信"
+
 func draw(g):
  var o=origin(g)
  g.origin=o
@@ -110,7 +154,7 @@ func draw(g):
   directory(g,desk)
  else:
   desk.game.draw(desk)
-  title=NAMES[Book.MODULES.keys().find(desk.key)]
+  title="散步与明信片" if desk.key=="walk" else NAMES[Book.MODULES.keys().find(desk.key)]
  g.ui.draw_set_transform(o)
  # Trees and hills in the seasonal scenes extend beyond the playfield.
  if o.x>0:
@@ -125,7 +169,13 @@ func draw(g):
  desk.text(title,237,24,22,"fff2c8",202)
  var label=g.sim.day_label()+"    "+g.sim.time_label()+"      $%d"%g.s.cash
  if desk.key!="" and desk.time<desk.until:label=desk.message
- desk.text(label,666,24,18,"ffdb8d",634)
+ var shortcut=walk_label(g)
+ if shortcut!="":
+  desk.btn(803,2,185,44,shortcut,"ffcc6a","244752",18)
+  g.hit(g.rect(803,2,185,44),C+"walk")
+  if shortcut=="散步来信":desk.dot(963,15,5,"ce5532")
+  desk.text(label,562,24,18,"ffdb8d",450)
+ else:desk.text(label,666,24,18,"ffdb8d",634)
  g.ui.draw_set_transform(Vector2.ZERO)
  desk.ui=null
 

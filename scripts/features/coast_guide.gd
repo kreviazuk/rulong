@@ -129,6 +129,32 @@ func start(g,f,id,enter_room=false,story_route=""):
  f.stage.zoom=6.8
  f.stage.elevation=.31
 
+func frame_stop(f,site):
+ if site==0:f.reset_lens(0)
+ elif site==PARK:f.stage.orbit=.09
+ elif site==BEACH:f.stage.orbit=1.37
+ elif site==WORD_PARK:
+  f.stage.orbit=0.
+  f.stage.elevation=.07
+  f.stage.zoom=8.9
+  f.heading=0.
+ elif site in f.stage.district.ENTRIES:
+  f.stage.orbit=.0 if f.stage.district.ENTRIES[site][2]<0. else PI
+  f.stage.elevation=.19
+  f.stage.zoom=8.85
+ elif site>=FIRST_HIGHLAND:
+  var summit=site==FIRST_HIGHLAND
+  f.stage.orbit=-1.91 if summit else 0.
+  f.stage.elevation=.38 if summit else -.09
+  f.stage.zoom=9.
+  f.heading=f.stage.orbit
+ elif site>=FIRST_ISLAND:
+  var view=[[.05,.13,8.3],[1.64,-.069,9.],[PI*.5,.115,9.]][site-FIRST_ISLAND]
+  f.stage.orbit=view[0]
+  f.stage.elevation=view[1]
+  f.stage.zoom=view[2]
+  f.heading=view[0]
+
 func advance(g,f,dt):
  dismount=maxf(0.,dismount-dt)
  if crossing and f.point.x*goal(f.stage.district,destination).x>0.:
@@ -139,30 +165,7 @@ func advance(g,f,dt):
   if crossing and f.town.curb(f):
    f.town.command(g,f,"cross")
   else:
-   if destination==0:f.reset_lens(0)
-   elif destination==PARK:f.stage.orbit=.09
-   elif destination==BEACH:f.stage.orbit=1.37
-   elif destination==WORD_PARK:
-    f.stage.orbit=0.
-    f.stage.elevation=.07
-    f.stage.zoom=8.9
-    f.heading=0.
-   elif destination in f.stage.district.ENTRIES:
-    f.stage.orbit=.0 if f.stage.district.ENTRIES[destination][2]<0. else PI
-    f.stage.elevation=.19
-    f.stage.zoom=8.85
-   elif destination>=FIRST_HIGHLAND:
-    var summit=destination==FIRST_HIGHLAND
-    f.stage.orbit=-1.91 if summit else 0.
-    f.stage.elevation=.38 if summit else -.09
-    f.stage.zoom=9.
-    f.heading=f.stage.orbit
-   elif destination>=FIRST_ISLAND:
-    var view=[[.05,.13,8.3],[1.64,-.069,9.],[PI*.5,.115,9.]][destination-FIRST_ISLAND]
-    f.stage.orbit=view[0]
-    f.stage.elevation=view[1]
-    f.stage.zoom=view[2]
-    f.heading=view[0]
+   frame_stop(f,destination)
    var room=destination if enter_on_arrival else -1
    var visit=story
    clear()

@@ -28,6 +28,7 @@ func toast(value):
  until=time+3.
 
 func face(id,x,y,size=80):
- var i=19 if id==0 else (id-1 if id<16 else id-2)
+ var n=int(id) # IDs stored in JSON can be floats.
+ var i=19 if n==0 else (n-1 if n<16 else n-2)
  var w=FACES.get_width()/5
  ui.draw_texture_rect_region(FACES,Rect2(x-size*.5,y-size*.5,size,size),Rect2(i%5*w,i/5*w,w,w))

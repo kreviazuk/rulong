@@ -13,6 +13,14 @@
 - 社团报名读取 `extensions.festival` 已结算的局数和历史纪录。只在社团领奖时增加人生现金。新住户独立使用短租编号，不能拿来索引原居民或替换主街对象。
 - 海岸构建增加 `lights_life_test`、`lights_build_test`、`lights_family_test`、`lights_town_test` 和 `coast_lights_test`。均传 `--headless --audio-driver Dummy -s tools/测试名.gd -- --smoke`，最后一组追加 `--coast`。图形验证将无窗口参数换为 `--disable-render-loop --fixed-fps 30` 并追加 `--visual`，平板另加 `--tablet`。
 
+### 散步、合影与公共设施
+
+- `lights.gd` 顶栏的散步入口复用 `desk.gd`，不占用八项模块的序号。`walk_page.gd` 从街坊、相伴、子女和建设页带入选择。出发回到原街景，`walk_trip.gd` 以 `together` 标志调用现有导航。到达目的地 1.5 米内可进入 `stroll` 取景，选择前需等镜头刷新。时间菜单通过 `walk_continue` 继续当天的约定。
+- `walk_book.gd` 单独校验可选的 `extensions.lights.walk`。`route` 保存日期、街坊、孩子名和目的地，跨日失效。`today` 和 `passed` 分别记录最近完成和婉拒的日期。交接清空行程，保留明信片与当日奖励限制。真正结算时再次检查访客、约会、家庭关系和剩余时间。
+- `cards` 的键是原目的地编号的十进制字符串，值含最近同行者、时间、选择 `pick` 和已读结局位掩码 `seen`。保持 `walk_stories.gd` 的地点和答案顺序稳定。`photos` 按最近访问顺序独立保留至多六处合影，宽 420 像素，JPEG 编码后每张 Base64 不超过 65,536 个字符。无图时按地点和人物绘制卡片。
+- `escort.gd` 复用步行骨骼，同行期间隐藏对应的常驻街坊。暂停和释放街景时回收同伴。`landmarks.gd` 读取 `town.projects`，按原项目顺序对应地点 17、16、1、14、9、2。等级变化时仅重建对应设施，卸载时清除灯、指针和帆船引用。外观在 `landmarks_art.gd`，沿用现有门口和碰撞边界。
+- 新增 `lights_walk_test`、`lights_landmarks_test` 使用 `--smoke`，`lights_escort_test`、`coast_walk_test` 使用 `--smoke --coast`。末组另可按上方图形参数运行，截图在 `output/together/` 和 `output/together_tablet/`。
+
 ## 海湾游乐节
 
 - `scripts/features/festival/festival.gd` 只在海岸版注册 `screen/festival`。街头时间菜单进入大厅，正式公寓的收藏柜和白沙滩的赶海另有上下文入口。打开前暂停相应视口，返回时恢复原视口、位置和入口。不能在抛竿过程中开始赶海。

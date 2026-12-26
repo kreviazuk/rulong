@@ -158,7 +158,7 @@ func command(g,f,op):
   side=signf(f.point.x)
   f.stage.traffic.junction.request_walk()
   f.show(g,"wait")
-  g.speak(crossing_line(g,true))
+  if not f.stroll.active():g.speak(crossing_line(g,true))
   return true
  if f.mode in ["meet","heard"] and op=="listen":
   listen(g,f)
@@ -240,7 +240,7 @@ func cross_tick(g,f,dt):
   f.stage.orbit=side*.56
   f.stage.elevation=.32
   f.stage.zoom=7.4
-  g.speak(crossing_line(g,false))
+  if not f.stroll.active():g.speak(crossing_line(g,false))
  var target=Vector2(-curb_pos.x,curb_pos.y)
  f.point=f.point.move_toward(target,step*2.65)
  if f.point==target:

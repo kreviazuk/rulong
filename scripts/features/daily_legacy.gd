@@ -40,6 +40,7 @@ static func inherit_home(sim):
  # Keep household competitions and daily limits. A new heir chooses
  # their own traits and actions, keeping the player's time settings.
  var town=candidate.extensions.get("lights",{})
+ if not town.get("walk",{}).is_empty():town.walk.route={}
  if not town.get("planner",{}).is_empty():
   history.get_or_add("lights",{}).planner=town.planner.duplicate(true)
   town.planner.traits=[]

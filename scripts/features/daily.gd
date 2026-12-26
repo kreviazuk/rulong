@@ -26,9 +26,21 @@ func menu(g,cmd):
  var y=124 if g.venues.first_date.candidates(g).is_empty() else 248
  var box=g.rect(612,y,248,113)
  g.card(box,Color("24566a"),19,4)
+ var route=g.Life.Lights.Walk.route(g.s)
+ if not route.is_empty():
+  g.pic("house",645,y+27,34)
+  g.txt("我的生活",738,y+26,20,g.WHITE,1,158)
+  g.hit(g.rect(612,y,248,52),cmd)
+  var dest=g.venues.coast.guide.NAMES[int(route.site)]
+  g.button(619,y+55,234,50,"继续和 "+g.Life.PEOPLE[int(route.who)]+" 去"+dest,g.venues.coast.CMD+"walk_continue",g.GOLD,"",17)
+  return
  g.txt(Book.name_of(g.s)+"   /   "+Book.mood(g.s),631,y+22,15,g.MINT,0,169)
  g.txt("我的生活",631,y+51,22,g.WHITE)
  var invite=g.venues.picnic.summary(g)
+ var stroll=g.Life.Lights.Walk
+ var mail=stroll.read(g.s)
+ if invite=="" and g.Life.Lights.Residents.active(g.s) and g.s.day not in [int(mail.get("passed",0)),int(mail.get("today",0))]:
+  invite=g.Life.PEOPLE[stroll.invitation(g.s)[0]]+" 寄来一封散步邀请"
  g.txt(invite if invite!="" else "需求 · 技能 · 家人 · 兴趣",631,y+86,16,g.GOLD if invite!="" else g.CREAM,0,211)
  g.pic("house",811,y+46,44)
  if Book.read(g.s).get("response",0)!=g.s.day:g.ui.draw_circle(g.origin+Vector2(835,y+22),6.,g.CORAL)

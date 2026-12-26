@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Path=preload("res://scripts/features/life_path.gd")
+const Walk=preload("res://scripts/features/lights/walk_book.gd")
 const Planner=preload("res://scripts/features/lights/planner.gd")
 const Residents=preload("res://scripts/features/lights/residents.gd")
 const MODULES={
@@ -20,5 +21,8 @@ static func valid(s):
  var l=s.extensions.lights
  for id in l:
   if id=="years":continue # Validated before any use of age.
+  if id==Walk.KEY:
+   if not Walk.valid(l[id],s):return false
+   continue
   if not MODULES.has(id) or not MODULES[id].valid(l[id],s):return false
  return true

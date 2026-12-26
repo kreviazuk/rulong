@@ -22,6 +22,8 @@ const SOLO_LESSONS=[
  [1,[1,6,5]],    # Apartment viewing
 ]
 var stage
+var landmarks=preload("res://scripts/features/lights/landmarks.gd").new()
+var stroll=preload("res://scripts/features/lights/walk_trip.gd").new()
 var home=preload("res://scripts/features/coast_home.gd").new()
 var hud=Hud.new()
 var closeup=preload("res://scripts/features/coast_closeup.gd").new()
@@ -128,6 +130,8 @@ func fps_label():
 func release():
  if not is_instance_valid(stage):return
  lens_state=[stage.orbit,stage.elevation,stage.zoom]
+ stroll.pause()
+ landmarks.clear()
  neighbors.detach()
  town.detach()
  stage.release()
@@ -188,6 +192,7 @@ func sync_light(g):
   t=2 if mins<360 or mins>=1170 else (1 if mins>=1020 or mins<405 else 0)
  stage.daylight(t,preview==2 or (preview<0 and g.sky.weather(g.s)=="小雨"))
  stage.district.night_lights(stage,g.s.time)
+ landmarks.sync(g,self)
  night_walk.active=night_walk.Book.current(g.s.time) if g.sim.is_solo() else -1
  if g.sim.is_solo():night_table.update(stage,g.s)
 
@@ -205,6 +210,9 @@ func leave_home(g):
  rebuild(g)
 
 func back(g):
+ if mode=="stroll":
+  stroll.close(g,self)
+  return
  if mode=="night":
   night_walk.cancel(g,self)
   return
@@ -288,6 +296,10 @@ func nearby():
  return action if action!="" else neighbors.crowd.nearby(self)
 
 func primary(g):
+ if stroll.active():
+  if guide.destination>=0:return "stop"
+  if stroll.near(self):return "walk_scene"
+  return "cross" if town.curb(self) else "walk_resume"
  if g.sim.with_ruby():return "cafe" if at_cafe() else "ruby"
  if guide.destination<0 and g.venues.first_date.near(g):return "beach_date"
  if g.venues.legend.near(g,self):return "walter"
@@ -299,6 +311,7 @@ func primary(g):
  return nearby()
 
 func menu(g):
+ if stroll.active():stroll.pause()
  if guide.enter_on_arrival:g.auto_scene=-1
  guide.clear()
  show(g,"options" if g.sim.with_ruby() else "menu")
@@ -307,6 +320,9 @@ func command(g,op):
  if not active:return
  if op=="back":
   back(g)
+  return
+ if mode=="stroll":
+  stroll.command(g,self,op)
   return
  if mode=="home":
   home.command(g,op)
@@ -325,6 +341,16 @@ func command(g,op):
   if op.begins_with("route:") and op.substr(6).is_valid_int():guide.start(g,self,int(op.substr(6)))
   return
  if mode=="menu":
+  if op=="walk_continue" and g.sim.is_solo():
+   var route=stroll.Book.route(g.s)
+   if route.is_empty():return
+   var reason=stroll.Book.blocked(g.s,route.who,route.kid)
+   if reason!="":
+    g.notice(reason)
+    return
+   show(g,"walk")
+   stroll.start(g,self)
+   return
   if op=="daily" and g.sim.is_solo():
    show(g,"walk")
    g.venues.daily.open(g)
@@ -413,6 +439,11 @@ func command(g,op):
   if op in ["answer:0","answer:1","answer:2"]:answer(g,int(op.right(1)))
   return
  if mode!="walk":return
+ if op in ["walk_resume","walk_scene"]:
+  if primary(g)==op:
+   if op=="walk_scene":stroll.arrive(g,self)
+   else:stroll.resume(g,self)
+  return
  if op=="walter":
   if primary(g)==op:g.venues.legend.meet(g)
   return
@@ -492,14 +523,15 @@ func _enter(g,id):
 func _travel(g):
  var style="walk"
  if not g.sim.with_ruby() and mode not in ["detail","wait","cross"] and not (guide.story=="ben" and guide.destination==ride.Book.FLOWERS):
-  if g.cycling():style="bike" if guide.dismount<=0. else "walk"
+  if g.cycling() and not stroll.active():style="bike" if guide.dismount<=0. else "walk"
   elif running:style="run"
  stage.travel=style
  stage.family.set_travel(style)
 
 func draw(g):
  if not active:return
- if mode=="home":home.draw(g)
+ if mode=="stroll":stroll.draw(g,self)
+ elif mode=="home":home.draw(g)
  else:hud.draw(g,self)
 
 func _axis(g,dt):
@@ -526,6 +558,7 @@ func _axis(g,dt):
 
 func tick(g,dt):
  if not active or g.page!=PAGE:return
+ if mode=="stroll":return
  if mode=="home":
   home.tick(g,dt)
   return
@@ -538,7 +571,8 @@ func tick(g,dt):
   if guide.story_arrival!="":
    var story=guide.story_arrival
    guide.clear()
-   if story=="ben":ride.meet(g,self)
+   if story==stroll.CODE:stroll.arrive(g,self)
+   elif story=="ben":ride.meet(g,self)
    elif story=="first_date":g.venues.first_date.meet(g)
    elif story.begins_with("night:"):night_walk.meet(g,self,int(story.get_slice(":",1)))
    return
@@ -570,7 +604,8 @@ func tick(g,dt):
  if not g.sim.with_ruby():
   ben_stop=ride.location(g,self)
   neighbors.update(g,self,dt)
-  if g.sim.is_solo():neighbors.greet(g,self)
+  if stroll.active():stroll.tick(g,self,dt)
+  elif g.sim.is_solo():neighbors.greet(g,self)
  if mode=="detail":closeup.update(self,dt)
  frame_count+=1
  held_time+=g.get_process_delta_time()
@@ -613,9 +648,9 @@ func press(g,id,p,down):
   else:
    if mode=="walk":guide.clear()
    var px=p*Vector2(stage.viewport.size)/g.view
-   if mode=="walk" and g.venues.legend.pick(g,self,px):return
-   if mode=="walk" and g.venues.dawn.pick(g,self,px):return
-   if mode=="walk" and closeup.pick(self,px):
+   if mode=="walk" and not stroll.active() and g.venues.legend.pick(g,self,px):return
+   if mode=="walk" and not stroll.active() and g.venues.dawn.pick(g,self,px):return
+   if mode=="walk" and not stroll.active() and closeup.pick(self,px):
     show(g,"detail")
     return
    var v=stage.pick_ground(px,point)
@@ -676,6 +711,7 @@ func capture_input(g,e):
     KEY_M,KEY_P,KEY_Y:menu(g)
     KEY_R:reset_lens()
     KEY_X:
+     if stroll.active():stroll.pause()
      if not g.sim.with_ruby():
       if guide.enter_on_arrival:g.auto_scene=-1
       guide.clear()
