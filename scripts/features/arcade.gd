@@ -194,6 +194,7 @@ func capture_input(g,e):
 func command(g,op):
  if g.page!=PAGE or not is_instance_valid(hall):return
  if op=="exit" and mode=="walk":leave(g)
+ elif op=="lanes" and mode=="walk":g.venues.lights.from_arcade(g)
  elif op in ["pool","use"] and at_pool(g):g.venues.pool.open(g)
  elif op=="use" and nearby(g):start(g)
  elif op=="translate" and mode!="walk":translated=not translated

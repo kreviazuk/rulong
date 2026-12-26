@@ -30,6 +30,8 @@ def check_coast(app):
                                    ".tscn", ".scn", ".png", ".jpg", ".jpeg", ".webp", ".hdr", ".exr"}]
     require(assets, "missing coast source assets")
     sources = list(Path("scripts/features").glob("coast*.gd"))
+    for folder in ("lights", "festival"):
+        sources.extend(Path("scripts/features", folder).glob("*.gd"))
     sources.extend(Path("scripts/features").glob("trade*.gd"))
     sources.extend(Path("scripts/features").glob("cafe_*.gd"))
     sources.extend(Path("scripts/features").glob("short_ride*.gd"))
@@ -66,7 +68,7 @@ tool = Path(os.environ["ANDROID_HOME"]) / "build-tools/35.0.0"
 subprocess.run([tool / "zipalign", "-c", "-P", "16", "4", apk], check=True)
 badging = subprocess.check_output([tool / "aapt", "dump", "badging", apk], text=True)
 if args.coast:
-    package, code, version, label = "com.ubes.maplebay.coast", 31, "0.27.0", "Maple Bay Coast"
+    package, code, version, label = "com.ubes.maplebay.coast", 32, "0.28.0", "Maple Bay Coast"
 else:
     package, code, version, label = "com.ubes.maplebay", 17, "0.16.1", "Maple Bay"
 require(f"package: name='{package}' versionCode='{code}' versionName='{version}'" in badging,

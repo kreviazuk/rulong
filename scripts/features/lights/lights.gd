@@ -10,7 +10,10 @@ const Stories=preload("res://scripts/features/lights/stories.gd")
 const PERSONAL=["roots","routines","tensions"]
 const SUB={"commons":Book.Commons,"roots":Book.Roots,"tensions":Book.Tensions,"routines":Book.Routines,"calls":Calls,"walk":WalkPage,"hearth":House,"visits":Visits,"stories":Stories,"bonds":Book.Bonds,"vitality":Book.Vitality}
 const MORE=["stories","bonds","vitality"]
-const TITLES={"pets":"Pet Families","forecast":"Bay Weather","shopfront":"Shop Counter","moving":"Moving Day","bequest":"Family Fund","commons":"Bay Commons","roots":"Family Roots","tensions":"Family Matters","routines":"Daily Routines","calls":"House Visit","sidewalk":"Street Life","walk":"Walks & Postcards","hearth":"Family Time","visits":"Visits & Memories","stories":"Life Stories","bonds":"Relationships","vitality":"Health & Work"}
+const Explore=preload("res://scripts/features/lights/explore.gd")
+var browsing=false
+var in_arcade=false
+const TITLES={"ties":"Bay Ties","childhood":"Growing Together","lanes":"Pier Arcade","cinema":"Star Cinema","cases":"Case Files","islet":"Pearl Island","pets":"Pet Families","forecast":"Bay Weather","shopfront":"Shop Counter","moving":"Moving Day","bequest":"Family Fund","commons":"Bay Commons","roots":"Family Roots","tensions":"Family Matters","routines":"Daily Routines","calls":"House Visit","sidewalk":"Street Life","walk":"Walks & Postcards","hearth":"Family Time","visits":"Visits & Memories","stories":"Life Stories","bonds":"Relationships","vitality":"Health & Work"}
 var trail=[]
 const PAGE="screen/lights"
 const C=PAGE+"/"
@@ -36,6 +39,13 @@ func open(g):
  else:c.stage.set_rendering(false)
  g.display(PAGE)
 
+func from_arcade(g):
+ if opened or not g.venues.arcade.free_roam(g):return
+ opened=true
+ in_arcade=true
+ g.path.clear()
+ push_page(g,"lanes")
+
 func push_page(g,key,who=-1):
  suspend()
  var old=desk
@@ -43,7 +53,7 @@ func push_page(g,key,who=-1):
  trail.append(old)
  desk=Desk.new()
  desk.action=jump.bind(g)
- desk.open(g.sim,key,Book.SHORE.get(key,SUB.get(key,Book.MODULES.get(key))))
+ desk.open(g.sim,key,Book.EXPLORE.get(key,Book.SHORE.get(key,SUB.get(key,Book.MODULES.get(key)))))
  if key in ["hearth","calls"]:desk.game.mount(desk,g)
  if key=="stories":desk.game.focus(who)
  if key=="bonds" and Book.Residents.Date._adult(who):
@@ -124,7 +134,7 @@ func jump(kind,id,g):
   suspend()
   g.venues.festival.with_guest(g,id)
   return
- if kind=="depart" and g.page==PAGE and desk.key=="walk":
+ if kind=="depart" and g.page==PAGE and desk.key in ["walk","ties"] and not Book.Walk.route(g.s).is_empty():
   var c=g.venues.coast
   release(g)
   if c.mode=="home":c.leave_home(g)
@@ -139,6 +149,7 @@ func suspend():
  if finger>=0:desk.event("cancel",Vector2.ZERO)
  finger=-1
  if desk.key=="planner":desk.game.running=false
+ if desk.key=="lanes" and desk.game.has_method("suspend"):desk.game.suspend()
  if desk.key=="hearth":desk.game.suspend(desk)
 
 func close_page():
@@ -158,6 +169,10 @@ func release(g):
  trail.clear()
  close_page()
  opened=false
+ browsing=false
+ if in_arcade:
+  in_arcade=false
+  return
  var c=g.venues.coast
  if c.mode=="home" and is_instance_valid(c.home.stage):c.home.stage.viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
  elif is_instance_valid(c.stage):c.stage.set_rendering(true)
@@ -166,6 +181,15 @@ func release(g):
 
 func back(g):
  if g.page!=PAGE:return
+ if desk.key in Book.EXPLORE and desk.game.back(desk):return
+ if in_arcade:
+  release(g)
+  g.display(g.venues.arcade.PAGE)
+  return
+ if desk.key=="" and browsing:
+  browsing=false
+  g.display(PAGE)
+  return
  if desk.key=="sidewalk":return jump("leave_pair",0,g)
  if desk.key in ["hearth","stories","vitality"] and desk.game.back(desk):return
  if desk.key=="walk" and desk.game.full:
@@ -191,6 +215,10 @@ func back(g):
 func command(g,op):
  if g.page!=PAGE or not g.sim.is_solo():return
  if op=="back":back(g)
+ elif op=="explore" and desk.key=="":
+  browsing=not browsing
+  g.display(PAGE)
+ elif op in Book.EXPLORE and desk.key=="" and browsing:push_page(g,op)
  elif (op=="commons" or op in Book.SHORE) and desk.key=="":push_page(g,op)
  elif op in PERSONAL and desk.key in ["","hearth","roots","routines","tensions"]:
   if op==desk.key:return
@@ -279,7 +307,8 @@ func draw(g):
  g.ui.draw_set_transform(o+Vector2(0,50))
  var title="Town Life"
  if desk.key=="":
-  directory(g,desk)
+  if browsing:Explore.draw(g,desk,TITLES,C)
+  else:directory(g,desk)
  else:
   desk.game.draw(desk)
   title=TITLES.get(desk.key,NAMES[Book.MODULES.keys().find(desk.key)])
@@ -292,9 +321,12 @@ func draw(g):
   desk.box(0,-o.y,1000,o.y,"153849")
   desk.box(0,500,1000,o.y+1,"153849")
  desk.box(0,0,1000,50,"153849")
- desk.btn(12,2,112,44,"My Life" if desk.key=="" else "Back","fff3d5","234553",17)
+ desk.btn(12,2,112,44,"My Life" if desk.key=="" and not browsing else "Back","fff3d5","234553",17)
  g.hit(g.rect(12,2,112,44),C+"back")
- desk.text(title,237,24,22,"fff2c8",202)
+ if desk.key=="":
+  desk.btn(134,2,197,44,"<  Town Life" if browsing else "More in town  >","ffcf73","183e49",19)
+  g.hit(g.rect(134,2,197,44),C+"explore")
+ else:desk.text(title,234,24,22,"fff2c8",198)
  var label=g.sim.day_label()+"    "+g.sim.time_label()+"      $%d"%g.s.cash
  if desk.key=="hearth" and desk.game.world.plan.owned and not desk.data.speed:label="Paused    "+label
  if desk.key!="" and desk.time<desk.until:

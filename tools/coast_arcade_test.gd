@@ -36,6 +36,9 @@ func enter_arcade():
  street=coast.point
  if not check(g.arcade_free() and not coast.active and g.room<0,"independent arcade room"):return false
  await photo("hall")
+ var pos=g.pos
+ if not await tap(C+"lanes") or not check(g.venues.lights.desk.key=="lanes","walk into Pier Arcade"):return false
+ if not await tap("screen/lights/back") or not check(g.arcade_free() and g.pos==pos,"return to the hall"):return false
  g.activate(C+"use")
  check(g.arcade_free() and not f.nearby(g),"must approach first")
  var stick=g.joy_origin()+Vector2(0,-36)

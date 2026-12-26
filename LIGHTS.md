@@ -4,10 +4,11 @@
 
 ## 英文菜单速查
 
-![Town Life 的八张场景卡和下方两排快捷入口](docs/screenshots/shore/directory.png)
+![Town Life 的八张场景卡和下方两排快捷入口](docs/screenshots/bay28/town.png)
 
 | 想做什么 | 从 Town Life 进入 | 试玩指南 |
 | --- | --- | --- |
+| 关系、成长册、街机、电影、案件和度假村 | 顶栏 More in town | [六项玩法](BAY_028.md) |
 | 回家操控家人、接待客人或去朋友家 | Home Life、Visits & Memories | [家庭生活](HEARTH.md) · [串门和装修](OPEN_HOUSE.md) |
 | 约人散步、继续行程或查看明信片 | 右上角随进度显示 Walk invites、Keep walking 或 Walks & Postcards | [一起散步](#一起散步) |
 | 找街坊、安排一天、加入社团或建房 | Neighbors、My Day、Clubs & Parties、Build a Home | [第一排场景卡](#逐项试玩) |

@@ -53,6 +53,7 @@ static func draw(g,f):
  if f.mode=="walk":
   g.card(g.rect(left,16,205,46),NIGHT,16,3)
   g.txt("Arcade",left+102,39,18,MILK,1)
+  g.button(left+215,16,193,46,"Pier Arcade",C+"lanes",g.GOLD,"",18)
   g.button(right-96,16,96,46,"Exit",C+"exit")
   g.quiet.stick(g)
   if f.nearby(g):g.quiet.action_button(g,"Play",C+"use")

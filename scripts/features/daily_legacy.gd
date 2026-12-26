@@ -57,6 +57,12 @@ static func inherit_home(sim):
  # Keep household competitions and daily limits. A new heir chooses
  # their own traits and actions, keeping the player's time settings.
  var town=candidate.extensions.get("lights",{})
+ # Keep the resort, case book and arcade records in the family. Personal
+ # relationships, movie dates and childhood diaries go in this generation.
+ for key in ["ties","childhood","cinema"]:
+  if town.has(key):
+   history.get_or_add("lights",{})[key]=town[key]
+   town.erase(key)
  town.erase("routines")
  town.erase("tensions")
  sim.Lights.Vitality.inherit_home(candidate,history)

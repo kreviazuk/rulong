@@ -32,6 +32,14 @@ const Shopfront=preload("res://scripts/features/lights/shopfront.gd")
 const Forecast=preload("res://scripts/features/lights/forecast.gd")
 const Bequest=preload("res://scripts/features/lights/bequest.gd")
 const SHORE={"pets":Pets,"forecast":Forecast,"shopfront":Shopfront,"moving":Moving,"bequest":Bequest}
+const EXPLORE={
+ "ties":preload("res://scripts/features/lights/ties.gd"),
+ "childhood":preload("res://scripts/features/lights/childhood.gd"),
+ "lanes":preload("res://scripts/features/lights/lanes.gd"),
+ "cinema":preload("res://scripts/features/lights/cinema.gd"),
+ "cases":preload("res://scripts/features/lights/cases.gd"),
+ "islet":preload("res://scripts/features/lights/islet.gd")
+}
 const EXTRA={"commons":Commons,"roots":Roots,"tensions":Tensions,"routines":Routines,"calls":Calls,"sidewalk":Street,"circles":Circles,"bonds":Bonds,"vitality":Vitality,"stories":Town,"hearth":Hearth,"visits":Hearth.Visits,"walk":Walk}
 
 static func valid(s):
@@ -40,6 +48,6 @@ static func valid(s):
  var l=s.extensions.lights
  for id in l:
   if id=="years":continue # Validated before any use of age.
-  var book=EXTRA.get(id,SHORE.get(id,MODULES.get(id)))
+  var book=EXTRA.get(id,SHORE.get(id,EXPLORE.get(id,MODULES.get(id))))
   if book==null or not book.valid(l[id],s):return false
  return true

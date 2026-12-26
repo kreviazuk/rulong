@@ -4,6 +4,14 @@
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
 
+## 陪你长大与海湾娱乐
+
+新目录由 `lights/explore.gd` 绘制，六项均在 `lights/book.gd` 的 `EXPLORE` 中登记，沿用 `Desk` 的 1000×450 内容区。使用 `start`、`draw`、`tick`、`input`、`back` 和静态 `valid(data,s)`。退出子页时先由模块处理返回。街机从大厅进入时回大厅，失焦暂停。周末邀请通过 `Walk.begin` 与已有的 `depart` 路径进入海岸。
+
+进度都在 `extensions.lights` 下，缺省或空字典兼容旧档。交接时，`ties`、`childhood` 和 `cinema` 随上一代记入 `memories.lights`。子女沿用姓名标识和出生日期。已购电影票写入 active，选结局后转入最近 12 条票根。家庭共用 `lanes` 纪录、`cases` 案卷和 `islet` 度假村。两案编号固定，按证物位图、时间线、结局日期与来信状态验证。岛上保留最近 16 笔收入和过往合计，已入住客房当天不能移走。
+
+新增回归为 `lights_ties_test`、`lights_childhood_test`、`lights_lanes_test`、`lights_outings_test`、`lights_islet_test`、`coast_bay28_test`。均已加入海岸构建。最后一组可用 `-- --smoke --coast --visual` 输出横屏图，另加 `--tablet` 区分目录。用隔离用户目录运行，安卓端另测触控、暂停和发热。
+
 ## 小店与家业
 
 [试玩流程和桌面实渲图](SHORE_LIFE.md)。五个新入口通过 `Book.SHORE` 注册，显示顺序与登记顺序相同。各模块在 `extensions.lights` 下使用可选字典，旧档可缺省。保持原有八张图卡顺序和生活目录命令。
