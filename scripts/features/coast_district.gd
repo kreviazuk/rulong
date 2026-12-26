@@ -36,7 +36,7 @@ var plots=[]
 var districts=["Coast Avenue","Shops","Maple Park","Seaside Station","Homes","White Beach","North Oak St","South Harbor St"]
 
 func name_at(p):
- if p.x< -9.75:return bay.label(p)
+ if p.x< -9.75 or (p.x==-9.75 and bay.quay.contains(p)):return bay.label(p)
  if p.x<12.:return districts[0]
  if Fair.at_gate(p):return "Word Park"
  if absf(p.x-86.)<16. and absf(p.y+33.)<14.:return districts[2]
