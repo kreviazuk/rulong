@@ -12,6 +12,21 @@ Android 7.0 及以上 · ARM64 · 345.5 MiB · [版本说明](https://github.com
 
 [新会话交接](HANDOFF.md) · [版本路线图](ROADMAP.md) · [扩展约定](EXTENSIONS.md)
 
+## 海岸远景
+
+**本地开发版，尚未包含在上方的 0.31.2 安装包中。** 站在灯港摩天轮旁向南看，跨海桥后面能看到远山。黄昏时去东侧木平台，能看见山坡上的风机。入夜后，沿桥的灯会依次排成两道弧线。
+
+[![灯港木平台望向夕阳下的风机和悬索桥](docs/screenshots/horizon/wind.jpg)](docs/screenshots/horizon/wind.jpg)
+
+| 从这里看 | 远处的景色 |
+| --- | --- |
+| 海岸大道北端 | [金字塔背后的群山和对岸城区](docs/screenshots/horizon/north.jpg) |
+| 街机厅所在街道向东走，停在花箱旁 | [雨夜港口和显示游戏时间的钟楼](docs/screenshots/horizon/skyline.jpg) |
+| 灯港摩天轮旁的南岸 | [白天的悬索桥](docs/screenshots/horizon/south.jpg) · [夜晚的桥灯](docs/screenshots/horizon/harbour.jpg) |
+| 机场西岸和灯塔岛 | [海蚀拱门与渔村](docs/screenshots/horizon/island.jpg) · [落日下的海峡](docs/screenshots/horizon/headland.jpg) |
+
+这些景物都在可活动范围外，只能远眺。原有 33 站、两座入园桥和存档进度保持不变。
+
 ## 海岸版 0.31.1 · 中英文切换
 
 **点左上角时钟，再点菜单底部的「中文」**。同一个按钮会变成 **English**，点一下就能切回英文。首次打开默认英文，退出后会记住选择。「画面与出行」和室内设置里也能切换。

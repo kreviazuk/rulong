@@ -154,7 +154,14 @@ func setup(s):
  # East end of each street, with room for more blocks behind the terminus.
  for z in ZS:
   for offset in [-10.,0.,10.]:
-   house(s,"cottage"+str(posmod(int(z/10.+offset/10.),6)),Bay.along(Vector2(149.,z+offset)),-PI*.5,1.25,-1)
+   var cottage="cottage"+str(posmod(int(z/10.+offset/10.),6))
+   if z==-18. and offset==0.:
+    # Turn one unregistered cottage towards the inlet, outside the walking
+    # grid. The remaining pair frame the ferry clock from the arcade street.
+    house(s,cottage,Vector2(157.,-41.),PI*.5,1.25,-1)
+    _overlook(s,Bay.along(Vector2(145.45,z)))
+   else:
+    house(s,cottage,Bay.along(Vector2(149.,z+offset)),-PI*.5,1.25,-1)
   for x in [32.,68.,104.,140.]:
    for side in [-1.,1.]:
     var at=Vector3(x-3.24*side,.15,z+3.24*side+Bay.bend(x))
@@ -210,6 +217,30 @@ func setup(s):
   if node is MeshInstance3D:
    var mat=node.mesh.surface_get_material(0)
    if mat.has_meta("strength"):s.lightmats.append([mat,mat.get_meta("strength")])
+
+func _overlook(s,p):
+ var trim=preload("res://scripts/features/coast_batch.gd").new()
+ trim._box(p.x,.27,p.y,.54,.26,12.4,"c2a985")
+ trim._box(p.x,.72,p.y,.107,.076,12.4,"285963")
+ trim._box(p.x,1.12,p.y,.21,.096,12.4,"ad663b")
+ for j in range(-4,5):
+  var z=p.y+1.52*j
+  trim._box(p.x,.75,z,.21,.94,.21,"26525a")
+  trim._box(p.x,1.22,z,.26,.09,.26,"eeb451")
+  if abs(j)>=2:
+   trim._box(p.x-.13,.44,z,.65,.52,1.41,"a75937")
+   trim._box(p.x-.13,.68,z,.73,.112,1.47,"ebb57b")
+   for k in 7:
+    var pos=Vector3(p.x-.12+.11*cos(k),.8+.08*sin(k+j),z-.61+.2*k)
+    trim._piece(pos,Vector3(.38,.22,.29),["427658","5a923d","8ead45"][k%3],Basis(Vector3.RIGHT,k*.44))
+    trim._piece(pos+Vector3(-.065,.16,.0),Vector3(.13,.14,.12),["fff8c1","ed7881","ffb052"][k%3],Basis(Vector3.RIGHT,k))
+ var rail=MultiMeshInstance3D.new()
+ rail.name="ClockOverlook"
+ rail.multimesh=trim._mesh(trim.cube)
+ rail.material_override=s.mat(2)
+ rail.visibility_range_end=62.
+ rail.layers=4
+ s.add_child(rail)
 
 const Life=preload("res://scripts/life.gd")
 

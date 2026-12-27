@@ -7,6 +7,7 @@ const Motion=preload("res://scripts/features/coast_motion.gd")
 const WIDTH=[896,1600,1920]
 const ANDROID_WIDTH=[1152,1920,2340]
 var handheld=OS.has_feature("android") and RenderingServer.get_current_rendering_method()=="gl_compatibility"
+const FAR_CLIP=760.
 const DEFAULT_FOV=44.6
 const PIER_GAP=2.9
 var tables=[]
@@ -18,6 +19,7 @@ var garden=preload("res://scripts/features/coast_garden.gd").new()
 var welcome={"pos":Vector2(12.25,.90),"yaw":1.35,"walking":false,"gesture":"wave"}
 var lens_filter:ShaderMaterial
 const HOUSES=["inn","bakery","home","library","florist","diner","market","museum","clinic","garage","school","post","bank","station","fountain","hedge"]
+var horizon=preload("res://scripts/features/coast_horizon.gd").new()
 var district=preload("res://scripts/features/coast_district.gd").new()
 var travel="walk"
 var signals=preload("res://scripts/features/coast_signals.gd").new()
@@ -149,7 +151,7 @@ func compose(g,level):
  advanced=RenderingServer.get_current_rendering_method()=="forward_plus" and quality==2
  cam=Camera3D.new()
  cam.near=.075
- cam.far=530.
+ cam.far=FAR_CLIP
  cam.fov=DEFAULT_FOV
  add_child(cam)
  cam.current=true
@@ -175,6 +177,7 @@ func compose(g,level):
  avenue()
  shops()
  seafront()
+ horizon.build(self)
  district.setup(self)
  traffic.setup(self,quality)
  signals.setup(self)
@@ -196,6 +199,7 @@ func install_lens():
  lens_filter=ShaderMaterial.new()
  lens_filter.shader=shader("terrace_lens")
  lens_filter.render_priority=126
+ lens_filter.set_shader_parameter("clip_m",Vector2(cam.near,cam.far))
  lens_filter.set_shader_parameter("high",quality==2)
  lens_filter.set_shader_parameter("handheld",handheld)
  sheet.material_override=lens_filter
@@ -415,6 +419,7 @@ func daylight(t,wet):
  env.fog_light_color=Color(["c5dacd","ef9a8d","54528f"][t])
  env.fog_light_energy=[1.04,.735,.43][t]
  env.fog_density=[.0024,.0036,.0042][t]
+ horizon.daylight(self)
  garden.daylight(0 if blackout else t,wet)
  if lens_filter:lens_filter.set_shader_parameter("hour",t)
  env.glow_intensity=[.11,.143,.29][t]
@@ -657,7 +662,11 @@ func _camera(point,heading,blend):
  if lens_filter:
   # The café portrait filter otherwise blurs the far end of Ribbon Pier.
   var quay_view=smoothstep(6.5,11.,-center.x)*smoothstep(3.,8.,center.y)
-  lens_filter.set_shader_parameter("bay_view",maxf(sea,quay_view))
+  # Ease the portrait blur down when looking out at the ends of town.
+  var outlook=smoothstep(101.,133.,center.x)*smoothstep(.26,.84,-sin(angle))
+  var avenue_end=maxf(smoothstep(56.,80.,-center.y),smoothstep(5.,14.,center.y))
+  outlook=maxf(outlook,avenue_end*smoothstep(.42,.95,absf(cos(angle))))
+  lens_filter.set_shader_parameter("bay_view",maxf(maxf(sea,quay_view),outlook))
  if center.x< -38.:
   var lift=0.
   for i in district.bay.GOALS.size():
@@ -713,6 +722,9 @@ func _camera(point,heading,blend):
   var box=AABB(pos+Vector3.UP*.9-half,half*2.)
   car.body.visible=not box.intersects_segment(cam.position,focus-Vector3.UP*.59)
  if reflection:
+  # At sea level keep the suspension bridge in the reflection from the pier.
+  # Up the trail, avoid reflecting the whole street grid in the distance.
+  if quality==1:mirror.far=lerpf(216.,152.,smoothstep(4.,12.,cam.position.y))
   mirror.position=cam.position*Vector3(1,-1,1)
   if center.x< -6.5 and sin(angle)>.3:mirror.position.y-=1.68
   mirror.rotation=Vector3(-cam.rotation.x,cam.rotation.y,-cam.rotation.z)

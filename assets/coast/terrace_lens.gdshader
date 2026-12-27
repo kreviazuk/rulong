@@ -9,9 +9,10 @@ uniform bool handheld;
 uniform float portrait=0.;
 uniform float bay_view=0.;
 void vertex(){POSITION=vec4(VERTEX.xy,1.,1.);}
-// Reversed Z for the coast lens (near 0.075 m, far 530 m).
+// Reversed Z. Match the active camera, including the coastal ranges.
+uniform vec2 clip_m=vec2(.075,530.);
 #define READ_DEPTH(uv) textureLod(depth_map,uv,0.).r
-float distance_m(float z){return 39.75/(.075+z*529.925);}
+float distance_m(float z){return clip_m.x*clip_m.y/mix(clip_m.x,clip_m.y,z);}
 void fragment(){
  vec2 uv=SCREEN_UV;
  // A missing depth buffer can sample as a constant. Never treat that

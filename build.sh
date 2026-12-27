@@ -18,7 +18,7 @@ case "${1:-}" in
     game="$PWD/.tools/voice/maple-coast-base.apk"
     preset="Android Coast"
     package_options=(--coast)
-    extra_suites=(cafe_dialogue_test cafe_progress_test cafe_flow_test coast_cafe_coaching_test world_context_test coast_test coast_language_test coast_home_test coast_town_test coast_route_test trade_parser_test trade_follow_test trade_phrases_test trade_coach_test trade_checkout_test trade_english_test trade_priority_test trade_test life_path_test first_day_test coast_solo_test town_solo_test trade_solo_test terrace_test coast_explore_test coast_cycle_test coast_neighbors_test coast_travel_test coast_guide_test coast_bay_test)
+    extra_suites=(cafe_dialogue_test cafe_progress_test cafe_flow_test coast_cafe_coaching_test world_context_test coast_test coast_language_test coast_home_test coast_town_test coast_route_test trade_parser_test trade_follow_test trade_phrases_test trade_coach_test trade_checkout_test trade_english_test trade_priority_test trade_test life_path_test first_day_test coast_solo_test town_solo_test trade_solo_test terrace_test coast_explore_test coast_cycle_test coast_neighbors_test coast_travel_test coast_guide_test coast_bay_test coast_horizon_test)
     extra_suites+=(cashier_book_test coast_cashier_test hotel_book_test hotel_rooms_test coast_hotel_test)
     extra_suites+=(taxi_book_test taxi_routes_test coast_taxi_test)
     extra_suites+=(developer_book_test developer_rules_test coast_developer_test)

@@ -4,6 +4,13 @@
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
 
+## 海岸远景
+
+- `CoastStage` 在 `seafront()` 后创建 `CoastHorizon`。五片静态地貌、三组共享网格的风机叶片和一组钟楼指针均为纯显示对象。不要把它们注册到步行地形、车辆道路、景点、寻路、相机遮挡或存档。街机厅东侧的临水栏杆在 `coast_district.gd`，它和移至后排的装饰屋都在步行网格之外。
+- 在项目根目录执行 `python3 -B tools/coast_study/make_horizon.py`，生成 `assets/coast/mesh/vista_*.glb`。脚本逐三角形检查退化面、活动边界和主镜头远裁剪。改动 `horizon_south.ROTORS` 或 `horizon_east._clock` 的位置或缩放时，同步修改 `coast_horizon.gd` 的叶片中心和表盘轴心。烘焙后用 Godot 4.5.1 重新导入。
+- `vista.gdshader` 用顶点色计算光照和雾，`ffcd73`、`ffe7a6`、`ff6045` 分别供暖灯、窗灯和航标使用。停电关闭发光。风机由顶点着色器旋转，六根指针每游戏分钟最多更新一次。远山使用第 3 层，排除在倒影视口之外。街景主镜头远裁剪为 760 米，景深滤镜从相机读取近远平面。
+- 用隔离的用户目录运行 `godot --headless --audio-driver Dummy -s tools/coast_horizon_test.gd -- --smoke --coast`。实渲时去掉 `--headless`，在 `-s` 前加 `--rendering-method gl_compatibility --disable-render-loop --fixed-fps 30 --resolution 1544x696`，在末尾加 `--visual`。截图按窗口尺寸写入隔离目录的 `$HOME/coast_horizon/`。再用 1024×768 复测。
+
 ## 中英文界面
 
 `scripts/features/language.gd` 负责显示和偏好。游戏逻辑继续使用原始文本、固定 ID 和命令。菜单用 `g.txt`、`g.button`，英语题目、例句、用户输入用 `g.raw_txt`，原文按钮最后传 `true`。需要提前量宽或断行时，先用 `g.language.display`，再绘制已处理的文字。节庆和小镇生活面板通过画布共享语言对象。灯港同名短词按场馆上下文匹配。

@@ -85,6 +85,7 @@ func overview(hour,mountains=false):
  s.bounce.visible=true
  s.bounce.light_energy=.43 if hour==0 else .13
  var camera=s.cam.transform
+ var clip=Vector2(s.cam.near,s.cam.far)
  s.cam.set_orthogonal(126. if mountains else 83.,.075,580.)
  var target=Vector3(-106,6,-163) if mountains else Vector3(-69,0,-35)
  s.cam.position=target+(Vector3(-8.,145.,192.) if mountains else Vector3(20.,138.,91.))
@@ -99,7 +100,7 @@ func overview(hour,mountains=false):
  filter.visible=true
  s.env.fog_enabled=fog
  s.lamp_clock=0.
- s.cam.set_perspective(s.DEFAULT_FOV,.075,530.)
+ s.cam.set_perspective(s.DEFAULT_FOV,clip.x,clip.y)
  s.cam.transform=camera
 
 func shot(label):

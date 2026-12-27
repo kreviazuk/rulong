@@ -203,6 +203,7 @@ func sync_light(g):
  var outage=preview<0 and g.sim.is_solo() and bulletin.News.blackout(g.s)
  stage.weather_light(2 if outage else t,sky,g.sky.current_season(g.s),outage)
  if g.sim.is_solo():bulletin.sync(g,self)
+ stage.horizon.set_time(g.s.time)
  stage.district.night_lights(stage,g.s.time)
  landmarks.sync(g,self)
  night_walk.active=night_walk.Book.current(g.s.time) if g.sim.is_solo() else -1
