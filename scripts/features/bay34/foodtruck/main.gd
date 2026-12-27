@@ -154,6 +154,14 @@ func prep_cost():
  for dish in menu:amount += Shop.COST[dish] * units
  return amount
 
+# Customer tenders may still be refunded in full. Restocking may use
+# proceeds from completed orders, but never an open customer's deposit.
+func available_cash():
+ var funds = _root.s.cash + shop.net
+ for ticket in shop.orders:
+  if not ticket.is_empty():funds -= ticket.tender
+ return funds
+
 func pages():
  return maxi(1, ceili(float(shop.ledger.size()) / ROWS))
 
@@ -258,6 +266,7 @@ func _dispatch(h, id):
     "less":units = maxi(1, units - 1)
     "more":units = mini(Shop.CAPACITY, units + 1)
     "open":
+     if is_instance_valid(_root) and prep_cost() > available_cash():return _fail("budget")
      if not shop.begin(rush, menu, units):return _fail("menu")
      phase = "open"
      _cancel()
@@ -296,6 +305,7 @@ func _work(id):
  elif fields.size() != 2:return false
  elif cmd == "read":return _modal(id)
  elif cmd in ["cook", "restock"]:value = order.dish
+ if cmd == "restock" and is_instance_valid(_root) and Shop.COST[value] > available_cash():return _fail("funds")
  var reason = shop.act(cmd, slot, value)
  if reason != "":return _fail(reason)
  if cmd == "serve" and is_instance_valid(_root):stage.served(slot, order.duplicate(true))

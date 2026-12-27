@@ -22,6 +22,8 @@ const SOLO_LESSONS=[
  [1,[1,6,5]],    # Apartment viewing
 ]
 var stage
+var outings=preload("res://scripts/features/bay34/outings.gd").new()
+var holiday=preload("res://scripts/features/bay34/holiday.gd").new()
 var more=preload("res://scripts/features/bay33/more.gd").new()
 var transport=preload("res://scripts/features/bay33/transport.gd").new()
 var motor=preload("res://scripts/features/coast_motor.gd").new()
@@ -155,11 +157,12 @@ func fps_label():
  return (str(fps) if fps>0 else "…")+" FPS"
 
 func release():
+ outings.release()
  if not is_instance_valid(stage):return
  lens_state=[stage.orbit,stage.elevation,stage.zoom]
  motor.clear(self)
  transport.release()
- if mode=="pilot":mode="walk"
+ if mode in ["pilot","balloon","balloon:park"]:mode="walk"
  stroll.pause()
  landmarks.clear()
  commons.clear(self)
@@ -251,6 +254,7 @@ func leave_home(g):
  rebuild(g)
 
 func suspend(g,what=0):
+ outings.suspend(what)
  if mode in ["motor","pilot"] and g.page==PAGE:transport.suspend(what)
  if integrated:
   if g.page==PAGE:outdoors.suspend()
@@ -259,11 +263,13 @@ func suspend(g,what=0):
 func resume(what=0):
  if integrated:
   outdoors.resume()
+  outings.resume(what)
   companions.resume()
   transport.resume(what)
 
 func back(g):
- if mode=="bay33":
+ if outings.back(g):return
+ if mode in ["bay33","bay34"]:
   show(g,"bay32")
   return
  if transport.back(g,self):return
@@ -398,11 +404,16 @@ func action_info(g):
  var base=primary(g)
  var fallback={"id":base}
  if not integrated or mode!="walk" or not g.sim.is_solo() or stroll.active():return fallback
+ if base.begins_with("door:"):
+  var clue=g.quest.nearby(g,self)
+  if not clue.is_empty():return clue
  if base!="" and base.get_slice(":",0) not in ["passer","neighbor","meet"]:return fallback
  if transport.near(g,self):return {"id":"airport"}
  var candidate=companions.nearby(g,self)
  if not candidate.is_empty():return candidate
- if base=="":return outdoors.nearby(g,self)
+ if base=="":
+  var option=outdoors.nearby(g,self)
+  return outings.nearby(g) if option.is_empty() else option
  return fallback
 
 func action(g):
@@ -434,6 +445,8 @@ func command(g,op):
  if op=="back":
   back(g)
   return
+ if outings.command(g,op) or g.quest.command(g,self,op):return
+ if holiday.command(g,self,op):return
  if more.command(g,self,op):return
  if transport.command(g,self,op):return
  if integrated and g.sim.is_solo():
@@ -685,6 +698,7 @@ func _travel(g):
 
 func draw(g):
  if not active:return
+ if outings.draw(g):return
  if mode=="pilot":return transport.draw(g)
  if integrated and g.sim.is_solo() and companions.draw(g,self):return
  if mode=="stroll":stroll.draw(g,self)
@@ -716,6 +730,7 @@ func _axis(g,dt):
 
 func tick(g,dt):
  if not active or g.page!=PAGE:return
+ if outings.tick(g,dt):return
  if mode=="pilot":return transport.tick(g,self,dt)
  if mode=="motor" and transport.drive.paused:return
  if mode=="stroll":return
@@ -750,6 +765,9 @@ func tick(g,dt):
      heading=stage.orbit
      if neighbors.paired(id)!=other:g.notice("Your friends are on their way.")
    elif story.begins_with("airport:"):transport.arrive(g,self,story.get_slice(":",1))
+   elif story.begins_with("outing:"):outings.arrive(g,story.get_slice(":",1))
+   elif story.begins_with("workshop:"):g.workshop.arrive(g,self,story.get_slice(":",1))
+   elif story=="quest:wordhunt":g.quest.arrive(g,self)
    elif story=="bay33_water":more.rent(g,self)
    elif story=="league_pool":
     if stage.district.entrance(point)==guide.ARCADE:
@@ -873,6 +891,7 @@ func drag(g,id,p):
 
 func capture_input(g,e):
  if not active or g.page!=PAGE:return false
+ if outings.capture_input(g,e):return true
  if mode=="pilot":return transport.capture_input(g,self,e)
  if integrated and g.sim.is_solo() and companions.capture_input(g,self,e):return true
  if mode in ["walk","menu","guide"] and e is InputEventScreenTouch and e.canceled:

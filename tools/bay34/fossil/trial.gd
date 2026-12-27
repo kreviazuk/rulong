@@ -22,6 +22,7 @@ var _unfocused := false
 
 func prepare():
 	g = load("res://main.tscn").instantiate()
+	g.set_meta("workshop_preview",true)
 	g.sim = g.Life.new(false)
 	g.sim.choose_start("solo")
 	add_child(g)

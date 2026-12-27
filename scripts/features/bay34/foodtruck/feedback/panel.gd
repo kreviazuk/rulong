@@ -20,6 +20,7 @@ const VOICE = {
  "silent":"Silent preview. Read the captions.",
  "unavailable":"No English voice found."}
 const ERRORS = {
+ "budget":"Short on cash. Buy less stock.", "funds":"Not enough to restock.",
  "menu":"Pick at least one dish.", "stock":"Restock before cooking.", "full":"Stock limit reached.",
  "early":"Give it a moment.", "toppings":"Check onions and cheese.", "bag":"For here or to go?",
  "change":"Check the change.", "audit":"Cannot settle. Check the bill.", "save":"Could not save. Try settling again."}

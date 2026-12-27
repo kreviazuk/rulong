@@ -69,18 +69,18 @@ func negative_cases():
 	return true
 
 func refuse_corrupt_slot():
-	# A damaged pre-existing file cannot be replaced by a valid new request.
+	# Life itself must block a corrupt file, even when the player tries to save.
 	var scratch = slot + ".broken"
-	var file = FileAccess.open(scratch + ".case", FileAccess.WRITE)
+	var file = FileAccess.open(scratch, FileAccess.WRITE)
 	if not check(file != null, "isolated damaged copy"):return false
 	var damaged = g.s.duplicate(true)
 	damaged.extensions.lights[Book.KEY] = {"0":{"bits":64}}
-	var raw = JSON.stringify(damaged)
+	var raw = JSON.stringify({"version":1,"state":damaged})
 	file.store_string(raw)
 	file.close()
-	h.slot = scratch
-	var refused = h.read_copy() == null and not h.store({}) and FileAccess.get_file_as_string(scratch+".case") == raw
-	h.slot = slot
+	var corrupt = g.Life.new(true, scratch, true)
+	corrupt.save()
+	var refused = corrupt.source == "blocked" and FileAccess.get_file_as_string(scratch) == raw
 	return check(refused and m.data.is_empty(), "bad extension never overwritten")
 
 func before_cases():
@@ -193,7 +193,7 @@ func interruption():
 	var views = g.find_children("*", "SubViewport", true, false).size()
 	var stats = m.art.stats()
 	m.release()
-	await frame()
+	await process_frame
 	var after = g.find_children("*", "SubViewport", true, false).size()
 	print("RELEASE tree_nodes=", n, " -> ", get_node_count(), " subviews=", views, " -> ", after, " mystery=", stats, " -> ", m.art.stats())
 	check(stats.viewports == 1 and after == views-1 and m.art.stats().nodes == 0 and f.stage.find_children("MysterySites*", "", false, false).is_empty(), "release removes all clues and lens")

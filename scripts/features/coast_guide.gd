@@ -120,7 +120,9 @@ func start(g,f,id,enter_room=false,story_route=""):
  if id<0 or id>=NAMES.size():return
  # Park gates are walking destinations only. Story routes may look up an
  # old building plot, even when they never enter the room.
- if id>=FIRST_QUAY and (story_route!="" or quay(f.stage.district)==null):return
+ # The rescue route stops at the existing Harbor Dash gate.
+ var rescue=id==27 and story_route=="outing:rescue" and not enter_room
+ if id>=FIRST_QUAY and ((story_route!="" and not rescue) or quay(f.stage.district)==null):return
  clear()
  if absf(f.point.x)<6.5:
   g.notice("Step onto the sidewalk to check your route.")

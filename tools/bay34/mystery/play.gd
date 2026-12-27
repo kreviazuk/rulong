@@ -65,7 +65,7 @@ func start(manual):
 
 func boot():
 	h = Host.new()
-	h.boot(self, Service.new(), slot, false)
+	h.boot(self, slot, false)
 	g = h.g
 	f = h.f
 	m = h.m
@@ -116,6 +116,7 @@ func tap(p, mouse=false):
 
 func target(key):
 	if m.page != "":return m.ui.hot.get(key, Rect2())
+	if key.begins_with("mystery:site:"):key = C + key
 	for hit in g.hitboxes:
 		if hit[1] == key and g.get_hit(hit[0].get_center()) == key:return hit[0]
 	return Rect2()
@@ -251,10 +252,10 @@ func commit_once(key):
 	var before = m.data.duplicate(true)
 	var old = g.s.duplicate(true)
 	var saved = h.writes
-	var snapshot = FileAccess.get_file_as_string(slot + ".case")
+	var snapshot = FileAccess.get_file_as_string(slot)
 	h.fail_write = true
 	if not await click(key):return false
-	check(m.data == before and g.s == old and h.writes == saved and FileAccess.get_file_as_string(slot+".case") == snapshot, "rollback on failed " + key)
+	check(m.data == before and g.s == old and h.writes == saved and FileAccess.get_file_as_string(slot) == snapshot, "rollback on failed " + key)
 	h.fail_write = false
 	if not await click(key):return false
 	var after = m.data.duplicate(true)
@@ -315,5 +316,5 @@ func journey():
 		if not await buttons([M+"close", Host.ENTRY]):return false
 		check(m.page == "desk" and same_json(m.data, data), "repeated exit and re-entry")
 	if not await click(M+"close"):return false
-	check(h.at_desk() and same_json(old_cases, g.s.extensions.lights.cases) and not g.s.extensions.lights.has(Book.KEY) and g.sim.valid(g.s), "original cases and valid unextended life retained")
+	check(h.at_desk() and same_json(old_cases, g.s.extensions.lights.cases) and same_json(g.s.extensions.lights[Book.KEY], data) and g.sim.valid(g.s), "original cases and valid life retained")
 	return true

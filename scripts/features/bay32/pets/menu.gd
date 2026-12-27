@@ -35,6 +35,7 @@ static func draw(g,f,pets,portrait):
  if state.visible:
   g.button(203,y,181,46,tr_text(g,"Street camera" if portrait else "Pet camera"),f.CMD+"pets:lens",g.PALE,"",17,true)
  g.origin=Vector2.ZERO
+ if is_instance_valid(g.quest.groom):g.quest.groom.draw_entry()
 
 static func cue(g,f,note):
  if note=="":return

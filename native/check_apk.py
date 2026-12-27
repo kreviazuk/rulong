@@ -72,13 +72,14 @@ def check_coast(app):
     root = Path("assets/coast")
     assets = [p for p in root.rglob("*") if p.is_file() and
               p.suffix.lower() in {".glb", ".gdshader", ".gdshaderinc", ".tres", ".res",
-                                   ".tscn", ".scn", ".png", ".jpg", ".jpeg", ".webp", ".hdr", ".exr"}]
+                                   ".tscn", ".scn", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".hdr", ".exr"}]
     require(assets, "missing coast source assets")
     sources = list(Path("scripts/features").glob("coast*.gd"))
     bay = Path("scripts/features/bay32")
     assets.extend(p for p in bay.rglob("*") if p.suffix in {".json", ".tres"})
+    assets.extend(p for p in Path("scripts/features/bay34").rglob("*") if p.suffix in {".json", ".tres"})
     assets.extend(p for p in Path("scripts/features/bay33").rglob("*") if p.suffix in {".json", ".tres"})
-    for folder in ("lights", "festival", "quay", "bay32", "bay33"):
+    for folder in ("lights", "festival", "quay", "bay32", "bay33", "bay34"):
         sources.extend(Path("scripts/features", folder).rglob("*.gd"))
     sources.extend(Path("scripts/features").glob("trade*.gd"))
     sources.extend(Path("scripts/features").glob("cafe_*.gd"))
@@ -114,7 +115,7 @@ tool = Path(os.environ["ANDROID_HOME"]) / "build-tools/35.0.0"
 subprocess.run([tool / "zipalign", "-c", "-P", "16", "4", apk], check=True)
 badging = subprocess.check_output([tool / "aapt", "dump", "badging", apk], text=True)
 if args.coast:
-    package, code, version, label = "com.ubes.maplebay.coast", 39, "0.33.0", "Maple Bay Coast"
+    package, code, version, label = "com.ubes.maplebay.coast", 40, "0.34.0", "Maple Bay Coast"
 else:
     package, code, version, label = "com.ubes.maplebay", 17, "0.16.1", "Maple Bay"
 require(f"package: name='{package}' versionCode='{code}' versionName='{version}'" in badging,

@@ -139,7 +139,8 @@ func capture_input(g,f,e) -> bool:
   _finger = id
   _origin = e.position
   return true
- if _finger != id: return true
+ # The apartment still owns its held joystick or camera pointer.
+ if _finger != id: return false
  if not e.pressed or e.canceled:
   _finger = NONE
   if not e.canceled and _origin.distance_to(e.position) <= 18. and _button().has_point(e.position):

@@ -97,6 +97,7 @@ func fixtures():
 
 func boot(restarting):
 	g = main_scene.instantiate()
+	g.set_meta("workshop_preview",true)
 	g.sim = g.Life.new(true, slot, true)
 	if restarting:
 		if not check(g.sim.source == "primary" and g.sim.is_solo(), "restart original Life from disk"): return false

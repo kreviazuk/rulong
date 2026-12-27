@@ -36,6 +36,7 @@ func check(ok,label):
 func boot():
  seed(3426)
  g=load("res://main.tscn").instantiate()
+ g.set_meta("workshop_preview",true)
  g.sim=g.Life.new(false)
  if not g.sim.choose_start("solo"):return false
  g.sim.s.pace=false

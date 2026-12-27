@@ -1,4 +1,5 @@
 extends RefCounted
+const HolidayText=preload("res://scripts/features/bay34/language.tres")
 
 const Words = preload("labels.tres")
 const Weather = ["Daylight", "Mist", "Night"]
@@ -162,7 +163,7 @@ func _paper(h, m):
 	var left = m.field.position.x + 21
 	var top = m.field.position.y + 20
 	_button(h, m, "exit", "Back to pier", left, top, 145)
-	_button(h, m, "language", "EN" if zh else "中文", left + 154, top, 66)
+	_button(h, m, "language", "EN" if zh else str(HolidayText.get_message("Chinese")), left + 154, top, 66)
 	h.box(x, y + 6, w, 458, SHADOW, 26)
 	h.box(x, y, w, 458, MILK, 26)
 	h.box(x, y, w, 75, INK, 26)
@@ -336,7 +337,7 @@ func _sail(h, m):
 	_button(h, m, "hint", "Hide hint" if m.hint else "Hint", x + 138, row, 107)
 	_direction(h, m, 392, y)
 	_plot(h, m.s, r - 154, y + 54)
-	_button(h, m, "language", "EN" if zh else "中文", r - 281, y, 64)
+	_button(h, m, "language", "EN" if zh else str(HolidayText.get_message("Chinese")), r - 281, y, 64)
 	_button(h, m, "rear", "Look ahead" if m.rear else "Look back", r - 210, y, 120, FOAM if m.rear else GLASS, INK if m.rear else MILK)
 	_button(h, m, "pause", "Pause", r - 83, y, 83)
 	_wheel(h, m, x + 85, bottom - 71)

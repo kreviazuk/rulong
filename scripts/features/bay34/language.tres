@@ -1,0 +1,10 @@
+[gd_resource type="Translation" format=3]
+
+[resource]
+locale = "zh"
+messages = {
+"Chinese": "中文",
+"Show translation": "译文",
+"Chinese tips": "中文提示",
+"Card with hint": "Card + 中文"
+}

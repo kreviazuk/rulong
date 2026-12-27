@@ -75,6 +75,7 @@ static func inherit_home(sim):
  # Journal captions follow the household's retained camera roll.
  town.erase("bay33_visitors")
  town.erase("bay33_dialogue")
+ town.erase("bay34_mystery")
  sim.Lights.Vitality.inherit_home(candidate,history)
  sim.Lights.Town.inherit(candidate,history)
  if town.has("bonds"):

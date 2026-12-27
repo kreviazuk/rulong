@@ -1,4 +1,5 @@
 extends "motifs.gd"
+const HolidayText=preload("res://scripts/features/bay34/language.tres")
 
 const Words = preload("res://assets/coast/bay34/grooming/feedback/zh.tres")
 const PHASES = {"welcome":"Welcome", "inspect":"Coat check", "wash":"Bath", "dry":"Blow-dry",
@@ -211,7 +212,7 @@ func _footer(g,s,inset,hidden):
  for i in 3:
   var id = ["left","home","right"][i]
   _button(g,id,"",inset+i*53,y,48,SUN if hidden and i==1 else MILK,id)
- var gloss = "中文提示" if s.phase=="welcome" else "Card + 中文"
+ var gloss = str(HolidayText.get_message("Chinese tips")) if s.phase=="welcome" else str(HolidayText.get_message("Card with hint"))
  if s.help: gloss = "English only" if s.phase=="welcome" else "Hide card"
  _button(g,"help",gloss,g.view.x-inset-148,y,148,AQUA if s.help else MILK)
  var hint = _t(_guidance(s,hidden))

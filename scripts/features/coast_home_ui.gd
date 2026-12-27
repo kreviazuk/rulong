@@ -76,6 +76,7 @@ func explore(g,h):
     if h.by_fridge():bar.pill(g,r-530,g.view.y-72,133,"Open fridge","fridge","grocery")
     elif id=="bed":bar.pill(g,r-530,g.view.y-72,133,"Sleep till morning","sleep","moon")
  g.quiet.stick(g)
+ if h.balcony:h.balcony.draw()
 
 func feedback(g,h):
  var id=h.pulse_id

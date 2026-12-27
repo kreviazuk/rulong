@@ -1,8 +1,6 @@
 extends SceneTree
 
-# Real Coast menus and input. The only new connection in this preview is
-# the workshop door on the original Pet walk sheet. No user slot is opened.
-const Bridge=preload("res://scripts/features/bay34/grooming/bridge.gd")
+# Use the production menu and controller with an in-memory household.
 const Family=preload("res://scripts/features/lights/pets_book.gd")
 const PREFIX="screen/coast/"
 const AREAS=["back","side","paws","tail"]
@@ -61,8 +59,7 @@ func start_game(auto):
  g.sim.s.pace=false
  root.add_child(g)
  f=g.venues.coast
- bridge=Bridge.new()
- bridge.attach(g)
+ bridge=g.quest.groom
  await frames(4)
  check(g.testing and g.sim.is_solo() and not g.sim.local and g.slots==null and g.language.path=="","in-memory life, slots and preferences")
  check(f.integrated and f.active and f.mode=="walk" and g.page==f.PAGE,"real Coast")
@@ -278,7 +275,7 @@ func circuit():
  return check(f.mode=="walk" and f.companions.pets.snapshot().visible and Family.H.dog(g.s).follow,"back on foot with Cream")
 
 func finish(label):
- bridge.detach()
+ g.quest.release(g)
  a=null
  bridge=null
  if f.active:f.close(g)

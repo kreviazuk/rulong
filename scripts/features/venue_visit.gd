@@ -182,6 +182,9 @@ func command(g,op):
   from_guide=true
   walk(g,int(op.substr(3)))
   return
+ if op=="fossil:open":
+  g.workshop.fossil(g)
+  return
  if focus<0:return
  match op:
   "games":g.venues.bay_games.open(g)
@@ -265,6 +268,8 @@ func draw(g):
    if item.get("activity")=="midnight":g.txt("The Midnight Train",x+325,y+34,16,g.TEAL,2,115)
    g.txt("→",x+360,y+34,22,g.TEAL,1,33)
    g.hit(box,C+"go:"+str(i))
+  if g.room==13 and g.workshop.enabled and g.sim.is_solo():
+   g.button(431,233,396,70,g.workshop.Fossil.entry_label(g),C+"fossil:open",g.GOLD,"compass",19,true)
   g.txt("Pick a stop, tap the floor to walk or tap an item for a closer look.",24,409,16,g.SLATE)
   g.txt("Visited  %d / %d"%[floor_plan.seen.size(),stops.size()],823,409,16,g.TEAL,2,225)
   return

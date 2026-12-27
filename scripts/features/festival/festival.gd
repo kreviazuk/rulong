@@ -158,6 +158,9 @@ func back(g):
 
 func command(g,op):
  if g.page!=PAGE or sim==null:return
+ if op=="foodtruck:open":
+  g.workshop.foodtruck(g)
+  return
  if op=="back":
   back(g)
   return
@@ -238,7 +241,9 @@ func draw(g):
  g.ui.draw_rect(Rect2(0,0,g.view.x,o.y+50),bg)
  var record=Catalog.read(sim.s,id)
  g.txt(Catalog.TICKETS[id][0],122,24,22,g.PAPER,1,208)
- g.txt(Catalog.TICKETS[id][1],415,24,17,g.MINT,1,360)
+ if id=="night" and g.workshop.can_sell(g):
+  g.button(286,3,258,43,g.workshop.Truck.title(g),C+"foodtruck:open",g.GOLD,"",19,true)
+ else:g.txt(Catalog.TICKETS[id][1],415,24,17,g.MINT,1,360)
  g.txt("Best  %d    ·    %d games"%[record.best,record.rounds],746,24,16,g.GOLD,1,252)
  if cabinet:
   g.button(875,2,112,44,"Collection",C+"back",g.CREAM,"",17)

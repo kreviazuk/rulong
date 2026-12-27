@@ -53,7 +53,7 @@ func available():
  if not f.active or g.page!=f.PAGE or f.mode!="walk" or not is_instance_valid(f.stage):return false
  if not g.sim.is_solo() or f.stroll.active() or f.commons.on_site or g.venues.lights.opened:return false
  if f.guide.destination>=0 or f.point.distance_to(f.guide.goal(f.stage.district,ISLAND))>2.25:return false
- return f.action(g)==""
+ return f.action(g)==PARK
 
 func _draw():
  zones.clear()

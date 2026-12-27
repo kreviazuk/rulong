@@ -139,6 +139,7 @@ func boot():
  for suffix in ["",".bak",".writing"]:
   if not check(not FileAccess.file_exists(slot+suffix),"fresh file "+suffix):return false
  g=load("res://main.tscn").instantiate()
+ g.set_meta("workshop_preview",true)
  g.sim=g.Life.new(true,slot,true)
  if not check(g.sim.choose_start("solo") and g.sim.saved,"new solo life"):return false
  var s=g.sim.s

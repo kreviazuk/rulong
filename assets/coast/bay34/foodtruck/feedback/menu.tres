@@ -3,6 +3,8 @@
 [resource]
 locale = "zh"
 messages = {
+"Short on cash. Buy less stock.": "现金不足，请减少备料或菜品。",
+"Not enough to restock.": "现金不足，暂时无法补货。",
 "Food Truck": "餐车营业",
 "Thank you!": "谢谢！",
 "Cook both sides, then choose the toppings and packaging.": "先烤好两面，再按要求加料和包装。",

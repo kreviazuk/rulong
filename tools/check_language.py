@@ -46,12 +46,12 @@ def main():
     for group in ("STARTERS", "FOLLOW_UP", "FREE"):
         require(learner[group] and all(HAN.search(row[-1]) and not HAN.search(row[-2]) for row in learner[group]), group)
     local = json.dumps(learner, ensure_ascii=False)
-    for path in (ROOT/"scripts/features/bay33").rglob("*"):
+    for path in (ROOT/"scripts/features").glob("bay3[34]/**/*"):
         if path.suffix in (".gd",".tres"):
             local += path.read_text("utf-8")
     local += "".join(chr(int(n,16)) for n in re.findall(r"\\u([0-9a-fA-F]{4})",local))
     missing = set(HAN.findall(local)) - supported
-    require(not missing, f"bay33 missing font glyphs: {sorted(missing)}")
+    require(not missing, f"bay33/bay34 missing font glyphs: {sorted(missing)}")
     require(zh["ui"].get("Switch to Chinese") == "中文", "language button")
     require(zh["lookup"].keys() == read("lookup").keys(), "dictionary mismatch")
     ids = {row[0] for area in read("word_park") for level in area["levels"] for row in level["words"]}

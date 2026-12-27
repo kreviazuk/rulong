@@ -1,4 +1,5 @@
 extends RefCounted
+const HolidayText=preload("res://scripts/features/bay34/language.tres")
 
 const Words = preload("res://scripts/features/bay34/florist/feedback/words.tres")
 const Art = preload("res://scripts/features/bay34/florist/feedback/flowers.gd")
@@ -369,7 +370,7 @@ func _guard():
 		_button("confirm",_t("Replace"),center+6,cy+26,164,48,BLUSH)
 
 func _nav():
-	_button("language","English" if zh else "中文",right,12,width*.5-4,44,DARK,16)
+	_button("language","English" if zh else str(HolidayText.get_message("Chinese")),right,12,width*.5-4,44,DARK,16)
 	_button("exit",_t("Back to shop"),right+width*.5+4,12,width*.5-4,44,DARK,16)
 	if m.phase in ["home","confirm","blocked"]:
 		h.box(left,12,width,44,DARK,16)

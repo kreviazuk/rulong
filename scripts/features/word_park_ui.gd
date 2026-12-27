@@ -22,7 +22,11 @@ func draw(g,f):
   "result":result(g,f)
 
 func heading(g,f,title,icon):
- g.panel(936,466,title,icon,C+"exit")
+ if f.mode=="preview":
+  g.panel(936,466,"",icon,C+"exit")
+  g.txt(title,69,34,24,g.INK,0,345)
+  g.button(423,12,160,46,g.quest.Hunt.entry_label(g),C+"wordhunt:open",g.GOLD,"",17,true)
+ else:g.panel(936,466,title,icon,C+"exit")
  g.pic("cash",741,35,32)
  g.txt("$%d"%g.s.cash,765,34,20,g.INK,0,102)
  if f.mode!="home":

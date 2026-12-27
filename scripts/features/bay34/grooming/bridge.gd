@@ -1,11 +1,10 @@
 extends Node
 
-# A small host for the standalone build. Keep Coast in its pets sheet, freeze
-# the old frame and input, and borrow only the real screen/Desk APIs.
+# Preserve the pet walk sheet while the studio owns its independent Desk.
 const Activity = preload("main.gd")
 const Controls = preload("feedback/panel.gd")
 const PAGE = "screen/grooming"
-const OPEN = "grooming:open"
+const OPEN = "screen/coast/grooming:open"
 const ENTRY_SIZE = Vector2(242, 62)
 var game
 var activity
@@ -26,7 +25,6 @@ func attach(g):
  if not g.venues.add_screen("grooming", _draw, _back, _command): return
  game = g
  g.venues.inputs.push_front(self)
- g.ui.draw.connect(_entry)
  g.ui.visibility_changed.connect(_visibility)
  g.add_child(self)
  var flags = OS.get_cmdline_user_args()
@@ -43,7 +41,7 @@ func _available(g, f) -> bool:
   and not f.stroll.active() and not f.commons.on_site and f.guide.destination < 0 \
   and not f.companions.pets._vehicle(g, f) and not f.companions.pets.play.busy
 
-func _entry():
+func draw_entry():
  var g = game
  var f = g.venues.coast
  if not _on_sheet(g, f):
@@ -56,9 +54,6 @@ func _entry():
  g.origin = Vector2.ZERO
  entry.draw_entry(g, entry_rect, not _available(g, f))
  g.hit(entry_rect, OPEN)
- # This button is appended after the host has painted the other focus rings.
- if _focused(g):
-  g.ui.draw_rect(entry_rect.grow(1), Color("f39842"), false, 4, true)
  g.origin = previous
 
 func _focused(g) -> bool:
@@ -191,7 +186,6 @@ func _notification(what):
 func detach():
  if game == null: return
  _close()
- game.ui.draw.disconnect(_entry)
  game.ui.visibility_changed.disconnect(_visibility)
  game.venues.inputs.erase(self)
  game.venues.screens.erase("grooming")

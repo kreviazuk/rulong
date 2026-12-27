@@ -33,6 +33,7 @@ const HINTS=["Matchmake and catch up","Traits, wishes, tasks and time","Throw pa
 const SKIES=["c1e5e2","ffd9aa","81d3cd","b6e2e8","ffc5ae","cce6bc","f7d3a3","5a5485"]
 const PAINT=["e37854","458c86","cf6650","2e8190","d7696c","50946e","397385","dd8153"]
 const SIGNS=[preload("res://assets/chat.png"),preload("res://assets/planner.svg"),preload("res://assets/play_stars.svg"),preload("res://assets/keyring.svg"),preload("res://assets/cupcake.svg"),preload("res://assets/stories.svg"),preload("res://assets/briefcase.svg"),preload("res://assets/moon.png")]
+var outings=preload("res://scripts/features/bay34/outings.gd").new()
 var desk=Desk.new()
 var opened=false
 var finger=-1
@@ -44,6 +45,7 @@ func register(v):
 var _terminal_pauses={}
 
 func resume(what=0):
+ if outings.active():return outings.resume(what)
  if what==0:_terminal_pauses.clear()
  if what==Node.NOTIFICATION_APPLICATION_RESUMED:_terminal_pauses.erase(Node.NOTIFICATION_APPLICATION_PAUSED)
  if what==Node.NOTIFICATION_WM_WINDOW_FOCUS_IN:_terminal_pauses.erase(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
@@ -328,6 +330,7 @@ func _cancel_touch():
  finger=-1
 
 func suspend(what=0):
+ if outings.active():return outings.suspend(what)
  if what!=0 and desk.game is Terminal:_terminal_pauses[what]=true
  if desk.key in Life33.FULL:desk.game.suspend()
  _cancel_touch()
@@ -338,6 +341,7 @@ func suspend(what=0):
  if desk.key=="hearth":desk.game.suspend(desk)
 
 func close_page():
+ outings.release()
  _terminal_pauses.clear()
  suspend()
  if desk.game and desk.game.has_method("release"):desk.game.release()
@@ -369,6 +373,7 @@ func release(g):
   g.venues.wardrobe.apply_coast(g,c.home.stage if c.mode=="home" else c.stage)
 
 func back(g):
+ if g.page==PAGE and outings.active():return outings.back(g)
  if g.page==PAGE and Life33.back(self,g):return
  if g.page!=PAGE:return
  if quay_id>=0:
@@ -418,6 +423,8 @@ func back(g):
   g.venues.daily.resume(g)
 
 func command(g,op):
+ if g.page==PAGE and outings.command(g,op):return
+ if g.page==PAGE and op=="mystery:street":return g.quest.cases(g)
  if g.page==PAGE and g.sim.is_solo() and op in Life33.FULL:return Life33.open(self,g,op)
  if g.page!=PAGE or not g.sim.is_solo():return
  if op=="back":back(g)
@@ -463,6 +470,7 @@ func return_game(completed):
  if desk.key=="visits":desk.game.response="You made a new memory together" if completed else "Come back together soon"
 
 func tick(g,dt):
+ if opened and g.page==PAGE and outings.active():return outings.tick(g,dt)
  if opened and g.page==PAGE and Life33.tick(self,g,dt):return
  if not opened:return
  if g.page==PAGE:
@@ -522,6 +530,7 @@ func touch(g,pointer,kind,pos):
  return true
 
 func capture_input(g,e):
+ if g.page==PAGE and outings.capture_input(g,e):return true
  if g.page==PAGE and Life33.capture(self,g,e):return true
  if g.page!=PAGE or desk.key=="":return false
  if desk.game is Terminal:
@@ -584,6 +593,7 @@ func _yard_bar(g):
  g.hit(g.rect(860,2,128,44),C+"activity_language")
 
 func draw(g):
+ if outings.active():return outings.draw(g)
  if Life33.draw(self,g):return
  var o=origin(g)
  g.origin=o
@@ -690,7 +700,9 @@ func draw(g):
    var caption=Harbor.label(desk,boat) if boat!="" else g.language.next_label()
    desk.btn(346,2,162,44,caption,"ffcf73" if boat!="" else "c9eee0","173f48",17)
    g.hit(g.rect(346,2,162,44),C+(boat if boat!="" else "activity_language"))
-   desk.text(label,753,24,18,"ffdb8d",463)
+   if boat=="yacht" and outings.berth.available(g):outings.berth.offer(g,label)
+   else:desk.text(label,753,24,18,"ffdb8d",463)
+  elif desk.key=="cases" and desk.game.index<0:desk.text(label,760,24,18,"ffdb8d",435)
   elif incoming or desk.key in ["hearth","residents"]:desk.text(label,753,24,18,"ffdb8d",463)
   else:desk.text(label,666,24,18,"ffdb8d",634)
  if desk.key in ["hearth","residents"]:
@@ -700,6 +712,8 @@ func draw(g):
   g.hit(g.rect(344,2,168,44),C+"stories")
  g.ui.draw_set_transform(Vector2.ZERO)
  desk.ui=null
+ if desk.key=="trips":outings.offer(g)
+ if desk.key=="cases" and desk.game.index<0:g.quest.case_button(g)
 
 func directory(g,h):
  h.box(0,0,1000,450,"153849")

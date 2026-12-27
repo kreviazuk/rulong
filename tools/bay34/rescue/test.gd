@@ -270,10 +270,7 @@ func controls():
 	key(KEY_D, true)
 	key(KEY_W, true, true)
 	check(game.steer > .95 and absf(game.throttle - .6) < .05, "keyboard tow speed")
-	# Deliver both notifications synchronously. Restore the visual runner's
-	# normal handling of incidental OS focus changes before yielding a frame.
-	var automated = berth._automated
-	berth._automated = false
+	# Deliver both notifications synchronously through the production host.
 	var before_stop = stops
 	g.propagate_notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
 	check(stops == before_stop + 1, "radio cut on loss of focus")
@@ -289,7 +286,6 @@ func controls():
 	check(game.paused and game.s == frozen and game.view.render_target_update_mode == SubViewport.UPDATE_DISABLED,
 			"background cleared but focus still absent")
 	g.propagate_notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
-	berth._automated = automated
 	key(KEY_D, false)
 	key(KEY_W, false)
 	g._process(STEP)

@@ -32,6 +32,7 @@ func draw(g,f):
   f.guide.draw(g,f)
   return
  if f.mode=="bay32":return bay_menu(g,f)
+ if f.mode=="bay34":return f.holiday.draw(g,f)
  if f.mode=="bay33":return f.more.draw(g,f)
  if f.mode=="airport":return f.transport.draw_airport(g,f)
  if f.mode=="menu":
@@ -206,8 +207,8 @@ func bay_menu(g,f):
  g.origin=((g.view-Vector2(824,426))*.5).round()
  g.card(g.rect(0,0,824,426),g.quiet.SHEET,24,5)
  g.txt("Bay Life",26,36,27,g.INK)
- g.button(245,11,295,48,"More adventures",C+"bay33",g.TEAL,"compass",18)
- g.txt(f.stage.district.name_at(f.point),748,36,18,g.SLATE,2,192)
+ g.button(213,11,258,48,"More adventures",C+"bay33",g.MINT,"compass",18)
+ g.button(482,11,264,48,f.holiday.title(g),C+"bay34",g.TEAL,"sun",18)
  g.close_btn(760,14,C+"back")
  var rows=[
   ["address","Visit a neighbor","Find a door and ring the bell","chat"],

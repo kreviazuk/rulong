@@ -182,7 +182,7 @@ func orbit(dx):
 func enter():
  if not await route(Host.OPEN):return false
  if not check(host.hunt!=null and host.hunt.phase=="menu","hunt menu"):return false
- return check(g.testing and not host.voice and not g.is_processing() and not g.is_processing_input() and coast.stage.viewport.render_target_update_mode==SubViewport.UPDATE_DISABLED,"world suspended")
+ return check(g.testing and not host.voice and g.quest.hunt==host.hunt and g.hitboxes.is_empty() and coast.stage.viewport.render_target_update_mode==SubViewport.UPDATE_DISABLED,"world suspended")
 
 func restored():
  await frames(2)

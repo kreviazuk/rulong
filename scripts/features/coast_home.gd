@@ -28,6 +28,7 @@ var walking_to=""
 var pulse_until=0.
 var pulse_id=""
 var stage
+var balcony
 var mode="roam"
 var selected=-1
 var options=[]
@@ -53,8 +54,12 @@ func open(g,quality,lighting):
  stage.refresh(g.s,Book)
  sync(g)
  cancel(g)
+ if stage.furniture!=null:balcony=g.workshop.at_home(g)
 
 func release():
+ if balcony:
+  balcony.release()
+  balcony=null
  if is_instance_valid(stage):stage.release()
  stage=null
 

@@ -203,7 +203,8 @@ func command(g,op):
    elif parts[0]=="level" and index>=first and index<mini(first+PER_PAGE,area.start+area.levels.size()):
     preview(g,index)
   "preview":
-   if op=="start":start(g)
+   if op=="wordhunt:open":g.quest.start_hunt(g)
+   elif op=="start":start(g)
    elif parts[0]=="picture":picture(g,index)
    elif parts[0]=="speak" and index>=0 and index<cards.size():
     spoken=index

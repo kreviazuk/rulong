@@ -1,4 +1,5 @@
 extends RefCounted
+const HolidayText=preload("res://scripts/features/bay34/language.tres")
 
 const FONT = preload("res://assets/maple.ttf")
 const WORDS = preload("words.tres")
@@ -110,7 +111,7 @@ func draw(ui: Control, a, zh: bool):
   _chevron(h.exit.get_center(), -1., FOAM)
   if a.phase == "board": _board(a)
   else: _flight(a)
- _button(h.language, "EN" if zh else "中文")
+ _button(h.language, "EN" if zh else str(HolidayText.get_message("Chinese")))
  _button(h.motion, _t("Low motion") + ("  ✓" if a.reduced else ""), MINT if a.reduced else GLASS, 15)
 
 func _board(a):

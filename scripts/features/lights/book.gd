@@ -61,6 +61,7 @@ const Draft=preload("res://scripts/features/bay33/interior/rules/draft.gd")
 const GuestBook=preload("res://scripts/features/bay33/visitors/rules/book.gd")
 const ChatBook=preload("res://scripts/features/bay33/dialogue/rules/memory.gd")
 const PhotoBook=preload("res://scripts/features/bay33/journal/rules/book.gd")
+const Holiday=preload("res://scripts/features/bay34/save.gd")
 const EXTRA={Draft.KEY:Draft,GuestBook.KEY:GuestBook,ChatBook.KEY:ChatBook,PhotoBook.KEY:PhotoBook,Voyage.KEY:Voyage,Logbook.KEY:Logbook,"quay":Hall.Passport,"school":preload("res://scripts/features/lights/school_book.gd"),"commons":Commons,"roots":Roots,"tensions":Tensions,"routines":Routines,"calls":Calls,"sidewalk":Street,"circles":Circles,"bonds":Bonds,"vitality":Vitality,"stories":Town,"hearth":Hearth,"visits":Hearth.Visits,"walk":Walk}
 
 static func valid(s):
@@ -69,6 +70,9 @@ static func valid(s):
  var l=s.extensions.lights
  for id in l:
   if id=="years":continue # Validated before any use of age.
+  if Holiday.BOOKS.has(id):
+   if not Holiday.valid(id,l[id],s):return false
+   continue
   var book=CITY.get(id,EXTRA.get(id,SHORE.get(id,EXPLORE.get(id,MODULES.get(id)))))
   if book==null or not book.valid(l[id],s):return false
  return true

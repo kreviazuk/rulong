@@ -1,4 +1,5 @@
 extends RefCounted
+const HolidayText=preload("res://scripts/features/bay34/language.tres")
 
 const Garden = preload("../rules/garden.gd")
 const Symbols = preload("symbols.gd")
@@ -155,7 +156,7 @@ func draw(g,a):
  var name = "Empty pot" if p.crop < 0 else SEEDS[p.crop]
  g.raw_txt(_t("Care card   /   %02d") % (s.selected+1),x+18,y+22,14,TEAL,0,w-115)
  g.raw_txt(_t(name),x+17,y+49,25,GREEN,0,w-109)
- _button(g,a,"lang",Rect2(x+w-86,y+13,73,42),"English" if _zh else "中文",MINT)
+ _button(g,a,"lang",Rect2(x+w-86,y+13,73,42),"English" if _zh else str(HolidayText.get_message("Chinese")),MINT)
  _meters(g,p,x,y,w)
  _advice(g,a,p,x+12,y+137,w-24)
  if p.crop < 0:
@@ -225,7 +226,7 @@ func _advice(g,a,p,x,y,w):
  var color = CORAL if p.issue in ["dry","dim","hot","air"] else TEAL
  g.card(Rect2(x,y,w,136),color.lightened(.85),15,0)
  g.raw_txt(_t(lines[0]),x+11,y+24,16,color,0,w-91)
- _button(g,a,"help",Rect2(x+w-73,y+4,66,42),_t("Hide") if hint else "译文",BUTTER if hint else PAPER)
+ _button(g,a,"help",Rect2(x+w-73,y+4,66,42),_t("Hide") if hint else str(HolidayText.get_message("Show translation")),BUTTER if hint else PAPER)
  # The learner keeps both English lines in view when revealing the translation.
  for j in 2:
   var sentence = lines[j+1]

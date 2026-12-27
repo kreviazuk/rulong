@@ -71,8 +71,7 @@ func _run():
 	f.point = f.guide.goal(f.stage.district, 27)
 	f.guide.frame_stop(f, 27)
 	f.stage.update(0., f.point, f.heading, false, true)
-	berth = Berth.new()
-	berth.install(g)
+	berth = lights.outings.berth
 	print("Station 27 > Harbor Dash > Rescue. WASD / arrows, Shift + W tow, Space hook, X release, C look back, R radio, H hint, L language, Esc pause.")
 	if not automatic():
 		if "--voice" in args and not visual and DisplayServer.get_name() != "headless":
