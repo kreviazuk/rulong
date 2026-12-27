@@ -48,6 +48,14 @@ func _speech(g, m, text, box, size, ink, gloss):
 		g.raw_txt(zh, p.x, p.y + 13, 17, gloss, 1, w)
 
 func _notice(g, m):
+	# These pages use all 450 content pixels, including the old phone tabs
+	# and the controls for accepting an invitation from another resident.
+	var lights = g.venues.lights
+	if lights.opened and g.page == lights.PAGE:
+		var home = lights.desk.key == "hearth"
+		var box = Rect2(lights.origin(g) + Vector2(660 if home else 342, 2), Vector2(134 if home else 166, 44))
+		_button(g, m, "open", box, label(g, Lines.title(m.event)), HONEY, INK, 16)
+		return
 	var x = roundf((g.view.x - 334.) * .5)
 	var y = 72.
 	var box = Rect2(x, y, 334, 58)

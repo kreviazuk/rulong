@@ -662,17 +662,21 @@ func draw(g):
    desk.btn(550,2,236,44,("Visits & Memories" if msg=="" else msg+"  ·  Visits & Memories"),"fff1d2","264852",17)
    g.hit(g.rect(550,2,236,44),C+"visits")
   else:desk.text(label,776,24,18,"ffdb8d",426)
+ var incoming=g.venues.social33!=null and g.venues.social33.visitors.panel=="notice" and desk.key in ["hearth","phone","family"]
  var home_tools=desk.key=="hearth" and desk.game.mode in ["home","welcome"]
  if home_tools:
   var alert=Book.Tensions.notice(g.s)
   desk.btn(520,2,132,44,"Household" if alert=="" else alert,"c9eee0" if alert=="" else "ffc5b6","173f48",17)
   g.hit(g.rect(520,2,132,44),C+("roots" if alert=="" else "tensions"))
-  desk.text(label if shortcut=="" or desk.time<desk.until else g.sim.time_label(),822 if shortcut=="" else 728,24,17,"ffdb8d",321 if shortcut=="" else 132)
+  if incoming:
+   if shortcut=="":desk.text(label,895,24,17,"ffdb8d",182)
+  else:desk.text(label if shortcut=="" or desk.time<desk.until else g.sim.time_label(),822 if shortcut=="" else 728,24,17,"ffdb8d",321 if shortcut=="" else 132)
  if shortcut!="":
   desk.btn(803,2,185,44,shortcut,"ffcc6a","244752",18)
   g.hit(g.rect(803,2,185,44),C+"walk")
   if shortcut=="Walk invites":desk.dot(963,15,5,"ce5532")
   if home_tools:pass
+  elif incoming:desk.text(label,655,24,17,"ffdb8d",270)
   elif desk.key in ["hearth","residents"]:desk.text(label,657,24,18,"ffdb8d",272)
   elif not can_live():desk.text(label,562,24,18,"ffdb8d",450)
  elif not can_live() and not home_tools:
@@ -687,7 +691,7 @@ func draw(g):
    desk.btn(346,2,162,44,caption,"ffcf73" if boat!="" else "c9eee0","173f48",17)
    g.hit(g.rect(346,2,162,44),C+(boat if boat!="" else "activity_language"))
    desk.text(label,753,24,18,"ffdb8d",463)
-  elif desk.key in ["hearth","residents"]:desk.text(label,753,24,18,"ffdb8d",463)
+  elif incoming or desk.key in ["hearth","residents"]:desk.text(label,753,24,18,"ffdb8d",463)
   else:desk.text(label,666,24,18,"ffdb8d",634)
  if desk.key in ["hearth","residents"]:
   var news=Book.Street.notice(g.s)

@@ -46,6 +46,27 @@ func photo():
  img.fill(Color("4488c0"))
  return Marshalls.raw_to_base64(img.save_jpg_to_buffer(.8))
 
+func notice_buttons():
+ var lights=g.venues.lights
+ for key in ["phone","hearth","family"]:
+  g.venues.daily.open(g)
+  lights.open(g)
+  lights.push_page(g,key)
+  check(v.open(g,f,{"notice":true}),"incoming on "+key)
+  await frame()
+  var box=v.targets.get("open",Rect2())
+  check(box.has_area() and Rect2(lights.origin(g),Vector2(1000,50)).encloses(box),"incoming stays in header "+key)
+  var clear=true
+  for pair in g.hitboxes:
+   if pair[0].intersects(box):clear=false
+  check(clear,"incoming clear of existing controls "+key)
+  await shot("notice-"+key)
+  await overlay("open")
+  check(v.busy(),"open from "+key)
+  v.back(g,f)
+  lights.street(g)
+  await frame()
+
 func visitors():
  await open_feature("visitors")
  check(v.panel=="offer" and v.busy(),"active invitation")
@@ -223,6 +244,7 @@ func run():
  if "--zh" in args and not g.language.chinese:g.toggle_language()
  await frame()
  check(g.sim.source=="primary" and g.sim.valid(g.s) and not g.s.extensions.get("lights",{}).has(j.Book.KEY),"load pre-update life")
+ if not failed:await notice_buttons()
  if not failed:await visitors()
  if not failed:await dialogue()
  if not failed:await journal()
