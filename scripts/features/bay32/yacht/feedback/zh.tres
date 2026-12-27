@@ -1,0 +1,43 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/features/bay32/yacht/lexicon.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+zh = {
+"Helm view": "驾驶位",
+"Overhead": "俯视",
+"Chase view": "跟随",
+"Radio": "电台",
+"Helm": "船舵",
+"Ahead": "前进",
+"Neutral": "空挡",
+"Astern": "倒车",
+"Swing clear": "倒车脱离障碍",
+"Shallows": "浅滩减速",
+"Bay limit": "航区边界",
+"Survivor aboard": "获救者在船上",
+"Angle": "与岸夹角",
+"Speed (m/s)": "航速 (m/s)",
+"Berth": "泊位",
+"Dock": "靠泊",
+"Ease off": "减速",
+"Align fore or aft": "船头或船尾对齐",
+"Move alongside": "靠近泊位",
+"Steady the helm": "回正船舵",
+"Call on the radio": "应答电台",
+"Throw ring": "抛救生圈",
+"Explore": "探索沉船",
+"Move within %.1f m": "靠近至 %.1f 米内",
+"Slow to %.1f m/s": "减速至 %.1f 米/秒",
+"Approach at idle": "低速接近",
+"Swimmer": "落水者",
+"Shipwreck": "沉船遗迹",
+"VHF 16    /    DISTRESS": "海事电台 16 频道    /    求救",
+"Listen again": "重听",
+"Back": "返回",
+"What will you do to help?": "有人落水，要慢速靠近。你会怎么做？",
+"Try again. Listen for the rescue equipment.": "再试一次。留意电台提到的救生装备。",
+"Hauling the swimmer aboard": "正在拉落水者上船",
+"Stop rescue": "停止救援"
+}
