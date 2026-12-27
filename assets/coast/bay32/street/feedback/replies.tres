@@ -1,0 +1,21 @@
+[gd_resource type="Translation" format=3]
+
+[resource]
+messages = {
+&"Ask about coffee": &"聊聊咖啡",
+&"Try the latte. Mine has a tiny leaf!": &"试试拿铁吧，奶泡上有片小叶子！",
+&"Next time I'm getting an iced one.": &"下次我也要试试冰咖啡。",
+&"Where to?": &"去哪儿呀",
+&"One more lap, then we eat!": &"再走一圈，我们就去吃饭！",
+&"We took the long way for the view.": &"我们绕了远路，就为看看风景。",
+&"Ask who's ahead": &"问问战况",
+&"One win each. Watch that rook!": &"一人赢了一局。当心那边的车！",
+&"I won the last game. This one? Hmm.": &"上局我赢了。这局就难说了。",
+&"Ask about the sketch": &"聊聊画作",
+&"See that sail? It won't stay still!": &"瞧那面帆，一刻也不肯停！",
+&"Just one last stripe on the lighthouse.": &"灯塔上还差最后一道红。",
+&"Wait out the rain?": &"等雨停吗",
+&"Just until the rain lets up a bit.": &"等雨小一点，我就走。",
+&"My shoes are wet enough already!": &"我的鞋已经全湿了！"
+}
+locale = "zh"
