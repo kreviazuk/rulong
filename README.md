@@ -1,8 +1,12 @@
 # 枫叶湾 · 英语人生
 
-## [下载安卓版 APK · 枫叶湾海岸版 0.31.2](https://github.com/kreviazuk/rulong/releases/download/v0.31.2/MapleBay-0.31.2-coast.apk)
+## [下载安卓版 APK · 枫叶湾海岸版 0.32.0](https://github.com/kreviazuk/rulong/releases/download/v0.32.0/MapleBay-0.32.0-coast.apk)
 
-Android 7.0 及以上 · ARM64 · 345.5 MiB · [版本说明](https://github.com/kreviazuk/rulong/releases/tag/v0.31.2) · [SHA-256 校验文件](https://github.com/kreviazuk/rulong/releases/download/v0.31.2/MapleBay-0.31.2-coast.apk.sha256)
+Android 7.0 及以上 · ARM64 · 349.2 MiB · [版本说明](https://github.com/kreviazuk/rulong/releases/tag/v0.32.0) · [SHA-256 校验文件](https://github.com/kreviazuk/rulong/releases/download/v0.32.0/MapleBay-0.32.0-coast.apk.sha256)
+
+**0.32.0 · 会呼吸的海湾**　点左上角时钟 → **海湾生活（Bay Life）**，可以查住址、上门拜访、带宠物散步，或者去建房页面看海景庭院。想出海，选「豪华游轮」走到 32 号灯港展馆，或选「驾驶游艇」走到 27 号码头赛道。到了门口点进入，再选顶部的游轮或自由航行。
+
+去南岸看海豚追着货轮跃出水面，到西岸看飞机降落。跨海桥有来往车辆，入夜后对岸亮灯。四季会改变街树和天气，街角还有人下棋。 [玩法指南与实渲截图](BAY_032.md)
 
 **单词乐园可以看图背单词了。** 点左上角时钟 → 小镇地图 → 单词乐园。第 6 关「个人信息」有六张图，点图放大，点词听读音。错词复习也带图，答题时会隐藏插图。首次打开默认英文，点时钟菜单底部的「中文」即可切换。
 
@@ -14,7 +18,7 @@ Android 7.0 及以上 · ARM64 · 345.5 MiB · [版本说明](https://github.com
 
 ## 海岸远景
 
-**本地开发版，尚未包含在上方的 0.31.2 安装包中。** 站在灯港摩天轮旁向南看，跨海桥后面能看到远山。黄昏时去东侧木平台，能看见山坡上的风机。入夜后，沿桥的灯会依次排成两道弧线。
+站在灯港摩天轮旁向南看，跨海桥后面能看到远山。黄昏时去东侧木平台，能看见山坡上的风机。入夜后，沿桥的灯会依次排成两道弧线。
 
 [![灯港木平台望向夕阳下的风机和悬索桥](docs/screenshots/horizon/wind.jpg)](docs/screenshots/horizon/wind.jpg)
 

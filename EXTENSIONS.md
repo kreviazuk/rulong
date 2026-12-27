@@ -1,8 +1,16 @@
-# 《枫叶湾》场景扩展约定 · 0.31.2
+# 《枫叶湾》场景扩展约定 · 0.32.0
 
 开发新版本先读[新会话交接](HANDOFF.md)和[版本路线图](ROADMAP.md)。海岸版 0.31.0 的变更见[灯港乐园](#灯港乐园)和[安卓海岸版离线模型](#安卓海岸版离线模型)。早期版本章节保留当时的接口和构建方式。
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
+
+## 海湾生活
+
+- [集成报告](docs/parallel/bay32/results/集成.md)记录正式接线。独立试玩位于 `tools/bay32/<代号>/`，它们自行创建挂载点。生产入口和 `tools/bay32/*_test.gd` 由 `coast.gd` 挂载 `outdoors.gd`、`companions.gd`。重建画质或卸载街景时，先释放这两个对象，再卸载居民和舞台。
+- `primary(g)` 提供原交互，供背景角色避让。屏幕、键盘和手柄使用 `action_info(g)` 或 `action(g)` 选一个动作，执行时复核。住址、宠物和路人各自使用命令前缀。街景模块不要在 `nearby` 内反调综合仲裁。
+- 灯港保留原编号和护照。航行通过 `lights/harbor.gd` 和 `lights/book.gd` 校验及写入 `extensions.lights.bay32_liner` 与 `bay32_yacht`。未出航的旧档无需预填。庭院由建房与家庭生活调用，沿用已有房产和家庭记录。
+- 新增本地化活动资源需同步 `art/font.py`、`export_presets.cfg`、`native/check_apk.py`。庭院两张中文 JSON 表需要显式导出。低动态偏好保存在海岸画质配置中，不写入人生存档。
+- 运行 `./build.sh --coast`，再执行 `./build.sh --verify-coast`。四组正式接线测试是 `tools/coast_bay32_test.gd` 及 `tools/bay32/` 下的 `outdoors_test.gd`、`activities_test.gd`、`companions_test.gd`。使用独立用户目录、静音驱动和 `-- --smoke --coast` 参数。
 
 ## 海岸远景
 

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>枫叶湾 0.32 · 逐条复制开工指令</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5e9;color:#153d43;font:16px/1.7 system-ui,sans-serif}
+main{max-width:790px;padding:clamp(15px,5vw,44px);margin:3vh auto}header,footer,nav{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between}header b{letter-spacing:.09em}a{color:#006e67}
+h1{font-size:clamp(23px,4vw,33px);line-height:1.3;margin:18px 0 10px}p{margin:10px 0}
+article{margin:20px 0 14px;background:#fffef9;border:1px solid #c6dbcf;padding:clamp(14px,3vw,28px);border-radius:20px;box-shadow:0 8px 20px #1939370b}
+button{color:#17444d;font:inherit;font-weight:650;border-radius:10px;border:1px solid #b5d5d0;background:#e4f3ef;padding:10px 17px;cursor:pointer}
+button:disabled{opacity:.42;cursor:default}nav button{padding:7px 10px;flex:1}nav button[aria-current=true]{background:#ffdb8d;border-color:#ca933a}
+#copy{color:white;background:#096b64;border-color:#096b64;flex:1}button:focus-visible,textarea:focus-visible{outline:3px solid #e39532}
+textarea{width:100%;resize:vertical;border:1px solid #c7d8ce;border-radius:12px;background:#f0f7f4;color:#142f35;font:15px/1.7 system-ui,sans-serif;padding:13px 16px;margin:12px 0;height:13em}
+#status{min-height:1.7em;color:#08655f;font-weight:600}small{color:#476164}@media(max-width:490px){textarea{height:17em}footer button{padding:9px 11px}nav button{flex:1 0 15%}}
+</style>
+<main>
+<header><b>枫叶湾　0.32</b><a href="启动.md">查看全部十条</a></header>
+<h1>会呼吸的海湾</h1>
+<p>每条发给一个新聊天窗口。粘贴发送后再点「下一条」，十个窗口可以同时开工。</p>
+<nav id="tabs" aria-label="选择窗口"></nav>
+<article>
+<a id="card"></a>
+<h1 id="title"></h1>
+<p id="summary"></p>
+<textarea id="prompt" readonly spellcheck="false" aria-label="开工指令"></textarea>
+<footer>
+<button id="back">上一条</button>
+<button id="copy">复制指令</button>
+<button id="next">下一条</button>
+</footer>
+<p role="status" id="status"></p>
+</article>
+<small>只会把当前指令复制到剪贴板。所有开发窗口共用<a href="规则.md">本轮规则</a>，待各分支交付后再统一接入主游戏。</small>
+</main>
+<script>
+const cards=[
+ {
+  "number": "01",
+  "title": "动态海洋与海洋生物",
+  "summary": "让岸上能看到渔船归港、客轮远行、海豚跃水和鲸鱼换气。",
+  "prompt": "继续开发枫叶湾，只负责 0.32 第 01 窗「动态海洋与海洋生物」。\n项目 /Users/ubes/Desktop/个人项目/MapleBay\n先读 docs/parallel/bay32/规则.md 和 docs/parallel/bay32/01.md。按卡建独立工作树，五路并行，多用子代理，可用 Antigravity。优先三维画面和可玩性，自主完成开发、测试、修复、本地提交和交付报告。不改公共文件，不推送、打包、装机或合并。"
+ },
+ {
+  "number": "02",
+  "title": "动态机场与飞机起降",
+  "summary": "让机场在散步时有真实的滑行、起飞、远航、进近和降落过程。",
+  "prompt": "继续开发枫叶湾，只负责 0.32 第 02 窗「动态机场与飞机起降」。\n项目 /Users/ubes/Desktop/个人项目/MapleBay\n先读 docs/parallel/bay32/规则.md 和 docs/parallel/bay32/02.md。按卡建独立工作树，五路并行，多用子代理，可用 Antigravity。优先三维画面和可玩性，自主完成开发、测试、修复、本地提交和交付报告。不改公共文件，不推送、打包、装机或合并。"
+ },
+ {
+  "number": "03",
+  "title": "跨海大桥车流与城市夜景",
+  "summary": "从摩天轮看见桥上双向车灯移动，港城楼窗在傍晚分批亮起。",
+  "prompt": "继续开发枫叶湾，只负责 0.32 第 03 窗「跨海大桥车流与城市夜景」。\n项目 /Users/ubes/Desktop/个人项目/MapleBay\n先读 docs/parallel/bay32/规则.md 和 docs/parallel/bay32/03.md。按卡建独立工作树，五路并行，多用子代理，可用 Antigravity。优先三维画面和可玩性，自主完成开发、测试、修复、本地提交和交付报告。不改公共文件，不推送、打包、装机或合并。"
+ },
+ {
+  "number": "04",
+  "title": "四季植被与动态天气",
+  "summary": "在同一条街看到春花、夏荫、秋叶、冬雪以及雨后短暂彩虹和清晨海雾。",
+  "prompt": "继续开发枫叶湾，只负责 0.32 第 04 窗「四季植被与动态天气」。\n项目 /Users/ubes/Desktop/个人项目/MapleBay\n先读 docs/parallel/bay32/规则.md 和 docs/parallel/bay32/04.md。按卡建独立工作树，五路并行，多用子代理，可用 Antigravity。优先三维画面和可玩性，自主完成开发、测试、修复、本地提交和交付报告。不改公共文件，不推送、打包、装机或合并。"
+ },
+ {
+  "number": "05",
+  "title": "街头行人与市民日常",
+  "summary": "让路人在街头相遇、停下聊天、避雨、写生、下棋，之后各自离开。",
+  "prompt": "继续开发枫叶湾，只负责 0.32 第 05 窗「街头行人与市民日常」。\n项目 /Users/ubes/Desktop/个人项目/MapleBay\n先读 docs/parallel/bay32/规则.md 和 docs/parallel/bay32/05.md。按卡建独立工作树，五路并行，多用子代理，可用 Antigravity。优先三维画面和可玩性，自主完成开发、测试、修复、本地提交和交付报告。不改公共文件，不推送、打包、装机或合并。"
+ },
+ {
+  "number": "06",
+  "title": "豪华游轮",
+  "summary": "登船领房卡，在甲板看风景，去客舱放行李、餐厅点餐，参加舞会后返港。",
+  "prompt": "继续开发枫叶湾，只负责 0.32 第 06 窗「豪华游轮」。\n项目 /Users/ubes/Desktop/个人项目/MapleBay\n先读 docs/parallel/bay32/规则.md 和 docs/parallel/bay32/06.md。按卡建独立工作树，五路并行，多用子代理，可用 Antigravity。优先三维画面和可玩性，自主完成开发、测试、修复、本地提交和交付报告。不改公共文件，不推送、打包、装机或合并。"
+ },
+ {
+  "number": "07",
+  "title": "自由驾驶游艇",
+  "summary": "在限定海湾自由掌舵，绕过浮标，靠泊或救援落水者，再安全返航。",
+  "prompt": "继续开发枫叶湾，只负责 0.32 第 07 窗「自由驾驶游艇」。\n项目 /Users/ubes/Desktop/个人项目/MapleBay\n先读 docs/parallel/bay32/规则.md 和 docs/parallel/bay32/07.md。按卡建独立工作树，五路并行，多用子代理，可用 Antigravity。优先三维画面和可玩性，自主完成开发、测试、修复、本地提交和交付报告。不改公共文件，不推送、打包、装机或合并。"
+ },
+ {
+  "number": "08",
+  "title": "海景别墅与私人花园",
+  "summary": "在已有自建住宅基础上做可步行的海景庭院，让泳池、花园、车库能实际使用。",
+  "prompt": "继续开发枫叶湾，只负责 0.32 第 08 窗「海景别墅与私人花园」。\n项目 /Users/ubes/Desktop/个人项目/MapleBay\n先读 docs/parallel/bay32/规则.md 和 docs/parallel/bay32/08.md。按卡建独立工作树，五路并行，多用子代理，可用 Antigravity。优先三维画面和可玩性，自主完成开发、测试、修复、本地提交和交付报告。不改公共文件，不推送、打包、装机或合并。"
+ },
+ {
+  "number": "09",
+  "title": "街坊真实住址与上门拜访",
+  "summary": "从联系人找到街坊住址，沿街走到实际门牌，按铃、拜访，再从原门口离开。",
+  "prompt": "继续开发枫叶湾，只负责 0.32 第 09 窗「街坊真实住址与上门拜访」。\n项目 /Users/ubes/Desktop/个人项目/MapleBay\n先读 docs/parallel/bay32/规则.md 和 docs/parallel/bay32/09.md。按卡建独立工作树，五路并行，多用子代理，可用 Antigravity。优先三维画面和可玩性，自主完成开发、测试、修复、本地提交和交付报告。不改公共文件，不推送、打包、装机或合并。"
+ },
+ {
+  "number": "10",
+  "title": "宠物陪伴与户外互动",
+  "summary": "让已有猫狗在户外有个性地跟随、停留和回应，在公园玩召回与衔球。",
+  "prompt": "继续开发枫叶湾，只负责 0.32 第 10 窗「宠物陪伴与户外互动」。\n项目 /Users/ubes/Desktop/个人项目/MapleBay\n先读 docs/parallel/bay32/规则.md 和 docs/parallel/bay32/10.md。按卡建独立工作树，五路并行，多用子代理，可用 Antigravity。优先三维画面和可玩性，自主完成开发、测试、修复、本地提交和交付报告。不改公共文件，不推送、打包、装机或合并。"
+ }
+]
+const byId=id=>document.getElementById(id)
+const field=byId("prompt"),statusLine=byId("status")
+let current=0
+const buttons=cards.map((item,i)=>{
+  const button=document.createElement("button")
+  button.textContent=item.number
+  button.setAttribute("aria-label",item.number+" "+item.title)
+  button.onclick=()=>show(i)
+  byId("tabs").appendChild(button)
+  return button
+})
+function show(i){
+  current=Math.max(0,Math.min(cards.length-1,i))
+  const item=cards[current]
+  field.value=item.prompt
+  byId("title").textContent=item.number+" · "+item.title
+  byId("card").textContent="第 "+(current+1)+" / 10 窗　查看任务卡 ↗"
+  byId("card").href=item.number+".md"
+  byId("summary").textContent=item.summary
+  byId("back").disabled=current===0
+  byId("next").disabled=current===cards.length-1
+  byId("copy").textContent="复制 "+item.number+" 号指令"
+  for(let j=0;j<buttons.length;j++)buttons[j].setAttribute("aria-current",String(j===current))
+  statusLine.textContent=""
+}
+byId("next").onclick=()=>show(current+1)
+byId("back").onclick=()=>show(current-1)
+byId("copy").onclick=async()=>{
+  const item=cards[current]
+  let copied=false
+  try{
+    await navigator.clipboard.writeText(item.prompt)
+    copied=true
+  }catch(error){
+    if(item!==cards[current])return
+    field.focus()
+    field.select()
+    try{copied=document.execCommand("copy")}catch(ignore){}
+  }
+  if(item===cards[current])statusLine.textContent=copied?"已复制 "+item.number+" 号指令，请粘贴到对应的新聊天。":"已选中文字，请按 ⌘C 或长按复制。"
+}
+show(0)
+</script>
+</html>
