@@ -1,8 +1,10 @@
 # 枫叶湾 · 英语人生
 
-## [下载安卓版 APK · 枫叶湾海岸版 0.34.0](https://github.com/kreviazuk/rulong/releases/download/v0.34.0/MapleBay-0.34.0-coast.apk)
+## [下载安卓版 APK · 枫叶湾海岸版 0.34.1](https://github.com/kreviazuk/rulong/releases/download/v0.34.1/MapleBay-0.34.1-coast.apk)
 
-Android 7.0 及以上 · ARM64 · 350.8 MiB · [版本说明](https://github.com/kreviazuk/rulong/releases/tag/v0.34.0) · [SHA-256 校验文件](https://github.com/kreviazuk/rulong/releases/download/v0.34.0/MapleBay-0.34.0-coast.apk.sha256)
+Android 7.0 及以上 · ARM64 · 350.8 MiB · [版本说明](https://github.com/kreviazuk/rulong/releases/tag/v0.34.1) · [SHA-256 校验文件](https://github.com/kreviazuk/rulong/releases/download/v0.34.1/MapleBay-0.34.1-coast.apk.sha256)
+
+**0.34.1 · 原地续玩**　在街道、灯港或自家公寓退出，重新打开游戏就能回到上次保存的位置，人物朝向和镜头也会保留。开车或过街途中退出，会从附近路边继续。旧版没有记录位置，升级后第一次仍从咖啡店门口开始。请保留旧应用和数据，直接覆盖更新。
 
 **0.34.0 · 山海假日与小镇手艺**　点时钟 → **海湾生活 → 山海假日**。乘缆车去滑雪，坐热气球认地标，开快艇出海救援。还可以拼恐龙骨架、经营夜市餐车、插花、种阳台温室、给宠物洗护、接街区案件，或到单词乐园听英语找实物。[十项玩法与实渲截图](BAY_034.md)
 
