@@ -287,9 +287,19 @@ func command(g, f, id) -> bool:
 		Context.arrive(g, f, event.id)
 	return true
 
+# A page can change between two input events, before the next tick.
+# Only the surface that drew the reminder owns those hit boxes.
+func notice_visible(g, f) -> bool:
+	return panel == "notice" and Context.available(g, f)
+
 func draw(g, f) -> bool:
 	if not _attached(g, f) or panel == "":
 		return false
+	if panel == "notice":
+		if not notice_visible(g, f):
+			_clear_gesture()
+			return false
+		_surface = Context.surface(g, f)
 	var origin = g.origin
 	g.origin = Vector2.ZERO
 	targets.clear()
@@ -299,6 +309,9 @@ func draw(g, f) -> bool:
 
 func capture_input(g, f, e) -> bool:
 	if not _attached(g, f) or panel == "":
+		return false
+	if panel == "notice" and (not notice_visible(g, f) or _surface != Context.surface(g, f)):
+		_clear_gesture()
 		return false
 	if _paused:
 		return busy()

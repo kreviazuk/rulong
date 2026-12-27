@@ -662,7 +662,7 @@ func draw(g):
    desk.btn(550,2,236,44,("Visits & Memories" if msg=="" else msg+"  ·  Visits & Memories"),"fff1d2","264852",17)
    g.hit(g.rect(550,2,236,44),C+"visits")
   else:desk.text(label,776,24,18,"ffdb8d",426)
- var incoming=g.venues.social33!=null and g.venues.social33.visitors.panel=="notice" and desk.key in ["hearth","phone","family"]
+ var incoming=desk.key in ["hearth","phone","family"] and g.venues.social33!=null and g.venues.social33.visitors.notice_visible(g,g.venues.coast)
  var home_tools=desk.key=="hearth" and desk.game.mode in ["home","welcome"]
  if home_tools:
   var alert=Book.Tensions.notice(g.s)
