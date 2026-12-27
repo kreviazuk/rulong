@@ -1,10 +1,12 @@
 # 枫叶湾 · 英语人生
 
-## [下载安卓版 APK · 枫叶湾海岸版 0.27.0](https://github.com/kreviazuk/rulong/releases/download/v0.27.0/MapleBay-0.27.0-coast.apk)
+## [下载安卓版 APK · 枫叶湾海岸版 0.31.0](https://github.com/kreviazuk/rulong/releases/download/v0.31.0/MapleBay-0.31.0-coast.apk)
 
-Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.com/kreviazuk/rulong/releases/tag/v0.27.0) · [SHA-256 校验文件](https://github.com/kreviazuk/rulong/releases/download/v0.27.0/MapleBay-0.27.0-coast.apk.sha256)
+Android 7.0 及以上 · ARM64 · 160.6 MiB · [版本说明](https://github.com/kreviazuk/rulong/releases/tag/v0.31.0) · [SHA-256 校验文件](https://github.com/kreviazuk/rulong/releases/download/v0.31.0/MapleBay-0.31.0-coast.apk.sha256)
 
-本版新增娱乐中心、街坊生日野餐和五条隐藏支线。安装包内含离线语音与对话模型，使用调试签名。已装 0.24.0 海岸版的玩家请先备份存档，再直接覆盖安装，保留旧版数据。
+**时钟 → Town Map → Lantern Quay**，过桥去灯港乐园。八个站点可以收集 11 枚印章。想拍水母，选 **Lantern Hall → Aquarium**。这一版还包含 0.28～0.30 的家庭生活、地下商街和海岸驾驶。
+
+**已有海岸版请先备份存档，直接覆盖安装，别卸载或清除数据。** 沿用原调试签名。离线英文识别随包提供，自由聊天沿用手机应用内已有的 Qwen3-4B（约 2.5 GB）。APK 已移除小模型。没有大模型也能游玩和使用预设对话。
 
 最新玩法、截图和源码见 [coast-only 分支](https://github.com/kreviazuk/rulong/tree/coast-only)。以下为 main 分支的旧版说明。
 
