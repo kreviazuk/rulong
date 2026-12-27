@@ -1,8 +1,14 @@
-# 《枫叶湾》场景扩展约定 · 0.33.0
+# 《枫叶湾》场景扩展约定 · 0.34.0
 
 开发新版本先读[新会话交接](HANDOFF.md)和[版本路线图](ROADMAP.md)。海岸版 0.31.0 的变更见[灯港乐园](#灯港乐园)和[安卓海岸版离线模型](#安卓海岸版离线模型)。早期版本章节保留当时的接口和构建方式。
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
+
+## 山海假日
+
+- [入口目录](scripts/features/bay34/holiday.gd)只分派操作，保留原门口、营业时间和机票资格。编辑目录时同步 [双语标题](data/zh/ui.json) 和 [图标顺序](assets/coast/bay34/holidays.svg)。[出行](scripts/features/bay34/outings.gd)分别由海岸及万家灯火持有，不能跨宿主共享正在运行的视口。
+- [工作台](scripts/features/bay34/workshop.gd)和[洗护、侦探与寻物](scripts/features/bay34/quest.gd)在游戏根节点接入。当前活动优先接收返回、指针和绘制。窗口失焦与应用暂停分开计数。退出后恢复原页面和输入。
+- [持久化](scripts/features/bay34/save.gd)统一校验五个可选键，写入时保留同一份灯火字典，存档失败回滚。样盆不能入档，餐车仅接受核对后的净额，已收但可退的货款不作进货本金。寻物沿用原词库判分接口，不能再发一份奖励。详见[集成与升级测试](docs/parallel/bay34/results/集成.md)。
 
 ## 更多玩法
 
