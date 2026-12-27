@@ -73,13 +73,16 @@ func _seed_save():
 	var lights = g.sim.extension_state("lights")
 	lights.bay32_yacht = {"owned":true, "trips":6, "rescues":3, "finds":5}
 	lights.quay = {"dash":{"best":4321, "plays":3}}
-	original = g.s.duplicate(true)
 	folder = DirAccess.create_temp("maple-watersports")
 	if not check(folder != null, "private temp directory"):
 		return false
 	slot = folder.get_current_dir().path_join("trial.json")
 	g.sim.path = slot
 	g.sim.local = true
+	# This trial switches an in-memory character to disk after the scene
+	# is already mounted. Start comparisons at the beach checkpoint.
+	g._remember_position()
+	original = g.s.duplicate(true)
 	g.sim.save()
 	initial_bytes = FileAccess.get_file_as_bytes(slot)
 	var disk = g.Life.new(true, slot)

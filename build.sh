@@ -14,7 +14,7 @@ case "${1:-}" in
   ""|--verify-apk) ;;
   --coast|--verify-coast)
     coast=true
-    apk="$PWD/dist/MapleBay-0.34.0-coast.apk"
+    apk="$PWD/dist/MapleBay-0.34.1-coast.apk"
     game="$PWD/.tools/voice/maple-coast-base.apk"
     preset="Android Coast"
     package_options=(--coast)
@@ -63,6 +63,7 @@ case "${1:-}" in
     extra_suites+=(bay34/ski/test bay34/balloon/test bay34/rescue/test bay34/fossil/test bay34/foodtruck/test)
     extra_suites+=(bay34/florist/test bay34/greenhouse/test bay34/grooming/test bay34/mystery/test bay34/wordhunt/test)
     extra_suites+=(bay34/outings_test bay34/workshop_test bay34/quest_test bay34/upgrade_test coast_bay34_test)
+    extra_suites+=(coast_position_test)
     extra_suites+=(word_park_book_test word_park_test)
     extra_suites+=(quay_land_test quay_hall_test quay_fixture/passport_test quay_integration_test)
     extra_suites+=(quay_rings_test quay_stars_test quay_dash_test quay_wheel_test)
@@ -108,6 +109,7 @@ function build_maple_game() {
     if [[ "$suite" == bay34/wordhunt/test ]]; then test_options+=(--with-pictures); fi
     if [[ "$suite" == quay_aquarium_test ]]; then test_options+=(--all-rounds); fi
     limit=500
+    if [[ "$suite" == coast_position_test ]]; then limit=2000; fi
     if [[ "$suite" == quay_* || "$suite" == bay32/* || "$suite" == coast_bay32_test || "$suite" == word_park_test ]]; then limit=2100; fi
     if [[ "$suite" == bay33/* || "$suite" == bay34/* || "$suite" == coast_bay34_test || "$suite" == coast_bay33_test ]]; then limit=5700; fi
     suite_log="output/${suite//\//_}.log"

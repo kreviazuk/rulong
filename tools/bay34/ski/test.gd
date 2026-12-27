@@ -23,6 +23,10 @@ func capture(label):
 	print("SKI frame ", name, " quality=", coast.quality, " draws=", calls, " primitives=", primitives)
 
 func negative_purchase():
+	# Complete the arrival checkpoint before simulating a failed ticket write.
+	g.sim.save()
+	var anchor = g.s.extensions.coast_position.street
+	if not check(g.sim.saved and Vector2(anchor[0], anchor[1]).is_equal_approx(coast.point), "airport checkpoint"):return false
 	var before_life = g.s.duplicate(true)
 	var primary = FileAccess.get_file_as_string(slot)
 	var p = lights.origin(g) + Vector2(0, 50) + h.game.hot.go2.get_center()

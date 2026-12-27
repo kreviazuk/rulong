@@ -3,6 +3,7 @@ extends "res://scripts/shopping.gd"
 var workshop=preload("res://scripts/features/bay34/workshop.gd").new()
 var quest=preload("res://scripts/features/bay34/quest.gd").new()
 var testing=false
+const Position=preload("res://scripts/features/coast_position.gd")
 const Recovery=preload("res://scripts/features/save_recovery.gd")
 var slots
 var elapsed=0.0
@@ -48,14 +49,19 @@ func _ready():
  else:
   venues.people.sync(self)
   if venues.coast!=null:
+   workshop.attach(self)
+   if sim.local and sim.is_solo():Position.prepare(self,venues.coast)
    venues.coast.open(self)
    venues.social33=preload("res://scripts/features/bay33/social.gd").new()
    venues.social33.attach(self,venues.coast)
-   workshop.attach(self)
    quest.attach(self)
+   if sim.local and sim.is_solo():sim.saving.connect(_remember_position)
   if sim.fallback:notice("Progress restored from backup")
  if "--tour" in flags:showcase.call_deferred()
  if "--smoke" in flags:print("Maple Bay ready ",Life.KEY.size()," sites, ",sim.talks.size()," decks")
+func _remember_position():
+ if venues!=null and venues.coast!=null:Position.remember(self,venues.coast)
+
 func _exit_tree():
  workshop.release(self)
  quest.release(self)
@@ -769,6 +775,8 @@ func _process(delta):
   lighting()
  if time-last_weather>4:
   last_weather=time
+  # Movement still counts when the clock is paused or the day has ended.
+  if not sim.dirty:_remember_position()
   if sim.dirty:sim.save()
  ui.queue_redraw()
 

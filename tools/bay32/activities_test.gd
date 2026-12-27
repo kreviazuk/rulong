@@ -68,6 +68,11 @@ func _station(id,op,expected):
  check(hall.mode==("lobby" if id==32 else "play"),"keep original station "+str(id))
  g.activate(lights.C+("yacht" if id==32 else "liner"))
  check(lights.desk.game==hall,"reject other station")
+ # The trip spans several autosaves. Freeze the actual dock checkpoint
+ # before comparing a failed or cancelled transaction with the whole life.
+ g.sim.save()
+ var pose=g.s.extensions.coast_position.street
+ check(g.sim.saved and Vector2(pose[0],pose[1]).is_equal_approx(at_door[0]),"saved the boarding point")
  before=g.s.duplicate(true)
  await tap(lights.C+op)
  await frame()

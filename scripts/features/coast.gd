@@ -52,6 +52,7 @@ var neighbors=preload("res://scripts/features/coast_neighbors.gd").new()
 var active=false
 var restore_3d=false
 var loaded=false
+var pending_position=null
 var lens_state=[]
 var next_point=null
 var deck=15
@@ -149,6 +150,9 @@ func rebuild(g):
   if g.sim.is_solo():
    companions.attach(g,self)
    transport.attach(g,self)
+ if pending_position!=null:
+  preload("res://scripts/features/coast_position.gd").restore(g,self,pending_position)
+  pending_position=null
  held_time=0.
  frame_count=0
  fps=0
@@ -188,6 +192,7 @@ func close(g):
 # the destination door, never the previous room or the legacy map coordinates.
 func at_door(id):
  if id<0 or id>=guide.FIRST_QUAY:return
+ pending_position=null
  var d=preload("res://scripts/features/coast_district.gd").new()
  point=d.door(id)
  heading=-PI*.5 if id==0 else (0. if d.ENTRIES[id][2]<0. else PI)

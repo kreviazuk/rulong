@@ -67,6 +67,7 @@ func begin():
  await frame()
 
 func restart():
+ var shore=c.point
  var count=Book.count(g.s)
  # JSON restores nested integer counters and lengths as floats.
  var catch_data=JSON.parse_string(JSON.stringify(p.read(g.s)))
@@ -78,19 +79,19 @@ func restart():
  await unload()
  if visual:RenderingServer.force_draw(false)
  await begin()
+ if not check(c.point.is_equal_approx(shore) and f.here(g),"restart beside the cove"):return false
  if not check(g.sim.source=="primary" and Book.count(g.s)==count,"restore photos"):return false
  return check(p.read(g.s)==catch_data,"restore catches")
 
-func beach(first):
+func walk_to_beach():
  if not await taps([H+"menu",H+"daily","screen/daily/hobbies"]):return false
- if not await press(P+"dive","hub" if first else ""):return false
+ if not await press(P+"dive","hub"):return false
  if not check(f.mode=="album" and f.zone==-1 and not f.here(g),"browse away from shore"):return false
  var old=g.s.duplicate(true)
  for op in ["look:0","snap","zone:2","chest","card:8","relic"]:g.activate(C+op)
  if not check(f.mode=="album" and old==g.s,"no remote shutter or missing photo"):return false
- if first:
-  if not await press("back") or not check(g.page==p.PAGE and p.mode=="hub" and rendering(true),"back to hobbies"):return false
-  if not await press(P+"dive"):return false
+ if not await press("back") or not check(g.page==p.PAGE and p.mode=="hub" and rendering(true),"back to hobbies"):return false
+ if not await press(P+"dive"):return false
  if not await press(C+"go"):return false
  if not check(g.page==c.PAGE and c.guide.destination==c.guide.BEACH and rendering(true),"guide to White Sand Beach"):return false
  var start=c.point
@@ -98,7 +99,12 @@ func beach(first):
   if c.guide.destination<0:break
   g._process(.065)
  for i in 12:g._process(.05)
- if not check(c.point!=start and c.guide.destination<0 and p.location(g,"fish") and c.primary(g)=="pastime","walk to beach"):return false
+ return check(c.point!=start and c.guide.destination<0 and p.location(g,"fish") and c.primary(g)=="pastime","walk to beach")
+
+func beach(first):
+ if first:
+  if not await walk_to_beach():return false
+ elif not check(c.mode=="walk" and c.primary(g)=="pastime" and c.guide.destination<0,"no repeat trip after restart"):return false
  await frame()
  if not check(g.hitboxes.size()==2,"one nearby action") or not await press(H+"pastime"):return false
  if not check(p.mode=="fish" and p.outside,"beach panel"):return false

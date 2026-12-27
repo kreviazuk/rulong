@@ -1,5 +1,7 @@
 extends RefCounted
 
+signal saving
+
 # This game has its own save file. No changes to any other game's data.
 const Lights=preload("res://scripts/features/lights/book.gd")
 const Years=preload("res://scripts/features/lights/years.gd")
@@ -227,6 +229,7 @@ func save():
   saved=false
   dirty=true
   return
+ saving.emit()
  file.store_string(JSON.stringify({"version":1,"state":s},"",false))
  file.flush()
  var ok=file.get_error()==OK

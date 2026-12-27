@@ -41,7 +41,8 @@ func actions(ops):
  return true
 
 func enter_home():
- if not (await actions(["menu","lodging","home"])):return false
+ # A checkpoint saved in the apartment now resumes directly in roam mode.
+ if g.venues.coast.mode!="home" and not (await actions(["menu","lodging","home"])):return false
  h=g.venues.coast.home
  editor=h.editor
  return check(h.mode=="roam" and h.stage.family.family.size()==1,"solo room")

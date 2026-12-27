@@ -115,13 +115,16 @@ static func space(c,parking):
    return [pos,direction,walk]
  return []
 
-static func sidewalk(c):
+static func sidewalk(c,resume_yaw=null):
  # A full block can be occupied. Leave the car at the garage and put
  # the driver on the closest reachable pavement instead of trapping them.
  var d=lane(c.point)
+ var sides=[-1.,1.]
+ if resume_yaw!=null and (c.point-d[0]).dot(right(d[1]))>0.:sides.reverse()
  for n in 18:
-  for curb in [-1.,1.]:
+  for curb in sides:
    var pos=d[0]+right(d[1])*curb*(8.14 if d[2]==0 else 3.65)
    pos+=forward(d[1])*(n/2)*(1. if n%2 else -1.)
-   if absf(pos.x)>6.88 and c.stage.can_stand(pos,d[1]):return pos
+   if resume_yaw!=null and road(pos):continue
+   if absf(pos.x)>6.88 and c.stage.can_stand(pos,d[1] if resume_yaw==null else resume_yaw):return pos
  return Vector2(9.04,0.)

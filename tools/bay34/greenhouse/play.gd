@@ -125,8 +125,11 @@ func boot(restarting):
 	root.add_child(router)
 	router.set_process(false)
 	router.set_process_input(false)
-	for op in ["menu", "lodging", "home"]:
-		if not await coast_button(op): return false
+	if restarting:
+		if not check(f.mode == "home", "resume in the original apartment"): return false
+	else:
+		for op in ["menu", "lodging", "home"]:
+			if not await coast_button(op): return false
 	await frame(3)
 	return check(f.mode == "home" and f.home.mode == "roam" and f.home.stage.props.has("balcony"), "real apartment and balcony")
 

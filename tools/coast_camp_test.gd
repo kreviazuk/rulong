@@ -45,6 +45,7 @@ func start_walk():
  await frame()
 
 func restart():
+ var anchor=c.point
  var pending=Book.pending(g.s)
  var cards=Book.album(g.s)
  if not check(g.sim.valid(g.s),"valid before reload"):return false
@@ -54,6 +55,7 @@ func restart():
  await unload()
  if visual:RenderingServer.force_draw(false)
  await start_walk()
+ if not check(c.point.is_equal_approx(anchor),"restart on the same island"):return false
  return check(g.sim.source=="primary" and Book.pending(g.s)==pending and Book.album(g.s)==cards,"restore plan and album")
 
 func invitation():
@@ -96,7 +98,7 @@ func invitation():
  if not check(g.page==c.PAGE and c.primary(g)=="stop","cannot pitch while walking"):return false
  return await actions([H+"stop",H+"menu",H+"camp",C+"go"])
 
-func arrive_at_camp():
+func arrive_at_camp(resuming=false):
  var start=c.point
  for i in 3500:
   if c.guide.destination<0:break
@@ -104,7 +106,8 @@ func arrive_at_camp():
  for i in 12:g._process(.05)
  await frame()
  var goal=c.guide.goal(c.stage.district,site)
- if not check(c.guide.destination<0 and c.point.distance_to(goal)<.28 and c.point!=start,"reached island "+str(site)+" at "+str(c.point)):return false
+ if not check(c.guide.destination<0 and c.point.distance_to(goal)<.28,"reached island "+str(site)+" at "+str(c.point)):return false
+ if not check(start.distance_to(goal)<.28 if resuming else c.point!=start,"resume here or walk the first route"):return false
  if not check(rendering(true) and c.primary(g)=="camp" and g.hitboxes.size()==2,"single nearby action"):return false
  if winter:
   var saved_pos=c.point
@@ -131,7 +134,7 @@ func pitch():
  if not await restart() or not await actions([H+"menu",H+"guide"]):return false
  await photo("map")
  if not await tap(H+"route:"+str(site)):return false
- if not await arrive_at_camp() or not check(f.step==2 and Book.pending(g.s).step==2,"resume tent from map"):return false
+ if not await arrive_at_camp(true) or not check(f.step==2 and Book.pending(g.s).step==2,"resume tent from map"):return false
  if not await tap(C+"translate"):return false
  await photo("tent")
  return await tap(C+"gear:2")

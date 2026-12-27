@@ -94,8 +94,8 @@ func approach_item(id):
  var room=h.stage
  # Walk back into the open aisle before aiming at the opposite end of the room.
  # Let normal collision, camera following and the final screen tap run in-game.
- if id in ["bath","bed"]:
-  var aisle=Vector2(-1.1,2.3)
+ if id in ["bath","bed"] or (id=="kitchen" and room.spots[0].x>1.):
+  var aisle=h.editor.Layout.ENTRY if id=="kitchen" else Vector2(-1.1,2.3)
   h.paths[0]=h.nav.route(room.spots[0],aisle)
   for n in 180:
    g._process(.06)
@@ -153,6 +153,7 @@ func tomorrow(day):
  var entry=g.s.diary[-1]
  check(entry.day==day and "I caught a fish at White Sand Beach." in entry.lines and
    "I took a warm bath." in entry.lines and "Lily and I cooked dinner together." in entry.lines,"day in diary")
+ var bedside=g.venues.coast.home.stage.spots[0]
  await restart()
  var hobbies=g.venues.pastimes
  var record=hobbies.read(g.s)
@@ -164,7 +165,7 @@ func tomorrow(day):
   check(restored[field]==entry[field],"diary "+field+" survived restart")
  check(g.venues.wardrobe.read(g.s)==OUTFIT and Family.Daily.name_of(g.s)=="Sam","profile survived restart")
  check(record.landed==2 and record.dog.walk==day and record.dog.bond==9,"pastimes survived restart")
- if not await actions([H+"menu",H+"lodging",H+"home"]):return false
+ if not check(g.venues.coast.mode=="home" and g.venues.coast.home.stage.spots[0].is_equal_approx(bedside),"wake beside the bed after restart"):return false
  var h=g.venues.coast.home
  await frame()
  check(h.stage.guest_id==LILY and h.living.chilled(g.s)==1,"family and food after restart")

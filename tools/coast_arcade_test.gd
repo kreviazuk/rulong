@@ -126,12 +126,17 @@ func bring_home():
  for op in ["menu","lodging","home","furnish","tab:3","piece:maple_fox","put","finish","back"]:
   if not await tap(H+op):return false
  if visual:await frame() # Draw the rebuilt street before tearing it down.
+ # Leaving the apartment and backgrounding must replace the checkpoint
+ # made while placing the trophy, without moving it or replaying the win.
+ var outside=g.venues.coast.point
+ g._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
  var stored=Layout.read(g.s)
  if not check("maple_fox" in stored,"home placement"):return false
  await unload()
  if visual:RenderingServer.force_draw(false)
  launch()
  await frame()
+ if not check(g.venues.coast.mode=="walk" and g.venues.coast.point.is_equal_approx(outside),"background outside after furnishing"):return false
  check(Prize.owned(g.s) and Layout.read(g.s)==stored and g.sim.source=="primary","reopen with position")
  for op in ["menu","lodging","home"]:
   if not await tap(H+op):return false
