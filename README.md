@@ -10,6 +10,14 @@ Android 7.0 及以上 · ARM64 · 160.6 MiB · [版本说明](https://github.com
 
 [新会话交接](HANDOFF.md) · [版本路线图](ROADMAP.md) · [扩展约定](EXTENSIONS.md)
 
+## 海岸版 0.31.1 · 中英文切换（本机版）
+
+**点左上角时钟，再点菜单底部的「中文」**。同一个按钮会变成 **English**，点一下就能切回英文。首次打开默认英文，退出后会记住选择。「画面与出行」和室内设置里也能切换。顶部的 GitHub 下载仍为 0.31.0。
+
+[英文菜单](docs/screenshots/language/en.png) · [中文菜单](docs/screenshots/language/zh.png) · [小镇地图](docs/screenshots/language/map.png) · [灯港展馆](docs/screenshots/language/hall_night.png)
+
+中文模式下，练习仍用英文出题和朗读，可以看[中文提示](docs/screenshots/language/practice.png)或[逐词查阅](docs/screenshots/language/dictionary.png)。原来的练习提示开关和自定义提示均保留。部分剧情、自由聊天、人名和街景招牌仍为英文。
+
 ## 海岸版 0.31.0 · 灯港乐园
 
 [![灯港夜景，沿木桥走向摩天轮](docs/screenshots/quay/quay-night.png)](docs/parallel/results/11.md)

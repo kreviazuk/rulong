@@ -51,23 +51,25 @@ func draw(g,f):
   "done":done(g,f)
   "memory":memory(g,f)
 
-func lines(g,text,x,y,w,size,color):
+func lines(g,text,x,y,w,size,color,verbatim=false):
+ if not verbatim:text=g.language.display(text)
  if g.FONT.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x<=w:
-  g.txt(text,x,y,size,color,0,w)
+  g.raw_txt(text,x,y,size,color,0,w)
   return
  var cut=0
  for i in text.length():
   if text[i]==" " and abs(text.length()/2-i)<abs(text.length()/2-cut):cut=i
- if cut==0:g.txt(text,x,y,size,color,0,w)
+ if not cut and g.language.chinese and not verbatim:cut=int(text.length()/2)
+ if cut==0:g.raw_txt(text,x,y,size,color,0,w)
  else:
-  g.txt(text.left(cut),x,y-12,size,color,0,w)
-  g.txt(text.substr(cut+1),x,y+12,size,color,0,w)
+  g.raw_txt(text.left(cut),x,y-12,size,color,0,w)
+  g.raw_txt(text.substr(cut).strip_edges(),x,y+12,size,color,0,w)
 func bubble(g,f,pair,y,h,op="listen",dad=false):
  var zh=f.language=="cn"
  g.card(g.rect(382,y,525,h),g.PAPER if dad else g.NAVY,17,2)
  if f.language=="audio" and not dad:g.txt("Listen to Ruby.",401,y+h*.5,18,g.MINT)
  else:
-  lines(g,pair[0],400,y+h*.5-(15 if zh else 0),422,20,g.INK if dad else g.WHITE)
+  lines(g,pair[0],400,y+h*.5-(15 if zh else 0),422,20,g.INK if dad else g.WHITE,true)
   if zh:g.txt(pair[1],400,y+h-20,16,g.SLATE if dad else g.MINT,0,423)
  g.button(839,y+h*.5-24,51,48,"",C+op,g.MINT if dad else g.GOLD,"sound")
 func hub(g,f):
@@ -132,16 +134,16 @@ func say(g,f):
  var text=[]
  for n in f.chosen:text.append(r.say[n])
  var line=" ".join(text)
- if line=="":line="Try again. Pick the first phrase." if f.wrong else "Tap phrases to tell Ruby where it is."
- elif f.wrong:line+="   …   Try again here."
+ if line=="":line=g.language.display("Try again. Pick the first phrase." if f.wrong else "Tap phrases to tell Ruby where it is.")
+ elif f.wrong:line+=g.language.display("   …   Try again here.")
  g.card(g.rect(382,215,525,52),PEACH if f.wrong else g.PAPER,13,1)
- g.txt(line,645,240,19,g.INK,1,498)
+ g.raw_txt(line,645,240,19,g.INK,1,498)
  for i in f.pieces.size():
   var n=f.pieces[i]
   var taken=n in f.chosen
   var color=g.PALE if taken else (g.GOLD if f.hint and n==f.chosen.size() else g.MINT)
   var w=525 if i==2 and f.pieces.size()==3 else 257
-  g.button(382+(i%2)*268,276+i/2*55,w,47,"✓ "+str(f.chosen.find(n)+1) if taken else r.say[n],"" if taken else C+"tile:"+str(n),color,"",18)
+  g.button(382+(i%2)*268,276+i/2*55,w,47,"✓ "+str(f.chosen.find(n)+1) if taken else r.say[n],"" if taken else C+"tile:"+str(n),color,"",18,true)
  var ready_now=f.pieces.size()==f.chosen.size()
  g.button(382,393,109,54,"Undo",C+"undo")
  g.button(501,393,109,54,"Hint",C+"hint")
@@ -163,7 +165,7 @@ func choose(g,f):
   var y=212+j*122
   g.button(382,y,459,111,"",C+key,g.MINT if j==0 else PEACH)
   g.txt("Together" if j==0 else "On her own",397,y+18,14,g.TEAL)
-  lines(g,pair[0],397,y+(53 if f.language=="cn" else 64),429,18,g.INK)
+  lines(g,pair[0],397,y+(53 if f.language=="cn" else 64),429,18,g.INK,true)
   if f.language=="cn":g.txt(pair[1],397,y+91,15,g.SLATE,0,430)
   g.button(851,y+23,56,64,"",C+"hear:"+key,g.PAPER,"sound")
 func done(g,f):
@@ -193,7 +195,7 @@ func memory(g,f):
   if i==5 and rec.day==g.s.day:
    g.txt("Sleep and hear what Ruby says tomorrow.",438,y+26,16,g.INK,0,436)
    continue
-  g.txt(pair[0],438,y+(15 if f.language=="cn" else 25),16,g.INK,0,408)
+  g.raw_txt(pair[0],438,y+(15 if f.language=="cn" else 25),16,g.INK,0,408)
   if f.language=="cn":g.txt(pair[1],438,y+37,14,g.SLATE,0,408)
   g.button(854,y+3,47,44,"",C+buttons[i],g.PAPER,"sound")
  g.txt("Replays   %d"%rec.reviews,390,424,16,g.SLATE)

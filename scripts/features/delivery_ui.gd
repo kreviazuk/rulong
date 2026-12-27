@@ -45,15 +45,15 @@ func picture(g,f):
 
 func sentence(g,line,x,y,w,size,color):
  if g.FONT.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x<=w:
-  g.txt(line,x,y,size,color,0,w)
+  g.raw_txt(line,x,y,size,color,0,w)
   return
  var cut=0
  for i in line.length():
   if line[i]==" " and abs(line.length()/2-i)<abs(line.length()/2-cut):cut=i
- if cut==0:g.txt(line,x,y,size,color,0,w)
+ if cut==0:g.raw_txt(line,x,y,size,color,0,w)
  else:
-  g.txt(line.left(cut),x,y-12,size,color,0,w)
-  g.txt(line.substr(cut+1),x,y+12,size,color,0,w)
+  g.raw_txt(line.left(cut),x,y-12,size,color,0,w)
+  g.raw_txt(line.substr(cut+1),x,y+12,size,color,0,w)
 func bubble(g,f,pair,y,h,op="listen",mine=false):
  g.card(g.rect(383,y,524,h),g.PAPER if mine else g.NAVY,16,2)
  var translate_it=f.cn and not f.audio_only
@@ -118,10 +118,10 @@ func reply(g,f):
  var text=[]
  for n in f.chosen:text.append(r.say[n])
  var line=" ".join(text)
- if line=="":line="Pick the first phrase. " if f.wrong else "Tap phrases to build a reply."
- elif f.wrong:line+="   …   Try another way."
+ if line=="":line=g.language.display("Pick the first phrase. " if f.wrong else "Tap phrases to build a reply.")
+ elif f.wrong:line+=g.language.display("   …   Try another way.")
  g.card(g.rect(383,215,524,51),PEACH if f.wrong else g.PAPER,14,2)
- g.txt(line,645,240,18,g.INK,1,492)
+ g.raw_txt(line,645,240,18,g.INK,1,492)
  for j in f.pieces.size():
   var idx=f.pieces[j]
   var used=idx in f.chosen
@@ -129,7 +129,7 @@ func reply(g,f):
   var y=276+(j/2)*55
   var width=524 if j==2 and f.pieces.size()==3 else 257
   var bg=g.PALE if used else (g.GOLD if f.hint and idx==f.chosen.size() else g.MINT)
-  g.button(x,y,width,47,("✓ "+str(f.chosen.find(idx)+1)) if used else r.say[idx],"" if used else C+"tile:"+str(idx),bg,"",17)
+  g.button(x,y,width,47,("✓ "+str(f.chosen.find(idx)+1)) if used else r.say[idx],"" if used else C+"tile:"+str(idx),bg,"",17,true)
  g.button(383,393,106,54,"Undo",C+"undo",g.PAPER)
  g.button(499,393,106,54,"Hint",C+"hint",g.PAPER)
  var full=f.chosen.size()==f.pieces.size()
@@ -196,6 +196,6 @@ func memory(g,f):
   var mine=i==3
   var pair=items[i]
   g.card(g.rect(334,y,573,69),g.MINT if mine else g.PAPER,13,2)
-  g.txt(pair[0],348,y+(20 if f.cn else 34),17,g.INK,0,487)
+  g.raw_txt(pair[0],348,y+(20 if f.cn else 34),17,g.INK,0,487)
   if f.cn:g.txt(pair[1],348,y+47,15,g.SLATE,0,487)
   g.button(843,y+9,51,50,"",C+["listen","drop","ask","mine","thanks"][i],g.PAPER if mine else g.MINT,"sound")

@@ -1,3 +1,5 @@
+English-Chinese glosses adapted from ECDICT, via the local WordQuest lexicon.
+https://github.com/skywind3000/ECDICT (MIT, see ECDICT-LICENSE.txt)
 English definitions include adapted glosses from Princeton WordNet 3.0.
 WordNet 3.0 Copyright 2006 by Princeton University. All rights reserved.
 See wordnet-license.txt for license and disclaimer.

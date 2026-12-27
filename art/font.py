@@ -3,9 +3,9 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools import subset
 import json
-chars=''.join(p.read_text() for p in list(Path('scripts').rglob('*.gd'))+list(Path('data').glob('*.json')))
+chars=''.join(p.read_text() for p in list(Path('scripts').rglob('*.gd'))+list(Path('data').rglob('*.json')))
 chars+='枫叶湾英语人生周一二三四五六日春夏秋冬新城市小镇早晨晚上工作时间学习生活背包家亲子'+''.join(map(chr,range(32,127)))+'·←→✓★☆×「」…～、，。！？—（）／“”‘’¥×'
-f=TTFont('../WordQuest/.tools/SC.ttf')
+f=TTFont('../WordQuest/.tools/SC.ttf', recalcTimestamp=False)
 o=subset.Options()
 o.layout_features=[]
 s=subset.Subsetter(options=o)

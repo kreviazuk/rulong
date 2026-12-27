@@ -102,7 +102,7 @@ func stats(g,_f):
 
 func voice(g,f,pair,x,y,w,h,dark=true,cmd="listen"):
  g.card(g.rect(x,y,w,h),GLASS if dark else g.PAPER,16,3)
- g.venues.people.ruby.ui.lines(g,pair[0],x+17,y+h*.5-(14 if f.cn else 0),w-89,20,g.WHITE if dark else g.INK)
+ g.venues.people.ruby.ui.lines(g,pair[0],x+17,y+h*.5-(14 if f.cn else 0),w-89,20,g.WHITE if dark else g.INK,true)
  if f.cn:g.txt(pair[1],x+17,y+h-19,16,g.MINT if dark else g.SLATE,0,w-88)
  g.button(x+w-62,y+h*.5-24,50,48,"",C+cmd,g.GOLD if dark else g.MINT,"sound")
 func cn_toggle(g,f,x,y):
@@ -142,7 +142,7 @@ func party(g,f):
    g.card(box,g.PAPER,17,3)
    g.card(g.rect(a+11,b-91,60,75),INKS[data.tag],13,0)
    g.txt(Book.TAGS[data.tag],a+41,b-54,17,g.WHITE,1)
-   g.venues.people.ruby.ui.lines(g,data.en,a+82,b-(67 if f.cn else 54),300,18,g.INK)
+   g.venues.people.ruby.ui.lines(g,data.en,a+82,b-(67 if f.cn else 54),300,18,g.INK,true)
    if f.cn:g.txt(data.zh,a+82,b-29,15,g.SLATE,0,300)
    g.hit(g.rect(a,b-98,391,89),C+"choose:"+str(i))
    g.button(a+393,b-78,48,49,"",C+"sample:"+str(i),g.MINT,"sound")
@@ -185,7 +185,7 @@ func story(g,f):
  if f.cn:g.txt(ep.meaning,366,201,16,g.SLATE,0,445)
  var words=" ".join(f.answer())
  if words.is_empty():words="What would you say?" if f.hidden else "Tap phrases to answer Ruby"
- g.venues.people.ruby.ui.lines(g,words,366,239 if f.cn else 225,446,20,g.TEAL if f.picked.is_empty() else g.INK)
+ g.venues.people.ruby.ui.lines(g,words,366,239 if f.cn else 225,446,20,g.TEAL if f.picked.is_empty() else g.INK,not f.picked.is_empty())
  if not f.picked.is_empty():g.button(825,201,66,50,"Undo",C+"undo",g.MINT,"",16)
  if f.hidden:
   g.button(350,316,554,78,"Ready for phrases",C+"reveal",g.GOLD,"",19)
@@ -203,7 +203,7 @@ func story(g,f):
   if i in f.picked:g.card(g.rect(x,y,w,49),g.PALE,14,0)
   else:
    var bg=g.GOLD if f.hint and i==f.picked.size() else g.CORAL if i==f.wrong else g.PAPER
-   g.button(x,y,w,49,ep.say[i],C+"piece:"+str(i),bg,"",18)
+   g.button(x,y,w,49,ep.say[i],C+"piece:"+str(i),bg,"",18,true)
  var status="%d / %d    ·    "%[f.picked.size(),f.pieces.size()]
  status+="Try another phrase" if f.wrong>=0 else "Repeat the highlighted phrase" if f.hint else "Say it first, then build the sentence"
  g.txt(status,352,426,16,g.CORAL if f.wrong>=0 else g.TEAL,0,379)

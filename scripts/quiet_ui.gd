@@ -377,8 +377,8 @@ func talk(g,title,total):
  var height=105 if cn else 78
  g.card(g.rect(l,15,w,height),GLASS,21,2,EDGE)
  g.txt(round_label,l+19,36,15,g.GOLD,0,w-89)
- g.txt(phrase,l+19,66,21,g.PAPER,0,w-89)
- if cn:g.txt(g.exchange[1],l+19,95,16,g.MINT,0,w-89)
+ g.raw_txt(phrase,l+19,66,21,g.PAPER,0,w-89)
+ if cn:g.raw_txt(g.language.hint(g.exchange[0],g.exchange[1]),l+19,95,16,g.MINT,0,w-89)
  g.close_btn(r-44,17)
  g.button(l+w-61,15+(height-46)*.5,46,46,"","listen",g.GOLD,"sound")
  g.button(r-138,15,82,46,"Hints","cn",g.MINT if cn else MILK,"",16)
@@ -390,12 +390,15 @@ func talk(g,title,total):
   var text_w=clampf(g.FONT.get_string_size(g.exchange[3],HORIZONTAL_ALIGNMENT_LEFT,-1,21).x+96,365,r-l-156)
   var x=center-(text_w+146)*.5
   g.card(g.rect(x,h-85,text_w,64),g.MINT,18,3)
-  g.txt(g.exchange[3],x+20,h-54,21,g.INK,0,text_w-90)
+  g.raw_txt(g.exchange[3],x+20,h-54,21,g.INK,0,text_w-90)
   g.button(x+text_w-57,h-76,46,46,"","repeat",g.PAPER,"sound")
   g.button(x+text_w+10,h-85,136,64,next_text,"next",g.TEAL)
   return
  var meaning=("Ask" if g.parent_mode else "Say   ")+g.exchange[2]
  if g.wrong>=0:meaning="Try again   ·   "+g.exchange[2]
+ if g.language.chinese:
+  var action="Try again" if g.wrong>=0 else ("Ask" if g.parent_mode else "Say")
+  meaning=g.language.display(action)+"   ·   "+g.language.hint(g.exchange[3],g.exchange[2])
  var width=clampf(g.FONT.get_string_size(meaning,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+42,176,r-l)
  var cy=h-50 if g.hidden else h-114
  var cx=center-75 if g.hidden else center
@@ -411,5 +414,5 @@ func talk(g,title,total):
   var rows=answer_lines(g,line,bw-26)
   var box=g.rect(x-bw*.5,h-81,bw,64)
   g.card(box,Color("ffd3c0") if g.wrong==i else g.PAPER,16,3)
-  for k in rows.size():g.txt(rows[k],x,h-50+(2*k-rows.size()+1)*12,18,g.INK,1,bw-26)
+  for k in rows.size():g.raw_txt(rows[k],x,h-50+(2*k-rows.size()+1)*12,18,g.INK,1,bw-26)
   g.hit(box,"answer:"+str(i))

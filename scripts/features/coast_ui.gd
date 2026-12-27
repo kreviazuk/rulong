@@ -189,8 +189,9 @@ func menu(g,f):
   var text=["Walk","Run","Bike" if g.s.bike else "Garage"][i]
   g.button(14+i*105,h-121,100,43,text,C+style,g.TEAL if f.stage.travel==style else g.MINT,"",16)
  g.ui.draw_line(g.origin+Vector2(19,h-72),g.origin+Vector2(w-19,h-72),Color("183a4329"),1)
- g.button(14,h-60,151,45,"Photo",C+"eye",g.PALE,"",16)
- g.button(173,h-60,151,45,"Reset view",C+"reset",g.PALE,"",16)
+ g.button(14,h-60,85,45,"Photo",C+"eye",g.PALE,"",16)
+ g.button(107,h-60,109,45,"Reset view",C+"reset",g.PALE,"",16)
+ g.button(224,h-60,100,45,g.language.next_label(),C+"language",g.GOLD,"",17,true)
 
 func lodging(g):
  var w=600
@@ -235,6 +236,7 @@ func options(g,f):
  for i in f.STOPS.size():g.button(104+i*118,202,109,48,f.STOPS[i][0],C+"stop:"+str(i),g.PALE,"",16)
  g.txt("Drag to look around. Pinch to zoom. Time keeps running during light previews.",27,274,15,g.SLATE,0,542)
  g.button(24,301,147,45,"FPS  "+(f.fps_label() if f.show_fps else "Off"),C+"fps",g.MINT if f.show_fps else g.PAPER,"",15)
+ g.button(182,301,195,45,g.language.next_label(),C+"language",g.MINT,"",17,true)
  g.button(388,301,190,45,"Keep walking",C+"back",g.GOLD,"",17)
 
 func option(g,label,x,y,w,wrong,index,action="answer"):
@@ -266,11 +268,11 @@ func practice(g,f):
   if f.fresh:label="Saved to your journal"
  g.txt(label,62,31,17,g.GOLD)
  g.close_btn(540,11,C+"back")
- g.txt(line[3 if done else 0],26,78,21,g.WHITE,0,536)
- if g.s.cn and line[2 if done else 1]!=line[3 if done else 0]:g.txt(line[2 if done else 1],26,109,16,g.MINT)
+ g.raw_txt(line[3 if done else 0],26,78,21,g.WHITE,0,536)
+ if g.s.cn and line[2 if done else 1]!=line[3 if done else 0]:g.raw_txt(g.language.hint(line[3 if done else 0],line[2 if done else 1]),26,109,16,g.MINT)
  if choose:
   for i in 3:
-   g.button(20,135+52*i,558,46,line[f.choices[i]],C+"answer:"+str(i),g.CORAL if f.wrong==i else g.PAPER,"",17)
+   g.button(20,135+52*i,558,46,line[f.choices[i]],C+"answer:"+str(i),g.CORAL if f.wrong==i else g.PAPER,"",17,true)
   g.txt("Hear question",299,307,15,g.PAPER,1)
   g.hit(g.rect(211,287,176,42),C+"listen")
  else:

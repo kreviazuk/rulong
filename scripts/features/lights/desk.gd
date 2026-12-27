@@ -8,6 +8,8 @@ var message=""
 var until=0.
 var action=Callable()
 
+func in_quay():return key=="quay"
+
 func open(life,id,script):
  sim=life
  s=life.s

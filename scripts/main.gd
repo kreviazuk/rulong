@@ -19,6 +19,7 @@ var returned_from=""
 func _ready():
  var flags=OS.get_cmdline_user_args()
  testing="--smoke" in flags or "--tour" in flags
+ language.start("" if testing else language.PREFS)
  get_tree().auto_accept_quit=false
  get_tree().quit_on_go_back=false
  # In-editor previews can run beside the regular Mac game without sharing saves.
@@ -450,6 +451,8 @@ func activate(id):
      sim.save()
   "wardrobe":
    if page=="settings":venues.wardrobe.open(self)
+  "language":
+   if page=="settings":toggle_language()
   "soundscape":
    if page=="settings":
     s.soundscape=(int(s.soundscape)+1)%3

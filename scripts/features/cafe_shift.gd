@@ -339,7 +339,7 @@ func _replies(g):
   g.card(box,g.PAPER,13,2)
   g.ui.draw_circle(g.origin+Vector2(385,y+38),18.,g.MINT,true,-1.,true)
   g.txt(str(i+1),385,y+38,17,g.TEAL,1)
-  g.txt(option[0],419,y+(24 if cn else 38),18,g.INK,0,467)
+  g.raw_txt(option[0],419,y+(24 if cn else 38),18,g.INK,0,467)
   if cn:g.txt(option[1],419,y+54,16,g.SLATE,0,467)
   g.hit(box,CMD+"say:"+str(i))
  g.txt(warning if warning!="" else "Earn $3 for each perfect order. Finish the shift to get paid.",358,416,16,g.CORAL if warning!="" else g.SLATE,0,543)
@@ -368,7 +368,7 @@ func _success(g):
  g.txt("That's perfect. Thank you!",630,138,25,BROWN,1,515)
  g.txt("Perfect! $3 tip." if issue=="" else "Order fixed. On to the next one!",630,195,18,g.TEAL,1,516)
  g.card(g.rect(381,239,496,70),g.PAPER,12,1)
- g.txt(row.say[0][0],629,274,19,g.INK,1,475)
+ g.raw_txt(row.say[0][0],629,274,19,g.INK,1,475)
  g.button(380,353,498,64,"Next guest",CMD+"next",g.TEAL)
 
 func _slip(g):

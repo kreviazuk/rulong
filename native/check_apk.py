@@ -69,7 +69,7 @@ tool = Path(os.environ["ANDROID_HOME"]) / "build-tools/35.0.0"
 subprocess.run([tool / "zipalign", "-c", "-P", "16", "4", apk], check=True)
 badging = subprocess.check_output([tool / "aapt", "dump", "badging", apk], text=True)
 if args.coast:
-    package, code, version, label = "com.ubes.maplebay.coast", 35, "0.31.0", "Maple Bay Coast"
+    package, code, version, label = "com.ubes.maplebay.coast", 36, "0.31.1", "Maple Bay Coast"
 else:
     package, code, version, label = "com.ubes.maplebay", 17, "0.16.1", "Maple Bay"
 require(f"package: name='{package}' versionCode='{code}' versionName='{version}'" in badging,
@@ -82,6 +82,10 @@ require(digest(CACHE / "vosk.zip") == VOSK, "Vosk source archive")
 with zipfile.ZipFile(apk) as app, zipfile.ZipFile(CACHE / "vosk.zip") as model:
     require(len(app.namelist()) == len(set(app.namelist())), "duplicate entries")
     check_coast(app)
+    for name in ("ui", "base", "lights", "quay", "phrases", "clues", "lookup"):
+        source = Path("data/zh", name + ".json")
+        require(app.read("assets/" + source.as_posix()) == source.read_bytes(), str(source))
+    print("Offline language catalogs OK")
     for name in ("godot_android", "maplechat", "vosk", "jnidispatch", "c++_shared"):
         require(app.getinfo(f"lib/arm64-v8a/lib{name}.so").file_size > 0, name)
     for name in ("data/journeys.json", "data/lookup.json", "assets/Maple-learning-notices.txt",

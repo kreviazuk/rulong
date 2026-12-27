@@ -254,14 +254,14 @@ func draw_talk():
  button(489,13,119,43,"Hints "+("On" if s.cn else "Off"),"cn",PAPER,"",16)
  if not answer_ok:button(616,13,111,43,"Try first" if not hidden else "Choices","hide",GOLD,"",16)
  card(rect(22,79,752,95),PAPER,15,2)
- txt(exchange[0],42,108 if s.cn else 125,23,INK,0,655)
- if s.cn:txt(exchange[1],42,148,17,SLATE,0,652)
+ raw_txt(exchange[0],42,108 if s.cn else 125,23,INK,0,655)
+ if s.cn:raw_txt(language.hint(exchange[0],exchange[1]),42,148,17,SLATE,0,652)
  button(703,100,53,49,"","listen",MINT,"sound")
  txt("Ask about" if parent_mode else "Your idea",28,205,16,TEAL)
- txt(exchange[2],111,205,19,INK,0,656)
+ raw_txt(language.hint(exchange[3],exchange[2]),111,205,19,INK,0,656)
  if answer_ok:
   card(rect(22,238,752,96),MINT,16,2)
-  txt(exchange[3],41,271,23,INK,0,645)
+  raw_txt(exchange[3],41,271,23,INK,0,645)
   txt("Read this to your child, then let them answer." if parent_mode else "Repeat the line, then try your own reply.",41,309,15,TEAL)
   button(703,261,53,49,"","repeat",PAPER,"sound")
   button(23,363,750,60,"Child's turn" if parent_mode else ("Back to review" if sequence=="review" else "Continue"),"next",TEAL,"",20)
@@ -273,7 +273,7 @@ func draw_talk():
    var y=233+j*61
    button(22,y,752,54,"","answer:"+str(j),Color("ffd3c0") if wrong==j else PAPER)
    txt(["A","B","C"][j],49,y+26,18,TEAL,1)
-   txt(exchange[options[j]],74,y+26,20,INK,0,678)
+   raw_txt(exchange[options[j]],74,y+26,20,INK,0,678)
   txt("Not quite. Try again." if wrong>=0 else ("Think of your reply, then choose a line." if scripted or parent_mode else "Correct answers go in your phrasebook."),398,428,15,CORAL if wrong>=0 else SLATE,1)
 func open_book(mode=0,retain=false):
  book_mode=mode
@@ -304,8 +304,8 @@ func draw_book():
   var y=75+j*61
   button(20,y,757,56,"","review:"+str(n),PAPER)
   txt(Life.ZH[id] if id<15 else "Family chat",33,y+28,15,TEAL,0,97)
-  txt(row[3],143,y+17,17,INK,0,549)
-  txt(row[2],143,y+41,14,SLATE,0,549)
+  raw_txt(row[3],143,y+17,17,INK,0,549)
+  raw_txt(language.hint(row[3],row[2]),143,y+41,14,SLATE,0,549)
   button(716,y+5,46,44,"","read:"+str(n),MINT,"sound")
  button(23,386,157,45,"Previous","turn:-1")
  button(616,386,157,45,"Next","turn:1")
@@ -368,7 +368,7 @@ func draw_shift():
    var x=344+j*219
    button(x,y,210,44,"","mix:"+str(i*2+j) if not check_result else "",fill)
    txt(RECIPE_CN[i][j],x+15,y+21,17,INK)
-   txt(RECIPE[i][j],x+195,y+21,15,TEAL,2,104)
+   raw_txt(RECIPE[i][j],x+195,y+21,15,TEAL,2,104)
    if mix[i]==j:card(rect(x+4,y+10,4,24),TEAL,2,0)
  if check_result:
   txt("Perfect! $3 tip" if was_correct else "Gold shows the right recipe.",142,404,17,TEAL if was_correct else CORAL,1)

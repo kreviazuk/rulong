@@ -23,7 +23,7 @@ func paint(g,f):
   "words":dictionary(g,f)
   "chat":chat(g,f)
 func lines(g,text,x,y,w,size,ink):
- g.venues.people.ruby.ui.lines(g,text,x,y,w,size,ink)
+ g.venues.people.ruby.ui.lines(g,text,x,y,w,size,ink,true)
 func level(g,f):
  g.button(662,12,182,46,"Mode · "+f.MODES[f.level],C+"level",g.GOLD,"",17)
 func hub(g,f):
@@ -148,10 +148,10 @@ func practice(g,f):
   g.button(609,12,109,46,"Hint",C+"hint",g.GOLD,"sound",16)
  g.card(g.rect(20,69,886,89),g.NAVY,16,2)
  lines(g,f.line[2],40,100 if f.cn else 112,777,21,g.CREAM)
- if f.cn:g.txt(f.line[3],40,136,17,g.MINT,0,770)
+ if f.cn:g.raw_txt(g.language.hint(f.line[2],f.line[3]),40,136,17,g.MINT,0,770)
  g.button(836,88,53,51,"",C+("question" if done else "listen"),g.GOLD,"sound")
  g.txt("Reply",25,188,16,g.TEAL,0,67)
- g.txt(f.line[1],100,188,19,g.INK,0,793)
+ g.raw_txt(g.language.hint(f.line[0],f.line[1],f.current),100,188,19,g.INK,0,793)
  if done:
   g.card(g.rect(20,220,886,90),g.MINT,16,1)
   lines(g,f.line[0],38,263,760,22,g.INK)
@@ -169,7 +169,7 @@ func practice(g,f):
   return
  if f.level==0:
   for i in 3:
-   g.button(20,216+i*70,886,61,f.choices[i],C+"pick:"+str(i),g.MINT if f.reveal and i==f.right else PEACH if f.wrong==i else g.PAPER,"",20)
+   g.button(20,216+i*70,886,61,f.choices[i],C+"pick:"+str(i),g.MINT if f.reveal and i==f.right else PEACH if f.wrong==i else g.PAPER,"",20,true)
   if f.wrong>=0:g.txt("Try saying it another way.",463,436,16,g.CORAL,1)
  elif f.level==1:
   g.card(g.rect(20,218,885,82),g.PAPER,16,1)
@@ -180,7 +180,7 @@ func practice(g,f):
    var x=20+(j%3)*299
    var y=316+(j/3)*67
    if i in f.picked:g.card(g.rect(x,y,288,58),g.PALE,14,0)
-   else:g.button(x,y,288,58,f.parts[i],C+"tile:"+str(i),PEACH if f.wrong==i else g.PAPER,"",19)
+   else:g.button(x,y,288,58,f.parts[i],C+"tile:"+str(i),PEACH if f.wrong==i else g.PAPER,"",19,true)
  else:
   if f.reveal:lines(g,f.line[0],31,237,849,19,g.TEAL)
   input_controls(g,f,276)
@@ -202,8 +202,8 @@ func listing(g,f):
   if data.is_empty():continue
   var y=69+i*63
   g.card(g.rect(19,y,887,57),g.PAPER,12,1)
-  g.txt(data[0],33,y+17,17,g.INK,0,668)
-  g.txt(data[1],33,y+41,15,g.SLATE,0,668)
+  g.raw_txt(data[0],33,y+17,17,g.INK,0,668)
+  g.raw_txt(g.language.hint(data[0],data[1],f.queue[idx]),33,y+41,15,g.SLATE,0,668)
   g.button(720,y+5,52,47,"",C+"sound:"+str(idx),g.MINT,"sound")
   g.button(782,y+5,113,47,"Practice this",C+"practice:"+str(idx),g.GOLD,"",16)
  var pages=ceili(f.queue.size()/5.)
@@ -241,15 +241,15 @@ func dictionary(g,f):
  g.panel(926,466,"Word by word","book")
  var text=f.chat.line if f.return_to=="chat" else [f.line[0],f.line[1]]
  lines(g,text[0],28,95,857,20,g.INK)
- if text[1]!="":g.txt(text[1],30,142,17,g.SLATE,0,846)
+ if text[1]!="":g.raw_txt(g.language.hint(text[0],text[1],"" if f.return_to=="chat" else f.current),30,142,17,g.SLATE,0,846)
  var first=int(f.term/18)*18
  for j in mini(18,f.words.size()-first):
   var i=j+first
-  g.button(22+(j%6)*148,173+(j/6)*53,138,46,f.words[i],C+"word:"+str(i),g.GOLD if i==f.term else g.PAPER,"",17)
+  g.button(22+(j%6)*148,173+(j/6)*53,138,46,f.words[i],C+"word:"+str(i),g.GOLD if i==f.term else g.PAPER,"",17,true)
  g.card(g.rect(21,342,883,102),g.NAVY,14,2)
  g.button(39,366,59,55,"",C+"listen",g.GOLD,"sound")
- g.txt(f.words[f.term],118,365,20,g.GOLD,0,529)
- lines(g,f.meaning(),118,406,752,17,g.WHITE)
+ g.raw_txt(f.words[f.term],118,365,20,g.GOLD,0,529)
+ lines(g,f.meaning(g.language),118,406,752,17,g.WHITE)
  if f.words.size()>18:g.button(715,351,171,45,"More words",C+"word:"+str((first+18)%f.words.size() if first+18<f.words.size() else 0),g.MINT,"",16)
 func counter_help(g,f,c):
  var level=c.help_level
@@ -311,7 +311,7 @@ func chat(g,f):
  f.stage.draw(g,25,73,201,192)
  g.card(g.rect(245,68,660,120),g.NAVY,16,2)
  lines(g,c.line[0],261,115 if translated and c.line[1]!="" else 130,569,20,g.WHITE)
- if c.line[1]!="" and translated:g.txt(c.line[1],262,160,16,g.MINT,0,548)
+ if c.line[1]!="" and translated:g.raw_txt(g.language.hint(c.line[0],c.line[1]),262,160,16,g.MINT,0,548)
  g.button(839,103,54,52,"",C+"listen",g.GOLD,"sound")
  g.card(g.rect(245,199,660,70),g.PAPER,15,1)
  var mine=c.last if c.last!="" else "Say something to "+name+"."

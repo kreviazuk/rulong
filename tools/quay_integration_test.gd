@@ -10,6 +10,11 @@ func run():
  await run_tour("quay_integration",false)
 
 func quay_tour():
+ if "--zh" in OS.get_cmdline_user_args():
+  await tap(C+"menu")
+  await tap(C+"language")
+  check(g.language.chinese,"Chinese interface")
+  await tap(C+"back")
  check(f.stage.district.bay.quay.get_script().resource_path=="res://scripts/features/coast_quay.gd","real island")
  check(lights.quay_directory=="res://scripts/features/quay/","real game directory")
  await test_stop()

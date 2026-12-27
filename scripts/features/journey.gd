@@ -311,7 +311,7 @@ func _map(g):
 
 func _speech(g,pair,x,y,w,h,action="listen"):
  g.card(g.rect(x,y,w,h),GLASS,15,3)
- g.venues.people.ruby.ui.lines(g,pair[0],x+18,y+h*.5-(13 if cn else 0.),w-92,20,g.WHITE)
+ g.venues.people.ruby.ui.lines(g,pair[0],x+18,y+h*.5-(13 if cn else 0.),w-92,20,g.WHITE,true)
  if cn:g.txt(pair[1],x+18,y+h-18,16,g.MINT,0,w-92)
  g.button(x+w-63,y+h*.5-24,50,48,"",C+action,g.GOLD,"sound")
 func _walk(g,box,mid,right):
@@ -346,7 +346,7 @@ func _choices(g,mid):
   var x=mid-468+j*315
   var rect=g.rect(x,y+86,305,63)
   g.card(rect,g.CORAL if i==wrong else g.CREAM,15,3)
-  g.venues.people.ruby.ui.lines(g,row().tasks[i][4],x+14,y+117,278,17,g.WHITE if i==wrong else g.INK)
+  g.venues.people.ruby.ui.lines(g,row().tasks[i][4],x+14,y+117,278,17,g.WHITE if i==wrong else g.INK,true)
   g.hit(rect,C+"answer:"+str(i))
 func _reply(g,mid):
  var y=g.view.y-117.

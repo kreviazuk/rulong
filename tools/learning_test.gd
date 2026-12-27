@@ -75,6 +75,12 @@ func run():
 
 func tour():
  f=g.venues.learning
+ if g.venues.coast!=null:
+  # The exported Coast build opens on the promenade. The phone is indoors.
+  await tap("screen/coast/cafe")
+  check(g.room==0,"enter café from Coast")
+  if g.sim.has_child():g.back()
+ if "--zh" in OS.get_cmdline_user_args():g.toggle_language()
  await tap("phone")
  await snap("phone")
  await tap("learning")
@@ -146,7 +152,8 @@ func tour():
  await tap("back")
  check(g.page=="phone","exit to phone")
  await tap("back")
- g.enter(0)
+ if g.room!=0:g.enter(0)
+ else:g.display("site")
  g.begin_exchange("practice",0,0)
  await snap("classic")
  await tap("chat_here")

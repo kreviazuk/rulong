@@ -84,8 +84,15 @@ func line(x1,y1,x2,y2,color,width=2):
 func poly(points,color):
  if points.size()>=3:ui.draw_colored_polygon(PackedVector2Array(points),ink(color))
 
+func in_quay():return false
+
+func localized(value):
+ if ui is Control and ui.has_meta("maple_language"):
+  return ui.get_meta("maple_language").display(value,in_quay())
+ return LegacyEnglish.display(value)
+
 func text(value,x,y,size=18,color="183a43",width=900):
- var t=LegacyEnglish.display(value)
+ var t=localized(value)
  var px=int(size)
  var w=FONT.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
  if w>width:

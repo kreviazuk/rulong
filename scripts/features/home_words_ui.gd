@@ -20,7 +20,7 @@ static func icon(g,h,id,x,y,size):
 static func phrase(g,text,x,y,w,size,color):
  var font=g.FONT
  if font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x<=w:
-  g.txt(text,x,y,size,color,1,w)
+  g.raw_txt(text,x,y,size,color,1,w)
   return
  var best=0
  var diff=INF
@@ -31,8 +31,8 @@ static func phrase(g,text,x,y,w,size,color):
   if absf(a-b)<diff:
    diff=absf(a-b)
    best=i
- g.txt(text.left(best),x,y-size*.63,size,color,1,w)
- g.txt(text.substr(best+1),x,y+size*.63,size,color,1,w)
+ g.raw_txt(text.left(best),x,y-size*.63,size,color,1,w)
+ g.raw_txt(text.substr(best+1),x,y+size*.63,size,color,1,w)
 
 static func draw(g,h,f):
  var room=f.area(g)
@@ -73,7 +73,7 @@ static func draw(g,h,f):
    ink=g.GOLD
  elif f.mode=="score":foot="Select a word to see its example again."
  elif f.translated:
-  foot=f.Layout.info(f.current)[1]+"    ·    "+f.LINES[f.current][1]
+  foot=g.language.display(f.Layout.info(f.current)[1])+"    ·    "+g.language.display(f.LINES[f.current][1])
   ink=g.GOLD
  elif f.mode=="answer":
   foot="Try this one again in Review." if f.current in f.misses else "First try!  Say the sentence out loud."
@@ -133,7 +133,7 @@ static func mark(g,h,f,id,i,occupied):
   var w=g.FONT.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+26
   pin.x=clampf(pin.x,area.position.x+w*.5,area.end.x-w*.5)
   g.card(g.rect(pin.x-w*.5,pin.y-15,w,30),OCEAN,13,2)
-  g.txt(label,pin.x,pin.y,15,g.WHITE,1,w-10)
+  g.raw_txt(label,pin.x,pin.y,15,g.WHITE,1,w-10)
  else:
   var pin=pin_position(area,rect,occupied)
   g.ui.draw_circle(pin,16.,INK,true,-1,true)
@@ -162,7 +162,7 @@ static func card(g,h,f):
  if learn:
   g.button(22,109,46,47,"←",c+"prev",g.WHITE,"",21)
   g.button(268,109,46,47,"→",c+"next",g.WHITE,"",21)
- g.txt(f.word(),144,205,23,INK,1,226)
+ g.raw_txt(f.word(),144,205,23,INK,1,226)
  g.button(266,181,46,44,"",c+"sound",g.GOLD,"sound")
  phrase(g,f.LINES[id][0],168,272,300,18,INK)
  g.button(14,313,150,46,"Listen",c+"example",LEAF,"sound",17)
@@ -214,7 +214,7 @@ static func score(g,h,f):
   var box=g.rect(14,y,308,44)
   g.card(box,g.WHITE,11,1)
   icon(g,h,id,42,y+22,42)
-  g.txt(f.Layout.english(id),71,y+22,17,INK,0,168)
+  g.raw_txt(f.Layout.english(id),71,y+22,17,INK,0,168)
   g.txt("Review" if missed else "✓",306,y+22,16,RUST if missed else JADE,2)
   g.hit(box,f.C+"card:"+id)
  g.button(14,406,150,54,"Again",f.C+"repeat",g.GOLD)

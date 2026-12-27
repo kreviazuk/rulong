@@ -171,15 +171,15 @@ func quote(g,f):
 
 func sentence(g,line,x,y,w,size,color):
  if g.FONT.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x<=w:
-  g.txt(line,x,y,size,color,0,w)
+  g.raw_txt(line,x,y,size,color,0,w)
   return
  var pos=0
  for i in line.length():
   if line[i]==" " and abs(i-line.length()/2)<abs(pos-line.length()/2):pos=i
- if pos==0:g.txt(line,x,y,size,color,0,w)
+ if pos==0:g.raw_txt(line,x,y,size,color,0,w)
  else:
-  g.txt(line.left(pos),x,y-12,size,color,0,w)
-  g.txt(line.substr(pos+1),x,y+12,size,color,0,w)
+  g.raw_txt(line.left(pos),x,y-12,size,color,0,w)
+  g.raw_txt(line.substr(pos+1),x,y+12,size,color,0,w)
 
 func reply(g,f):
  var row=f.order()

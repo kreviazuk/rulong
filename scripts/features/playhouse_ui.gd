@@ -172,7 +172,7 @@ func wrap_lines(g,line,x,y,width,size,step,color,maximum=3):
    part=word
   else:part=add
  result.append(part)
- for i in result.size():g.txt(result[i],x,y+step*(i-(result.size()-1)*.5),size,color,0,width)
+ for i in result.size():g.raw_txt(result[i],x,y+step*(i-(result.size()-1)*.5),size,color,0,width)
 func split_zh(line):
  var half=ceili(line.length()*.5)
  for d in 6:
@@ -186,7 +186,7 @@ func bubble(g,f,pair,y,h,speaker="Ruby",op="listen",dad=false):
  g.txt(speaker,649,y+24,16,g.TEAL if dad else APRICOT)
  g.button(869,y+7,48,43,"",C+op,PAPER if dad else g.GOLD,"sound")
  var cn=f.language=="cn"
- var line=pair[0] if f.language!="audio" else "Listen and repeat."
+ var line=pair[0] if f.language!="audio" else g.language.display("Listen and repeat.")
  var room=h-50-(49 if cn and pair[1].length()>16 else (35 if cn else 4))
  var size=clampi(floori(room/3.),15,19)
  wrap_lines(g,line,649,y+50+room*.5,264,size,size+2,ink)
@@ -197,9 +197,9 @@ func bubble(g,f,pair,y,h,speaker="Ruby",op="listen",dad=false):
    g.txt(zh.left(cut),649,y+h-37,15,g.INK if dad else LEAF,0,263)
    g.txt(zh.substr(cut),649,y+h-17,15,g.INK if dad else LEAF,0,263)
   else:g.txt(zh,649,y+h-25,16,g.INK if dad else LEAF,0,263)
-func band(g,line,small="",bg=SAND):
+func band(g,line,small="",bg=SAND,verbatim=false):
  g.card(g.rect(14,383,606,72),bg,14,1)
- g.txt(line,317,419 if small=="" else 406,19,WINE,1,578)
+ g.raw_txt(line if verbatim else g.language.display(line),317,419 if small=="" else 406,19,WINE,1,578)
  if small!="":g.txt(small,317,437,15,g.SLATE,1,574)
 func opening(g,f):
  band(g,f.row().name,"Dad and Ruby    ·    "+("Encore" if f.encore else "First show"))
@@ -280,7 +280,7 @@ func say(g,f):
   band(g,"Dad's turn to reply.",zh)
   prompt(g,f,"Speak before viewing phrases.")
   return
- band(g,line if line!="" else "Use the phrases on the right",f.error if f.error!="" else zh,APRICOT if f.error!="" else LEAF)
+ band(g,line if line!="" else "Use the phrases on the right",f.error if f.error!="" else zh,APRICOT if f.error!="" else LEAF,line!="")
  g.card(g.rect(633,65,297,117),PLUM,14,1)
  g.button(871,102,46,44,"",C+"listen",g.GOLD,"sound")
  if f.language=="audio":g.txt("Listen to Ruby again.",647,123,18,PEARL)
@@ -290,7 +290,7 @@ func say(g,f):
   var used=value in f.picks
   var color=SAND if used else (g.GOLD if f.hint and value==f.picks.size() else PEARL)
   var label="✓  "+str(f.picks.find(value)+1) if used else a.reply[value]
-  g.button(633,194+j*62,297,54,label,"" if used else C+"tile:"+str(value),color,"",19)
+  g.button(633,194+j*62,297,54,label,"" if used else C+"tile:"+str(value),color,"",19,true)
  g.button(633,389,79,66,"Undo",C+"undo",PEARL,"",16)
  g.button(719,389,78,66,"Hint",C+"hint",APRICOT,"",16)
  var ready_now=f.picks.size()==3
@@ -431,7 +431,7 @@ func compact_stage(g,f):
 
 func subtitle(g,f,box,who,pair,op="listen"):
  var turn=f.mode=="watch" and f.my_turn() and not f.revealed
- var en="Your turn" if turn else ("" if f.language=="audio" else pair[0])
+ var en=g.language.display("Your turn") if turn else ("" if f.language=="audio" else pair[0])
  var cn=pair[1] if f.language=="cn" else ""
  var width=maxf(g.FONT.get_string_size(en,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x,g.FONT.get_string_size(cn,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x)
  width=minf(width,box.size.x-158)
@@ -440,7 +440,7 @@ func subtitle(g,f,box,who,pair,op="listen"):
  g.card(g.rect(x,y,width+124,54),Color(PLUM,.91),15,1)
  g.button(x+5,y+4,46,46,"",C+op,g.GOLD,"sound")
  g.txt(who,x+80,y+27,16,LEAF if who=="Dad" else APRICOT,1,48)
- if en!="":g.txt(en,x+108,y+(16 if cn!="" else 27),20,PEARL,0,width)
+ if en!="":g.raw_txt(en,x+108,y+(16 if cn!="" else 27),20,PEARL,0,width)
  if cn!="":g.txt(cn,x+108,y+40,15,APRICOT,0,width)
 
 func reveal(g,f,zh,y):
@@ -454,19 +454,19 @@ func pieces(g,f,y):
  var parts=[]
  for pick in f.picks:parts.append(a.reply[pick])
  var line=" ".join(parts)
- if line=="":line=a.zh if f.language=="cn" else "Your turn, Daddy!"
- if f.error!="":line=f.error+"   "+line
+ if line=="":line=g.language.display(a.zh if f.language=="cn" else "Your turn, Daddy!")
+ if f.error!="":line=g.language.display(f.error)+"   "+line
  var mid=g.view.x*.5
  var w=minf(g.FONT.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x+42,g.view.x-180)
  g.card(g.rect(mid-w*.5,y-46,w,38),APRICOT if f.error!="" else LEAF,13,1)
- g.txt(line,mid,y-27,19,WINE,1,w-28)
+ g.raw_txt(line,mid,y-27,19,WINE,1,w-28)
  var step=(right-g.margin-288)/3.
  for j in 3:
   var value=f.tiles[j]
   var used=value in f.picks
   var color=SAND if used else (g.GOLD if f.hint and value==f.picks.size() else PEARL)
   var label="✓  "+str(f.picks.find(value)+1) if used else a.reply[value]
-  g.button(g.margin+j*step,y,step-9,55,label,"" if used else C+"tile:"+str(value),color,"",18)
+  g.button(g.margin+j*step,y,step-9,55,label,"" if used else C+"tile:"+str(value),color,"",18,true)
  g.button(right-288,y,76,55,"Undo",C+"undo",PEARL,"",16)
  g.button(right-203,y,76,55,"Hint",C+"hint",APRICOT,"",16)
  var complete=f.picks.size()==3
@@ -477,7 +477,7 @@ func response_line(g,f,pair,y,w,op):
  g.button(x,y,52,55,"",C+op,LEAF,"sound")
  g.txt("Dad",x+85,y+27,17,LEAF,1)
  if f.language=="audio":return
- g.txt(pair[0],x+116,y+(15 if f.language=="cn" else 27),20,PEARL,0,w-116)
+ g.raw_txt(pair[0],x+116,y+(15 if f.language=="cn" else 27),20,PEARL,0,w-116)
  if f.language=="cn":g.txt(pair[1],x+116,y+41,16,LEAF,0,w-116)
 
 func finales(g,f,y):
@@ -487,7 +487,7 @@ func finales(g,f,y):
   var line=f.row().endings[j].line
   g.card(g.rect(x,y,w,56),LEAF if j==0 else APRICOT,14,1)
   g.hit(g.rect(x,y,w-60,56),C+"choose:"+str(j))
-  g.txt(line[0],x+12,y+(16 if f.language=="cn" else 28),18,WINE,0,w-76)
+  g.raw_txt(line[0],x+12,y+(16 if f.language=="cn" else 28),18,WINE,0,w-76)
   if f.language=="cn":g.txt(line[1],x+12,y+41,15,g.INK,0,w-76)
   g.button(x+w-52,y+5,46,46,"",C+"hear:"+str(j),PEARL,"sound")
 

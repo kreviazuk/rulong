@@ -169,8 +169,8 @@ func picture_card(g,f,i,bg,done):
  if done:
   g.card(g.rect(x+w-29,y+6,22,22),g.MINT,11,0)
   g.txt("✓",x+w-18,y+17,15,g.TEAL,1,20)
- g.txt(word[Book.EN],x+w/2,y+103,18,g.INK,1,w-14)
- g.txt(word[Book.CLUE],x+w/2,y+126,15,g.SLATE,1,w-14)
+ g.raw_txt(word[Book.EN],x+w/2,y+103,18,g.INK,1,w-14)
+ g.raw_txt(g.language.clue(word),x+w/2,y+126,15,g.SLATE,1,w-14)
  g.hit(g.rect(x,y,w,90),C+"picture:"+str(i))
  g.hit(g.rect(x,y+90,w,50),C+"speak:"+str(i))
 
@@ -188,8 +188,8 @@ func list_card(g,f,i,bg,done):
   illustration(g,f.pictures[i],g.rect(x+8,y+5,62,43))
   g.hit(g.rect(x,y,78,53),C+"picture:"+str(i))
  else:g.pic("sound",x+25,y+26,26)
- g.txt(word[Book.EN],x+pad,y+15,19,g.INK,0,433-pad)
- g.txt(word[Book.CLUE],x+pad,y+38,15,g.SLATE,0,396-pad)
+ g.raw_txt(word[Book.EN],x+pad,y+15,19,g.INK,0,433-pad)
+ g.raw_txt(g.language.clue(word),x+pad,y+38,15,g.SLATE,0,396-pad)
  if done:g.txt("✓",x+421,y+36,16,g.TEAL,1,25)
  var inset=78 if f.pictures.has(i) else 0
  g.hit(g.rect(x+inset,y,445-inset,53),C+"speak:"+str(i))
@@ -210,8 +210,8 @@ func picture(g,f):
   if marker!="":source+="    ·    Picture "+marker
  g.txt(source,515,106,17,g.MINT,0,245)
  g.txt("%d / %d"%[order.find(f.spoken)+1,order.size()],893,106,17,g.MINT,2,108)
- g.txt(word[Book.EN],704,186,34,g.WHITE,1,396)
- g.txt(word[Book.CLUE],704,239,24,g.MINT,1,392)
+ g.raw_txt(word[Book.EN],704,186,34,g.WHITE,1,396)
+ g.raw_txt(g.language.clue(word),704,239,24,g.MINT,1,392)
  g.button(606,285,196,53,"Listen",C+"listen",g.GOLD,"sound",18)
  if order.size()>1:
   g.button(512,370,184,53,"←  Previous",C+"before",SKY,"",17)
@@ -230,7 +230,14 @@ func quiz(g,f):
  g.card(g.rect(18,94,900,112),g.NAVY,18,2)
  var direction="Pick the word" if f.reverse else "Pick the clue"
  g.txt("%s    ·    %s    ·    Page %d"%[level.title,direction,int(word[Book.SOURCE])],468,119,16,g.MINT,1,744)
- g.txt(word[Book.CLUE if f.reverse else Book.EN],468,163,34,g.WHITE,1,718)
+ # Two different answers can share a gloss. Keep the original clue in
+ # that round so the player never has to guess between identical options.
+ var clues=f.options.map(func(row):return g.language.clue(row))
+ var ambiguous=false
+ for value in clues:
+  if clues.count(value)>1:ambiguous=true
+ if ambiguous:clues=f.options.map(func(row):return row[Book.CLUE])
+ g.raw_txt(clues[f.right] if f.reverse else word[Book.EN],468,163,34,g.WHITE,1,718)
  if not f.reverse or checked:g.button(836,129,63,55,"",C+"listen",g.GOLD,"sound")
  for i in f.options.size():
   var x=18+i%2*455
@@ -242,14 +249,14 @@ func quiz(g,f):
   g.card(box,bg,16,2,g.TEAL if good else (g.CORAL if bad else null),2)
   g.ui.draw_circle(g.origin+Vector2(x+32,y+33),18,g.PAPER,true,-1,true)
   g.txt("✓" if good else ("×" if bad else "ABCD"[i]),x+32,y+32,19,g.INK,1,30)
-  g.txt(f.options[i][Book.EN if f.reverse else Book.CLUE],x+65,y+32,22,g.INK,0,364)
+  g.raw_txt(f.options[i][Book.EN] if f.reverse else clues[i],x+65,y+32,22,g.INK,0,364)
   if not checked:g.hit(box,C+"pick%d:%d"%[f.serial,i])
  if checked:
   var message="Correct. You know this one!" if ok else "Take another look. Try again soon."
   if f.payout:message="Correct  +$%d"%f.payout
   if f.payout>Book.WORD_REWARD:message+="   Includes $%d clear bonus"%Book.BONUS
   g.txt(message,24,396,18,g.TEAL if ok else g.CORAL,0,609)
-  g.txt(word[Book.EN]+"    ·    "+word[Book.CLUE],24,431,18,g.INK,0,601)
+  g.raw_txt(word[Book.EN]+"    ·    "+g.language.clue(word),24,431,18,g.INK,0,601)
   g.button(646,386,272,62,"Results" if ok and f.queue.size()==1 else "Next  →",C+"next:"+str(f.serial),g.TEAL,"",20)
  else:
   g.txt("Missed words return. Correct answers save automatically.",25,411,17,g.SLATE,0,610)

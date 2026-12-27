@@ -132,7 +132,7 @@ func postcard(g,code,cmd):
   var y=95+j*89
   var line=item.question if j==0 else [item.reply[1],item.reply[0]]
   g.txt("RUBY" if j==0 else "ALEX",405,y,14,g.TEAL)
-  g.txt(line[0],405,y+27,19,g.INK,0,357)
+  g.raw_txt(line[0],405,y+27,19,g.INK,0,357)
   if caption:g.txt(line[1],405,y+56,15,g.SLATE,0,355)
   g.button(777,y+4,49,46,"",cmd+("ruby" if j==0 else "alex"),g.MINT,"sound")
  g.card(g.rect(400,269,430,81),g.NAVY,11,0)

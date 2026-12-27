@@ -152,7 +152,7 @@ func draw(g):
  g.button(626,13,109,45,"Hide hints" if translated else "Show hint",CMD+"cn",g.MINT,"",16)
  g.card(g.rect(21,77,772,116),g.NAVY,16,2)
  g.txt("RUBY",42,99,15,g.GOLD)
- g.txt("Tap the speaker to replay. Say it yourself." if audio_only else detail[0],42,131,22,g.WHITE,0,643)
+ g.raw_txt(g.language.display("Tap the speaker to replay. Say it yourself.") if audio_only else detail[0],42,131,22,g.WHITE,0,643)
  if translated:g.txt(detail[1],42,169,16,g.MINT,0,642)
  g.button(718,106,56,56,"",CMD+"listen",g.GOLD,"sound")
  if phase in ["guess","reply"]:
@@ -161,8 +161,8 @@ func draw(g):
   g.txt(title,25,223,18,g.INK,0,751)
   for i in 3:
    var n=options[i]
-   var label=child.reply[n] if not guess else g.Life.EN[n]+("   ·   "+g.Life.ZH[n] if translated else "")
-   g.button(22,250+54*i,770,48,label,CMD+"pick"+str(i),Color("ffcab9") if wrong==i else g.PAPER,"",19)
+   var label=child.reply[n] if not guess else g.Life.EN[n]+("   ·   "+g.language.display(g.Life.ZH[n]) if translated else "")
+   g.button(22,250+54*i,770,48,label,CMD+"pick"+str(i),Color("ffcab9") if wrong==i else g.PAPER,"",19,true)
   g.txt("Think about what Ruby said." if wrong>=0 else "Try saying it before you see the choices.",407,426,15,g.CORAL if wrong>=0 else g.SLATE,1)
  elif phase=="ride":
   g.txt("2    ·    Take Ruby here",407,231,17,g.SLATE,1)

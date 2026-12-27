@@ -130,7 +130,7 @@ func _choose(g,n,text=""):
 func _make_input(g):
  input=LineEdit.new()
  input.max_length=120
- input.placeholder_text="Type your reply…"
+ input.placeholder_text=g.language.display("Type your reply…")
  input.clear_button_enabled=true
  input.add_theme_font_override("font",g.FONT)
  input.add_theme_font_size_override("font_size",19)

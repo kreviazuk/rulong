@@ -107,6 +107,7 @@ func make_input(g):
  if mode=="chat" and chat.casual:input.placeholder_text="Where can I eat for $10?"
  if mode=="chat" and chat.npc==2 and g.room==2 and g.venues.market.active():input.placeholder_text="Where can I find almond milk?"
  input.clear_button_enabled=true
+ input.placeholder_text=g.language.display(input.placeholder_text)
  input.add_theme_font_override("font",g.FONT)
  input.add_theme_font_size_override("font_size",19)
  input.add_theme_color_override("font_color",g.INK)
@@ -413,12 +414,15 @@ func reveal_words(g):
  term=0
  if Book.lexicon.is_empty():Book.lexicon=JSON.parse_string(FileAccess.get_file_as_string("res://data/lookup.json"))
  show(g,"words")
-func meaning():
+const IRREGULAR={"has":"have","had":"have","did":"do","done":"do","seen":"see","saw":"see","came":"come","went":"go","gone":"go","took":"take","taken":"take","bought":"buy","brought":"bring","said":"say","told":"tell","got":"get","gave":"give","given":"give","knew":"know","known":"know","made":"make","ate":"eat","eaten":"eat","wrote":"write","written":"write"}
+func meaning(language=null):
  var word=words[term]
  var keys=[word,word.trim_suffix("'s"),word.trim_suffix("s"),word.trim_suffix("es"),word.trim_suffix("ed"),word.trim_suffix("d"),word.trim_suffix("ing"),word.trim_suffix("ing")+"e"]
+ if IRREGULAR.has(word):keys.insert(1,IRREGULAR[word])
  for k in keys:
-  if Book.lexicon.has(k):return Book.lexicon[k]
- return "No local entry. Play the sentence again."
+  if Book.lexicon.has(k):return language.definition(keys,Book.lexicon[k]) if language!=null else Book.lexicon[k]
+ var missing="No local entry. Play the sentence again."
+ return language.display(missing) if language!=null else missing
 func say(g):
  if mode=="practice":g.speak(line[2])
  elif mode=="finish":g.speak(line[0])

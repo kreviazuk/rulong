@@ -14,11 +14,11 @@ case "${1:-}" in
   ""|--verify-apk) ;;
   --coast|--verify-coast)
     coast=true
-    apk="$PWD/dist/MapleBay-0.31.0-coast.apk"
+    apk="$PWD/dist/MapleBay-0.31.1-coast.apk"
     game="$PWD/.tools/voice/maple-coast-base.apk"
     preset="Android Coast"
     package_options=(--coast)
-    extra_suites=(cafe_dialogue_test cafe_progress_test cafe_flow_test coast_cafe_coaching_test world_context_test coast_test coast_home_test coast_town_test coast_route_test trade_parser_test trade_follow_test trade_phrases_test trade_coach_test trade_checkout_test trade_english_test trade_priority_test trade_test life_path_test first_day_test coast_solo_test town_solo_test trade_solo_test terrace_test coast_explore_test coast_cycle_test coast_neighbors_test coast_travel_test coast_guide_test coast_bay_test)
+    extra_suites=(cafe_dialogue_test cafe_progress_test cafe_flow_test coast_cafe_coaching_test world_context_test coast_test coast_language_test coast_home_test coast_town_test coast_route_test trade_parser_test trade_follow_test trade_phrases_test trade_coach_test trade_checkout_test trade_english_test trade_priority_test trade_test life_path_test first_day_test coast_solo_test town_solo_test trade_solo_test terrace_test coast_explore_test coast_cycle_test coast_neighbors_test coast_travel_test coast_guide_test coast_bay_test)
     extra_suites+=(cashier_book_test coast_cashier_test hotel_book_test hotel_rooms_test coast_hotel_test)
     extra_suites+=(taxi_book_test taxi_routes_test coast_taxi_test)
     extra_suites+=(developer_book_test developer_rules_test coast_developer_test)
@@ -56,6 +56,7 @@ case "${1:-}" in
     extra_suites+=(lights_walk_test lights_landmarks_test lights_escort_test coast_walk_test)
     extra_suites+=(lights_life_test lights_build_test lights_family_test lights_town_test coast_lights_test)
     extra_suites+=(festival_book_test festival_races_test festival_physics_test festival_town_test coast_festival_test)
+    extra_suites+=(word_park_book_test word_park_test)
     extra_suites+=(quay_land_test quay_hall_test quay_fixture/passport_test quay_integration_test)
     extra_suites+=(quay_rings_test quay_stars_test quay_dash_test quay_wheel_test)
     extra_suites+=(quay_aquarium_test quay_glass_test quay_radio_test quay_photos_test)
@@ -68,6 +69,7 @@ function build_maple_game() {
   python3 art/font.py
   python3 tools/verify.py
   python3 -B tools/check_english.py
+  python3 -B tools/check_language.py
   python3 tools/check_errands.py
   python3 tools/check_stories.py
   python3 tools/check_stall.py
@@ -91,6 +93,7 @@ function build_maple_game() {
   for suite in english_test job_extensions_test extensions_test careers_test service_test social_test taxi_test showroom_test drive_test decor_test ownership_test story_stage_test story_table_test stories_test stall_stage_test stall_packing_test stall_ledger_test stall_test drop_table_test parcel_art_test delivery_book_test deliveries_test ruby_book_test ruby_room_test neighbors_test town_life_test playhouse_stage_test playhouse_book_test playhouse_test quiet_ui_test horizon_test explore_ui_test season_book_test season_test growth_book_test growing_test estate_test journey_test learning_book_test learning_test wardrobe_test "${extra_suites[@]}"; do
     test_options=(--smoke)
     if [[ "$suite" == quay_* || "$suite" == coast_*test || "$suite" == market_kitchen_stage_test || "$suite" == lights_escort_test || "$suite" == trade_test || "$suite" == cafe_flow_test || "$suite" == world_context_test || "$suite" == first_day_test || "$suite" == terrace_test || "$suite" == *_solo_test ]]; then test_options+=(--coast); fi
+    if [[ "$suite" == word_park_test ]]; then test_options+=(--coast --zh); fi
     if [[ "$suite" == quay_aquarium_test ]]; then test_options+=(--all-rounds); fi
     limit=500
     if [[ "$suite" == quay_* ]]; then limit=2100; fi

@@ -1,8 +1,16 @@
-# 《枫叶湾》场景扩展约定 · 0.31.0
+# 《枫叶湾》场景扩展约定 · 0.31.1
 
 开发新版本先读[新会话交接](HANDOFF.md)和[版本路线图](ROADMAP.md)。海岸版 0.31.0 的变更见[灯港乐园](#灯港乐园)和[安卓海岸版离线模型](#安卓海岸版离线模型)。早期版本章节保留当时的接口和构建方式。
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
+
+## 中英文界面
+
+`scripts/features/language.gd` 负责显示和偏好。游戏逻辑继续使用原始文本、固定 ID 和命令。菜单用 `g.txt`、`g.button`，英语题目、例句、用户输入用 `g.raw_txt`，原文按钮最后传 `true`。需要提前量宽或断行时，先用 `g.language.display`，再绘制已处理的文字。节庆和小镇生活面板通过画布共享语言对象。灯港同名短词按场馆上下文匹配。
+
+- `data/zh/base.json` 保留项目早期中文版本（`b9b1846`）的对应文案。`lights.json` 和 `quay.json` 用于小镇生活和灯港，`ui.json` 补充通用文案和动态模板。占位符顺序与格式须一致。缺少译文时保留原文。
+- `phrases.json` 以完整英文句子查提示，涵盖 5,000 组练习和 500 组情景对话。单人模式去称呼或替换主语后也要补齐。`own-` 导入句沿用本人填写的提示。`clues.json` 按单词乐园的固定编号查找，`lookup.json` 与英文词典键集一致。
+- 新增汉字后运行 `python3 -B art/font.py` 和 `python3 -B tools/check_language.py`，再执行 `tools/check_english.py`。Godot 使用 `-s tools/coast_language_test.gd -- --smoke --coast` 测双向切换。给 `quay_integration_test.gd`、`word_park_test.gd` 加 `--smoke --coast --zh` 测中文。测试只用临时偏好，安装包校验逐一比对七份词表。
 
 ## 灯港乐园
 
@@ -113,7 +121,7 @@
 
 ## 英文界面与原存档
 
-- 游戏内置文案使用英文。名称和地点可以显示短名。日程、奖励和切页应使用人物与地点编号或状态字段判断。Godot 项目名和存档目录仍为 Maple Bay，安卓包名不变。
+- 游戏逻辑中的源文案继续使用英文。0.31.1 起中文界面由[独立词表](#中英文界面)提供。名称和地点可以显示短名。日程、奖励和切页应使用人物与地点编号或状态字段判断。Godot 项目名和存档目录仍为 Maple Bay，安卓包名不变。
 - `cn`、`zh` 一类旧字段保留原有存档和数据结构。它们现在存放的是英文提示、短标签或开关。Word Park 的第四列 `CLUE` 记录类别与拼写线索。用户自行粘贴的材料保留原文。旧小孩姓名仍作房间和行动队列的键，`legacy_english.gd` 在显示时处理旧姓名和历史消息，访客回忆判重也会比较翻译后的标题。
 - `data/lookup.json` 沿用原索引并增加常见缩写。英文释义包含改编自 Princeton WordNet 3.0 的词条，[许可和免责声明](assets/wordnet-license.txt)随包分发。场景对话和练习生成器分别为 `art/dialogues.py` 和 `tools/make_expressions.py`。
 - 新增文案运行 `python3 -B tools/check_english.py`，检查脚本、内置数据和应用标签。旧档回归用 `tools/english_test.gd` 和 `tools/lights_visits_test.gd`，还要实际查看英文长标题和窄按钮。下方各版本的中文字段说明保留作旧数据参考。

@@ -145,8 +145,9 @@ func _button(h, rect: Rect2, action, label, fill, ink = INK):
 func _wrap(h, sentence: String, width: int) -> Array[String]:
  var lines: Array[String] = []
  var current := ""
- for word in sentence.split(" ", false):
-  var joined := word if current.is_empty() else current + " " + word
+ var delimiter := "" if not sentence.contains(" ") else " "
+ for word in sentence.split(delimiter, false):
+  var joined := word if current.is_empty() else current + delimiter + word
   if h.FONT.get_string_size(joined, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x > width:
    lines.append(current)
    current = word
@@ -157,6 +158,7 @@ func _wrap(h, sentence: String, width: int) -> Array[String]:
 
 func _caption(h, sentence: String, y: float):
  # Balance short subtitles once per line of dialogue, not once per frame.
+ if h.has_method("localized"): sentence = h.localized(sentence)
  if sentence != _last_caption:
   _last_caption = sentence
   _lines = _wrap(h, sentence, 322)

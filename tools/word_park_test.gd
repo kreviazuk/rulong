@@ -82,6 +82,9 @@ func round_trip():
  var point=coast.point
  var cash=g.s.cash
  if not check(g.page==park.PAGE and park.mode=="home","physical entrance"):return false
+ if "--zh" in OS.get_cmdline_user_args():
+  if not check(g.language.chinese and g.language.clue(park.book.words["002-001"])=="你好","localized clue"):return false
+  if not check(park.book.words["002-001"][2]=="Hello","English target remains intact"):return false
  for zone in 13:
   if not (await tap(P+"zone:"+str(zone))):return false
   if not check(park.zone==zone and park.sheet==0,"first page of zone"):return false
@@ -141,6 +144,7 @@ func run():
  g.set_process(false)
  g.set_process_input(false)
  g.s.pace=false
+ if "--zh" in flags:g.toggle_language()
  park=g.venues.word_park
  check(await round_trip(),"walk, study, play and leave")
  await unload()

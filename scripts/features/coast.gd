@@ -355,6 +355,9 @@ func command(g,op):
  if op=="back":
   back(g)
   return
+ if op=="language" and mode in ["menu","options"]:
+  g.toggle_language()
+  return
  if mode=="motor":return motor.command(g,self,op)
  if mode=="walk" and op=="drive" and primary(g)=="drive":return motor.start(g,self)
  if mode=="sky_watch":return sky_watch.command(g,self,op)

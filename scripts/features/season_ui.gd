@@ -111,7 +111,7 @@ func plan(g,f):
  g.txt(e.title,365,226,26,g.INK,0,423)
  g.txt(e.en,366,256,17,g.SLATE,0,388)
  var lines=g.quiet.answer_lines(g,e.ask[0],366)
- for i in lines.size():g.txt(lines[i],365,300+(2*i-lines.size()+1)*11,17,g.INK,0,365)
+ for i in lines.size():g.raw_txt(lines[i],365,300+(2*i-lines.size()+1)*11,17,g.INK,0,365)
  if g.s.cn:g.txt(e.ask[1],365,340,15,g.SLATE,0,421)
  g.button(744,276,47,47,"",C+"listen",g.MINT,"sound")
  if d==g.s.day:
@@ -175,7 +175,7 @@ func memory(g,f):
   var y=74+i*81
   g.card(g.rect(23,y,784,74),g.MINT if i==1 else g.PAPER,14,0)
   g.txt("Alex" if i==1 else "Ruby",40,y+36,16,g.TEAL,0,55)
-  g.txt(rows[i][0],105,y+22,18,g.INK,0,610)
+  g.raw_txt(rows[i][0],105,y+22,18,g.INK,0,610)
   g.txt(rows[i][1],105,y+51,16,g.SLATE,0,610)
   g.button(746,y+13,48,48,"",C+rows[i][2],g.CREAM,"sound")
  g.txt(choice.diary,29,338,18,g.INK,0,697)
@@ -196,7 +196,7 @@ func visit(g,f):
  g.card(bubble,GLASS,20,2,EDGE)
  g.pic("ruby",l+30,41,34)
  g.txt("Ruby    ·    "+e.title,l+57,40,16,g.GOLD,0,w-135)
- g.txt(words[0],l+19,67,20,g.PAPER,0,w-89)
+ g.raw_txt(words[0],l+19,67,20,g.PAPER,0,w-89)
  if f.cn:g.txt(words[1],l+19,93,15,g.MINT,0,w-90)
  g.close_btn(r-44,16)
  g.button(l+w-59,15+bubble.size.y*.5-23,46,46,"",C+"listen",g.GOLD,"sound")
@@ -224,7 +224,7 @@ func visit(g,f):
    g.card(box,g.PAPER,19,3)
    var rows=g.quiet.answer_lines(g,choice.en,bw-34)
    for n in rows.size():
-    g.txt(rows[n],x,h-(71 if f.cn else 60)+(2*n-rows.size()+1)*11,18,g.INK,1,bw-34)
+    g.raw_txt(rows[n],x,h-(71 if f.cn else 60)+(2*n-rows.size()+1)*11,18,g.INK,1,bw-34)
    if f.cn:g.txt(choice.zh,x,h-36,15,g.TEAL,1,bw-30)
    g.hit(box,C+"answer:"+str(i))
  elif f.mode=="done":

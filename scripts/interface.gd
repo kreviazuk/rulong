@@ -1,6 +1,6 @@
 extends "res://scripts/city.gd"
 
-const LegacyEnglish=preload("res://scripts/features/legacy_english.gd")
+var language=preload("res://scripts/features/language.gd").new()
 const FONT=preload("res://assets/maple.ttf")
 const INK=Color("183a43")
 const NAVY=Color("163f46")
@@ -39,7 +39,14 @@ var scenic=false
 var site_expanded=false
 var hello_until=0.0
 
+func toggle_language():
+ var saved=language.toggle()
+ if not saved:notice("Language changed for this session only.")
+ hitboxes.clear()
+ ui.queue_redraw()
+
 func setup_ui():
+ ui.set_meta("maple_language",language)
  ui.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
  var layer=CanvasLayer.new()
  add_child(layer)
@@ -64,7 +71,8 @@ func card(box,bg,rad=15,drop=3,stroke=null,border=1):
   styles[id]=sb
  ui.draw_style_box(styles[id],box)
 func txt(value,x,y,size=18,col=INK,align=0,width=520):
- var t=LegacyEnglish.display(value)
+ raw_txt(language.display(value),x,y,size,col,align,width)
+func raw_txt(t,x,y,size=18,col=INK,align=0,width=520):
  var w=FONT.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
  if w>width:
   size=maxi(10,floori(size*width/w))
@@ -80,7 +88,7 @@ func get_hit(point):
  for j in range(hitboxes.size()-1,-1,-1):
   if hitboxes[j][0].has_point(point):return hitboxes[j][1]
  return ""
-func button(x,y,w,h,label,id,bg=PAPER,icon="",sz=18):
+func button(x,y,w,h,label,id,bg=PAPER,icon="",sz=18,verbatim=false):
  var box=rect(x,y,w,h)
  var ink=CREAM if bg in [TEAL,NAVY,CORAL] else INK
  card(box,bg,mini(15,int(h/2)),3,Color(.1,.2,.22,.07))
@@ -89,7 +97,7 @@ func button(x,y,w,h,label,id,bg=PAPER,icon="",sz=18):
  if icon!="":
   if label=="":pic(icon,c.x,c.y,mini(36,h-7))
   else:pic(icon,x+24,c.y,28)
- if label!="":txt(label,c.x+pad,c.y-1,sz,ink,1,w-17-pad*2)
+ if label!="":raw_txt(label if verbatim else language.display(label),c.x+pad,c.y-1,sz,ink,1,w-17-pad*2)
  hit(box,id)
 func bar(x,y,w,val,bg=TEAL):
  card(rect(x,y,w,8),Color("e8dcc2"),4,0)
@@ -308,6 +316,7 @@ func draw_bag():
  button(440,338,160,46,"Back","close",TEAL)
 func draw_settings():
  panel(716,418,"Settings & Help","compass")
+ button(284,12,128,46,language.next_label(),"language",GOLD,"",17,true)
  button(423,12,217,46,("Layout   " if sim.has_child() else "Task tips   ")+("Minimal" if s.compact else "Full"),"compact",MINT if s.compact else PAPER)
  var guide=["Walk with the stick or tap a spot. Swipe to look around and pinch to zoom.","Tap a task, then an object. Tap the speaker for audio. Progress saves automatically.","Tap the eye or press H to hide controls. Tap to restore. Open More for activities." if s.compact else "Press H to hide controls and tap to restore. Minimal hides street shortcuts.","Arrows to move, A / Space to select, B / Esc to go back, X for map, Y for phone.","Work up to two shifts. Cook at home or sleep at the inn. Time stops at 23:00."]
  if not sim.has_child():
