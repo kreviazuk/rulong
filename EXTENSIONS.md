@@ -1,8 +1,34 @@
-# 《枫叶湾》场景扩展约定 · 0.21
+# 《枫叶湾》场景扩展约定 · 0.31.0
 
-开发新版本先读[新会话交接](HANDOFF.md)和[版本路线图](ROADMAP.md)。下文记录截至 0.21.4「自由探索小镇」已实现的接口。
+开发新版本先读[新会话交接](HANDOFF.md)和[版本路线图](ROADMAP.md)。海岸版 0.31.0 的变更见[灯港乐园](#灯港乐园)和[安卓海岸版离线模型](#安卓海岸版离线模型)。早期版本章节保留当时的接口和构建方式。
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
+
+## 灯港乐园
+
+从时钟打开 **Town Map → Lantern Quay**，点选站牌后步行到门口。主地图沿用 0～24，分图使用 25～32。[地形和门口](scripts/features/coast_quay.gd)的 `NAMES`、`GOALS`、`nearby()` 共用同一顺序。两桥连通岸边和灯塔岛。`coast_guide.gd` 在街景创建后调用 `bind_district`，导航与 `world_places.gd` 问路都用这份坐标。新增编号用于室外导航和场馆入口，不能作为旧房间、山地或商店数组的下标。
+
+| 地图站点 | 正式入口 | 读写位置 |
+| --- | --- | --- |
+| 25～27 | Ring Toss、Star Catch、Harbor Dash | `quay` 下的 `rings`、`stars`、`dash` |
+| 28～30 | Pin Break、Pier Hoops、Mole Meadow | 旧 `lanes` 的下标 0～2，保留保龄球同伴奖励和联赛结算 |
+| 31 | Sky Wheel | `quay.wheel` |
+| 32 | Lantern Hall 内选择 Aquarium、Glass Studio、Bay Radio、Photo Gallery | `quay` 下的 `aquarium`、`glass`、`radio`、`photos` 分别记分 |
+
+### 场馆与退出
+
+- `lights/lights.gd` 的 `from_quay(g,id)` 复核人生模式、步行状态和当前门口，暂停街景渲染后打开一个 `Desk`。旧街机沿用 `lights/lanes.gd`。其余入口由 [Hall](scripts/features/quay/hall.gd) 按固定代号从 `res://scripts/features/quay/` 加载同名脚本，馆内只列出可加载的四项活动。测试替身放在 `tools/quay_fixture/`。
+- 游戏继承 `RefCounted`，可无参创建，初始 `done=false`，`score` 为非负整数。提供 `mount(h,g)`、`draw(h)`、`tick(h,dt)`、`input(h,kind,p)`、`restart()`、`release()`。触点坐标相对顶栏下的 1000×450 游戏区。收到 `cancel` 需清除按压或拖动。暂停时停止推进，重开时清除上局临时状态。
+- 完赛时先确定 `score` 再设 `done=true`。由 Hall 切到结果页后统一调用 `Passport.record`，游戏脚本不自行写档。切换场馆或退出时释放视口和信号连接。馆内项目先退回大厅，离开建筑后恢复原门口位置和镜头。
+
+### 游园护照与升级
+
+`lights/book.gd` 通过 `EXTRA.quay` 校验人生档的 `extensions.lights.quay`。旧档可缺省，也允许空字典。最多八个固定代号，每项仅含整数 `best`（0～999999）与 `plays`（1～999999）。首次完赛即盖章，零分也有效。后续取最高分，次数封顶，暂停、重开和中途退出不结算。镜头、触点和局内进度不入档。换代保留护照和旧街机记录。
+
+[Passport.station(s,id)](scripts/features/quay/passport.gd) 只读进度，返回 `best`、`plays`、`stamps`、`total`。32 号馆取四项中的最高分与合计次数，分图显示最高分和集章进度。旧街机从 `extensions.lights.lanes` 读成绩，按各项完赛次数判定印章。八站共 11 枚印章，无需再保存总数。
+
+- 使用隔离用户目录，运行 `godot --headless --audio-driver Dummy -s tools/quay_integration_test.gd -- --smoke --coast` 检查正式场馆、两桥、结算及原地返回。`tools/quay_hall_test.gd` 单独覆盖替身和异常入口。
+- [升级测试](tools/quay_upgrade_test.gd)使用同一个临时用户目录和三个独立进程。分别导入 0.30.0（`93c4959`）与当前工程的资源，用 `--path` 指定工程，用 `-s` 指定当前测试脚本的绝对路径。先在旧版传入 `-- --smoke --coast seed 34002` 生成模拟家庭档和人生档，再在新版将 `seed` 依次换成 `upgrade` 和 `cold`。每轮另选未用过的数字编号。末步会故意损坏模拟人生档的主备文件，验证主档损坏时从备份恢复，主备均损坏时禁止覆盖，家庭档和选择器逐字节不变。
 
 ## 开车去海边
 
@@ -589,11 +615,15 @@ python3 -B art/bicycle.py --coast
 
 `conversation.gd` 处理角色记忆、意图和订单。模型只能输出对话文本。新增交互时在游戏逻辑中复核场所、价格、库存并让玩家确认。不要把模型生成的文字作为指令执行。`maple_voice.gd` 在 Android 调用 `MapleVoice`，在 Mac 使用包内的 `maplechat` 和 `voice/maplelisten`。退出、切换角色和中断录音时要取消未完成请求。
 
-### 安卓海岸版离线模型（0.23.0）
+### 安卓海岸版离线模型
 
-- `native/fetch.py --coast` 额外准备 `.tools/voice/Qwen3-4B-Q4_K_M.gguf`。只准备权重可用 `python3 -B native/fetch.py --model-only`。文件大小为 2,497,280,256 字节，固定版本和 SHA-256 见该脚本。权重不进 Git 和 APK。
-- `安装海岸版.command` 核对本地模型，完成备份、升级和存档核对后，再用 `run-as` 写入应用私有目录 `no_backup/`。已有相同摘要时跳过传输。传输后先校验临时文件再改名。已升级到兼容版本的调试包可用 `./安装海岸版.command --model-only` 单独补装模型。`--backup-only` 不操作模型。
-- `MapleVoice` 在后台线程选择模型并报告实际回复来源。文件缺失、长度不符或系统报告低内存时走 0.5B。4B 返回空结果时释放模型，同轮尝试 0.5B，60 秒后再允许尝试 4B。取消请求不重试。切后台或闲置 90 秒释放推理模型。Mac 仍用原有 0.5B。
+0.23.0 引入单独安装的 Qwen3-4B，至 0.30.0 仍随 APK 提供 Qwen2.5-0.5B 备用。**0.31.0（35）起，安卓海岸版只读取本应用私有目录中的 Qwen3-4B。** 普通安卓包和 Mac 版沿用原有小模型流程。
+
+- 手机已有模型时，使用包名 `com.ubes.maplebay.coast` 和原签名的 APK **覆盖安装**。不要卸载或清除数据。模型路径为 `no_backup/Qwen3-4B-Q4_K_M.gguf`，大小 2,497,280,256 字节（约 2.5 GB）。应用通过 `getNoBackupFilesDir()` 访问，不能共用其他应用的私有目录。旧版残留的小模型不会被读取或删除。
+- 通过本机脚本升级前，先退出游戏，将目标 ADB 序列号写入本机 `.tools/install-device`。运行 `./安装海岸版.command` 时，脚本检查手机上的模型摘要。摘要一致时无需电脑端权重，也无需重复传输。脚本备份存档、覆盖升级并核对 APK 和存档。仅备份用 `--backup-only`，不操作模型。
+- 手机缺少模型或摘要不符时，先运行 `python3 -B native/fetch.py --model-only`，在 `.tools/voice/` 准备并校验固定版本的权重。已安装 0.23.0 及以上、支持 `run-as` 的海岸调试包可执行 `./安装海岸版.command --model-only` 单独补装。脚本通过 SHA-256 核对手机端临时文件后才改名替换，传输中断保留原文件。
+- `MapleVoice.ask` 检查文件存在、可读且长度匹配。检查不通过时返回 `model_missing`，界面提示安装 Qwen3-4B。低内存或生成失败返回 `model_error`，按对话场景使用预设回复或提示暂时不可用。空回复会释放模型并等待 60 秒才允许重试，取消请求不重试。切后台或闲置 90 秒释放推理模型。
+- `./build.sh --coast` 不下载聊天权重，保留 Vosk 英语识别和本地推理库。`native/package.py` 拒绝含 `.gguf` 的海岸构建输入，`./build.sh --verify-coast` 复验成品包无 GGUF 并核对语音资源。权重不进 Git。
 - `native/dialogue.cpp` 按完整文件名识别 4B，在 ChatML 末尾加上 Qwen3 的非思考前缀。使用 CPU 4 线程、768 个上下文 token，每轮最多生成 48 个 token。更换权重时同步更新下载、安装、Java 与原生代码中的文件约定。
 
 ### 构建和复测

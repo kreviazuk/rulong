@@ -1,16 +1,28 @@
 # 枫叶湾 · 英语人生
 
-## [下载安卓版 APK · 枫叶湾海岸版 0.27.0](https://github.com/kreviazuk/rulong/releases/download/v0.27.0/MapleBay-0.27.0-coast.apk)
+## [下载安卓版 APK · 枫叶湾海岸版 0.31.0](https://github.com/kreviazuk/rulong/releases/download/v0.31.0/MapleBay-0.31.0-coast.apk)
 
-Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.com/kreviazuk/rulong/releases/tag/v0.27.0) · [SHA-256 校验文件](https://github.com/kreviazuk/rulong/releases/download/v0.27.0/MapleBay-0.27.0-coast.apk.sha256)
+Android 7.0 及以上 · ARM64 · 160.6 MiB · [版本说明](https://github.com/kreviazuk/rulong/releases/tag/v0.31.0) · [SHA-256 校验文件](https://github.com/kreviazuk/rulong/releases/download/v0.31.0/MapleBay-0.31.0-coast.apk.sha256)
 
-本版新增娱乐中心、街坊生日野餐和五条隐藏支线。安装包内含离线语音与对话模型，使用调试签名。已装 0.24.0 海岸版的玩家请先备份存档，再直接覆盖安装，保留旧版数据。
+**时钟 → Town Map → Lantern Quay**，过桥去灯港乐园。八个站点可以收集 11 枚印章。想拍水母，选 **Lantern Hall → Aquarium**。这一版还包含 0.28～0.30 的家庭生活、地下商街和海岸驾驶。
+
+**已有海岸版请先备份存档，直接覆盖安装，别卸载或清除数据。** 沿用原调试签名。离线英文识别随包提供，自由聊天沿用手机应用内已有的 Qwen3-4B（约 2.5 GB）。APK 已移除小模型。没有大模型也能游玩和使用预设对话。
 
 [新会话交接](HANDOFF.md) · [版本路线图](ROADMAP.md) · [扩展约定](EXTENSIONS.md)
 
-## 海岸版 0.30.0 · 开车去海边
+## 海岸版 0.31.0 · 灯港乐园
 
-本机体验包在 `dist/MapleBay-0.30.0-coast.apk`。顶部链接仍下载 0.27.0。新包已完成桌面验证，安卓触控和性能待实机验收。
+[![灯港夜景，沿木桥走向摩天轮](docs/screenshots/quay/quay-night.png)](docs/parallel/results/11.md)
+
+在[灯港地图](docs/screenshots/quay/passport.png)上点一站，跟着路线走到门口，再点进入。可以先在摊位上套圈、接星星，接着驾驶快艇穿过浮标，坐上摩天轮找地标。海边三台街机沿用原来的保龄球、投篮和打地鼠成绩。
+
+[展馆](docs/screenshots/quay/hall_night.png)里有四个会动的展品。点小丑鱼进水族馆，根据英文线索找鱼，拖动画面、调节变焦，等取景框变绿再按 **Snap**。点玻璃灯可以吹制自己的彩灯，点收音机帮街坊找失物，点相机按老照片复原街景。每项首次完赛盖一枚章，重玩会记录最高分。
+
+[![水族馆寻鱼摄影，回看水母的最佳构图](docs/screenshots/quay/aquarium_best.png)](docs/parallel/results/07.md)
+
+[各项目实渲和验收记录](docs/parallel/results/11.md) · [手机大模型复用与单独安装](EXTENSIONS.md#安卓海岸版离线模型)。图片来自 Godot 桌面实渲，安卓触控、帧率和真机推理尚待验证。
+
+## 海岸版 0.30.0 · 开车去海边
 
 打开 **时钟 → My Life → Town Life → More in town → Around Town → Coast Motors**，点 **Drive in town** 沿海岸大道开一圈。停车后去码头和朋友打保龄球，或从 **Sky Tickets** 前往温泉、农场和雪场。回家可以动手做饭、玩翻牌，也可以陪孩子走到校门口。[试玩路线与 51 张桌面实渲图](BAY_030.md)
 
@@ -18,21 +30,17 @@ Android 7.0 及以上 · ARM64 · 约 628 MiB · [版本说明](https://github.c
 
 ## 海岸版 0.29.0 · 街坊新鲜事
 
-**本机体验包**在 `dist/MapleBay-0.29.0-coast.apk`。顶部链接仍为 0.27.0。新包已完成桌面验证，安卓待实机验收。
-
 点 **时钟 → My Life → Town Life → More in town → Around Town**。先从 [Metro Market](BAY_029.md#逛一圈地下商街) 下地铁，走进影院找座位。也可以跟随 [Bay Gazette](GAZETTE.md) 去寻找失踪的宠物，或投票决定公园会建什么。[十二个入口与试玩图](BAY_029.md)还包括手机相册、上大学、投资、旅行、海钓、年度联赛与七封来信。
 
 [![可步行的地下商街，Mac 桌面实渲](docs/screenshots/bay29/metro.png)](BAY_029.md)
 
 ## 海岸版 0.28.0 · 陪你长大
 
-**本机体验包已构建，尚未发布到 GitHub。** 顶部链接仍下载 0.27.0。新包使用同一海岸包名和调试签名。升级前请备份主档和备用档。安卓触控和性能仍待实机验收。
-
-打开 **时钟 → My Life → Town Life → More in town**。[一起玩六项新内容](BAY_028.md)，可以听朋友讲秘密、陪孩子过生日、去码头打球、约人看电影、调查两起小镇谜案，或者经营珍珠岛度假村。安卓 0.27.0 发布后加入的露营、浮潜、观星、海湾游乐节和家庭生活扩展也在本机新版中。
+打开 **时钟 → My Life → Town Life → More in town**。[一起玩六项新内容](BAY_028.md)，可以听朋友讲秘密、陪孩子过生日、去码头打球、约人看电影、调查两起小镇谜案，或者经营珍珠岛度假村。安卓 0.27.0 发布后加入的露营、浮潜、观星、海湾游乐节和家庭生活扩展也在 0.31.0 中。
 
 [![六项新玩法，Godot 桌面实渲](docs/screenshots/bay28/explore.png)](BAY_028.md)
 
-**海岸开发版 · `coast-only`**　以下玩法在安卓 0.27.0 发布后加入，页面顶部的 APK 尚未包含。想试生活模拟，可以从[开店、养宠物和传承家业](SHORE_LIFE.md)开始，或看看[家人和街坊的一天](COMMONS.md)。想直接玩一局，从[时间菜单](docs/screenshots/festival/menu.png)进入[海湾游乐节](#海湾游乐节)，还可以约街坊[海岛露营](#海岛露营)、[看星星](#海边观星与星座收藏)，或者去[白沙滩浮潜](#海底探索与海洋生物图鉴)。
+**海岸开发版 · `coast-only`**　以下玩法在安卓 0.27.0 发布后加入，已收录在 0.31.0。想试生活模拟，可以从[开店、养宠物和传承家业](SHORE_LIFE.md)开始，或看看[家人和街坊的一天](COMMONS.md)。想直接玩一局，从[时间菜单](docs/screenshots/festival/menu.png)进入[海湾游乐节](#海湾游乐节)，还可以约街坊[海岛露营](#海岛露营)、[看星星](#海边观星与星座收藏)，或者去[白沙滩浮潜](#海底探索与海洋生物图鉴)。
 
 ### 英文版试玩
 
@@ -133,7 +141,7 @@ Mac 双击 [试玩海岸大道.command](试玩海岸大道.command)。在街上�
 
 先打开[我的生活](#我的生活)选性格和心愿，换一身衣服。去白沙滩钓鱼、在枫叶公园种菜，或回家做顿晚饭，邀请熟悉的街坊来坐坐。单身、成家和交给下一代都由你决定。
 
-打开[时间菜单](docs/screenshots/daily/menu.png)，从「家与住宿」进入[海景公寓](#海景公寓--自由布置)，没租房也能免费试摆。出门和[路人打个招呼](#街头英语--和路人打招呼)，或者去[港湾旅舍的棋牌室](#港湾旅舍--棋牌室)下五子棋、翻黑白棋、打四人麻将。以下截图来自桌面实渲。0.27.0 已发布，尚未进行安卓真机验收。
+打开[时间菜单](docs/screenshots/daily/menu.png)，从「家与住宿」进入[海景公寓](#海景公寓--自由布置)，没租房也能免费试摆。出门和[路人打个招呼](#街头英语--和路人打招呼)，或者去[港湾旅舍的棋牌室](#港湾旅舍--棋牌室)下五子棋、翻黑白棋、打四人麻将。以下截图来自桌面实渲。0.31.0 尚未进行安卓真机验收。
 
 在时间菜单里点「约朋友」，就可以[邀请街坊一起吃饭、插花或看展](#约朋友出门)。朋友会根据上次的经历[主动回邀](#朋友主动回邀)。一起出门两次后，打开[朋友的故事](#朋友的故事)，听听他们最近在烦恼什么。收下纪念品后，你可以向喜欢的人表达心意，约好去白沙滩度过[第一次约会](#第一次约会)，也可以一直做朋友。
 
@@ -449,7 +457,7 @@ Mia 在旧咖啡罐里找到一张缺角的明信片。背面只写着一句话�
 
 ### 兴趣爱好与衣帽间
 
-点时间 →「我的生活」→「兴趣爱好」。出门后，选钓鱼或菜园可开启路线指引。到白沙滩点「钓鱼与浮潜」（0.27.0 叫「海边钓鱼」），抛竿后等浮标下沉再提竿。开发版还可以[下水找海洋生物](#海底探索与海洋生物图鉴)。每尾鱼可换一份食材，四种鱼各记最长纪录。枫叶公园有三块菜地，小萝卜、番茄、南瓜分别要浇水一、二、三次，每天浇一次，最后一次浇水的次日收获。
+点时间 →「我的生活」→「兴趣爱好」。出门后，选钓鱼或菜园可开启路线指引。到白沙滩点「钓鱼与浮潜」（0.27.0 叫「海边钓鱼」），抛竿后等浮标下沉再提竿。还可以[下水找海洋生物](#海底探索与海洋生物图鉴)。每尾鱼可换一份食材，四种鱼各记最长纪录。枫叶公园有三块菜地，小萝卜、番茄、南瓜分别要浇水一、二、三次，每天浇一次，最后一次浇水的次日收获。
 
 「跟着节拍唱」里，金点经过英文单词时点「打拍子」。六拍中命中三拍就能练习音乐，按键计分，不录音。选「我的小狗」可[领养栗子或奶油](docs/screenshots/pastimes/puppy.png)。每天喂食、摸摸、带它步行或慢跑 50 米都能增加亲密度，骑车时暂停计步。
 
@@ -595,7 +603,7 @@ Lily 想和 Alex 一起画海。太阳快落山了，远处有一艘小帆船。
 
 用键盘或麦克风问 Mia 一句 *What do you like to do after work?*，再接着问 *Why do you like it?*。自由聊天会在篇幅允许时带上最近两轮对话。回复下方显示本次使用的模型。语音识别和对话生成都在本机完成。点单、付款和故事选择仍由游戏处理，付款需要手动确认。
 
-安卓海岸版从 0.23.0 开始优先使用 [Qwen3-4B 的 Q4_K_M 量化版](https://huggingface.co/Qwen/Qwen3-4B-GGUF/blob/main/Qwen3-4B-Q4_K_M.gguf)。约 2.5 GB 的模型由海岸版安装脚本单独传输，后续升级可复用。只装 APK、系统报告内存紧张或 4B 没能生成有效回复时，使用包内的 Qwen2.5-0.5B。首次加载需要一些时间，生成内容可能有误。
+安卓海岸版 0.31.0 的自由聊天使用 [Qwen3-4B 的 Q4_K_M 量化版](https://huggingface.co/Qwen/Qwen3-4B-GGUF/blob/main/Qwen3-4B-Q4_K_M.gguf)。约 2.5 GB 的模型由[海岸版安装脚本](安装海岸版.command)单独传输，后续升级可复用。首次加载需要一些时间，生成内容可能有误。模型缺失、内存紧张或加载失败时仍可使用预设对话，详见[模型说明](EXTENSIONS.md#安卓海岸版离线模型)。
 
 ## 每日特饮
 
@@ -774,7 +782,7 @@ Lily 想和 Alex 一起画海。太阳快落山了，远处有一艘小帆船。
 3. **找住处**。从海岸菜单点「家与住宿」去港湾旅舍或海景公寓。旅舍前三晚免费。公寓周租 80 美元，首次入住另付 80 美元押金，也可以用英语议价。睡觉后，日记会记下当天的经历。
 4. **随处逛逛**。首日建议可以跳过。街坊、过街、六店购物、四季天气和共享厨房都有单人玩法。日后可以选择[约会和交往](#第一次约会)，再决定是否[一起生活和养育孩子](#街坊与家庭)。
 
-开场、商店、地图及环岛图片为扩建松岚大陆前的 Godot 桌面实渲。特写、枫叶公园、车站和居民示例沿用早期截图。用 Godot 4.5.1 导入 `project.godot`，直接运行工程或执行 `godot -- --coast` 进入海岸大道。海岸版 0.27.0（31）沿用 0.24.0 的签名。安卓安装包的预设输出路径为 `dist/MapleBay-0.27.0-coast.apk`，包名为 `com.ubes.maplebay.coast`。
+开场、商店、地图及环岛图片为扩建松岚大陆前的 Godot 桌面实渲。特写、枫叶公园、车站和居民示例沿用早期截图。用 Godot 4.5.1 导入 `project.godot`，直接运行工程或执行 `godot -- --coast` 进入海岸大道。海岸版 0.31.0（35）沿用 0.24.0 的签名。安卓安装包的预设输出路径为 `dist/MapleBay-0.31.0-coast.apk`，包名为 `com.ubes.maplebay.coast`。
 
 海岸版使用 `./build.sh --coast` 构建，`./build.sh --verify-coast` 核验。本机已配置目标设备时，可用 [安装海岸版.command](安装海岸版.command) 升级已有海岸版。它在安装前备份存档，安装后核对文件和 APK。下文的 `dist/` 和 `output/` 路径指本地构建产物，不随源码分发。
 
@@ -894,7 +902,7 @@ Lily 想和 Alex 一起画海。太阳快落山了，远处有一艘小帆船。
 
 ### 语音与本地模型
 
-16 位角色支持键盘对话。英文语音识别使用 [Vosk](https://alphacephei.com/vosk/models)，自由回复使用 [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) 和 [llama.cpp](https://github.com/ggml-org/llama.cpp)。模型随包安装，首用需要加载，速度取决于设备。AI 回答可能有误，未提供逐句自动翻译。识别与生成都在本地完成。
+以下说明适用于常规版 0.16.1。16 位角色支持键盘对话。英文语音识别使用 [Vosk](https://alphacephei.com/vosk/models)，自由回复使用 [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) 和 [llama.cpp](https://github.com/ggml-org/llama.cpp)。模型随包安装，首用需要加载，速度取决于设备。AI 回答可能有误，未提供逐句自动翻译。识别与生成都在本地完成。
 
 点语音按钮才会请求系统录音权限，允许后按界面提示开始。一次最多约 12 秒，可提前结束。应用不保存录音文件，识别后可以改字再发送。拒绝麦克风权限仍能打字游玩。
 
@@ -1207,6 +1215,7 @@ Ruby 想和新同学交朋友，但两个人都有点害羞。你可以给她找
 
 使用 Godot 4.5.1，原始建模和对话生成脚本在 `art/`，可直接使用的模型在 `assets/models/`，情景对话在 `data/dialogues.json`。游戏逻辑在 `scripts/`。本项目运行时不依赖其他游戏。
 
+- `./build.sh --coast` 构建海岸版，`./build.sh --verify-coast` 校验成品。两步都无需聊天模型权重。
 - `./build.sh` 使用本机 Godot、JDK 17、Android SDK 以及 Python 的 fontTools 重新生成字体、导入、测试并导出 APK。脚本默认读取相邻 WordQuest 工具目录下的 Godot 和字体原件。首次构建还需要 Android NDK、CMake 和联网下载本地模型。运行 `./build.sh --verify-apk` 可单独核验成品，具体版本见[扩展约定](EXTENSIONS.md)。
 - `./mac.sh` 在 Mac 上使用同一批资源导出游戏包，并用 clang、Pillow 生成独立应用和图标。使用本地签名，启动验证时关闭声音、隔离测试进度。
 - `python3 tools/verify.py dist/MapleBay-0.16.1.apk` 校验模型、对话与包内文件。`python3 tools/check_errands.py dist/MapleBay-0.16.1.apk` 检查场所任务。Godot 逻辑测试为 `tools/check.gd`、`tools/household_test.gd`、`tools/task_play.gd`。新版测试还有 `tools/careers_test.gd`、`tools/service_test.gd`、`tools/social_test.gd` 和 `tools/taxi_test.gd`。触摸测试为 `tools/touch.gd`、`tools/scene_touch.gd`，需要图形窗口。均要求添加 `-- --smoke`。
