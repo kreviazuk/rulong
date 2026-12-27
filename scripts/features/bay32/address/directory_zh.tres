@@ -1,0 +1,30 @@
+[gd_resource type="Resource" format=3]
+
+[resource]
+metadata/zh = {
+"Contacts": "街坊通讯录",
+"Choose a neighbor": "选择一位街坊",
+"Shopping Street": "商业街",
+"North Oak Street": "北橡树街",
+"South Harbor Street": "南港街",
+"Your place": "你家",
+"Doorbells": "选择门铃",
+"Ring": "按门铃",
+"Walk to the door": "导航上门",
+"Who are you visiting?": "你来拜访谁？",
+"Ready for a visit": "现在可以拜访",
+"Come back by %02d:%02d": "%02d:%02d 前可以再来",
+"Friendship or trust · %d": "友情或信任达到 %d",
+"Visiting hours · 08:00 - 21:00": "拜访时间 · 08:00 - 21:00",
+"Another day": "改天再来",
+"Out for now": "暂时不在家",
+"See your guest off first": "先送别家里的客人",
+"Make up first": "先和好吧",
+"You live together": "你们已住在一起",
+"Packing for a move": "正在打包搬家",
+"Day %d · Moved from %s": "第 %d 天从%s搬来",
+"Family · %s": "家人 · %s",
+"Visit another time": "下次再来",
+"Address changed. Check your contacts.": "住址已变，请查看通讯录。",
+"Could not start this visit.": "这次拜访未能开始。"
+}
