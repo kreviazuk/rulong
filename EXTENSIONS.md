@@ -1,8 +1,15 @@
-# 《枫叶湾》场景扩展约定 · 0.32.0
+# 《枫叶湾》场景扩展约定 · 0.33.0
 
 开发新版本先读[新会话交接](HANDOFF.md)和[版本路线图](ROADMAP.md)。海岸版 0.31.0 的变更见[灯港乐园](#灯港乐园)和[安卓海岸版离线模型](#安卓海岸版离线模型)。早期版本章节保留当时的接口和构建方式。
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
+
+## 更多玩法
+
+- [十个入口](scripts/features/bay33/more.gd) 由海岸正式人生模式打开。19 号机场和 16 号白沙滩沿用步行导航，抵达前可取消。修改 [运输入口](scripts/features/bay33/transport.gd) 或 [运动租借点](scripts/features/bay33/watersports/rental.gd) 时保留地点判定、旧动作、双重挂起和退出时的街景恢复。
+- [活动桌](scripts/features/lights/lights.gd) 共用机票、车库和家庭生活的原始数据。[房间和林间骑行](scripts/features/lights/life33.gd) 复用页面栈。装修表面由 `bay33_interior` 管理。家具坐标、朝向、烹饪队列和结算仍由旧房屋及家庭系统管理。
+- [邻里与相册](scripts/features/bay33/social.gd) 只绑定当前人物与当前存档。换代清除 `bay33_visitors` 和 `bay33_dialogue`，保留随相册的 `bay33_journal`。新键均在 [Book.EXTRA](scripts/features/lights/book.gd) 注册。旧照片与新图注同时更新，写盘失败须回滚。
+- 英文教学提示和可选译文见 [bay33.json](data/zh/bay33.json)。本机字库生成包括各活动翻译资源。正式入口、旧存档和导出复验见 [0.33 集成报告](docs/parallel/bay33/results/集成.md)。
 
 ## 海湾生活
 
