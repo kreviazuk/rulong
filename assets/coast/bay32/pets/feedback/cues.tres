@@ -1,0 +1,21 @@
+[gd_resource type="Translation" format=3]
+
+[resource]
+locale = "zh"
+messages = {
+"Walk": "散步",
+"End walk": "结束散步",
+"Come here!": "过来",
+"Stay!": "等一下",
+"Let's go!": "跟我走",
+"Pet": "摸摸头",
+"Fetch!": "捡回来",
+"Catch it!": "抓住它",
+"Bring it back!": "带回来",
+"Drop it!": "放下",
+"Good job!": "真棒",
+"Good kitty!": "小猫真乖",
+"Good pup!": "小狗真乖",
+"Ready?": "准备好了吗",
+"Over here!": "看这边"
+}
