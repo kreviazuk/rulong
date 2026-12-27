@@ -25,6 +25,7 @@ var street=""
 var remember=false
 var sharing=false
 var subject=0
+var _game:WeakRef
 
 static func read(s):return s.get("extensions",{}).get("lights",{}).get("phone",{})
 static func incoming(s):
@@ -69,7 +70,8 @@ func start(h):
  who=incoming(h.s)
  page=Walk.IDS.find(who)/5
 
-func mount(_h,g):
+func mount(h,g):
+ if is_same(h.data,read(g.s)) and g.venues.social33!=null:_game=weakref(g)
  var c=g.venues.coast
  if c.mode=="home":
   camera=c.home.stage.viewport
@@ -108,12 +110,16 @@ func take(h):
  img.resize(420,roundi(420.*img.get_height()/img.get_width()),Image.INTERPOLATE_BILINEAR)
  var jpg=Marshalls.raw_to_base64(img.save_jpg_to_buffer(.8))
  if not Walk.photo_ok(jpg):return h.toast("Try a different angle")
- h.data.album.push_front([int(h.s.day),int(h.s.time),Daily.age(h.s),Daily.name_of(h.s),street,jpg])
- if h.data.album.size()>CAP:h.data.album.pop_back()
+ var row=[int(h.s.day),int(h.s.time),Daily.age(h.s),Daily.name_of(h.s),street,jpg]
+ if _game and _game.get_ref():
+  if not _game.get_ref().venues.social33.keep_photo(h,row):return h.toast("Could not save. Please try again.")
+ else:
+  h.data.album.push_front(row)
+  if h.data.album.size()>CAP:h.data.album.pop_back()
+  h.save()
  remember=false
  select=0
  load_photo(h)
- h.save()
  h.toast("Added to your family album")
 
 func arrived(h):
@@ -185,6 +191,8 @@ func act(h,op,v):
    h.sim.event(item[0]+" delivered.")
    h.toast(item[0]+" received")
    h.save()
+  "journal":
+   if _game and _game.get_ref() and tab==3 and ready(h,0):h.action.call("journal",select)
   "guide":h.action.call("guide",v)
   "news":h.action.call("city_page","gazette")
   "photo":
@@ -312,5 +320,7 @@ func album(h):
   h.text("Frame the view outside, then save it here.",341,262,19,MINT,563)
  h.text("Family album",817,124,25,INK,280)
  h.text("%d / %d   ·   %s"%[select+1 if photos else 0,photos.size(),street],817,169,18,TEAL,282)
- h.text("Keeps the last ten photos.",817,314,16,INK,278)
+ if _game and _game.get_ref() and not remember:
+  button(h,672,294,290,46,"Travel journal","journal",null,MINT)
+ else:h.text("Keeps the last ten photos.",817,314,16,INK,278)
  button(h,672,351,290,53,"Replace oldest photo?" if remember else "Save current view","photo",null,CORAL if remember else GOLD)

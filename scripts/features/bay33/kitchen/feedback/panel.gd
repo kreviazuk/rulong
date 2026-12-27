@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Learner=preload("res://data/zh/bay33.json")
+
 const FamilyArt=preload("res://scripts/features/lights/family_art.gd")
 const ZH=preload("res://assets/coast/bay33/kitchen/feedback/recipe.tres")
 const Recipes=preload("res://scripts/features/bay33/kitchen/rules/session.gd").RECIPES
@@ -335,7 +337,7 @@ func draw(h,m):
  _chef(h,m,s)
  var title="Cook along" if s.phase=="menu" else Recipes[s.dish].name
  _text(h,_t(title),808,32,22,GREEN,180)
- _button(h,m,"language","English" if zh else "中文",906,10,78,42,OAT,17)
+ _button(h,m,"language","English" if zh else Learner.data.language,906,10,78,42,OAT,17)
  h.line(717,60,984,60,"e0ceb3",2)
  if s.phase=="menu":_menu(h,m,s)
  else:

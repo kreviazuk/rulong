@@ -68,6 +68,8 @@ func explore(g,h):
     bar.pill(g,l,69,126,"Collection","cabinet","parcel")
    if h.stage.guest_id>0:
     bar.pill(g,l+392,16,172,"Talk to "+g.Life.PEOPLE[h.stage.guest_id],"guest","chat")
+   elif g.venues.social33!=null and g.sim.is_solo() and l+564<r-363:
+    bar.pill(g,l+392,16,172,"Visitors & invites","visitors","envelope")
    if h.paths[0].is_empty():
     var id=h.nearby()
     if id!="":bar.pill(g,r-388,g.view.y-72,225,h.living.label(id),"use")

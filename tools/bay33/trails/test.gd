@@ -262,8 +262,8 @@ func _legacy():
 				break
 	await frame()
 	check(yard.data.coat == 2 and yard.game.mode == "ride", "original Pony Club race and Sunny")
-	check(not g.hitboxes.any(func(b): return b[1] == host.C + host.TRAILS), "entry only in the paddock")
-	g.activate(host.C + host.TRAILS)
+	check(not g.hitboxes.any(func(b): return b[1] == host.C + TRAILS), "entry only in the paddock")
+	g.activate(host.C + TRAILS)
 	check(host.desk == yard, "stale entry rejected during a race")
 	for i in 920:
 		_step(1)
@@ -297,7 +297,7 @@ func _exercise():
 	check(game.vehicle == "horse" and game.mode == "practice", "select horse and practice from keyboard")
 	if g.language.chinese:
 		_click("language")
-	g.activate(host.C + host.TRAILS)
+	g.activate(host.C + TRAILS)
 	check(host.trail.back() == yard and host.desk.game == game and _counts()[1] == yard_counts[1] + 1, "duplicate tap cannot stack entries")
 	await snap("trailhead")
 	await _start("horse", "time")

@@ -1,5 +1,7 @@
 extends "res://scripts/features/bay33/interior/feedback/controls.gd"
 
+const Learner=preload("res://data/zh/bay33.json")
+
 const Catalog=preload("res://scripts/features/bay33/interior/feedback/catalog.gd")
 const Words=preload("res://assets/coast/bay33/interior/feedback/interior.tres")
 const INK="153f42"
@@ -83,7 +85,7 @@ func _header(h,m):
  _button(h,m,"view",_t(lens),268,7,94,40,"32605f",MILK)
  if m.mode=="edit":_button(h,m,"walk",_t("Walk"),370,7,96,40,MINT)
  else:_button(h,m,"edit",_t("Design"),370,7,96,40,MINT)
- _button(h,m,"language","English" if zh else "中文",474,7,83,40,"32605f",MILK)
+ _button(h,m,"language","English" if zh else Learner.data.language,474,7,83,40,"32605f",MILK)
  var middle=(557+x)*.5
  var cash="$%d"%int(h.s.cash)
  var price=m.draft.cost
@@ -259,7 +261,7 @@ func _walk(h,m,x):
   var action=m.P.USE[m.item]
   var person=m.tour.desk.data.actors[m.actor]
   var minutes=m.Visit.A.cost(str(m.item),int(person.trait))
-  label=_t(action[0])+("   ·   %d 分钟" if zh else "   ·   %d min")%minutes
+  label=_t(action[0])+(Learner.data.minutes if zh else "   ·   %d min")%minutes
   Catalog.icon(h,m.item,center,artwork,scale_value)
  else:
   var who=m.members[m.actor]

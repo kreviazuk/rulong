@@ -251,7 +251,12 @@ func _tutorial():
 		"backgrounding stops rendering")
 	check(game.race.time == t and not game.action and game.stick == Vector2.ZERO, "sim frozen, gestures cleared")
 	touch(3, pause_point, true)
+	if not visual:
+		trial.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
 	trial.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	if not visual:
+		check(game.paused, "resume waits for focus")
+		trial.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
 	lift()
 	touch(3, pause_point, false)
 	drag(7, stick_at + Vector2.LEFT * 46.)

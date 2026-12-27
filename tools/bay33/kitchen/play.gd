@@ -26,6 +26,8 @@ var shots=0
 var visual=false
 var expanded=false
 var output=""
+var capture_dir=QA_DIR
+var suite_name="Kitchen"
 var logger=Errors.new()
 
 class Errors extends Logger:
@@ -173,7 +175,8 @@ func _boot():
   if not await _navigate(id):return false
  h=lights.desk
  if not check(h.key=="hearth","Home Life entered"):return false
- home=Bridge.install(g)
+ home=h.game
+ if not check(home is Bridge,"live kitchen adapter"):return false
  if not await _home_button("buy"):return false
  if not await _home_button("speed",0):return false
  home.refresh(h,0.)
@@ -201,7 +204,7 @@ func _enter(at=STOVE):
  if not check(target.is_finite(),"tap appliance mesh "+str(at)):return false
  _tap(_point(target+Vector2(0,43)))
  if not check(home.mode=="use" and home.pick==at,"select appliance"):return false
- if not await _home_button("cook",str(home.world.plan.cells[at][1])):return false
+ if not await _home_button("kitchen33",str(home.world.plan.cells[at][1])):return false
  return await _mounted(at)
 
 func _mounted(at):
@@ -360,11 +363,6 @@ func _shutdown():
    if FileAccess.file_exists(slot+suffix):DirAccess.remove_absolute(slot+suffix)
  scratch=null
 
-func _watch_home():
- # A round trip through the street creates a fresh 0.32 Home Life desk.
- if lights.opened and lights.desk.key=="hearth" and not lights.desk.game.has_method("close_kitchen"):
-  Bridge.install(g)
-
 func run():
  if "--smoke" not in args or "--coast" not in args:
   printerr("Requires -- --smoke --coast for an isolated life.")
@@ -374,25 +372,24 @@ func run():
  visual=expanded and "--visual" in args
  if visual:
   var size=DisplayServer.window_get_size()
-  output=QA_DIR+"%dx%d/"%[size.x,size.y]
+  output=capture_dir+"%dx%d/"%[size.x,size.y]
   if DisplayServer.get_name()=="headless" or DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(output))!=OK:
    quit(2)
    return
  var started=await _boot()
  if started and not expanded and "--auto" not in args:
   if await _enter() and not logger.found and failures==0:
-   process_frame.connect(_watch_home)
    g.set_process(true)
    g.set_process_input(true)
    OS.remove_logger(logger)
-   print("Kitchen ready. Back returns to Home Life. Tap the stove and Cook along to return.")
+   print("Kitchen ready. Back returns to Home Life. Tap the stove and 3D Kitchen to return.")
    return
   check(false,"interactive setup")
  elif started:
-  if check(await _suite()==true,"complete all recipes"):await _exit_to_street()
+  if check(await _suite()==true,"complete "+suite_name):await _exit_to_street()
   check(g.sim.valid(_json()),"whole life survives JSON")
  await _shutdown()
  check(not logger.found,"no engine, script or shader errors")
  OS.remove_logger(logger)
- print("Kitchen ","test" if expanded else "auto",": ",checks," checks, captures=",shots,", failures=",failures)
+ print(suite_name," ","test" if expanded else "auto",": ",checks," checks, captures=",shots,", failures=",failures)
  quit(mini(1,failures))

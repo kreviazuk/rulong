@@ -45,7 +45,7 @@ func _near(g):
 	var coast = g.venues.coast
 	return g.page == coast.PAGE and coast.active and coast.mode == "walk" \
 		and g.room < 0 and g.sim.is_solo() and not g.venues.lights.opened \
-		and coast.guide.destination < 0 and coast.action(g) == "" \
+		and coast.guide.destination < 0 and coast.action(g) in ["", "airport"] \
 		and coast.point.distance_to(coast.guide.goal(coast.stage.district, STATION)) <= 2.5
 
 func _street(g):

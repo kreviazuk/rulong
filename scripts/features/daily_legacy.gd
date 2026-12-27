@@ -71,6 +71,10 @@ static func inherit_home(sim):
   town.phone.topic=0
  town.erase("routines")
  town.erase("tensions")
+ # Visitors and conversation indexes belong to a particular resident.
+ # Journal captions follow the household's retained camera roll.
+ town.erase("bay33_visitors")
+ town.erase("bay33_dialogue")
  sim.Lights.Vitality.inherit_home(candidate,history)
  sim.Lights.Town.inherit(candidate,history)
  if town.has("bonds"):

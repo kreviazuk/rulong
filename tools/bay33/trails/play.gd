@@ -2,9 +2,9 @@ extends "res://tools/coast_test.gd"
 
 # -- --smoke --coast [--zh] [--low] [--auto]. The same simulated taps
 # open Forest Trails in the interactive trial and unattended tests.
-const Host = preload("res://tools/bay33/trails/trial.gd")
+const TRAILS = "trails"
 const FINGERS = {"gas": 2, "brake": 3, "action": 4, "left": 5, "right": 6, "reverse": 7}
-var host = Host.new()
+var host
 var game
 var down = {}
 var checked_buttons = {}
@@ -39,7 +39,7 @@ func _launch(testing):
 	g.sim.s.pace = false
 	root.add_child(g)
 	f = g.venues.coast
-	host.attach(g)
+	host = g.venues.lights
 	g.set_process(false)
 	g.set_process_input(false)
 	if "--zh" in args:
@@ -92,9 +92,9 @@ func _to_ranch():
 func _enter():
 	before = g.s.duplicate(true)
 	yard_counts = _counts()
-	await tap(host.C + host.TRAILS)
+	await tap(host.C + TRAILS)
 	await frame()
-	if host.desk.key != host.TRAILS:
+	if host.desk.key != TRAILS:
 		return false
 	game = host.desk.game
 	checked_buttons.clear()

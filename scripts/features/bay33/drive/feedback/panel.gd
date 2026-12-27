@@ -191,7 +191,7 @@ func _button(g,m,key,box):
    "assist":"Assisting" if m.assist.active else "Bay assist"}
   if m.rules.docked:labels.camera=["Bay view","Pump view","High"][m.camera]
   g.raw_txt(_line(g,labels[key]),x,y,20 if key in ["brake","go"] else 16,ink,1,box.size.x-14)
- g.hit(box,"drive:"+key)
+ g.hit(box,("screen/coast/" if key in ["park","camera"] else "drive:")+key)
 
 func draw(g,f,m):
  var a=areas(g,m)

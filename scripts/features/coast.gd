@@ -22,6 +22,8 @@ const SOLO_LESSONS=[
  [1,[1,6,5]],    # Apartment viewing
 ]
 var stage
+var more=preload("res://scripts/features/bay33/more.gd").new()
+var transport=preload("res://scripts/features/bay33/transport.gd").new()
 var motor=preload("res://scripts/features/coast_motor.gd").new()
 var sky_watch=preload("res://scripts/features/lights/sky_watch.gd").new()
 var commons=preload("res://scripts/features/lights/commons_stage.gd").new()
@@ -142,7 +144,9 @@ func rebuild(g):
  if integrated:
   outdoors.set_reduced_motion(reduced_motion)
   outdoors.attach(g,self)
-  if g.sim.is_solo():companions.attach(g,self)
+  if g.sim.is_solo():
+   companions.attach(g,self)
+   transport.attach(g,self)
  held_time=0.
  frame_count=0
  fps=0
@@ -154,6 +158,8 @@ func release():
  if not is_instance_valid(stage):return
  lens_state=[stage.orbit,stage.elevation,stage.zoom]
  motor.clear(self)
+ transport.release()
+ if mode=="pilot":mode="walk"
  stroll.pause()
  landmarks.clear()
  commons.clear(self)
@@ -244,17 +250,23 @@ func leave_home(g):
  g.display(PAGE)
  rebuild(g)
 
-func suspend(g):
+func suspend(g,what=0):
+ if mode in ["motor","pilot"] and g.page==PAGE:transport.suspend(what)
  if integrated:
   if g.page==PAGE:outdoors.suspend()
   if active and g.sim.is_solo():companions.suspend(g,self)
 
-func resume():
+func resume(what=0):
  if integrated:
   outdoors.resume()
   companions.resume()
+  transport.resume(what)
 
 func back(g):
+ if mode=="bay33":
+  show(g,"bay32")
+  return
+ if transport.back(g,self):return
  if integrated and active and g.sim.is_solo() and companions.back(g,self):return
  if mode=="bay32":
   show(g,"menu")
@@ -387,6 +399,7 @@ func action_info(g):
  var fallback={"id":base}
  if not integrated or mode!="walk" or not g.sim.is_solo() or stroll.active():return fallback
  if base!="" and base.get_slice(":",0) not in ["passer","neighbor","meet"]:return fallback
+ if transport.near(g,self):return {"id":"airport"}
  var candidate=companions.nearby(g,self)
  if not candidate.is_empty():return candidate
  if base=="":return outdoors.nearby(g,self)
@@ -421,6 +434,8 @@ func command(g,op):
  if op=="back":
   back(g)
   return
+ if more.command(g,self,op):return
+ if transport.command(g,self,op):return
  if integrated and g.sim.is_solo():
   if mode=="menu" and op=="bay32":
    show(g,"bay32")
@@ -670,6 +685,7 @@ func _travel(g):
 
 func draw(g):
  if not active:return
+ if mode=="pilot":return transport.draw(g)
  if integrated and g.sim.is_solo() and companions.draw(g,self):return
  if mode=="stroll":stroll.draw(g,self)
  elif mode=="home":home.draw(g)
@@ -700,6 +716,8 @@ func _axis(g,dt):
 
 func tick(g,dt):
  if not active or g.page!=PAGE:return
+ if mode=="pilot":return transport.tick(g,self,dt)
+ if mode=="motor" and transport.drive.paused:return
  if mode=="stroll":return
  if mode=="home":
   home.tick(g,dt)
@@ -731,6 +749,8 @@ func tick(g,dt):
      stage.orbit=0. if stage.district.ENTRIES[site][2]<0. else PI
      heading=stage.orbit
      if neighbors.paired(id)!=other:g.notice("Your friends are on their way.")
+   elif story.begins_with("airport:"):transport.arrive(g,self,story.get_slice(":",1))
+   elif story=="bay33_water":more.rent(g,self)
    elif story=="league_pool":
     if stage.district.entrance(point)==guide.ARCADE:
      g.venues.arcade.enter(g)
@@ -853,6 +873,7 @@ func drag(g,id,p):
 
 func capture_input(g,e):
  if not active or g.page!=PAGE:return false
+ if mode=="pilot":return transport.capture_input(g,self,e)
  if integrated and g.sim.is_solo() and companions.capture_input(g,self,e):return true
  if mode in ["walk","menu","guide"] and e is InputEventScreenTouch and e.canceled:
   if e.index==g.joystick_id:

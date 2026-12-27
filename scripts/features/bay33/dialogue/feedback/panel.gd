@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Learner=preload("res://data/zh/bay33.json")
+
 # Only layout and copy live here. Dialogues reuse the game's language flag,
 # dictionary, LineEdit, narrator and microphone through the service owner.
 const Labels=preload("labels.tres")
@@ -137,7 +139,7 @@ func _suggest(g,s,b,y):
  var recast=not s.correction.is_empty()
  g.raw_txt(_t(g,"More natural" if recast else "Your turn"),x,y+20,20,g.INK,0,w-231)
  _toggle(g,right-222,y,120,"Examples","hints",s.hints)
- _toggle(g,right-93,y,93,"中文","hint_zh",s.hint_zh)
+ _toggle(g,right-93,y,93,Learner.data.language,"hint_zh",s.hint_zh)
  var top=y+51
  var h=b.size.y-107-top
  var center=top+h*.5

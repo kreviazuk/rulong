@@ -34,6 +34,7 @@ func _ready():
  desired_zoom=quiet.zoom(s)
  distance=desired_zoom
  Extensions.configure(venues,sim,coast)
+ if coast and venues.pastimes!=null:venues.pastimes.install_sports(self)
  view=get_viewport().get_visible_rect().size
  build_town()
  setup_ui()
@@ -44,21 +45,29 @@ func _ready():
   display(Recovery.PAGE)
  else:
   venues.people.sync(self)
-  if venues.coast!=null:venues.coast.open(self)
+  if venues.coast!=null:
+   venues.coast.open(self)
+   venues.social33=preload("res://scripts/features/bay33/social.gd").new()
+   venues.social33.attach(self,venues.coast)
   if sim.fallback:notice("Progress restored from backup")
  if "--tour" in flags:showcase.call_deferred()
  if "--smoke" in flags:print("Maple Bay ready ",Life.KEY.size()," sites, ",sim.talks.size()," decks")
+func _exit_tree():
+ if venues!=null and venues.social33!=null:venues.social33.release()
 func _notification(what):
  if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
   if sim!=null:
+   if venues!=null and venues.social33!=null:venues.social33.suspend(what)
    if venues!=null and venues.learning!=null:venues.learning.cafe_voice.lost_focus(venues.learning)
    if venues!=null and venues.festival!=null:venues.festival.suspend()
-   if venues!=null and venues.coast!=null:venues.coast.suspend(self)
-   if venues!=null and venues.lights!=null:venues.lights.suspend()
+   if venues!=null and venues.coast!=null:venues.coast.suspend(self,what)
+   if venues!=null and venues.lights!=null:venues.lights.suspend(what)
    clear_inputs()
    sim.save()
  elif what in [NOTIFICATION_APPLICATION_RESUMED,NOTIFICATION_WM_WINDOW_FOCUS_IN]:
-  if venues!=null and venues.coast!=null:venues.coast.resume()
+  if venues!=null and venues.coast!=null:venues.coast.resume(what)
+  if venues!=null and venues.lights!=null:venues.lights.resume(what)
+  if venues!=null and venues.social33!=null:venues.social33.resume(what)
  elif what==NOTIFICATION_WM_GO_BACK_REQUEST:back()
  elif what==NOTIFICATION_WM_CLOSE_REQUEST:
   if sim!=null:sim.save()
@@ -98,6 +107,7 @@ func display(next):
  hitboxes.clear()
  ui.queue_redraw()
 func back():
+ if venues.social33!=null and venues.social33.back(self,venues.coast):return
  if scenic:
   toggle_scenic()
   return
@@ -493,6 +503,9 @@ func activate(id):
 func paint():
  hitboxes.clear()
  origin=Vector2.ZERO
+ if venues.social33!=null and venues.social33.visitors.busy():
+  venues.social33.visitors.draw(self,venues.coast)
+  return
  air.draw(self)
  if scenic:return
  match page:
@@ -526,6 +539,7 @@ func paint():
   var y=68 if page=="site" else view.y-127
   card(rect(view.x/2-207,y,414,45),NAVY,20,4)
   txt(message if sim.saved else "Save failed. Check free space on your device.",view.x/2,y+22,17,WHITE,1,380)
+ if venues.social33!=null and venues.social33.visitors.panel=="notice":venues.social33.visitors.draw(self,venues.coast)
 func handle_press(id,p,down):
  if down:
   if roam_controls() and not scenic and joystick_id<0 and p.distance_to(joy_origin())<(60 if s.compact or not sim.has_child() else 78):
@@ -681,6 +695,7 @@ func pad(key,down):
  elif market_free() and key=="map":activate("market_map")
  elif (page=="" or cafe_free() or market_free() or visit_free()) and key in ["phone","map","book","settings"]:activate(key)
 func _input(e):
+ if venues.social33!=null and venues.social33.capture_input(self,venues.coast,e):return
  for feature in venues.inputs:
   if feature.capture_input(self,e):return
  if e is InputEventScreenTouch:handle_press(e.index,e.position,e.pressed)
@@ -705,6 +720,9 @@ func _process(delta):
   var width=DisplayServer.screen_get_size().x
   margin=maxf(21,7+view.x*maxi(safe.position.x,width-safe.end.x)/maxi(1,width))
  if page==Recovery.PAGE:return
+ if venues.social33!=null and venues.social33.tick(self,venues.coast,dt):
+  ui.queue_redraw()
+  return
  if (page=="" or cafe_free() or market_free() or visit_free()) and not scenic:
   sim.passive(dt)
   var direction=Vector2(held.get("right",0)-held.get("left",0),held.get("down",0)-held.get("up",0))+finger_axis

@@ -4,6 +4,7 @@ extends RefCounted
 # take the caller's working copy. No Desk.open, save, reward or dialogue input.
 const KEY="bay33_dialogue"
 const CAP=6
+const Visits=preload("res://scripts/features/bay33/visitors/rules/book.gd")
 const Friends=preload("res://scripts/features/friend_book.gd")
 const Num=Friends.Learning
 const Camp=preload("res://scripts/features/camp_book.gd")
@@ -14,8 +15,12 @@ const Town=preload("res://scripts/features/lights/town_memory.gd")
 
 # One completion per source and day. Several different star patterns may
 # be found on one night, so each pattern has its own cursor.
-enum { OUTING, SHARED, CAMP, DARTS, POOL, STAR }
-const SLOTS=STAR+6
+enum { OUTING, SHARED, CAMP, DARTS, POOL, STAR, VISITOR }
+const SLOTS=STAR+6+1
+const INVITES=[
+ ["visit","I came over to your place.","What shall we do next time?"],
+ ["wedding","We toasted the happy couple together.","What would you say in a wedding toast?"],
+ ["help","You helped me out.","How can I return the favor?"]]
 const OUTINGS=[
  ["meal","We had a meal together at Sunset Diner.","What would you order next time?"],
  ["flowers","We arranged flowers together.","Which color would you put in another bouquet?"],
@@ -56,6 +61,7 @@ static func _archive(s):
  return s.extensions.get("daily",{}).get("archive",[])
 
 static func _slot(row):
+ if row[1]==VISITOR:return SLOTS-1
  return int(row[1])+int(row[2]) if row[1]==STAR else int(row[1])
 
 static func _id(who,row):
@@ -66,7 +72,7 @@ static func _recent(a,b):
 
 static func _valid_page(page,s,who):
  if not page is Dictionary or page.size()!=2 or not page.get("seen") is Array or not page.get("rows") is Array:return false
- if page.seen.size()!=SLOTS or page.rows.size()>CAP:return false
+ if page.seen.size() not in [SLOTS-1,SLOTS] or page.rows.size()>CAP:return false
  for day in page.seen:
   if not Num.integer(day,0,s.day):return false
  if page.seen[DARTS] and who not in Darts.PARTNERS:return false
@@ -75,11 +81,11 @@ static func _valid_page(page,s,who):
  var days={}
  for row in page.rows:
   if not row is Array or row.size()!=3 or not Num.integer(row[0],1,s.day):return false
-  if not Num.integer(row[1],OUTING,STAR):return false
-  var limit=[OUTINGS.size(),NEWS.size(),Camp.SITES.size(),1,1,Stars.Patterns.NAMES.size()][int(row[1])]
+  if not Num.integer(row[1],OUTING,VISITOR):return false
+  var limit=[OUTINGS.size(),NEWS.size(),Camp.SITES.size(),1,1,Stars.Patterns.NAMES.size(),INVITES.size()][int(row[1])]
   if not Num.integer(row[2],0,limit-1):return false
   var slot=_slot(row)
-  if row[0]>page.seen[slot] or (last and not _recent(last,row)):return false
+  if slot>=page.seen.size() or row[0]>page.seen[slot] or (last and not _recent(last,row)):return false
   if slot!=CAMP and days.has(slot):return false
   days[slot]=true
   last=row
@@ -103,6 +109,9 @@ static func _facts(s,who):
  if Friends.valid(s):
   var trip=Friends.record(s,who)
   if trip:rows.append([int(trip.day),OUTING,int(trip.kind)])
+ var invite=ext.get("lights",{}).get(Visits.KEY,{})
+ if Visits.valid(invite,s) and invite.get("id")==who and invite.choice=="accept":
+  rows.append([int(invite.day),VISITOR,Visits.STORIES.find(invite.story)])
  var phone=ext.get("lights",{}).get("phone",{})
  if phone is Dictionary and phone.get("shared") is Dictionary:
   var msg=phone.shared.get(str(who))
@@ -135,7 +144,8 @@ static func _page(s,who,d):
  var seen=[]
  seen.resize(SLOTS)
  seen.fill(0)
- var prior=old.get("seen",seen)
+ var prior=old.get("seen",seen).duplicate()
+ if prior.size()==SLOTS-1:prior.append(0)
  var active={}
  for row in old.get("rows",[]):active[_id(who,row)]=true
  var rows=[]
@@ -177,6 +187,7 @@ func forget(s,npc,id:String)->bool:
 static func _speech(row):
  var n=int(row[2])
  match int(row[1]):
+  VISITOR:return INVITES[n]
   OUTING:return OUTINGS[n]
   SHARED:return [NEWS[n][0],"You told me about "+NEWS[n][1]+".",NEWS[n][2]]
   CAMP:return ["camping","We went camping at "+Camp.SITES[Camp.PARK+n][0]+".","What would you cook over the fire next time?"]

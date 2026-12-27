@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Learner=preload("res://data/zh/bay33.json")
+
 const FONT = preload("res://assets/maple.ttf")
 const WORDS = preload("words.tres")
 const INK = Color("173b41")
@@ -93,7 +95,7 @@ func _button(id,box,text,bg=DARK,sz=18):
  _label(_word(text),box.grow(-4),sz,WHITE if bg in [SEA,DARK,RED] else INK)
 
 func _lang(x):
- _button("lang",Rect2(x,16,82,46),"English" if _zh else "中文",DARK,17)
+ _button("lang",Rect2(x,16,82,46),"English" if _zh else Learner.data.language,DARK,17)
 
 func _camera(j,g):
  var mid = _w*.5
@@ -272,7 +274,7 @@ func _entry(j,row,box):
  var width = box.size.x
  var bottom = box.end.y
  _label(_date(row),Rect2(x,y,width-109,37),17,SEA,true)
- _button("hint",Rect2(box.end.x-110,y-2,110,44),"Hide hints" if j.hints else "中文提示",GOLD if j.hints else MINT,16)
+ _button("hint",Rect2(box.end.x-110,y-2,110,44),"Hide hints" if j.hints else Learner.data.hints,GOLD if j.hints else MINT,16)
  _label(row[4],Rect2(x,y+38,width,46),31,INK,true)
  _ui.draw_line(Vector2(x,y+91),Vector2(box.end.x,y+91),Color("d2c7ad"),1.)
  var text_box = Rect2(x,y+107,width,box.size.y-178-(36 if j.hints else 0))

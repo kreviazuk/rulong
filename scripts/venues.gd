@@ -52,6 +52,7 @@ var visit
 var estate
 var journey
 var coast
+var social33
 var first_day
 var wardrobe
 

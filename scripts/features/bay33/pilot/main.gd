@@ -18,7 +18,10 @@ var _flight=Flight.new()
 var _course=Course.new()
 var _controls=Controls.new()
 var _game
-var _coast
+# The street owns the lesson. Resolve it through the game node so a scene
+# change during a flight cannot keep both RefCounted objects alive.
+var _coast:
+ get:return _game.venues.coast if is_instance_valid(_game) else null
 var _street
 var _quality=1
 var _active=false
@@ -57,7 +60,6 @@ func mount(h,g):
  if not _active:start(h)
  if _game!=null:_unmount()
  _game=g
- _coast=g.venues.coast
  if not _coast.active or not is_instance_valid(_coast.stage):
   leaving=true
   return
@@ -101,7 +103,6 @@ func release():
   _unmount()
   if is_instance_valid(_game):_game.clear_inputs()
  _game=null
- _coast=null
  _frame={}
  _help=false
  paused=false
@@ -184,6 +185,9 @@ func draw(h):
  if not _active or leaving or not is_instance_valid(stage.viewport):return
  h.ui.draw_texture_rect(stage.viewport.get_texture(),field,false)
  hud.draw(h.ui,_frame,_game.language.chinese,stage)
+
+func back():
+ if _active and not paused and not leaving:_command("exit")
 
 func _command(op):
  if op=="":return

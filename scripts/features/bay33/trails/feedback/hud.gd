@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Learner=preload("res://data/zh/bay33.json")
+
 const Words=preload("zh.tres")
 const PINE="123e3d"
 const FOREST="1f6758"
@@ -105,7 +107,7 @@ func _button(h,id,label,bg=MINT,fg=PINE,px=18):
  _label(h,label,r.get_center().x,r.get_center().y,px,fg,r.size.x-12)
 
 func _settings(h,m):
- _button(h,"language","English" if _zh else "中文")
+ _button(h,"language","English" if _zh else Learner.data.language)
  _button(h,"swap",_t("Left hand" if m.left_handed else "Right hand"))
 
 # Illustrated trail patch, with a switchback winding through the pines.

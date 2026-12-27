@@ -82,7 +82,10 @@ func places(g,f):
  if not people:level(g,f)
  if casual:
   var plans=g.venues.friend_plans
-  g.txt("Free chat    ·    Memories stay on this device",644,35,17,g.TEAL,2,397)
+  if g.venues.social33!=null and g.venues.social33.directory_available(g):
+   g.txt("Memories stay on this device",412,35,15,g.TEAL,2,149)
+   g.button(425,12,231,46,"Neighborhood English",C+"dialogue",g.MINT,"chat",17)
+  else:g.txt("Free chat    ·    Memories stay on this device",644,35,17,g.TEAL,2,397)
   if plans!=null and g.sim.is_solo():g.button(665,12,178,46,plans.label(g),C+"friends",g.GOLD,"planner",17)
  var total=(16 if g.sim.has_child() else 15) if people else Book.AREAS.size()
  var columns=4 if total==16 else 5

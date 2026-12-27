@@ -14,7 +14,7 @@ case "${1:-}" in
   ""|--verify-apk) ;;
   --coast|--verify-coast)
     coast=true
-    apk="$PWD/dist/MapleBay-0.32.0-coast.apk"
+    apk="$PWD/dist/MapleBay-0.33.0-coast.apk"
     game="$PWD/.tools/voice/maple-coast-base.apk"
     preset="Android Coast"
     package_options=(--coast)
@@ -57,6 +57,9 @@ case "${1:-}" in
     extra_suites+=(lights_life_test lights_build_test lights_family_test lights_town_test coast_lights_test)
     extra_suites+=(festival_book_test festival_races_test festival_physics_test festival_town_test coast_festival_test)
     extra_suites+=(bay32/outdoors_test bay32/activities_test bay32/companions_test coast_bay32_test)
+    extra_suites+=(bay33/pilot/test bay33/terminal/test bay33/drive/test bay33/interior/test bay33/kitchen/test)
+    extra_suites+=(bay33/trails/test bay33/watersports/test bay33/visitors/test bay33/dialogue/test bay33/journal/test)
+    extra_suites+=(bay33/transport_test bay33/home_test bay33/social_test bay33/upgrade_test coast_bay33_test)
     extra_suites+=(word_park_book_test word_park_test)
     extra_suites+=(quay_land_test quay_hall_test quay_fixture/passport_test quay_integration_test)
     extra_suites+=(quay_rings_test quay_stars_test quay_dash_test quay_wheel_test)
@@ -97,11 +100,12 @@ function build_maple_game() {
   grep -E 'Full task play: .*failures=0' output/task_play.log
   for suite in english_test job_extensions_test extensions_test careers_test service_test social_test taxi_test showroom_test drive_test decor_test ownership_test story_stage_test story_table_test stories_test stall_stage_test stall_packing_test stall_ledger_test stall_test drop_table_test parcel_art_test delivery_book_test deliveries_test ruby_book_test ruby_room_test neighbors_test town_life_test playhouse_stage_test playhouse_book_test playhouse_test quiet_ui_test horizon_test explore_ui_test season_book_test season_test growth_book_test growing_test estate_test journey_test learning_book_test learning_test wardrobe_test "${extra_suites[@]}"; do
     test_options=(--smoke)
-    if [[ "$suite" == quay_* || "$suite" == bay32/* || "$suite" == coast_*test || "$suite" == market_kitchen_stage_test || "$suite" == lights_escort_test || "$suite" == trade_test || "$suite" == cafe_flow_test || "$suite" == world_context_test || "$suite" == first_day_test || "$suite" == terrace_test || "$suite" == *_solo_test ]]; then test_options+=(--coast); fi
+    if [[ "$suite" == quay_* || "$suite" == bay32/* || "$suite" == bay33/* || "$suite" == coast_*test || "$suite" == market_kitchen_stage_test || "$suite" == lights_escort_test || "$suite" == trade_test || "$suite" == cafe_flow_test || "$suite" == world_context_test || "$suite" == first_day_test || "$suite" == terrace_test || "$suite" == *_solo_test ]]; then test_options+=(--coast); fi
     if [[ "$suite" == word_park_test ]]; then test_options+=(--coast --zh --with-pictures); fi
     if [[ "$suite" == quay_aquarium_test ]]; then test_options+=(--all-rounds); fi
     limit=500
     if [[ "$suite" == quay_* || "$suite" == bay32/* || "$suite" == coast_bay32_test || "$suite" == word_park_test ]]; then limit=2100; fi
+    if [[ "$suite" == bay33/* || "$suite" == coast_bay33_test ]]; then limit=5700; fi
     suite_log="output/${suite//\//_}.log"
     "$engine" --headless --audio-driver Dummy -s "tools/$suite.gd" --quit-after "$limit" -- "${test_options[@]}" >"$suite_log" 2>&1
     if grep -E 'SCRIPT ERROR|ERROR:|FAIL ' "$suite_log"; then exit 1; fi

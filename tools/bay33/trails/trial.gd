@@ -60,8 +60,8 @@ func back(g):
 	super.back(g)
 	# The original Ranch.stage.paint wakes its demand-rendered view on draw.
 
-func suspend():
-	super.suspend()
+func suspend(what=0):
+	super.suspend(what)
 	if desk.key == TRAILS:
 		desk.game.suspend()
 

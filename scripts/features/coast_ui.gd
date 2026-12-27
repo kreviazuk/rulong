@@ -32,6 +32,8 @@ func draw(g,f):
   f.guide.draw(g,f)
   return
  if f.mode=="bay32":return bay_menu(g,f)
+ if f.mode=="bay33":return f.more.draw(g,f)
+ if f.mode=="airport":return f.transport.draw_airport(g,f)
  if f.mode=="menu":
   menu(g,f)
   return
@@ -64,6 +66,7 @@ func draw(g,f):
   var item=f.action_info(g)
   var action=item.get("id","")
   if item.has("label") and action!="":g.quiet.action_button(g,item.label,C+action,"chat")
+  elif action=="airport":g.quiet.action_button(g,"At the airport",C+action,"compass")
   elif action=="walk_resume":g.quiet.action_button(g,"Continue to "+f.guide.NAMES[f.stroll.site],C+action,"compass")
   elif action=="walk_scene":g.quiet.action_button(g,"School gate" if f.stroll.school else "Take a photo",C+action,"stories")
   elif action=="stop":
@@ -203,7 +206,8 @@ func bay_menu(g,f):
  g.origin=((g.view-Vector2(824,426))*.5).round()
  g.card(g.rect(0,0,824,426),g.quiet.SHEET,24,5)
  g.txt("Bay Life",26,36,27,g.INK)
- g.txt(f.stage.district.name_at(f.point),748,36,18,g.SLATE,2,400)
+ g.button(245,11,295,48,"More adventures",C+"bay33",g.TEAL,"compass",18)
+ g.txt(f.stage.district.name_at(f.point),748,36,18,g.SLATE,2,192)
  g.close_btn(760,14,C+"back")
  var rows=[
   ["address","Visit a neighbor","Find a door and ring the bell","chat"],

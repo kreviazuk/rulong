@@ -19,6 +19,9 @@ const EXTRA = [
 
 # A question changes with the setting. The event itself never changes.
 const QUESTIONS = {
+ "visit":["Should I bring coffee next time?", "Would you like to take a walk by the water next time?"],
+ "wedding":["What would you write on their card?", "Would you have a wedding on the beach?"],
+ "help":["Can I buy you a cup of tea?", "How about a boat ride to say thanks?"],
  "flowers":["What would you put in a vase by the window?", "Which flowers would look good against that blue water?"],
  "meal":["What would you order if we went back?", "What would you pack for a picnic by the water?"],
  "museum":["Which painting would you hang in here?", "How would you paint this view?"],

@@ -126,7 +126,7 @@ func _drain():
  return check(false,"queue stalled")
 
 func _resume(at):
- if not await _home_button("cook",""):return false
+ if not await _home_button("kitchen33",""):return false
  return await _mounted(at)
 
 func _handoff():

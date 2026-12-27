@@ -1,5 +1,7 @@
 extends "controls.gd"
 
+const Learner=preload("res://data/zh/bay33.json")
+
 const Lines = preload("dialogue.gd")
 const Stationery = preload("stationery.gd")
 const Book = preload("../rules/book.gd")
@@ -66,7 +68,7 @@ func _header(g, m, x, y, w):
 	if m.panel == "result" and m.choice == "accept" and m.event.story == "visit": story = "Time for tea"
 	if m.panel == "result" and m.event.story == "help": story = "Help out by phone"
 	g.raw_txt(label(g, story), x + 66, y + 40, 16, JADE, 0, w - 218)
-	_button(g, m, "hint", Rect2(x + w - 147, y + 5, 62, 44), "译文", MINT if m.hint else SAND, INK, 16)
+	_button(g, m, "hint", Rect2(x + w - 147, y + 5, 62, 44), Learner.data.translate, MINT if m.hint else SAND, INK, 16)
 	_button(g, m, "language", Rect2(x + w - 77, y + 5, 77, 44), g.language.next_label(), SAND, INK, 16)
 
 func _quote(g, m, x, y, w, h):

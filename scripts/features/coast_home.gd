@@ -121,6 +121,9 @@ func command(g,op):
   elif op=="daily" and not editor.trial:
    cancel(g)
    g.venues.daily.open(g)
+  elif op=="visitors" and not editor.trial and stage.guest_id<1 and g.venues.social33!=null:
+   cancel(g)
+   g.venues.social33.open(g,g.venues.coast,"visitors")
   elif op=="guest" and stage.guest_id>0:
    cancel(g)
    g.venues.neighborhood.at_home(g)

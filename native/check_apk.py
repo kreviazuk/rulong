@@ -77,7 +77,8 @@ def check_coast(app):
     sources = list(Path("scripts/features").glob("coast*.gd"))
     bay = Path("scripts/features/bay32")
     assets.extend(p for p in bay.rglob("*") if p.suffix in {".json", ".tres"})
-    for folder in ("lights", "festival", "quay", "bay32"):
+    assets.extend(p for p in Path("scripts/features/bay33").rglob("*") if p.suffix in {".json", ".tres"})
+    for folder in ("lights", "festival", "quay", "bay32", "bay33"):
         sources.extend(Path("scripts/features", folder).rglob("*.gd"))
     sources.extend(Path("scripts/features").glob("trade*.gd"))
     sources.extend(Path("scripts/features").glob("cafe_*.gd"))
@@ -113,7 +114,7 @@ tool = Path(os.environ["ANDROID_HOME"]) / "build-tools/35.0.0"
 subprocess.run([tool / "zipalign", "-c", "-P", "16", "4", apk], check=True)
 badging = subprocess.check_output([tool / "aapt", "dump", "badging", apk], text=True)
 if args.coast:
-    package, code, version, label = "com.ubes.maplebay.coast", 38, "0.32.0", "Maple Bay Coast"
+    package, code, version, label = "com.ubes.maplebay.coast", 39, "0.33.0", "Maple Bay Coast"
 else:
     package, code, version, label = "com.ubes.maplebay", 17, "0.16.1", "Maple Bay"
 require(f"package: name='{package}' versionCode='{code}' versionName='{version}'" in badging,
@@ -128,7 +129,7 @@ with zipfile.ZipFile(apk) as app, zipfile.ZipFile(CACHE / "vosk.zip") as model:
     check_coast(app)
     if args.coast:
         check_word_park(app)
-    for name in ("ui", "base", "lights", "quay", "phrases", "clues", "lookup"):
+    for name in ("ui", "base", "lights", "quay", "phrases", "clues", "lookup", "bay33"):
         source = Path("data/zh", name + ".json")
         require(app.read("assets/" + source.as_posix()) == source.read_bytes(), str(source))
     print("Offline language catalogs OK")

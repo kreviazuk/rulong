@@ -91,6 +91,7 @@ func observe(g,_site,event,details):
   if g.venues.estate.has_method("sync"):g.venues.estate.sync(g)
 func paint(g):
  if cafe_voice.active:cafe_voice.UI.draw(g,self,cafe_voice)
+ elif mode=="dialogue":g.venues.social33.contacts(g)
  elif mode=="darts":street.paint_board(g)
  elif mode=="street":street.draw(g,self)
  elif not trade.paint(g,self):ui.paint(g,self)
@@ -243,8 +244,9 @@ func back(g):
  if mode in ["street","darts"]:
   street.close(g,self)
   return
- if mode=="contacts":
-  leave(g)
+ if mode in ["contacts","dialogue"]:
+  if mode=="dialogue" and from_contacts:show(g,"contacts")
+  else:leave(g)
   return
  if mode=="memory":
   show(g,"chat")
@@ -481,6 +483,13 @@ func follow_world(g,reply,guest=null):
  coast.guide.start(g,coast,target)
 
 func command(g,op):
+ if mode=="contacts" and op=="dialogue" and g.venues.social33!=null:
+  g.venues.social33.open(g,g.venues.coast,"dialogue")
+  return
+ if mode=="dialogue":
+  var id=op.trim_prefix("talk:")
+  if op.begins_with("talk:") and id.is_valid_int():g.venues.social33.talk(g,int(id))
+  return
  if cafe_voice.active:
   cafe_voice.command(g,self,op)
   return

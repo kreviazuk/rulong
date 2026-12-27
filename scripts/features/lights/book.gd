@@ -57,7 +57,11 @@ const CITY={
 const Hall=preload("res://scripts/features/quay/hall.gd")
 const Voyage=preload("res://scripts/features/bay32/liner/rules/voyage.gd")
 const Logbook=preload("res://scripts/features/bay32/yacht/logbook.gd")
-const EXTRA={Voyage.KEY:Voyage,Logbook.KEY:Logbook,"quay":Hall.Passport,"school":preload("res://scripts/features/lights/school_book.gd"),"commons":Commons,"roots":Roots,"tensions":Tensions,"routines":Routines,"calls":Calls,"sidewalk":Street,"circles":Circles,"bonds":Bonds,"vitality":Vitality,"stories":Town,"hearth":Hearth,"visits":Hearth.Visits,"walk":Walk}
+const Draft=preload("res://scripts/features/bay33/interior/rules/draft.gd")
+const GuestBook=preload("res://scripts/features/bay33/visitors/rules/book.gd")
+const ChatBook=preload("res://scripts/features/bay33/dialogue/rules/memory.gd")
+const PhotoBook=preload("res://scripts/features/bay33/journal/rules/book.gd")
+const EXTRA={Draft.KEY:Draft,GuestBook.KEY:GuestBook,ChatBook.KEY:ChatBook,PhotoBook.KEY:PhotoBook,Voyage.KEY:Voyage,Logbook.KEY:Logbook,"quay":Hall.Passport,"school":preload("res://scripts/features/lights/school_book.gd"),"commons":Commons,"roots":Roots,"tensions":Tensions,"routines":Routines,"calls":Calls,"sidewalk":Street,"circles":Circles,"bonds":Bonds,"vitality":Vitality,"stories":Town,"hearth":Hearth,"visits":Hearth.Visits,"walk":Walk}
 
 static func valid(s):
  if not s.get("extensions",{}).has("lights"):return true

@@ -72,7 +72,7 @@ func open(g,f,context):
  var switching = state.phase != "closed"
  if not switching:
   if learn.cafe_voice.active or not learn.chat.order.is_empty() or learn.voice.pending != "":return false
-  if g.page == learn.PAGE and (learn.mode not in ["hub","contacts","chat"] or (learn.mode == "chat" and not learn.chat.casual)):return false
+  if g.page == learn.PAGE and (learn.mode not in ["hub","contacts","chat","dialogue"] or (learn.mode == "chat" and not learn.chat.casual)):return false
   if is_instance_valid(learn.input) and not (g.page == learn.PAGE and learn.mode == "chat"):return false
  else:
   _close(g,true)

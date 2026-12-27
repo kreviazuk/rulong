@@ -1,33 +1,22 @@
 extends "res://scripts/features/lights/hearth.gd"
 
-# Preview adapter for the unmodified 0.32 Desk. Keep the live Home Life
-# instance's simulation, pick buffers, camera and view. Only replace the
-# Cook along dispatch. This is also the integration seam for the real host.
+# Home Life retains its original recipe shortcuts. The extra station
+# uses that same live queue, including the job already at the front.
 const Kitchen=preload("res://scripts/features/bay33/kitchen/main.gd")
 const MODE="cook_along"
 var checkpoints={}
 
-static func install(g):
- var desk=g.venues.lights.desk
- if desk.key!="hearth" or not desk.game:return null
- if desk.game.has_method("close_kitchen"):return desk.game
- var home=new()
- for key in ["world","stage","panel","root","level","mode","pick","partner","page","priority",
-   "floor_follow","brush","moving","undo","suspended","pairs","kitchen"]:
-  home.set(key,desk.game.get(key))
- desk.game=home
- g.venues.inputs.push_front(home)
- return home
-
 func command(h,op,value=null):
  if mode==MODE or suspended:return
- if op!="cook":return super.command(h,op,value)
+ if op!="kitchen33":return super.command(h,op,value)
  if mode not in ["use","queue"]:return
  var first=current(h).queue
  var from_queue=value==""
  if from_queue and (first.is_empty() or first[0][1] not in Cook.RECIPES):return
  var target=int(first[0][0]) if from_queue else pick
+ if target<0 or target>=world.plan.cells.size():return
  var dish=first[0][1] if from_queue else value
+ if dish not in Cook.RECIPES or int(world.plan.cells[target][1]) not in Kitchen.A.info(dish)[0]:return
  var draft=checkpoints.get(h.data.selected,{})
  if from_queue and not draft.is_empty() and is_same(first[0],draft.job):
   dish=draft.session.dish
@@ -58,21 +47,21 @@ func tick(h,dt):
 func draw(h):
  if mode==MODE:return kitchen.draw(h)
  super.draw(h)
- # The underlying stove job is shared by three dishes. While its original
- # queue entry survives, label the existing resume button with the variant.
- if mode!="queue" or not checkpoints.has(h.data.selected):return
- var draft=checkpoints[h.data.selected]
- if current(h).queue.is_empty() or not is_same(current(h).queue.front(),draft.job):return
- if draft.session.dish==draft.session.recipe.base:return
+ if mode not in ["queue","use"]:return
+ # Only offer the 3D station where the existing cook action is allowed.
+ # Keep the original quick recipe and its hit box intact.
  for button in panel.hot:
   if button[1]!="cook":continue
-  var box=button[0]
-  var title="Cook along"
-  var dish=draft.session.recipe.name
-  if root.language.chinese:
-   title=String(Kitchen.Hud.ZH.get_message(title))
-   dish=String(Kitchen.Hud.ZH.get_message(dish))
-  h.btn(box.position.x,box.position.y,box.size.x,box.size.y,title+"   ·   "+dish,panel.GOLD,panel.INK,18)
+  var title="3D Kitchen"
+  if root.language.chinese:title="3D "+String(Kitchen.Hud.ZH.get_message("Cook along"))
+  var draft=checkpoints.get(h.data.selected,{})
+  var jobs=current(h).queue
+  if mode=="queue" and not draft.is_empty() and not jobs.is_empty() and is_same(jobs.front(),draft.job):
+   var dish=draft.session.recipe.name
+   if root.language.chinese:dish=String(Kitchen.Hud.ZH.get_message(dish))
+   title+="  ·  "+dish
+  panel.button(h,18,54,304,50,title,"kitchen33",button[2],panel.SEA,18)
+  break
 
 func input(h,kind,p):
  if mode!=MODE:return super.input(h,kind,p)
@@ -110,5 +99,4 @@ func release():
  if kitchen is Kitchen:kitchen.release()
  kitchen=null
  checkpoints.clear()
- if is_instance_valid(root):root.venues.inputs.erase(self)
  super.release()

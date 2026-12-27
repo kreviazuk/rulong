@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Learner=preload("res://data/zh/bay33.json")
+
 const Words=preload("words.tres")
 # Zones also expose the physical layout for the host's safe-area tests.
 # Only buttons actually visible on this frame can capture a touch.
@@ -152,7 +154,7 @@ func _button(id,label,fill=GLASS,size=15):
  _text(_t(label),rect.get_center(),size,INK if fill in [YELLOW,GREEN,FOAM,ALERT] else FOAM,rect.size.x-12.)
 
 func _language():
- _button("language","EN" if _zh else "中文")
+ _button("language","EN" if _zh else Learner.data.language)
 
 func _readout(center,title,value,tint=FOAM):
  _text(_t(title),center-Vector2(0,10),11,GREEN,62.)

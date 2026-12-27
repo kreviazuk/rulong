@@ -80,8 +80,9 @@ func open(g,f,context={}) -> bool:
    "view":_street.viewport.render_target_update_mode}
  if is_instance_valid(_street.reflection): _restore.mirror = _street.reflection.render_target_update_mode
  g.clear_inputs()
- g.set_process(false)
- g.set_process_input(false)
+ if not context.get("managed",false):
+  g.set_process(false)
+  g.set_process_input(false)
  g.ui.hide()
  canvas = Control.new()
  canvas.name = "TravelJournal"

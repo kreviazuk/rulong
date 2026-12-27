@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Learner=preload("res://data/zh/bay33.json")
+
 const Words = preload("labels.tres")
 const Coach = preload("coach.gd")
 const Badges = preload("badges.gd")
@@ -46,7 +48,7 @@ func _btn(h,m,id,txt,x,y,w,fill=DARK,ink=PAPER,height=44,size=17):
 	_text(h,_t(txt),x+.5*w,y+dy+.5*height,size,ink,w-15)
 
 func _language(h,m,x,y):
-	_btn(h,m,"language","EN" if zh else "中文",x,y,58)
+	_btn(h,m,"language","EN" if zh else Learner.data.language,x,y,58)
 
 func _hands(h,m,x,y):
 	_btn(h,m,"swap","Stick on right" if m.swap else "Stick on left",x,y,139)

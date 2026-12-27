@@ -2,7 +2,7 @@ extends SceneTree
 
 # -- --smoke --coast [--zh] [--auto]. The normal game runs from a new
 # in-memory life at White Beach. No real slot or language file is opened.
-const Trial = preload("res://tools/bay33/watersports/trial.gd")
+const Trial = preload("res://scripts/features/bay33/watersports/rental.gd")
 const BEACH = "screen/coast/pastime"
 const P = "screen/pastimes/"
 const ENTRY = P + Trial.RENT
@@ -55,16 +55,14 @@ func _run():
 	root.add_child(g)
 	if "--zh" in args:
 		g.toggle_language()
-	trial = Trial.new()
-	trial.scripted = _automatic()
-	trial.install(g)
+	trial = g.venues.pastimes.sports
 	f = g.venues.coast
 	f.point = f.guide.goal(f.stage.district, f.guide.BEACH)
 	f.guide.frame_stop(f, f.guide.BEACH)
 	f.stage.update(0., f.point, f.heading, false, true)
 	print("White Beach > Fishing & Snorkeling > ", Trial.Activity.rental_label(g.language.chinese),
 		". WASD / arrows, Space, C camera, L language, Esc back.")
-	if not trial.scripted:
+	if not _automatic():
 		return
 	g.set_process(false)
 	g.set_process_input(false)

@@ -40,6 +40,13 @@ var hits=[]
 var plot=0
 var dog=0
 
+var sports
+
+func install_sports(g):
+ if is_instance_valid(sports):return
+ sports=preload("res://scripts/features/bay33/watersports/rental.gd").new()
+ sports.install(g)
+
 func register(v):
  v.pastimes=self
  v.add_screen(KEY,draw,close,command)
@@ -141,6 +148,9 @@ func command(g,op):
  if g.page!=PAGE or not g.sim.is_solo():return
  if op=="back":
   close(g)
+  return
+ if is_instance_valid(sports) and op==sports.RENT:
+  sports.open(g)
   return
  if op in ["tide","dive","go"]:stage.release()
  if op=="tide":
@@ -298,3 +308,4 @@ func log_steps(g,p,step):
 
 func draw(g):
  UI.draw(g,self)
+ if is_instance_valid(sports):sports.button(g)

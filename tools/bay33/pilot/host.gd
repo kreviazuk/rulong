@@ -43,7 +43,7 @@ func available():
  if not f.active or g.page!=f.PAGE or f.mode!="walk" or not is_instance_valid(f.stage):return false
  if f.stroll.active() or f.guide.destination>=0 or not g.sim.is_solo():return false
  if f.point.distance_to(f.guide.goal(f.stage.district,AIRPORT))>3.:return false
- return f.action(g)==""
+ return f.action(g) in ["","airport"]
 
 func _draw():
  entry=Rect2()

@@ -57,8 +57,8 @@ func back(g):
   desk.game.edits.clear()
  g.display(PAGE)
 
-func suspend():
- super.suspend()
+func suspend(what=0):
+ super.suspend(what)
  if desk.key=="villa":
   paused=true
   desk.game.pause(true)

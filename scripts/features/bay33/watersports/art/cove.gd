@@ -178,7 +178,7 @@ func build(parent,b):
  _court(b)
  for i in 14:
   _palm(b,Vector3(i*7.92-51.,0,-97.+2.1*sin(i*8.32)),6.5+1.5*sin(i*2.14),i*3.93)
- for q in [Vector3(6.6,0,-86),Vector3(-3.35,0,-86.93),Vector3(-28,0,-84),Vector3(-9,0,-83)]:
+ for q in [Vector3(6.6,0,-86),Vector3(-3.35,0,-86.93),Vector3(-25,0,-80.5),Vector3(-9,0,-83)]:
   _palm(b,q,5.52,q.x)
  for i in [-7,-6,-5,-1,2,3,4,5,6,7]:
   _umbrella(b,Vector3(i*5.28,0,-84+sin(i)*1.7),[ORANGE,SEA,SUN][i%3])

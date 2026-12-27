@@ -108,6 +108,14 @@ static func remove(d,album,index):
   if out[key].all(func(e):return e.is_empty()):out.erase(key)
  return out
 
+# The old phone inserts an uncaptioned frame. Reserve its place in any
+# matching bucket so a same-minute duplicate cannot steal a caption.
+static func insert_legacy(d,album,row):
+ var out=remove(d,album,album.size()-1) if album.size()==Phone.CAP else clean(d,album)
+ var key=_key(row)
+ if out.has(key):out[key].push_front({})
+ return out
+
 static func record(d,album,s,mode:String,who:int,place:String,weather:String=""):
  if not valid(d,s) or mode=="legacy":return d
  var keys=_keys(album)
