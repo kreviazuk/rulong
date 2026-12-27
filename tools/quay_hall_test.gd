@@ -1,7 +1,8 @@
 extends "res://tools/coast_test.gd"
 
 # Exercise the real clock, map, walker, touch routing and desk with an
-# in-memory life. Only the new island geometry and its eight games are doubles.
+# in-memory life. The host suite substitutes its eight games, and supplies
+# island geometry only on a development branch that still lacks the quay.
 const BayFixture=preload("res://tools/quay_fixture/bay.gd")
 const Hall=preload("res://scripts/features/quay/hall.gd")
 const Passport=Hall.Passport
@@ -20,6 +21,9 @@ class Errors extends Logger:
   if kind in [ERROR_TYPE_SCRIPT,ERROR_TYPE_SHADER]:found=true
 
 func run():
+ await run_tour("quay_hall",true)
+
+func run_tour(suite,doubles):
  var flags=OS.get_cmdline_user_args()
  if "--smoke" not in flags or "--coast" not in flags:
   quit(2)
@@ -27,7 +31,7 @@ func run():
  var errors=Errors.new()
  OS.add_logger(errors)
  visual="--visual" in flags
- out="res://output/quay_hall/"+("tablet/" if "--tablet" in flags else "phone/")
+ out="res://output/"+suite+"/"+("tablet/" if "--tablet" in flags else "phone/")
  if visual:DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
  g=load("res://main.tscn").instantiate()
  g.sim=g.Life.new(false)
@@ -38,8 +42,10 @@ func run():
  g.s.pace=false
  f=g.venues.coast
  lights=g.venues.lights
- var original=BayFixture.install(f)
- lights.quay_directory=DIR
+ var original
+ if doubles:
+  if not f.stage.district.bay.get("quay"):original=BayFixture.install(f)
+  lights.quay_directory=DIR
  await frame()
  street_views=views()
  var finished=await quay_tour()
@@ -47,11 +53,11 @@ func run():
  check(not errors.found,"no script or shader errors")
  OS.remove_logger(errors)
  if lights.opened:lights.release(g)
- BayFixture.restore(f,original)
+ if original:BayFixture.restore(f,original)
  f.close(g)
  g.queue_free()
  for i in 3:await process_frame
- print("Quay hall: ",checks," checks, passed=",checks-failed,", failures=",failed)
+ print("Quay hall" if doubles else "Quay integration",": ",checks," checks, passed=",checks-failed,", failures=",failed)
  quit(mini(1,failed))
 
 func views():

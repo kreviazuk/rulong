@@ -1,6 +1,6 @@
 extends "res://tools/coast_test.gd"
 
-# Exercise the live stage without installing the separate map or game modules.
+# Exercise the live stage with the integrated map and guide.
 # --smoke --coast [--visual | --visual_extra] [--tablet] writes optional stills to the QA HOME.
 const STOPS=[
  ["Ring Toss",-63,29],["Star Catch",-44,29],["Harbor Dash",-29,29],
@@ -74,14 +74,17 @@ func _sites(s,q):
   check(Geometry2D.is_point_in_polygon(p,q.paths[0]),label+" inside the bank")
   var stall=s.get_node("QuayBooth"+str(i))
   check(s._blocked(Vector2(stall.position.x,stall.position.z)),label+" solid shell")
-  _pose(s,p,PI if i==6 else 0.,.095,8.6)
+  f.guide.frame_stop(f,f.guide.FIRST_QUAY+i)
+  s.update(.05,p,f.heading,false,true)
+  var front=Vector2(stall.position.x,stall.position.z)-p
+  var facing=Vector2(-sin(f.heading),-cos(f.heading))
   var legible=false
   for node in stall.find_children("*","MeshInstance3D",true,false):
    if node.mesh is TextMesh and node.mesh.text==label and node.is_visible_in_tree():
     var center=node.to_global(node.mesh.get_aabb().get_center())
     if s.cam.is_position_in_frustum(center) and (s.cam.cull_mask&node.layers)!=0:
      legible=true
-  check(legible,label+" sign in view at quality "+str(s.quality))
+  check(front.dot(facing)>0. and legible,label+" facing the sign at quality "+str(s.quality))
   var target=Vector3(p.x,.15,p.y)
   var hit=s.pick_ground(s.cam.unproject_position(target),p)
   check(hit!=null and hit.distance_to(target)<.02,label+" tap ray")
@@ -96,7 +99,8 @@ func _cross(s,a,b):
  var direction=a.direction_to(b)
  var heading=atan2(-direction.x,-direction.y)
  var count=ceili(a.distance_to(b)/.14)
- var dt=a.distance_to(b)/count/(6.7 if s.travel=="bike" else 2.68)
+ var speed=6.7 if s.travel=="bike" else (4.5 if s.travel=="run" else 2.68)
+ var dt=a.distance_to(b)/count/speed
  var state=[a,heading]
  if not s.can_stand(a,heading):return false
  for i in count:
@@ -134,7 +138,7 @@ func _bridges(s,q):
    check(_cross(s,state[0],mid),name+" recover from edge")
   var start=a-along*1.4
   var end=b+along*1.4
-  for style in ["walk","bike","pair"]:
+  for style in ["walk","run","bike","pair"]:
    s.travel="walk" if style=="pair" else style
    s.family.set_travel(s.travel)
    s.set_companion(style=="pair")
@@ -223,24 +227,12 @@ func _aisles(s,q):
   check(s._blocked(reached+side*.14) and not s._blocked(reached),"stop at obstacle near "+str(narrow))
   check(reached.distance_to(narrow)>.1 and _cross(s,reached,narrow),"back out at "+str(narrow))
 
-# Use the future map extent independently of the guide's current stop table.
-# Close every collision cell after rasterising. Then replay both directions
-# of each route with walk(), so a clear grid alone cannot mask a blocked step.
+# Replay the actual guide's routes with walk(), so a clear grid alone
+# cannot mask a blocked step.
 func _routes(s,q):
- var guide=preload("res://scripts/features/coast_guide.gd").new()
- var grid=AStarGrid2D.new()
- guide.grid=grid
- grid.region=Rect2i(-322,-374,612,490)
- grid.cell_size=Vector2.ONE*guide.STEP
- grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
- grid.update()
- grid.fill_solid_region(grid.region,true)
- s.district.bay.open_grid(grid,guide.STEP)
- guide._wall(Rect2(-9.,-83.5,2.5,101.),false)
- for box in s.clip_boxes:guide._wall(box.grow(.23))
- for obs in s.obstacles:
-  var radius=Vector2.ONE*(sqrt(obs[1])+.12)
-  guide._wall(Rect2(obs[0]-radius,radius*2.))
+ var guide=f.guide
+ guide._build(s)
+ var grid=guide.grid
  for i in ENDS.size():
   var a=[s.district.bay.GOALS[1],Vector2(-8.,-29.)][i]
   var mid=ENDS[i][0].lerp(ENDS[i][1],.5)

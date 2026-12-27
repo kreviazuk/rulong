@@ -184,9 +184,10 @@ func frame_stop(f,site):
   f.stage.elevation=.19
   f.stage.zoom=8.85
  elif site>=FIRST_QUAY:
-  # Look out from the promenade at the two rows of booths.
+  # All six counters and Lantern Hall face south. Only the boarding
+  # gate is south of its waiting point and needs a reversed camera.
   var wheel=site==31
-  f.stage.orbit=PI if site>=28 and site<=31 else 0.
+  f.stage.orbit=PI if wheel else 0.
   f.stage.elevation=.04 if wheel else .13
   f.stage.zoom=9. if wheel else 7.9
   f.heading=f.stage.orbit
@@ -228,6 +229,12 @@ func advance(g,f,dt):
  var delta=path[cursor]-f.point
  var look=path[mini(cursor+6,path.size()-1)]-f.point
  f.stage.orbit=lerp_angle(f.stage.orbit,atan2(-look.x,-look.y),1.-exp(-dt*4.))
+ # The narrow gap beside the west benches needs the last grid column.
+ # Aim just inside the curb and cap the approach even at cycle speed,
+ # so a diagonal turn cannot carry the rider into the traffic lane.
+ if path[cursor].x==-6.5:
+  delta.x-=.08
+  return (delta/maxf(dt*6.7,.001)).limit_length().rotated(f.stage.angle)
  return delta.normalized().rotated(f.stage.angle)
 
 func progress(g,moved,dt):

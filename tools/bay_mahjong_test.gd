@@ -9,6 +9,17 @@ var failures=0
 
 # Check every hit area in panel coordinates without opening a display or
 # loading game scenes. The parent owns the top right corner and the frame.
+class StageProbe:
+ var tables=[]
+ var tiles=0
+ var invalid=[]
+ func table(_g,m):tables.append(m)
+ func tile(x,y,w,h,key):
+  tiles+=1
+  var box=Rect2(x,y,w,h)
+  if not box.has_area() or not Rect2(14,62,898,390).encloses(box) or key not in ["lit","ivory","reverse"]:
+   invalid.append([box,key])
+
 class Probe:
  const TEAL=Color.TEAL
  const MINT=Color.AQUAMARINE
@@ -19,6 +30,7 @@ class Probe:
  var hits={}
  var overlaps=[]
  var bounds=[]
+ var venues={"bay_games":{"stage":StageProbe.new()}}
  var ui
  func rect(x,y,w,h):return Rect2(origin+Vector2(x,y),Vector2(w,h))
  func card(box,_color,_r=0,_depth=0,_line=null,_width=1):
@@ -74,6 +86,13 @@ func panel(m):
  var g=Probe.new()
  g.ui=Ink.new()
  m.draw(g)
+ var stage=g.venues.bay_games.stage
+ var expected=int(m.phase=="claim" or (m.phase!="end" and m.last>=0 and not (m.phase=="play" and m.turn==0)))
+ for seat in 4:
+  expected+=m.hands[seat].size()+m.rivers[seat].size()
+  for meld in m.melds[seat]:expected+=meld.tiles.size()
+ check(stage.tables==[m] and stage.tiles==expected,"draw the table and every tile")
+ check(stage.invalid.is_empty(),"stage tile bounds and materials "+str(stage.invalid))
  check(g.overlaps.is_empty(),"separate controls "+str(g.overlaps))
  check(g.bounds.is_empty(),"drawing bounds "+str(g.bounds))
  for key in g.hits:check(key.begins_with(Game.C),"game command namespace")

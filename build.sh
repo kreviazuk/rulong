@@ -56,6 +56,9 @@ case "${1:-}" in
     extra_suites+=(lights_walk_test lights_landmarks_test lights_escort_test coast_walk_test)
     extra_suites+=(lights_life_test lights_build_test lights_family_test lights_town_test coast_lights_test)
     extra_suites+=(festival_book_test festival_races_test festival_physics_test festival_town_test coast_festival_test)
+    extra_suites+=(quay_land_test quay_hall_test quay_fixture/passport_test quay_integration_test)
+    extra_suites+=(quay_rings_test quay_stars_test quay_dash_test quay_wheel_test)
+    extra_suites+=(quay_aquarium_test quay_glass_test quay_radio_test quay_photos_test)
     ;;
   *) echo "Usage: ./build.sh [--verify-apk|--coast|--verify-coast]" >&2; exit 2 ;;
 esac
@@ -87,10 +90,14 @@ function build_maple_game() {
   grep -E 'Full task play: .*failures=0' output/task_play.log
   for suite in english_test job_extensions_test extensions_test careers_test service_test social_test taxi_test showroom_test drive_test decor_test ownership_test story_stage_test story_table_test stories_test stall_stage_test stall_packing_test stall_ledger_test stall_test drop_table_test parcel_art_test delivery_book_test deliveries_test ruby_book_test ruby_room_test neighbors_test town_life_test playhouse_stage_test playhouse_book_test playhouse_test quiet_ui_test horizon_test explore_ui_test season_book_test season_test growth_book_test growing_test estate_test journey_test learning_book_test learning_test wardrobe_test "${extra_suites[@]}"; do
     test_options=(--smoke)
-    if [[ "$suite" == coast_*test || "$suite" == market_kitchen_stage_test || "$suite" == lights_escort_test || "$suite" == trade_test || "$suite" == cafe_flow_test || "$suite" == world_context_test || "$suite" == first_day_test || "$suite" == terrace_test || "$suite" == *_solo_test ]]; then test_options+=(--coast); fi
-    "$engine" --headless --audio-driver Dummy -s "tools/$suite.gd" --quit-after 500 -- "${test_options[@]}" >"output/$suite.log" 2>&1
-    if grep -E 'SCRIPT ERROR|ERROR:|FAIL ' "output/$suite.log"; then exit 1; fi
-    grep -E 'failures=0$' "output/$suite.log"
+    if [[ "$suite" == quay_* || "$suite" == coast_*test || "$suite" == market_kitchen_stage_test || "$suite" == lights_escort_test || "$suite" == trade_test || "$suite" == cafe_flow_test || "$suite" == world_context_test || "$suite" == first_day_test || "$suite" == terrace_test || "$suite" == *_solo_test ]]; then test_options+=(--coast); fi
+    if [[ "$suite" == quay_aquarium_test ]]; then test_options+=(--all-rounds); fi
+    limit=500
+    if [[ "$suite" == quay_* ]]; then limit=2100; fi
+    suite_log="output/${suite//\//_}.log"
+    "$engine" --headless --audio-driver Dummy -s "tools/$suite.gd" --quit-after "$limit" -- "${test_options[@]}" >"$suite_log" 2>&1
+    if grep -E 'SCRIPT ERROR|ERROR:|FAIL ' "$suite_log"; then exit 1; fi
+    grep -E 'failures=0([^0-9]|$)' "$suite_log"
   done
   "$engine" --headless --audio-driver Dummy --export-debug "$preset" "$game" >output/export.log 2>&1
   python3 -B native/package.py "$game" "$apk" "${package_options[@]}"

@@ -1,7 +1,5 @@
 extends "res://tools/coast_test.gd"
 
-const BayFixture=preload("res://tools/quay_fixture/bay.gd")
-
 # Run headless with -- --smoke --coast. Use an in-memory solo game.
 func run():
  var args=OS.get_cmdline_user_args()
@@ -20,14 +18,12 @@ func run():
  check(g.testing and not g.sim.local and g.slots==null,"in-memory game")
  var d=f.stage.district
  check(f.guide.FIRST_QUAY==25 and d.bay.SPANS.size()==5,"twenty-five destinations and five original bridges")
- check(f.guide.NAMES.size()==(33 if f.guide.quay(d) else 25),"only installed destinations")
+ check(f.guide.quay(d)!=null and f.guide.NAMES.size()==33,"all 33 destinations on the live bay")
  if not failed:
   _bridges(d)
   _highlands(d)
   _routes(d,f.guide)
-  var original=BayFixture.install(f) if f.guide.quay(d)==null else null
   _quay_routes(d,f.guide)
-  if original:BayFixture.restore(f,original)
  f.close(g)
  g.queue_free()
  for i in 3:await process_frame

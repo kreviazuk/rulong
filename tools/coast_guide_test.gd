@@ -122,11 +122,65 @@ func run():
  check(f.guide.destination==10 and f.stage.travel=="bike","start a route while cycling")
  takeover()
  check(g.cycling() and f.stage.travel=="bike","manual takeover keeps bicycle")
+ if island!=null:await _quay_trip(island)
  f.close(g)
  g.queue_free()
  for i in 3:await process_frame
  print("Coast guide tests: ",checks," checks, passed=",checks-failed,", failures=",failed)
  quit(mini(1,failed))
+
+func _quay_trip(island):
+ # Start walking at the driver's actual drop-off. Parking changes the
+ # collision field, so the next route must rebuild the guide's grid.
+ var motor=f.motor
+ check(motor.start(g,f),"drive from the cafe")
+ if not motor.driving:return
+ await tap(C+"park")
+ var parked=motor.parked_box
+ check(f.mode=="walk" and f.stage.travel=="walk" and f.stage.can_stand(f.point,f.heading),"park on an open sidewalk")
+ check(parked.has_area() and parked in f.stage.clip_boxes and f.guide.grid==null,"invalidate route grid after parking")
+ var bridges={}
+ var speed="walk"
+ for id in [27,18,25,28,31,29,30,32,26,0]:
+  var start=f.point
+  if id in [18,29]:
+   speed="run" if id==18 else "bike"
+   await tap(C+"menu")
+   await tap(C+speed)
+  await tap(C+"menu")
+  await tap(C+"guide")
+  if id>=25:await tap(C+"quay_map")
+  await tap(C+"route:"+str(id))
+  check(f.point==start and f.guide.destination==id and not f.guide.enter_on_arrival,"start without jumping to "+str(id))
+  var target=f.guide.goal(f.stage.district,id)
+  var waited=false
+  var crossed=false
+  var safe=true
+  var paced=false
+  for step in 2300:
+   if f.guide.destination<0:break
+   var previous=f.point
+   g._process(.065)
+   var distance=previous.distance_to(f.point)
+   if distance>.44 or f.stage._blocked(f.point):
+    if safe:printerr("Unsafe step ",previous," -> ",f.point," distance ",distance)
+    safe=false
+   if f.mode=="walk" and f.stage.travel==speed and distance>.1:paced=true
+   if f.mode=="wait":waited=true
+   if absf(f.point.x)<6.5:
+    crossed=true
+    if not waited or f.mode!="cross" or f.stage.traffic.blocks(f.point):
+     if safe:printerr("Unsafe crossing ",f.point," mode ",f.mode," waited ",waited," traffic ",f.stage.traffic.blocks(f.point))
+     safe=false
+   for span in island.SPANS:
+    if f.point.distance_to((span[0]+span[1])*.5)<2.5:bridges[span[2]]=true
+  check(safe and paced and crossed==(start.x*target.x<0.),"%s safely to %d (safe %s, paced %s, crossed %s)"%[speed,id,safe,paced,crossed])
+  check(f.guide.destination==-1 and f.point.distance_to(target)<.26 and f.mode=="walk" and g.room<0,"arrive %d at %s actual %s"%[id,target,f.point])
+  if id>=25:
+   await frame()
+   check(g.nearest()==-1 and f.primary(g)=="quay:"+str(id) and g.hitboxes.size()==2,"one island entrance "+str(id))
+ check(bridges.size()==2 and f.at_cafe(),"both bridges and return to the cafe")
+ check(motor.parked_box==parked and parked in f.stage.clip_boxes,"car stays parked through the return trip")
 
 func _targets(expected,tab):
  var routes=[]
