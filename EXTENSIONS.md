@@ -1,4 +1,4 @@
-# 《枫叶湾》场景扩展约定 · 0.31.1
+# 《枫叶湾》场景扩展约定 · 0.31.2
 
 开发新版本先读[新会话交接](HANDOFF.md)和[版本路线图](ROADMAP.md)。海岸版 0.31.0 的变更见[灯港乐园](#灯港乐园)和[安卓海岸版离线模型](#安卓海岸版离线模型)。早期版本章节保留当时的接口和构建方式。
 
@@ -179,7 +179,7 @@
 **单词游乐场**　`coast_word_park.gd` 在海岸场景内创建旋转摩天轮与售票亭。保留海岸实例，`word_park.gd` 接管输入，关闭后恢复原位置。地图编号 23 不能用作 `Life.KEY` 下标。问路称呼与目的地别名见 `world_places.gd`。
 
 - `data/word_park.json` 由玩家提供的《Oxford Picture Dictionary》第三版教学词条、索引和动词表整理而来。采用印刷页码，合并重复词义，保留不同场景下的常见义项及短语。手机运行无需 PDF。
-- 原书插图在项目根目录用 `python3 art/word_park_pictures.py "$PDF"` 生成，需要 PyMuPDF。将 `PDF` 设为玩家提供的同一份扫描件路径。只补缺失文件可加 `--missing-only`，修改图框内部裁剪时要完整重跑。再用 Godot 4.5.1 执行 `godot --headless --editor --import`。源书和生成的 `assets/word_park/` 不入 Git。本地导出全部资源时会打包已导入的图卡。未生成原书插图时，补画和符号卡照常显示，其他词条仍可点读。
+- 原书插图在项目根目录用 `python3 art/word_park_pictures.py "$PDF"` 生成，需要 PyMuPDF。将 `PDF` 设为玩家提供的同一份扫描件路径。只补缺失文件可加 `--missing-only`，修改图框内部裁剪时要完整重跑。再用 Godot 4.5.1 执行 `godot --headless --editor --import`。源书和生成的 `assets/word_park/` 不入 Git。本地导出全部资源时会打包已导入的图卡。本机开发时缺图仍能点读。0.31.2 起，构建海岸版 APK 前需把完整的 `assets/word_park/` 带入实际导出工作树，再执行导入。仅拉取 Git 仓库无法取得这部分图片。构建脚本会以 `--with-pictures` 逐关验证，`--verify-coast` 则直接按包内索引查找导入路径及纹理。
 - `data/word_park_pictures.json` 按词条 ID 查图。原书记录为 `[英文, 图中标记, 来源印刷页, x0, y0, x1, y1, 可选子矩形列表]`。坐标在以原页左上角为原点的 1.15 倍预览上测量，PDF 零基页序等于来源印刷页码加 6。同页同框共用纹理。词条所在页与来源页可不同，放大后分别显示。
 - 补画记录为 `[英文, "art", 图集编号, 格子序号, 可选横跨格数]`，对应 `assets/word_cards/编号.png`。每张图集 4 × 4 格，从左到右逐行按 0–15 编号。数字和符号采用 `[英文, "number" 或 "symbol", 展示文本]`，由界面直接绘制。学习页和错词预习只加载本轮图片，进入挑战即释放。
 - 完整图库导入后，运行 `godot --headless --audio-driver Dummy --resolution 1000x500 -s tools/word_park_test.gd --quit-after 1800 -- --smoke --coast --with-pictures`，再用 `1544x696` 复测。逐关检查所有图卡和点按区域，确认结尾有 `failures=0`。无原书图时省去 `--with-pictures` 可检查索引、补画图集、符号和基本流程。

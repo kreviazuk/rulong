@@ -2,7 +2,34 @@ extends "res://tools/store_door_test.gd"
 
 # Exercise the actual coast and touch controls, without opening a player's save.
 const P="screen/word_park/"
+const PICTURE_OUT="res://output/word_park_checks/"
 var park
+
+func capture_card(label):
+ if not visual:return true
+ await frame()
+ var image=root.get_texture().get_image()
+ var path=PICTURE_OUT+label+("_zh" if g.language.chinese else "_en")+".png"
+ return check(image!=null and image.save_png(path)==OK,"capture "+path)
+
+# Level 6 uses six separate illustrations from page 4. Test it before
+# the optional full catalog pass so missing packaged images fail early.
+func about_me():
+ var cash=g.s.cash
+ if not (await tap(P+"zone:0")) or not (await tap(P+"level:5")):return false
+ if not check(park.mode=="preview" and park.level==5 and park.cards.size()==6 and park.pictures.size()==6 and park.grid,"About Me illustrated preview"):return false
+ for i in 6:
+  var texture=park.pictures.get(i)
+  var id="004-%03d"%(21+i)
+  if not check(park.cards[i][0]==id and texture is Texture2D and texture.get_width()>0 and texture.get_height()>0,"About Me picture "+id):return false
+ if not (await capture_card("level_06_preview")):return false
+ if not (await tap(P+"picture:1")):return false
+ if not check(park.mode=="picture" and park.spoken==1 and park.cards[park.spoken][2]=="Spell your name","open Spell your name"):return false
+ if not (await capture_card("level_06_spell")):return false
+ if not (await tap(P+"before")) or not check(park.spoken==0 and park.cards[0][2]=="Say your name","previous card"):return false
+ if not (await tap(P+"after")) or not check(park.spoken==1,"return to Spell your name"):return false
+ if not (await tap("back")):return false
+ return check(park.mode=="preview" and park.level==5 and park.spoken==1 and park.pictures.size()==6 and g.s.cash==cash,"close picture and retain all six free cards")
 
 func pictures():
  var cash=g.s.cash
@@ -85,6 +112,9 @@ func round_trip():
  if "--zh" in OS.get_cmdline_user_args():
   if not check(g.language.chinese and g.language.clue(park.book.words["002-001"])=="你好","localized clue"):return false
   if not check(park.book.words["002-001"][2]=="Hello","English target remains intact"):return false
+ if "--with-pictures" in OS.get_cmdline_user_args():
+  if not (await about_me()):return false
+  if not (await tap("back")) or not (await tap("back")):return false
  for zone in 13:
   if not (await tap(P+"zone:"+str(zone))):return false
   if not check(park.zone==zone and park.sheet==0,"first page of zone"):return false
@@ -146,7 +176,13 @@ func run():
  g.s.pace=false
  if "--zh" in flags:g.toggle_language()
  park=g.venues.word_park
- check(await round_trip(),"walk, study, play and leave")
+ visual="--visual" in flags
+ if visual:check(DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(PICTURE_OUT))==OK,"create picture output")
+ if visual and "--with-pictures" not in flags:
+  park.open(g)
+  check(await about_me(),"level 6 picture smoke")
+ else:
+  check(await round_trip(),"walk, study, play and leave")
  await unload()
  print("Word Park tests: ",checks," checks, failures=",failures)
  quit(mini(1,failures))

@@ -14,7 +14,7 @@ case "${1:-}" in
   ""|--verify-apk) ;;
   --coast|--verify-coast)
     coast=true
-    apk="$PWD/dist/MapleBay-0.31.1-coast.apk"
+    apk="$PWD/dist/MapleBay-0.31.2-coast.apk"
     game="$PWD/.tools/voice/maple-coast-base.apk"
     preset="Android Coast"
     package_options=(--coast)
@@ -66,6 +66,10 @@ esac
 mkdir -p dist output
 touch dist/.gdignore output/.gdignore
 function build_maple_game() {
+  if [[ "$coast" == true && ! -d assets/word_park ]]; then
+    echo "Missing Word Park pictures. Restore assets/word_park/ in this worktree before exporting. See EXTENSIONS.md." >&2
+    exit 1
+  fi
   python3 art/font.py
   python3 tools/verify.py
   python3 -B tools/check_english.py
@@ -93,10 +97,10 @@ function build_maple_game() {
   for suite in english_test job_extensions_test extensions_test careers_test service_test social_test taxi_test showroom_test drive_test decor_test ownership_test story_stage_test story_table_test stories_test stall_stage_test stall_packing_test stall_ledger_test stall_test drop_table_test parcel_art_test delivery_book_test deliveries_test ruby_book_test ruby_room_test neighbors_test town_life_test playhouse_stage_test playhouse_book_test playhouse_test quiet_ui_test horizon_test explore_ui_test season_book_test season_test growth_book_test growing_test estate_test journey_test learning_book_test learning_test wardrobe_test "${extra_suites[@]}"; do
     test_options=(--smoke)
     if [[ "$suite" == quay_* || "$suite" == coast_*test || "$suite" == market_kitchen_stage_test || "$suite" == lights_escort_test || "$suite" == trade_test || "$suite" == cafe_flow_test || "$suite" == world_context_test || "$suite" == first_day_test || "$suite" == terrace_test || "$suite" == *_solo_test ]]; then test_options+=(--coast); fi
-    if [[ "$suite" == word_park_test ]]; then test_options+=(--coast --zh); fi
+    if [[ "$suite" == word_park_test ]]; then test_options+=(--coast --zh --with-pictures); fi
     if [[ "$suite" == quay_aquarium_test ]]; then test_options+=(--all-rounds); fi
     limit=500
-    if [[ "$suite" == quay_* ]]; then limit=2100; fi
+    if [[ "$suite" == quay_* || "$suite" == word_park_test ]]; then limit=2100; fi
     suite_log="output/${suite//\//_}.log"
     "$engine" --headless --audio-driver Dummy -s "tools/$suite.gd" --quit-after "$limit" -- "${test_options[@]}" >"$suite_log" 2>&1
     if grep -E 'SCRIPT ERROR|ERROR:|FAIL ' "$suite_log"; then exit 1; fi

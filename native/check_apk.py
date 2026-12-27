@@ -1,6 +1,7 @@
 """Check the deployable APK, not the intermediate Godot export."""
 from hashlib import sha256
 import argparse
+import json
 import os
 from pathlib import Path
 import re
@@ -18,6 +19,50 @@ def sha(stream):
     for chunk in iter(lambda: stream.read(1024 * 1024), b""):
         h.update(chunk)
     return h.hexdigest()
+
+def resource_paths(app, remap):
+    targets = re.findall(r'(?m)^path(?:\.[\w-]+)?\s*=\s*"res://([^"]+)"',
+                         app.read(remap).decode("utf-8"))
+    require(targets, f"no resource path in {remap}")
+    return targets
+
+def check_word_park(app):
+    # Local scan files are optional in a checkout. Derive the complete list
+    # from the same stable word IDs and coordinates used by word_park.gd.
+    files = set(app.namelist())
+
+    def catalog(name):
+        path = Path("data", name + ".json")
+        key = "assets/" + path.as_posix()
+        require(key in files, f"missing {key}")
+        content = app.read(key)
+        require(content == path.read_bytes(), f"outdated {key}")
+        return json.loads(content)
+
+    areas = catalog("word_park")
+    pictures = catalog("word_park_pictures")
+    words = {row[0]: row[2] for area in areas for level in area["levels"] for row in level["words"]}
+    require(words.keys() == pictures.keys(), "Word Park picture IDs")
+    scans, sheets = set(), set()
+    for word_id, english in words.items():
+        entry = pictures[word_id]
+        require(len(entry) >= 3 and entry[0] == english, f"Word Park picture {word_id}")
+        if entry[1] in ("number", "symbol"):
+            require(isinstance(entry[2], str) and entry[2].strip(), f"empty glyph {word_id}")
+        elif entry[1] == "art":
+            sheets.add("word_cards/%d.png" % entry[2])
+        else:
+            require(len(entry) >= 7, f"missing picture coordinates {word_id}")
+            scans.add("word_park/%03d_%d_%d_%d_%d.jpg" % tuple(entry[2:7]))
+    require(len(scans) == 4120 and len(sheets) == 6, "Word Park picture index coverage")
+    for image in sorted(scans | sheets):
+        remap = "assets/assets/" + image + ".import"
+        require(remap in files, f"missing {remap}")
+        for target in resource_paths(app, remap):
+            key = "assets/" + target
+            require(key.endswith(".ctex") and key in files and app.getinfo(key).file_size > 0,
+                    f"missing or invalid Word Park texture {key} for {image}")
+    print(f"Word Park OK: {len(words)} words, {len(scans)} pictures, {len(sheets)} sheets")
 
 def check_coast(app):
     # Follow Godot imports and remaps. A .glb.import or .gd.remap alone
@@ -50,10 +95,7 @@ def check_coast(app):
             continue
         remap = next((key + end for end in (".import", ".remap") if key + end in files), None)
         require(remap, f"missing coast asset {key}")
-        targets = re.findall(r'(?m)^path(?:\.[\w-]+)?\s*=\s*"res://([^"]+)"',
-                             app.read(remap).decode("utf-8"))
-        require(targets, f"no resource path in {remap}")
-        for target in targets:
+        for target in resource_paths(app, remap):
             name = "assets/" + target
             require(name in files and app.getinfo(name).file_size > 0, f"missing target {name}")
             if path.suffix == ".gd":
@@ -69,7 +111,7 @@ tool = Path(os.environ["ANDROID_HOME"]) / "build-tools/35.0.0"
 subprocess.run([tool / "zipalign", "-c", "-P", "16", "4", apk], check=True)
 badging = subprocess.check_output([tool / "aapt", "dump", "badging", apk], text=True)
 if args.coast:
-    package, code, version, label = "com.ubes.maplebay.coast", 36, "0.31.1", "Maple Bay Coast"
+    package, code, version, label = "com.ubes.maplebay.coast", 37, "0.31.2", "Maple Bay Coast"
 else:
     package, code, version, label = "com.ubes.maplebay", 17, "0.16.1", "Maple Bay"
 require(f"package: name='{package}' versionCode='{code}' versionName='{version}'" in badging,
@@ -82,6 +124,8 @@ require(digest(CACHE / "vosk.zip") == VOSK, "Vosk source archive")
 with zipfile.ZipFile(apk) as app, zipfile.ZipFile(CACHE / "vosk.zip") as model:
     require(len(app.namelist()) == len(set(app.namelist())), "duplicate entries")
     check_coast(app)
+    if args.coast:
+        check_word_park(app)
     for name in ("ui", "base", "lights", "quay", "phrases", "clues", "lookup"):
         source = Path("data/zh", name + ".json")
         require(app.read("assets/" + source.as_posix()) == source.read_bytes(), str(source))

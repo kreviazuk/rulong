@@ -17,8 +17,8 @@ android {
         applicationId = coast ? 'com.ubes.maplebay.coast' : 'com.ubes.maplebay'
         minSdk 24
         targetSdk 35
-        versionCode = coast ? 36 : 17
-        versionName = coast ? '0.31.1' : '0.16.1'
+        versionCode = coast ? 37 : 17
+        versionName = coast ? '0.31.2' : '0.16.1'
         manifestPlaceholders = [mapleLabel: (coast ? 'Maple Bay Coast' : 'Maple Bay')]
         ndk { abiFilters 'arm64-v8a' }
     }

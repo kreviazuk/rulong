@@ -1,8 +1,10 @@
 # 枫叶湾 · 英语人生
 
-## [下载安卓版 APK · 枫叶湾海岸版 0.31.0](https://github.com/kreviazuk/rulong/releases/download/v0.31.0/MapleBay-0.31.0-coast.apk)
+## [下载安卓版 APK · 枫叶湾海岸版 0.31.2](https://github.com/kreviazuk/rulong/releases/download/v0.31.2/MapleBay-0.31.2-coast.apk)
 
-Android 7.0 及以上 · ARM64 · 160.6 MiB · [版本说明](https://github.com/kreviazuk/rulong/releases/tag/v0.31.0) · [SHA-256 校验文件](https://github.com/kreviazuk/rulong/releases/download/v0.31.0/MapleBay-0.31.0-coast.apk.sha256)
+Android 7.0 及以上 · ARM64 · 345.5 MiB · [版本说明](https://github.com/kreviazuk/rulong/releases/tag/v0.31.2) · [SHA-256 校验文件](https://github.com/kreviazuk/rulong/releases/download/v0.31.2/MapleBay-0.31.2-coast.apk.sha256)
+
+**单词乐园可以看图背单词了。** 点左上角时钟 → 小镇地图 → 单词乐园。第 6 关「个人信息」有六张图，点图放大，点词听读音。错词复习也带图，答题时会隐藏插图。首次打开默认英文，点时钟菜单底部的「中文」即可切换。
 
 **时钟 → Town Map → Lantern Quay**，过桥去灯港乐园。八个站点可以收集 11 枚印章。想拍水母，选 **Lantern Hall → Aquarium**。这一版还包含 0.28～0.30 的家庭生活、地下商街和海岸驾驶。
 
@@ -10,9 +12,9 @@ Android 7.0 及以上 · ARM64 · 160.6 MiB · [版本说明](https://github.com
 
 [新会话交接](HANDOFF.md) · [版本路线图](ROADMAP.md) · [扩展约定](EXTENSIONS.md)
 
-## 海岸版 0.31.1 · 中英文切换（本机版）
+## 海岸版 0.31.1 · 中英文切换
 
-**点左上角时钟，再点菜单底部的「中文」**。同一个按钮会变成 **English**，点一下就能切回英文。首次打开默认英文，退出后会记住选择。「画面与出行」和室内设置里也能切换。顶部的 GitHub 下载仍为 0.31.0。
+**点左上角时钟，再点菜单底部的「中文」**。同一个按钮会变成 **English**，点一下就能切回英文。首次打开默认英文，退出后会记住选择。「画面与出行」和室内设置里也能切换。
 
 [英文菜单](docs/screenshots/language/en.png) · [中文菜单](docs/screenshots/language/zh.png) · [小镇地图](docs/screenshots/language/map.png) · [灯港展馆](docs/screenshots/language/hall_night.png)
 

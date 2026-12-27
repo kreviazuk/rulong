@@ -1,6 +1,8 @@
 # 《枫叶湾》版本路线图
 
-**0.31.1（36）已在本机加入[中英文切换](docs/screenshots/language/zh.png)。** 从时钟即时切换，保留英文练习和发音，提供中文提示与词典。待安卓实机验收。
+**[0.31.2（37）单词乐园图卡版](https://github.com/kreviazuk/rulong/releases/tag/v0.31.2)** 补齐 561 关配图，构建时逐关检查图片与触摸区域，导出后复核包内纹理。
+
+**0.31.1（36）加入[中英文切换](docs/screenshots/language/zh.png)。** 从时钟即时切换，保留英文练习和发音，提供中文提示与词典。待安卓实机验收。
 
 **0.31.0（35）灯港乐园已完成十项并行任务的源码集成。** [安卓下载](https://github.com/kreviazuk/rulong/releases/tag/v0.31.0) · [验收报告](docs/parallel/results/11.md) · [任务清单](并行开发.md) · [协作约定](docs/parallel/规则.md) · [分项交付记录](docs/parallel/results/)
 
