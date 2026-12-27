@@ -1,8 +1,7 @@
 extends RefCounted
 
-# Deliberately detached from Desk.data. Until Lights registers this key, even
-# the trial balance lives only in the host's session. A future save adapter
-# can atomically compare "before", debit cost and publish "after" or reject it.
+# Hold a private copy. The harbor checks the previous receipt and commits
+# the balance and new receipt in one save. Previews may run without a callback.
 const Num=preload("res://scripts/features/learning_book.gd")
 const KEY="bay32_yacht"
 const PRICE=320

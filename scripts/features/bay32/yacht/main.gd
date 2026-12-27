@@ -18,6 +18,7 @@ var boat=Physics.new()
 var stage=Harbor.new()
 var helm=Helm.new()
 var book=Logbook.new()
+var toggle_language=Callable()
 var speaker=Callable()
 var stop_speaker=Callable()
 var hot={}
@@ -104,6 +105,7 @@ func release():
  _unmount()
  speaker=Callable()
  stop_speaker=Callable()
+ toggle_language=Callable()
 
 func _clear_input():
  helm.clear()
@@ -266,6 +268,8 @@ func command(_h,id):
  match phase:
   "chart":
    match id:
+    "language":
+     if toggle_language.is_valid():toggle_language.call()
     "light":night=not night
     "log":_change("archive")
     "route_0","route_1","route_2","pin_0","pin_1","pin_2":target=int(id.right(1))

@@ -182,9 +182,14 @@ func tick(g,f,dt):
  if profile.is_empty():return
  # A player can open the clock specifically to recall a running pet.
  # Pause this action until the menu returns to the street.
- if f.mode=="menu" and not _vehicle(g,f):
+ if f.mode in ["menu","bay32"] and not _vehicle(g,f):
   group.visible=false
   actor.visible=false
+  return
+ # Keep the pet visible with the owner while the command sheet is open.
+ # Freeze its animation clock and the route until an option is selected.
+ if f.mode=="pets" and not _vehicle(g,f):
+  if actor.visible:_pose(f,0.)
   return
  if _vehicle(g,f) or f.mode not in ["walk","wait","cross"]:
   group.visible=false
@@ -213,16 +218,19 @@ func tick(g,f,dt):
  if street.selected:street.original.pos=motion.pos
  play.advance(dt,motion)
  if play.action=="follow":playing_from=Vector2.INF
+ _pose(f,dt)
+
+func _pose(f,dt):
  hand=handler.pose(f,dt,play,actor.position,art.crown(),profile.young)
  var grip=handler.other_hand if play.action=="pet" else hand
  art.pose(dt,motion.speed,"wait" if motion.waiting else play.action,grip,play.leashed)
  play.present(stage,hand,art.mouth(),art.crown())
 
-func _available(g,f)->bool:
- return _attached(g,f) and not g.get_tree().paused and f.mode=="walk" and not _vehicle(g,f) and f.guide.destination<0 and not f.stroll.active()
+func _available(g,f,sheet=false)->bool:
+ return _attached(g,f) and not g.get_tree().paused and (f.mode=="walk" or (sheet and f.mode=="pets")) and not _vehicle(g,f) and f.guide.destination<0 and not f.stroll.active()
 
-func _can(g,f,op:String)->bool:
- if not _available(g,f):return false
+func _can(g,f,op:String,sheet=false)->bool:
+ if not _available(g,f,sheet):return false
  if op in ["dog","cat","young"]:
   return op!=profile.get("id","") and not _profile(g.s,op).is_empty()
  if profile.is_empty() or _chosen(g.s).get("key","")!=profile.key:return false
@@ -247,7 +255,7 @@ func _option(g,op):
 func options(g,f)->Array[Dictionary]:
  var result:Array[Dictionary]=[]
  for op in ["dog","cat","young","stay","come","pet","fetch","wand","follow","end"]:
-  if _can(g,f,op):result.append(_option(g,op))
+  if _can(g,f,op,true):result.append(_option(g,op))
  return result
 
 func nearby(g,f)->Dictionary:

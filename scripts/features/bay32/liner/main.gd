@@ -244,6 +244,7 @@ func _choose(h,id):
 		"postcard","leave":
 			if id == "confirm":
 				leaving = voyage.act("return" if mode == "postcard" else "leave",day)
+				if not leaving: _notify("Could not save. Tap again to retry.")
 				_clear_input()
 
 func _button(p):

@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/Library/Android/sdk/platform-tools:$PATH"
 umask 077
 package=com.ubes.maplebay.coast
-version=0.31.2
+version=0.32.0
 apk="MapleBay-$version-coast.apk"
 function coast_stop() { print -u2 -- "$1"; exit 1; }
 mode="${1:-}"

@@ -55,7 +55,9 @@ const CITY={
  "craft":preload("res://scripts/features/lights/craft.gd")
 }
 const Hall=preload("res://scripts/features/quay/hall.gd")
-const EXTRA={"quay":Hall.Passport,"school":preload("res://scripts/features/lights/school_book.gd"),"commons":Commons,"roots":Roots,"tensions":Tensions,"routines":Routines,"calls":Calls,"sidewalk":Street,"circles":Circles,"bonds":Bonds,"vitality":Vitality,"stories":Town,"hearth":Hearth,"visits":Hearth.Visits,"walk":Walk}
+const Voyage=preload("res://scripts/features/bay32/liner/rules/voyage.gd")
+const Logbook=preload("res://scripts/features/bay32/yacht/logbook.gd")
+const EXTRA={Voyage.KEY:Voyage,Logbook.KEY:Logbook,"quay":Hall.Passport,"school":preload("res://scripts/features/lights/school_book.gd"),"commons":Commons,"roots":Roots,"tensions":Tensions,"routines":Routines,"calls":Calls,"sidewalk":Street,"circles":Circles,"bonds":Bonds,"vitality":Vitality,"stories":Town,"hearth":Hearth,"visits":Hearth.Visits,"walk":Walk}
 
 static func valid(s):
  if not s.get("extensions",{}).has("lights"):return true

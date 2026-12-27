@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3]
+
+[resource]
+metadata/zh = {
+"Pet walk": "宠物散步",
+"Pet Families": "宠物家庭",
+"Choose a pet to walk with you.": "选一只宠物陪你散步。",
+"Adopt a cat or dog in Pet Families.": "到宠物家庭领养一只猫或狗。",
+"Walk on foot to bring your pet along.": "先切换到步行，再带宠物出门。",
+"Finish your outing first.": "请先结束当前活动。",
+"Visit the park to play with toys.": "到公园就可以玩玩具了。",
+"Choose a command.": "选择一个口令。",
+"Pet camera": "宠物镜头",
+"Street camera": "街景镜头",
+"Aim a throw": "定点抛球",
+"Tap the ground to throw": "点地面抛球",
+"Try a clearer spot.": "换个空旷的地方试试。",
+"Cancel": "取消"
+}

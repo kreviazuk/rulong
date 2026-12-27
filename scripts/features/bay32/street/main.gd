@@ -124,7 +124,9 @@ func tick(g,f,dt):
  if not event.is_empty() and not loans.sync(f.point):
   cancel()
   return
- if g.page != f.PAGE or f.mode not in ["walk","photo","cross","wait"]:
+ # Driving still updates the live pavement. Never leave a frozen table
+ # behind when the player takes the car across town.
+ if g.page != f.PAGE or f.mode not in ["walk","photo","cross","wait","motor"]:
   if not event.is_empty() and (g.page != f.PAGE or f.mode in ["detail","meet","heard"]):
    _visible(false)
   return

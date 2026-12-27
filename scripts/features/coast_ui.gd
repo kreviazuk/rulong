@@ -31,6 +31,7 @@ func draw(g,f):
  if f.mode=="guide":
   f.guide.draw(g,f)
   return
+ if f.mode=="bay32":return bay_menu(g,f)
  if f.mode=="menu":
   menu(g,f)
   return
@@ -60,10 +61,14 @@ func draw(g,f):
    g.txt(text,center,40,17,g.WHITE,1,width-30.)
   g.venues.legend.bubble(g,f)
   g.venues.dawn.bubble(g,f)
-  var action=f.primary(g)
-  if action=="walk_resume":g.quiet.action_button(g,"Continue to "+f.guide.NAMES[f.stroll.site],C+action,"compass")
+  var item=f.action_info(g)
+  var action=item.get("id","")
+  if item.has("label") and action!="":g.quiet.action_button(g,item.label,C+action,"chat")
+  elif action=="walk_resume":g.quiet.action_button(g,"Continue to "+f.guide.NAMES[f.stroll.site],C+action,"compass")
   elif action=="walk_scene":g.quiet.action_button(g,"School gate" if f.stroll.school else "Take a photo",C+action,"stories")
-  elif action=="stop":g.quiet.action_button(g,"Stop · "+f.guide.NAMES[f.guide.destination],C+action,"compass")
+  elif action=="stop":
+   var route=f.companions.route_label(g,f)
+   g.quiet.action_button(g,route if route!="" else "Stop · "+f.guide.NAMES[f.guide.destination],C+action,"compass")
   elif action=="beach_date":g.quiet.action_button(g,"Date with "+g.Life.PEOPLE[g.Life.FirstDate.active(g.s).who],C+action,"chat")
   elif action=="walter":g.quiet.action_button(g,"Talk pool",C+action,"chat")
   elif action=="dawn":g.quiet.action_button(g,g.venues.dawn.label(),C+action,"chat")
@@ -163,8 +168,9 @@ func menu(g,f):
   g.button(612,372,119,58,g.venues.camp.label(g).replace("  ·  ","·"),C+"camp",g.PAPER,"",17)
   g.button(741,372,119,58,"Bay Festival",C+"festival",g.CORAL,"",17)
   g.button(480,372,119,58,g.venues.friend_plans.label(g),C+"friends",g.GOLD,"",17)
- g.txt(f.stage.district.name_at(f.point),21,32,22,g.INK,0,155)
- g.hit(g.rect(0,0,120,62),C+"menu")
+ if f.integrated and g.sim.is_solo():g.button(14,10,155,44,"Bay Life",C+"bay32",g.TEAL,"compass",18)
+ else:g.txt(f.stage.district.name_at(f.point),21,32,22,g.INK,0,155)
+ g.hit(g.rect(174,0,100,62),C+"menu")
  g.pic("rain" if f.stage.rain else ("moon" if f.stage.hours==2 else "sun"),194,32,24)
  g.txt(g.sim.time_label() if f.preview<0 else SKY[f.stage.hours],239,31,16,g.SLATE,1,62)
  g.close_btn(282,12,C+"back")
@@ -192,6 +198,31 @@ func menu(g,f):
  g.button(14,h-60,85,45,"Photo",C+"eye",g.PALE,"",16)
  g.button(107,h-60,109,45,"Reset view",C+"reset",g.PALE,"",16)
  g.button(224,h-60,100,45,g.language.next_label(),C+"language",g.GOLD,"",17,true)
+
+func bay_menu(g,f):
+ g.origin=((g.view-Vector2(824,426))*.5).round()
+ g.card(g.rect(0,0,824,426),g.quiet.SHEET,24,5)
+ g.txt("Bay Life",26,36,27,g.INK)
+ g.txt(f.stage.district.name_at(f.point),748,36,18,g.SLATE,2,400)
+ g.close_btn(760,14,C+"back")
+ var rows=[
+  ["address","Visit a neighbor","Find a door and ring the bell","chat"],
+  ["pets","Pet companions","Meet a pet or go for a walk","cupcake"],
+  ["go_liner","Luxury cruise","Walk to Lantern Hall · 32","moon"],
+  ["go_yacht","Sail a yacht","Walk to Harbor Dash · 27","compass"],
+  ["go_villa","Seaside courtyard","Open Build a Home, then Courtyard","house"],
+  ["reduce_motion","Reduce motion","Motion reduced" if f.reduced_motion else "Full motion","sun"]]
+ for i in rows.size():
+  var r=rows[i]
+  var x=22+(i%2)*396
+  var y=74+(i/2)*112
+  var box=g.rect(x,y,384,100)
+  var highlight=i==5 and f.reduced_motion
+  g.card(box,g.MINT if highlight else g.quiet.SOFT,18,2)
+  g.pic(r[3],x+37,y+49,38)
+  g.txt(r[1],x+72,y+33,21,g.INK,0,290)
+  g.txt(r[2],x+72,y+68,16,g.SLATE,0,290)
+  g.hit(box,C+r[0])
 
 func lodging(g):
  var w=600

@@ -144,7 +144,8 @@ func _postcard(h,m):
 	h.line(545,273,950,273,"e4ccb2",2)
 	h.text(_t("Cabin")+" "+str(m.voyage.cabin)+"   /   "+_t("Dinner")+"   /   "+_t("Dance"),747,295,17,TEAL,404)
 	var collected = m.voyage.snapshot().get("day",0) == h.s.day
-	h.text(_t("Today's stamp collected" if collected else "New stamp on arrival"),747,329,19,INK,410)
+	var stamp = "Today's stamp collected" if collected else "New stamp on arrival"
+	h.text(_t(m.note if m.note_time > 0. else stamp),747,329,19,INK,410)
 	_button(h,m,"cancel","Keep exploring",540,360,197,MINT)
 	_button(h,m,"confirm","Back to port",752,360,202)
 

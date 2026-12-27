@@ -2,7 +2,9 @@ extends RefCounted
 
 # Both cabin keys are complimentary. Only the souvenir album survives a visit.
 # The host owns its copy. No wallet, calendar, flight or save calls here.
+const KEY := "bay32_liner"
 const CABINS := [601, 602]
+var commit := Callable()
 var cabin := 0
 var boarded := false
 var viewed := false
@@ -93,6 +95,9 @@ func act(id: String, day: int) -> bool:
 				var next := {"day": day, "stamps": _album.get("stamps", 0) + 1, "cabin": cabin}
 				if not valid(next, {"day": day}):
 					return false
+				if not commit.is_null():
+					if not commit.is_valid() or not commit.call(snapshot(),next.duplicate(),0):
+						return false
 				_album = next
 				earned = true
 			completed = id == "return"

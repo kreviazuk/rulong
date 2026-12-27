@@ -75,7 +75,9 @@ def check_coast(app):
                                    ".tscn", ".scn", ".png", ".jpg", ".jpeg", ".webp", ".hdr", ".exr"}]
     require(assets, "missing coast source assets")
     sources = list(Path("scripts/features").glob("coast*.gd"))
-    for folder in ("lights", "festival", "quay"):
+    bay = Path("scripts/features/bay32")
+    assets.extend(p for p in bay.rglob("*") if p.suffix in {".json", ".tres"})
+    for folder in ("lights", "festival", "quay", "bay32"):
         sources.extend(Path("scripts/features", folder).rglob("*.gd"))
     sources.extend(Path("scripts/features").glob("trade*.gd"))
     sources.extend(Path("scripts/features").glob("cafe_*.gd"))
@@ -90,7 +92,7 @@ def check_coast(app):
         key = "assets/" + path.as_posix()
         if key in files:
             require(app.getinfo(key).file_size > 0, f"empty {key}")
-            if path.suffix in {".gd", ".gdshader", ".gdshaderinc"}:
+            if path.suffix in {".gd", ".gdshader", ".gdshaderinc", ".json"}:
                 require(app.read(key) == path.read_bytes(), f"outdated {key}")
             continue
         remap = next((key + end for end in (".import", ".remap") if key + end in files), None)
@@ -111,7 +113,7 @@ tool = Path(os.environ["ANDROID_HOME"]) / "build-tools/35.0.0"
 subprocess.run([tool / "zipalign", "-c", "-P", "16", "4", apk], check=True)
 badging = subprocess.check_output([tool / "aapt", "dump", "badging", apk], text=True)
 if args.coast:
-    package, code, version, label = "com.ubes.maplebay.coast", 37, "0.31.2", "Maple Bay Coast"
+    package, code, version, label = "com.ubes.maplebay.coast", 38, "0.32.0", "Maple Bay Coast"
 else:
     package, code, version, label = "com.ubes.maplebay", 17, "0.16.1", "Maple Bay"
 require(f"package: name='{package}' versionCode='{code}' versionName='{version}'" in badging,

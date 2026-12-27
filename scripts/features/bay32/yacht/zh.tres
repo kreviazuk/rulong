@@ -21,6 +21,8 @@ zh = {
 "Buy the yacht?": "购买这艘游艇？",
 "Owner's livery": "船主专属涂装",
 "The same waters are free to explore on a trial.": "免费试驾也可探索全部海域。",
+"Cash   $%d": "现金   $%d",
+"This purchase uses your town cash.": "购买时会从小镇现金中扣款。",
 "Trial wallet   $%d": "试玩余额   $%d",
 "Session only. Your town savings stay intact.": "仅本次试玩有效，不扣除小镇存款。",
 "Buy for $%d": "支付 $%d",

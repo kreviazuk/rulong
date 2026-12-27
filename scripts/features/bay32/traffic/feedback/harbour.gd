@@ -16,8 +16,7 @@ var _original: ShaderMaterial
 var _bloom: ShaderMaterial
 var _last_dusk := -1.0
 var _last_front := -1
-var _last_hour := -1
-var _last_blackout := false
+var _daylight: Array = []
 
 func build(parent: Node3D, stage, parent_bridge: Node3D = null) -> void:
     release()
@@ -28,6 +27,11 @@ func build(parent: Node3D, stage, parent_bridge: Node3D = null) -> void:
     material = _original.duplicate()
     material.shader = Windows
     _east.material_override = material
+    # Weather and blackout previews may run while traffic is paused. Let
+    # CoastHorizon update this copy in its normal daylight pass as well.
+    _daylight = stage.horizon.materials
+    _daylight.append(material)
+    stage.horizon.daylight(stage)
     _bloom = ShaderMaterial.new()
     _bloom.shader = Bloom
     # The street lens at priority 126 samples only opaque geometry.
@@ -42,14 +46,8 @@ func sync(stage, elapsed: float, dusk: float, powered: bool, quality: int) -> vo
     halo.visible = lit
     if cables:
         cables.visible = lit
-    if _last_hour != stage.hours or _last_front != stage.front or _last_blackout != (not powered):
-        _last_hour = stage.hours
+    if _last_front != stage.front:
         _last_front = stage.front
-        _last_blackout = not powered
-        material.set_shader_parameter("hour", _last_hour)
-        material.set_shader_parameter("weather", _last_front)
-        material.set_shader_parameter("blackout", _last_blackout)
-        material.set_shader_parameter("sun_dir", stage.sun.basis.z)
         _bloom.set_shader_parameter("weather", _last_front)
     if _last_dusk != level:
         # Shopfronts open first, followed by three banks of apartments.
@@ -77,6 +75,9 @@ func sync(stage, elapsed: float, dusk: float, powered: bool, quality: int) -> vo
         _bloom.set_shader_parameter("spire", spire)
 
 func release() -> void:
+    if material:
+        _daylight.erase(material)
+        _daylight = []
     if is_instance_valid(_east) and _east.material_override == material:
         _east.material_override = _original
     # The host frees the parents and their children as one unit.
@@ -86,7 +87,6 @@ func release() -> void:
     _bloom = null
     halo = null
     cables = null
-    _last_hour = -1
     _last_front = -1
     _last_dusk = -1.0
 

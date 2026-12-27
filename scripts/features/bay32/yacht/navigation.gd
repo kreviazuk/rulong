@@ -112,6 +112,8 @@ static func _chart(h,m):
  else:
   text(h,L.line(h,"My yacht")+"   ·   "+L.line(h,"Trips %d   /   Rescues %d")%[m.book.data.trips,m.book.data.rescues],177,387,16,GOLD,292)
  button(h,m,"launch",L.line(h,"Cast off" if m.book.data.owned else "Free trial"),35,418,284,51)
+ if m.toggle_language.is_valid():
+  button(h,m,"language",h.ui.get_meta("maple_language").next_label(),526,18,108,44,DEEP,PAPER,15)
  button(h,m,"log",L.line(h,"Logbook"),642,18,108,44,DEEP,PAPER,15)
  button(h,m,"light",L.line(h,"Day" if m.night else "Night"),758,18,84,44,DEEP,PAPER,15)
  button(h,m,"exit",L.line(h,"Back to shore"),850,18,132,44,DEEP,PAPER,15)
@@ -135,8 +137,9 @@ static func _offer(h,m):
  text(h,L.line(h,"Buy the yacht?"),187,107,24)
  text(h,L.line(h,"Owner's livery"),187,152,19,GOLD)
  text(h,L.line(h,"The same waters are free to explore on a trial."),187,188,14,PAPER,318)
- text(h,L.line(h,"Trial wallet   $%d")%m.book.cash,187,233,18,MINT)
- text(h,L.line(h,"Session only. Your town savings stay intact."),187,266,14,PAPER,315)
+ var preview=m.book.commit.is_null()
+ text(h,L.line(h,"Trial wallet   $%d" if preview else "Cash   $%d")%m.book.cash,187,233,18,MINT)
+ text(h,L.line(h,"Session only. Your town savings stay intact." if preview else "This purchase uses your town cash."),187,266,14,PAPER,315)
  button(h,m,"confirm",L.line(h,"Buy for $%d")%m.book.PRICE,38,305,298,51)
  button(h,m,"close",L.line(h,"Cancel"),38,369,298,48,TEAL,PAPER)
 

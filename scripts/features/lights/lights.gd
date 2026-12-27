@@ -2,6 +2,9 @@ extends RefCounted
 
 const Book=preload("res://scripts/features/lights/book.gd")
 const Desk=preload("res://scripts/features/lights/desk.gd")
+const Harbor=preload("res://scripts/features/lights/harbor.gd")
+const Courtyard=preload("res://scripts/features/bay32/villa/main.gd")
+const YardLabels=preload("res://scripts/features/bay32/villa/zh.json")
 const WalkPage=preload("res://scripts/features/lights/walk_page.gd")
 const House=preload("res://scripts/features/lights/hearth.gd")
 const Calls=preload("res://scripts/features/lights/open_house.gd")
@@ -88,8 +91,36 @@ func from_quay(g,id):
 func _check_quay_exit(g):
  if quay_id<0:return
  # A cabinet's existing "Arcade" action leads out to its own door here.
- if (desk.key=="lanes" and desk.game.mode=="lobby") or (desk.key=="quay" and desk.game.leaving):
+ if desk.key==Harbor.SAIL:
+  if desk.game.phase=="closed":street(g)
+ elif desk.key==Harbor.CRUISE and desk.game.leaving:
+  var trip=desk.game.voyage
+  var receipt=desk.game.chart.label("Cruise stamps   ·   %d",g.language.chinese)
   street(g)
+  if trip.earned:g.notice(receipt%trip.snapshot().stamps)
+ elif (desk.key=="lanes" and desk.game.mode=="lobby") or (desk.key=="quay" and desk.game.leaving):
+  street(g)
+
+func _can_enter_yard():
+ if finger>=0:return false
+ if desk.key=="build":return not desk.game.painting and not desk.game.workshop and desk.game.prompt==""
+ return desk.key=="hearth" and desk.game.mode in ["home","welcome"]
+
+func _enter_yard(g):
+ if not opened or not _can_enter_yard():return
+ suspend()
+ var old=desk
+ trail.append(old)
+ desk=Desk.new()
+ desk.sim=g.sim
+ desk.s=g.s
+ desk.key="villa"
+ # A selected, unpurchased lot belongs to the builder, never to the save.
+ if old.key=="build" and old.data.is_empty():desk.data.preview=old.game.plan.duplicate(true)
+ desk.game=Courtyard.new()
+ desk.game.start(desk)
+ desk.game.mount(desk,g)
+ g.display(PAGE)
 
 func push_page(g,key,who=-1):
  suspend()
@@ -260,7 +291,8 @@ func _cancel_touch():
 
 func suspend():
  _cancel_touch()
- if desk.key=="quay":desk.game.suspend()
+ if desk.key in ["quay",Harbor.SAIL,Harbor.CRUISE]:desk.game.suspend()
+ if desk.key=="villa":desk.game.pause(true)
  if desk.key=="planner":desk.game.running=false
  if desk.key in ["lanes","league","drive","ranch","marina","craft","trips","islet"] and desk.game.has_method("suspend"):desk.game.suspend()
  if desk.key=="hearth":desk.game.suspend(desk)
@@ -325,15 +357,17 @@ func back(g):
   return
  if desk.key!="":
   var was_visit=desk.key=="calls"
+  var was_yard=desk.key=="villa"
   close_page()
   if not trail.is_empty():
    desk=trail.pop_back()
+   if was_yard:desk.data=g.s.extensions.lights[desk.key]
    if was_visit and desk.key=="visits":
     desk.game.response=""
     desk.game.event=Visits.scene(g.s)
    if desk.key=="hearth":desk.game.resume(desk)
    if desk.key=="metro":desk.game.resume()
-   if desk.key=="build":
+   if desk.key=="build" and (not was_yard or not desk.data.is_empty()):
     desk.game.start(desk)
     desk.game.edits.clear()
   g.display(PAGE)
@@ -344,6 +378,9 @@ func back(g):
 func command(g,op):
  if g.page!=PAGE or not g.sim.is_solo():return
  if op=="back":back(g)
+ elif op in ["liner","yacht"]:Harbor.board(self,g,op)
+ elif op=="villa":_enter_yard(g)
+ elif op=="activity_language" and desk.key in ["villa",Harbor.CRUISE]:g.toggle_language()
  elif op=="explore" and desk.key=="":
   city=false
   browsing=not browsing
@@ -384,12 +421,21 @@ func tick(g,dt):
  if not opened:return
  if g.page==PAGE:
   # Desk time also drives the 3D bowling partners and game animations.
-  if quay_id>=0 and desk.game.mode=="paused":return
+  if desk.key=="villa":
+   if desk.game.leaving:return back(g)
+   if desk.game.paused:
+    if not g.get_window().has_focus():return
+    desk.game.pause(false)
+  if desk.key==Harbor.SAIL:
+   if desk.game.phase=="closed":return street(g)
+   if desk.game.phase=="paused":return
+  elif quay_id>=0 and desk.game.mode=="paused":return
   if desk.key=="hearth" and desk.game.suspended and g.get_window().has_focus():desk.game.refocus()
   desk.step(dt)
  elif g.page!=g.venues.festival.PAGE or g.venues.festival.source!="club":release(g)
 
 func origin(g):
+ if desk.key=="villa":return Vector2(round((g.view.x-1000)*.5),0)
  return ((g.view-Vector2(1000,500))*.5).round()
 
 func _cabinet_button(p):
@@ -403,9 +449,15 @@ func _cabinet_button(p):
  return lanes.LEAVE if lanes.LEAVE.has_point(p) else lanes.REPLAY
 
 func touch(g,pointer,kind,pos):
- var p=pos-origin(g)-Vector2(0,50)
+ var p=pos-origin(g)
+ if desk.key==Harbor.SAIL:
+  desk.game.touch(desk,kind,p,pointer)
+  _check_quay_exit(g)
+  return true
+ p.y-=50
  if finger<0:
-  if g.tap_id>=0 or kind!="down" or not Desk.FIELD.has_point(p):return false
+  var field=desk.game.field if desk.key=="villa" else Desk.FIELD
+  if g.tap_id>=0 or kind!="down" or not field.has_point(p):return false
   finger=pointer
  elif pointer!=finger:return true
  if kind in ["up","cancel"]:finger=-1
@@ -423,6 +475,10 @@ func touch(g,pointer,kind,pos):
 
 func capture_input(g,e):
  if g.page!=PAGE or desk.key=="":return false
+ if desk.key=="villa" and desk.game.paused:return true
+ if e is InputEventKey:
+  if desk.key in [Harbor.SAIL,Harbor.CRUISE] and Harbor.key_input(g,desk,e):return true
+  if desk.key=="villa" and Harbor.DIRECTIONS.has(e.keycode):return true
  if e is InputEventScreenTouch:
   if e.canceled and e.index==g.tap_id:
    g.tap_id=-1
@@ -456,11 +512,35 @@ func walk_label(g):
  var mail=Book.Walk.read(g.s)
  return "Walks & Postcards" if g.s.day in [int(mail.get("passed",0)),int(mail.get("today",0))] else "Walk invites"
 
+func _yard_title(g):
+ return YardLabels.data["Courtyard"] if g.language.chinese else "Courtyard"
+
+func _yard_bar(g):
+ desk.box(-g.origin.x,0,g.view.x,50,"153849")
+ desk.btn(12,2,112,44,"Back","fff3d5","234553",17)
+ g.hit(g.rect(12,2,112,44),C+"back")
+ desk.text(_yard_title(g),222,24,21,"ffdf99",180)
+ var status=g.sim.day_label()+"    "+g.sim.time_label()+"      $%d"%g.s.cash
+ desk.text(desk.message if desk.time<desk.until else status,587,24,18,"fff5d8",508)
+ desk.btn(860,2,128,44,g.language.next_label(),"c9eee0","173f48",16)
+ g.hit(g.rect(860,2,128,44),C+"activity_language")
+
 func draw(g):
  var o=origin(g)
  g.origin=o
  g.ui.draw_rect(Rect2(Vector2.ZERO,g.view),Color("153849"))
  desk.ui=g.ui
+ if desk.key in ["villa",Harbor.SAIL]:
+  # The yacht owns the full HUD. The courtyard extends through both
+  # gutters beneath its own toolbar, even on tall tablet displays.
+  g.ui.draw_set_transform(o+Vector2(0,50) if desk.key=="villa" else o)
+  desk.game.draw(desk)
+  if desk.key=="villa":
+   g.ui.draw_set_transform(o)
+   _yard_bar(g)
+  g.ui.draw_set_transform(Vector2.ZERO)
+  desk.ui=null
+  return
  g.ui.draw_set_transform(o+Vector2(0,50))
  var title="Town Life"
  var back_label="My Life" if desk.key=="" and not browsing else "Back"
@@ -471,7 +551,7 @@ func draw(g):
  else:
   desk.game.draw(desk)
   if quay_id>=0:
-   title=desk.game.title() if desk.key=="quay" else desk.game.GAMES[desk.game.game_id]
+   title=desk.game.title() if desk.key in ["quay",Harbor.CRUISE] else desk.game.GAMES[desk.game.game_id]
    if desk.game.mode=="play":back_label="Pause"
    elif desk.game.mode=="paused":back_label="Resume"
    if desk.key=="lanes" and desk.game.mode in ["ready","result"]:
@@ -492,6 +572,10 @@ func draw(g):
  if desk.key=="":
   desk.btn(134,2,197,44,"<  Town Life" if browsing else "More in town  >","ffcf73","183e49",19)
   g.hit(g.rect(134,2,197,44),C+"explore")
+ elif _can_enter_yard():
+  var room=g.language.display("Build a Home" if desk.key=="build" else "Home Life")
+  desk.btn(132,2,202,44,room+"   ›   "+_yard_title(g),"ffcf73","173f48",16)
+  g.hit(g.rect(132,2,202,44),C+"villa")
  else:desk.text(title,234,24,22,"fff2c8",198)
  var label=g.sim.day_label()+"    "+g.sim.time_label()+"      $%d"%g.s.cash
  if desk.key=="hearth" and desk.game.world.plan.owned and not desk.data.speed:label="Paused    "+label
@@ -535,7 +619,13 @@ func draw(g):
   elif desk.key in ["hearth","residents"]:desk.text(label,657,24,18,"ffdb8d",272)
   elif not can_live():desk.text(label,562,24,18,"ffdb8d",450)
  elif not can_live() and not home_tools:
-  if desk.key in ["hearth","residents"]:desk.text(label,753,24,18,"ffdb8d",463)
+  var boat=Harbor.offer(self)
+  if boat!="" or desk.key==Harbor.CRUISE:
+   var caption=Harbor.label(desk,boat) if boat!="" else g.language.next_label()
+   desk.btn(346,2,162,44,caption,"ffcf73" if boat!="" else "c9eee0","173f48",17)
+   g.hit(g.rect(346,2,162,44),C+(boat if boat!="" else "activity_language"))
+   desk.text(label,753,24,18,"ffdb8d",463)
+  elif desk.key in ["hearth","residents"]:desk.text(label,753,24,18,"ffdb8d",463)
   else:desk.text(label,666,24,18,"ffdb8d",634)
  if desk.key in ["hearth","residents"]:
   var news=Book.Street.notice(g.s)

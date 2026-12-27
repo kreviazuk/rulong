@@ -59,6 +59,18 @@ var held_time=0.
 var frame_count=0
 var fps=0
 var show_fps=false
+var outdoors=preload("res://scripts/features/bay32/outdoors.gd").new()
+var companions=preload("res://scripts/features/bay32/companions.gd").new()
+var reduced_motion=false
+var integrated=true
+
+func _init():
+ # The original per-module harnesses supply their own scene and clock.
+ # Standard game launches and the combined integration suites use this host.
+ for arg in OS.get_cmdline_args():
+  if arg.contains("tools/bay32/") and arg.get_slice("tools/bay32/",1).contains("/"):
+   integrated=false
+   break
 
 func register(v):
  v.coast=self
@@ -89,8 +101,10 @@ func _preferences(g,save):
  var file=ConfigFile.new()
  if save:
   file.set_value("video","quality",quality)
+  file.set_value("video","reduce_motion",reduced_motion)
   if file.save(PREFS)!=OK:g.notice("Graphics changed but the setting couldn't be saved.")
  elif file.load(PREFS)==OK:
+  reduced_motion=file.get_value("video","reduce_motion",false) is bool and file.get_value("video","reduce_motion",false)
   var stored=file.get_value("video","quality",1)
   if stored is int and stored in [0,1,2]:quality=stored
 
@@ -125,6 +139,10 @@ func rebuild(g):
   neighbors.attach(g,self)
   g.venues.legend.park(g,self)
   g.venues.dawn.attach(g,self)
+ if integrated:
+  outdoors.set_reduced_motion(reduced_motion)
+  outdoors.attach(g,self)
+  if g.sim.is_solo():companions.attach(g,self)
  held_time=0.
  frame_count=0
  fps=0
@@ -140,6 +158,9 @@ func release():
  landmarks.clear()
  commons.clear(self)
  bulletin.clear(self)
+ if integrated:
+  companions.release()
+  outdoors.release()
  neighbors.detach()
  town.detach()
  stage.release()
@@ -223,7 +244,21 @@ func leave_home(g):
  g.display(PAGE)
  rebuild(g)
 
+func suspend(g):
+ if integrated:
+  if g.page==PAGE:outdoors.suspend()
+  if active and g.sim.is_solo():companions.suspend(g,self)
+
+func resume():
+ if integrated:
+  outdoors.resume()
+  companions.resume()
+
 func back(g):
+ if integrated and active and g.sim.is_solo() and companions.back(g,self):return
+ if mode=="bay32":
+  show(g,"menu")
+  return
  if mode=="guide" and guide.quay_page:
   guide.quay_page=false
   g.display(PAGE)
@@ -345,6 +380,36 @@ func primary(g):
  if action=="" and motor.near(self):return "drive"
  return action
 
+# Keep the old primary lookup independent. Background actors use it to
+# yield the single action slot to doors, destinations and story scenes.
+func action_info(g):
+ var base=primary(g)
+ var fallback={"id":base}
+ if not integrated or mode!="walk" or not g.sim.is_solo() or stroll.active():return fallback
+ if base!="" and base.get_slice(":",0) not in ["passer","neighbor","meet"]:return fallback
+ var candidate=companions.nearby(g,self)
+ if not candidate.is_empty():return candidate
+ if base=="":return outdoors.nearby(g,self)
+ return fallback
+
+func action(g):
+ return action_info(g).get("id","")
+
+func _bay_menu(g,op):
+ if op in ["address","pets"]:
+  companions.open(g,self,op)
+ elif op in ["go_yacht","go_liner"]:
+  guide.start(g,self,27 if op=="go_yacht" else 32)
+ elif op=="go_villa":
+  show(g,"walk")
+  g.venues.daily.open(g)
+  g.venues.lights.open(g)
+  g.venues.lights.command(g,"build")
+ elif op=="reduce_motion":
+  reduced_motion=not reduced_motion
+  outdoors.set_reduced_motion(reduced_motion)
+  _preferences(g,true)
+
 func menu(g):
  if stroll.active():stroll.pause()
  if guide.enter_on_arrival:g.auto_scene=-1
@@ -356,6 +421,19 @@ func command(g,op):
  if op=="back":
   back(g)
   return
+ if integrated and g.sim.is_solo():
+  if mode=="menu" and op=="bay32":
+   show(g,"bay32")
+   return
+  if mode=="bay32":
+   _bay_menu(g,op)
+   return
+  if op.begins_with("address:") or op.begins_with("pets:"):
+   if mode in ["address","pets"] or (mode=="walk" and action(g)==op):companions.activate(g,self,op)
+   return
+  if op.begins_with("street:"):
+   if mode=="walk" and action(g)==op:outdoors.activate(g,self,op)
+   return
  if op=="language" and mode in ["menu","options"]:
   g.toggle_language()
   return
@@ -592,9 +670,11 @@ func _travel(g):
 
 func draw(g):
  if not active:return
+ if integrated and g.sim.is_solo() and companions.draw(g,self):return
  if mode=="stroll":stroll.draw(g,self)
  elif mode=="home":home.draw(g)
  else:hud.draw(g,self)
+ if integrated and mode=="walk" and g.sim.is_solo():companions.overlay(g,self)
 
 func _axis(g,dt):
  var dir=Vector2(g.held.get("right",0)-g.held.get("left",0),g.held.get("down",0)-g.held.get("up",0))+g.finger_axis
@@ -702,6 +782,9 @@ func tick(g,dt):
   elif g.sim.is_solo() and not in_car:neighbors.greet(g,self)
  if in_car:mode="motor"
  if mode=="detail":closeup.update(self,dt)
+ if integrated:
+  if g.sim.is_solo():companions.tick(g,self,dt)
+  outdoors.tick(g,self,dt)
  frame_count+=1
  held_time+=g.get_process_delta_time()
  if held_time>=.8:
@@ -770,6 +853,7 @@ func drag(g,id,p):
 
 func capture_input(g,e):
  if not active or g.page!=PAGE:return false
+ if integrated and g.sim.is_solo() and companions.capture_input(g,self,e):return true
  if mode in ["walk","menu","guide"] and e is InputEventScreenTouch and e.canceled:
   if e.index==g.joystick_id:
    g.joystick_id=-1
@@ -823,10 +907,10 @@ func capture_input(g,e):
       show(g,"guide")
     KEY_SPACE,KEY_ENTER:
      if mode=="photo":back(g)
-     else:command(g,primary(g))
+     else:command(g,action(g))
  elif e is InputEventJoypadButton and e.pressed:
   if e.button_index==JOY_BUTTON_B or mode=="photo":back(g)
-  elif e.button_index==JOY_BUTTON_A:command(g,primary(g))
+  elif e.button_index==JOY_BUTTON_A:command(g,action(g))
   elif e.button_index==JOY_BUTTON_X:command(g,practice_action(g))
   else:menu(g)
  return true

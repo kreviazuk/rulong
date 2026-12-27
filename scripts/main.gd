@@ -53,9 +53,12 @@ func _notification(what):
   if sim!=null:
    if venues!=null and venues.learning!=null:venues.learning.cafe_voice.lost_focus(venues.learning)
    if venues!=null and venues.festival!=null:venues.festival.suspend()
+   if venues!=null and venues.coast!=null:venues.coast.suspend(self)
    if venues!=null and venues.lights!=null:venues.lights.suspend()
    clear_inputs()
    sim.save()
+ elif what in [NOTIFICATION_APPLICATION_RESUMED,NOTIFICATION_WM_WINDOW_FOCUS_IN]:
+  if venues!=null and venues.coast!=null:venues.coast.resume()
  elif what==NOTIFICATION_WM_GO_BACK_REQUEST:back()
  elif what==NOTIFICATION_WM_CLOSE_REQUEST:
   if sim!=null:sim.save()
