@@ -37,3 +37,6 @@ native/local.properties
 # Optional local picture dictionary illustrations and Godot imports.
 /assets/word_park/
 /docs/previews/word_park/local/
+
+# Local Cambridge study / exercise / key pages rendered from the owner's PDFs.
+/assets/viu_*.zip

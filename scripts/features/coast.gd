@@ -246,7 +246,9 @@ func sync_light(g):
 
 func show(g,state):
  if mode=="detail":closeup.leave(stage)
- if state=="guide":guide.quay_page=false
+ if state=="guide":
+  guide.quay_page=false
+  guide.harbor_page=false
  next_point=null
  mode=state
  stage.family.set_visible(mode!="photo" and (mode!="detail" or closeup.table<0))
@@ -282,7 +284,8 @@ func back(g):
  if mode=="bay32":
   show(g,"menu")
   return
- if mode=="guide" and guide.quay_page:
+ if mode=="guide" and (guide.quay_page or guide.harbor_page):
+  guide.harbor_page=false
   guide.quay_page=false
   g.display(PAGE)
   return
@@ -414,6 +417,8 @@ func action_info(g):
   if not clue.is_empty():return clue
  if base!="" and base.get_slice(":",0) not in ["passer","neighbor","meet"]:return fallback
  if transport.near(g,self):return {"id":"airport"}
+ var door=stage.district.harbor.offer(g,self)
+ if not door.is_empty():return door
  var candidate=companions.nearby(g,self)
  if not candidate.is_empty():return candidate
  if base=="":
@@ -455,6 +460,9 @@ func command(g,op):
  if more.command(g,self,op):return
  if transport.command(g,self,op):return
  if integrated and g.sim.is_solo():
+  if op.begins_with("harbor:"):
+   if mode=="walk":stage.district.harbor.enter(g,self,op.trim_prefix("harbor:"))
+   return
   if mode=="menu" and op=="bay32":
    show(g,"bay32")
    return
@@ -493,7 +501,17 @@ func command(g,op):
    g.navigate(3 if op=="inn" else 1)
   return
  if mode=="guide":
-  if op=="quay_map" and not guide.quay_page and guide.quay(stage.district):
+  var harbor=stage.district.harbor
+  if guide.harbor_page:
+   if op.begins_with("walk_to:") and harbor.available(g,self):
+    var key=op.trim_prefix("walk_to:")
+    # The normal South Harbor Street crossing precedes the local footpath.
+    if harbor.doors.has(key):guide.start(g,self,3,false,harbor.PREFIX+key)
+   return
+  if op=="harbor_map" and not guide.quay_page and harbor.available(g,self):
+   guide.harbor_page=true
+   g.display(PAGE)
+  elif op=="quay_map" and not guide.quay_page and guide.quay(stage.district):
    guide.quay_page=true
    g.display(PAGE)
   elif op.begins_with("route:") and op.substr(6).is_valid_int():

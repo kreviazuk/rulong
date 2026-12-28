@@ -20,6 +20,7 @@ const City=preload("res://scripts/features/lights/city.gd")
 var browsing=false
 var city=false
 var from_event=false
+var shop_entry=false
 var in_arcade=false
 var quay_id=-1
 var quay_directory="res://scripts/features/quay/"
@@ -60,6 +61,18 @@ func open(g):
  if c.mode=="home":c.home.stage.viewport.render_target_update_mode=SubViewport.UPDATE_DISABLED
  else:c.stage.set_rendering(false)
  g.display(PAGE)
+
+# A physical storefront has no hidden directory underneath. Nested visits
+# (metro -> cinema, studio -> courtyard) keep their normal Back behavior.
+func from_shop(g,key):
+ var c=g.venues.coast
+ if opened or not c.active or g.page!=c.PAGE or c.mode!="walk" or not g.sim.is_solo():return
+ if c.action(g)!="harbor:"+key:return
+ if key not in Book.CITY and key not in Book.EXPLORE and key not in ["hearth","build","forecast"]:return
+ opened=true
+ shop_entry=true
+ c.stage.set_rendering(false)
+ push_page(g,key)
 
 func from_arcade(g):
  if opened or not g.venues.arcade.free_roam(g):return
@@ -139,7 +152,7 @@ func push_page(g,key,who=-1):
  suspend()
  var old=desk
  if key=="hearth" and old.key=="build" and old.data.is_empty():old.game.store(old)
- trail.append(old)
+ if not shop_entry or old.key!="":trail.append(old)
  desk=Desk.new()
  desk.action=jump.bind(g)
  desk.open(g.sim,key,Book.CITY.get(key,Book.EXPLORE.get(key,Book.SHORE.get(key,SUB.get(key,Book.MODULES.get(key))))))
@@ -363,6 +376,7 @@ func release(g):
  browsing=false
  city=false
  from_event=false
+ shop_entry=false
  if in_arcade:
   in_arcade=false
   return
@@ -399,6 +413,9 @@ func back(g):
   return
  if desk.key=="sidewalk":return jump("leave_pair",0,g)
  if desk.key in ["hearth","stories","vitality"] and desk.game.back(desk):return
+ if shop_entry and trail.is_empty():
+  street(g)
+  return
  if desk.key=="walk" and desk.game.full:
   desk.game.full=false
   return

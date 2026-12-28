@@ -23,6 +23,7 @@ const BOUNDS=Rect2(7.,-83.8,137.8,101.6)
 const CROSSING=Rect2(-11.5,-51.6,3.5,7.2)
 const Bay=preload("res://scripts/features/coast_bay.gd")
 const Fair=preload("res://scripts/features/coast_word_park.gd")
+var harbor=preload("res://scripts/features/harbor/directory.gd").new()
 var fair=Fair.new()
 var bay=Bay.new()
 var landmarks=[]
@@ -36,6 +37,7 @@ var plots=[]
 var districts=["Coast Avenue","Shops","Maple Park","Seaside Station","Homes","White Beach","North Oak St","South Harbor St"]
 
 func name_at(p):
+ if p.y>20. and harbor.contains(p):return harbor.NAME
  if p.x< -9.75 or (p.x==-9.75 and bay.quay.contains(p)):return bay.label(p)
  if p.x<12.:return districts[0]
  if Fair.at_gate(p):return "Word Park"
@@ -58,6 +60,7 @@ func entrance(point):
  return -1
 
 func contains(p):
+ if harbor.contains(p):return true
  if p.x< -9.02:return CROSSING.has_point(p) or bay.contains(p)
  if p.x<7.:return p.y>=BOUNDS.position.y and p.y<BOUNDS.end.y
  p.y-=Bay.bend(p.x)
@@ -112,6 +115,7 @@ func setup(s):
  for id in ENTRIES:
   var lot=ENTRIES[id]
   addresses[Vector3(lot[0],lot[1],lot[2])]=id
+ var fronts=preload("res://scripts/features/harbor/fronts.gd").new()
  var index=0
  for z in ZS:
   for side in [-1.,1.]:
@@ -127,6 +131,7 @@ func setup(s):
     var street=z+Bay.bend(x)
     var spot=Vector2(x,street+side*8.65)
     house(s,kind,spot,0. if side<0 else PI,scale_by,id)
+    if harbor.PLOTS.has(address):fronts.decorate(s,buildings[-1][1],harbor.PLOTS[address])
     plots.append({"address":address,"id":id,"model":kind,"position":spot})
     # Frame the door with blossom pots, a small light pool and shade.
     var yaw=0. if side<0 else PI
@@ -190,8 +195,12 @@ func setup(s):
  for z in [-89.,23.]:
   for x in XS.slice(1):
    if z<0. and x==Fair.GATE.x:continue
+   if z>0. and x in harbor.LINKS:continue
    for j in [-1.,1.]:
     s.model("tree_a",Vector3(x+j*1.64,.15,z+Bay.bend(x)),x*z,2.12,3)
+ preload("res://scripts/features/harbor/promenade.gd").new().build(s)
+ preload("res://scripts/features/harbor/shops.gd").new().build(s)
+ preload("res://scripts/features/harbor/lookouts.gd").new().install(s)
  fair.build(s)
  for i in ZS.size():
   var z=ZS[i]

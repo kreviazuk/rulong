@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Book=preload("res://scripts/features/word_park_book.gd")
+const IPA_FONT=preload("res://assets/viu_ipa.ttf")
 const C="screen/word_park/"
 const SKY=Color("d9eff1")
 const PEACH=Color("ffddc4")
@@ -15,6 +16,8 @@ func draw(g,f):
  g.ui.draw_texture_rect(coast.stage.viewport.get_texture(),Rect2(Vector2.ZERO,g.view),false)
  match f.mode:
   "home":home(g,f)
+  "units":units(g,f)
+  "reader":f.reader.draw(g,f)
   "levels":levels(g,f)
   "preview":preview(g,f)
   "picture":picture(g,f)
@@ -22,10 +25,14 @@ func draw(g,f):
   "result":result(g,f)
 
 func heading(g,f,title,icon):
- if f.mode=="preview":
+ if f.mode=="preview" or (f.book.course!="" and f.mode in ["quiz","result"]):
   g.panel(936,466,"",icon,C+"exit")
   g.txt(title,69,34,24,g.INK,0,345)
-  g.button(423,12,160,46,g.quest.Hunt.entry_label(g),C+"wordhunt:open",g.GOLD,"",17,true)
+  if f.mode=="preview":
+   if f.book.course=="":
+    g.button(423,12,160,46,g.quest.Hunt.entry_label(g),C+"wordhunt:open",g.GOLD,"",17,true)
+   else:
+    g.button(423,12,160,46,"Book pages",C+"read",g.GOLD,"book",17)
  else:g.panel(936,466,title,icon,C+"exit")
  g.pic("cash",741,35,32)
  g.txt("$%d"%g.s.cash,765,34,20,g.INK,0,102)
@@ -79,8 +86,68 @@ func home(g,f):
   g.txt("%d / %d  words"%[area.done,area.total],x+75,y+60,16,g.SLATE,1,135)
   g.bar(x+14,y+80,123,float(area.done)/area.total)
   g.hit(box,C+"zone:"+str(i))
- g.card(g.rect(284,403,634,44),g.CREAM,12,0)
- g.txt("First correct answer +$%d per word    ·    First clear +$%d    ·    No repeat rewards"%[Book.WORD_REWARD,Book.BONUS],601,425,16,g.INK,1,606)
+ g.card(g.rect(284,401,634,48),g.NAVY,12,0)
+ g.txt("English Vocabulary in Use",373,425,16,g.WHITE,1,163)
+ g.button(462,403,180,44,"Elementary  ·  60 units",C+"course:e",LEMON,"",16)
+ g.button(650,403,266,44,"Pre-Intermediate & Intermediate  ·  100 units",C+"course:i",g.MINT,"",16)
+
+# Balance the two lines of long unit names without abbreviating the TOC.
+var wrapped_titles={}
+func unit_lines(g,text):
+ if wrapped_titles.has(text):return wrapped_titles[text]
+ var lines=[text]
+ if g.FONT.get_string_size(text,0,-1,14).x>188:
+  var cut=-1
+  for i in text.length():
+   if text[i]==" " and (cut<0 or abs(2*i-text.length())<abs(2*cut-text.length())):cut=i
+  if cut>0:lines=[text.left(cut),text.substr(cut+1)]
+ wrapped_titles[text]=lines
+ return lines
+
+func units(g,f):
+ var book=f.book
+ var elementary=book.course=="e"
+ var badge=PEACH if elementary else SKY
+ var name="Elementary" if elementary else "Pre-Intermediate & Intermediate"
+ heading(g,f,"","book")
+ g.txt("English Vocabulary in Use",69,34,21,g.INK,0,258)
+ g.txt(name,462,34,18,g.TEAL,1,244)
+ g.card(g.rect(18,69,232,380),g.NAVY,18,2)
+ g.card(g.rect(36,87,196,85),badge,13,0)
+ g.pic("book",69,128,45)
+ g.raw_txt("A1–A2" if elementary else "A2–B1",158,115,25,g.INK,1,119)
+ g.raw_txt("CAMBRIDGE",158,146,14,g.SLATE,1,119)
+ g.txt("Learned  %d / %d  words"%[book.studied,book.words.size()],134,207,18,g.WHITE,1,212)
+ g.bar(36,230,196,float(book.studied)/book.words.size(),g.GOLD)
+ g.txt("Cleared  %d / %d"%[book.cleared,book.levels.size()],134,267,17,g.MINT,1,204)
+ var label="Resume unit %d"%(book.levels[f.level].zone+1)
+ if book.studied==0 and not book.progress.has("last"):label="Start unit 1"
+ if book.cleared==book.levels.size():label="All clear · Review"
+ g.button(32,302,204,54,label,C+"resume",g.GOLD,"",19)
+ if book.missed_count:
+  g.button(32,372,204,54,"Mistakes · %d"%book.missed_count,C+"review",PEACH,"book",17)
+ else:g.txt("No mistakes",134,397,16,g.MINT,1,200)
+ var start=f.unit_sheet*f.PER_PAGE
+ for n in mini(f.PER_PAGE,book.areas.size()-start):
+  var i=start+n
+  var area=book.areas[i]
+  var x=264+n%3*221
+  var y=69+n/3*81
+  var box=g.rect(x,y,212,73)
+  var fill=g.MINT if area.done==area.total else (LEMON if area.done else badge)
+  g.card(box,fill,13,2)
+  g.txt("Unit %d"%(i+1),x+12,y+15,14,g.TEAL,0,105)
+  g.raw_txt("%d / %d"%[area.done,area.total],x+198,y+15,14,g.SLATE,2,72)
+  var lines=unit_lines(g,book.unit_title(g.language,i))
+  if lines.size()==1:g.raw_txt(lines[0],x+12,y+38,18,g.INK,0,188)
+  else:
+   g.raw_txt(lines[0],x+12,y+31,14,g.INK,0,188)
+   g.raw_txt(lines[1],x+12,y+47,14,g.INK,0,188)
+  g.bar(x+12,y+59,188,float(area.done)/area.total)
+  g.hit(box,C+"zone:"+str(i))
+ if start>0:g.button(264,399,142,50,"←  Previous",C+"prev",g.PALE,"",17)
+ if start+f.PER_PAGE<book.areas.size():g.button(776,399,142,50,"Next  →",C+"more",g.GOLD,"",17)
+ g.txt("Page %d / %d"%[f.unit_sheet+1,ceili(float(book.areas.size())/f.PER_PAGE)],591,424,18,g.SLATE,1,299)
 
 func levels(g,f):
  var a=f.book.areas[f.zone]
@@ -105,16 +172,21 @@ func levels(g,f):
  if first+f.PER_PAGE<total:g.button(766,395,152,54,"Next  →",C+"more",g.GOLD,"",17)
  g.txt("%d levels      ·      Page %d / %d"%[total,f.sheet+1,ceili(float(total)/f.PER_PAGE)],468,421,18,g.SLATE,1,548)
 
-func title(f):
+func title(g,f):
  var data=f.book.levels[f.level]
+ if f.book.course!="" and not f.review:
+  return "U%d    ·    %s"%[data.zone+1,f.book.unit_title(g.language,data.zone)]
  return "Mistakes" if f.review else "Level %d    ·    %s"%[f.level+1,data.title]
 
 func preview(g,f):
- heading(g,f,title(f),"book")
+ heading(g,f,title(g,f),"book")
  var known=f.book.progress.known
  var todo=0
  for word in f.cards:
   if not known.has(word[Book.ID]):todo+=1
+ if f.book.course!="":
+  workbook(g,f,known,todo)
+  return
  var range_text="Page %d"%int(f.cards.front()[Book.SOURCE])
  if f.cards.back()[Book.SOURCE]!=f.cards.front()[Book.SOURCE]:
   range_text="Pages %d–%d"%[f.cards.front()[Book.SOURCE],f.cards.back()[Book.SOURCE]]
@@ -131,6 +203,56 @@ func preview(g,f):
  g.txt(note,25,425,17,g.TEAL,0,527)
  var label="Review mistakes" if f.review else ("Play %d words"%todo if todo else "Practice again")
  g.button(620,399,298,53,label,C+"start",g.TEAL,"",19)
+
+func workbook(g,f,known,todo):
+ var area=f.book.areas[f.zone]
+ var focus=f.cards[maxi(f.spoken,0)]
+ var page=int(focus[Book.SOURCE])+(1 if f.spoken>=0 and focus[Book.BOX].size()==5 else 0)
+ g.txt("Page %d"%page,24,78,16,g.TEAL,0,120)
+ g.txt("Tap a word to listen. Open the lesson to see it in context.",153,78,16,g.SLATE,0,755)
+ for i in f.cards.size():
+  var word=f.cards[i]
+  var done=known.has(word[Book.ID])
+  var x=18+i%2*455
+  var y=99+i/2*59
+  var box=g.rect(x,y,445,53)
+  g.card(box,LEMON if i==f.spoken else (g.MINT if done else SKY),12,1)
+  g.pic("sound",x+23,y+26,25)
+  var en=f.book.label(word)
+  var ipa="/"+word[Book.IPA]+"/"
+  var hint=f.book.clue(g.language,word)
+  var size=15
+  var extent=IPA_FONT.get_string_size(ipa,0,-1,size).x
+  var en_min=g.FONT.get_string_size(en,0,-1,11).x
+  while size>10 and en_min+extent>376:
+   size-=1
+   extent=IPA_FONT.get_string_size(ipa,0,-1,size).x
+  if en_min+extent<=376:
+   g.raw_txt(en,x+46,y+15,19,g.INK,0,376-extent)
+   g.raw_txt(hint,x+46,y+37,15,g.SLATE,0,357)
+   g.ui.draw_string(IPA_FONT,(g.origin+Vector2(x+433-extent,y+20)).round(),ipa,HORIZONTAL_ALIGNMENT_LEFT,-1,size,g.TEAL)
+  else:
+   # Long expressions use both lines. Their masked clue is already on
+   # the quiz, so keep the full pronunciation visible in English mode.
+   g.raw_txt(en,x+46,y+15,18,g.INK,0,386)
+   if g.language.chinese:
+    g.raw_txt(hint,x+405,y+37,14,g.SLATE,2,350-extent)
+   else:
+    size=14
+   g.ui.draw_string(IPA_FONT,(g.origin+Vector2(x+46,y+42)).round(),ipa,HORIZONTAL_ALIGNMENT_LEFT,-1,size,g.TEAL)
+  if done:g.txt("✓",x+421,y+37,16,g.TEAL,1,25)
+  g.hit(box,C+"speak:"+str(i))
+ if f.review:
+  g.txt("Correct answers leave this list. New words still earn rewards.",24,424,16,g.TEAL,0,557)
+ else:
+  var at=f.level-area.start
+  if at>0:g.button(18,400,57,52,"←",C+"prior_set",g.PALE,"",22)
+  g.txt("Set %d / %d"%[at+1,area.levels.size()],148,425,17,g.INK,1,135)
+  if at+1<area.levels.size():g.button(221,400,57,52,"→",C+"next_set",g.GOLD,"",22)
+  var note="First correct +$1   ·   First clear +$5" if todo else "Already cleared. No repeat rewards."
+  g.txt(note,443,425,15,g.TEAL,1,304)
+ var label="Review mistakes" if f.review else ("Play %d words"%todo if todo else "Practice again")
+ g.button(614,399,304,53,label,C+"start",g.TEAL,"",19)
 
 func illustration(g,texture,box):
  if texture is String:
@@ -174,7 +296,7 @@ func picture_card(g,f,i,bg,done):
   g.card(g.rect(x+w-29,y+6,22,22),g.MINT,11,0)
   g.txt("✓",x+w-18,y+17,15,g.TEAL,1,20)
  g.raw_txt(word[Book.EN],x+w/2,y+103,18,g.INK,1,w-14)
- g.raw_txt(g.language.clue(word),x+w/2,y+126,15,g.SLATE,1,w-14)
+ g.raw_txt(f.book.clue(g.language,word),x+w/2,y+126,15,g.SLATE,1,w-14)
  g.hit(g.rect(x,y,w,90),C+"picture:"+str(i))
  g.hit(g.rect(x,y+90,w,50),C+"speak:"+str(i))
 
@@ -193,7 +315,7 @@ func list_card(g,f,i,bg,done):
   g.hit(g.rect(x,y,78,53),C+"picture:"+str(i))
  else:g.pic("sound",x+25,y+26,26)
  g.raw_txt(word[Book.EN],x+pad,y+15,19,g.INK,0,433-pad)
- g.raw_txt(g.language.clue(word),x+pad,y+38,15,g.SLATE,0,396-pad)
+ g.raw_txt(f.book.clue(g.language,word),x+pad,y+38,15,g.SLATE,0,396-pad)
  if done:g.txt("✓",x+421,y+36,16,g.TEAL,1,25)
  var inset=78 if f.pictures.has(i) else 0
  g.hit(g.rect(x+inset,y,445-inset,53),C+"speak:"+str(i))
@@ -203,7 +325,7 @@ func picture(g,f):
  var part=f.regions[word[Book.ID]]
  var marker=part[1]
  var order=f.pictures.keys()
- heading(g,f,title(f),"book")
+ heading(g,f,title(g,f),"book")
  g.card(g.rect(18,73,458,372),g.WHITE,18,2)
  illustration(g,f.pictures[f.spoken],g.rect(30,85,434,348))
  g.card(g.rect(490,73,428,372),g.NAVY,18,2)
@@ -215,7 +337,7 @@ func picture(g,f):
  g.txt(source,515,106,17,g.MINT,0,245)
  g.txt("%d / %d"%[order.find(f.spoken)+1,order.size()],893,106,17,g.MINT,2,108)
  g.raw_txt(word[Book.EN],704,186,34,g.WHITE,1,396)
- g.raw_txt(g.language.clue(word),704,239,24,g.MINT,1,392)
+ g.raw_txt(f.book.clue(g.language,word),704,239,24,g.MINT,1,392)
  g.button(606,285,196,53,"Listen",C+"listen",g.GOLD,"sound",18)
  if order.size()>1:
   g.button(512,370,184,53,"←  Previous",C+"before",SKY,"",17)
@@ -228,20 +350,21 @@ func quiz(g,f):
  var checked=f.picked!=-1
  var ok=f.picked==f.right
  var level=f.book.levels[f.book.owner[word[Book.ID]]]
- heading(g,f,title(f),"play_stars")
+ heading(g,f,title(g,f),"play_stars")
  g.bar(22,70,760,float(completed+(1 if ok else 0))/f.round_size)
  g.txt("Correct %d / %d"%[completed+(1 if ok else 0),f.round_size],913,73,16,g.SLATE,2,133)
  g.card(g.rect(18,94,900,112),g.NAVY,18,2)
  var direction="Pick the word" if f.reverse else "Pick the clue"
- g.txt("%s    ·    %s    ·    Page %d"%[level.title,direction,int(word[Book.SOURCE])],468,119,16,g.MINT,1,744)
+ var lesson=level.title if f.book.course=="" else f.book.unit_title(g.language,level.zone)
+ g.txt("%s    ·    %s    ·    Page %d"%[lesson,direction,int(word[Book.SOURCE])],468,119,16,g.MINT,1,744)
  # Two different answers can share a gloss. Keep the original clue in
  # that round so the player never has to guess between identical options.
- var clues=f.options.map(func(row):return g.language.clue(row))
+ var clues=f.options.map(func(row):return f.book.clue(g.language,row))
  var ambiguous=false
  for value in clues:
   if clues.count(value)>1:ambiguous=true
  if ambiguous:clues=f.options.map(func(row):return row[Book.CLUE])
- g.raw_txt(clues[f.right] if f.reverse else word[Book.EN],468,163,34,g.WHITE,1,718)
+ g.raw_txt(clues[f.right] if f.reverse else f.book.label(word),468,163,34,g.WHITE,1,718)
  if not f.reverse or checked:g.button(836,129,63,55,"",C+"listen",g.GOLD,"sound")
  for i in f.options.size():
   var x=18+i%2*455
@@ -253,21 +376,21 @@ func quiz(g,f):
   g.card(box,bg,16,2,g.TEAL if good else (g.CORAL if bad else null),2)
   g.ui.draw_circle(g.origin+Vector2(x+32,y+33),18,g.PAPER,true,-1,true)
   g.txt("✓" if good else ("×" if bad else "ABCD"[i]),x+32,y+32,19,g.INK,1,30)
-  g.raw_txt(f.options[i][Book.EN] if f.reverse else clues[i],x+65,y+32,22,g.INK,0,364)
+  g.raw_txt(f.book.label(f.options[i]) if f.reverse else clues[i],x+65,y+32,22,g.INK,0,364)
   if not checked:g.hit(box,C+"pick%d:%d"%[f.serial,i])
  if checked:
   var message="Correct. You know this one!" if ok else "Take another look. Try again soon."
   if f.payout:message="Correct  +$%d"%f.payout
   if f.payout>Book.WORD_REWARD:message+="   Includes $%d clear bonus"%Book.BONUS
   g.txt(message,24,396,18,g.TEAL if ok else g.CORAL,0,609)
-  g.raw_txt(word[Book.EN]+"    ·    "+g.language.clue(word),24,431,18,g.INK,0,601)
+  g.raw_txt(f.book.label(word)+"    ·    "+f.book.clue(g.language,word),24,431,18,g.INK,0,601)
   g.button(646,386,272,62,"Results" if ok and f.queue.size()==1 else "Next  →",C+"next:"+str(f.serial),g.TEAL,"",20)
  else:
   g.txt("Missed words return. Correct answers save automatically.",25,411,17,g.SLATE,0,610)
   g.txt("Earned  $%d"%f.earned,909,411,19,g.TEAL,2,260)
 
 func result(g,f):
- heading(g,f,title(f),"play_stars")
+ heading(g,f,title(g,f),"play_stars")
  g.card(g.rect(18,72,900,294),g.NAVY,20,2)
  wheel(g,180,205)
  g.txt("Review complete" if f.review else "Level cleared!",572,126,31,g.WHITE,1,565)
@@ -277,9 +400,9 @@ func result(g,f):
  if f.bonuses:note="New words $%d    +    First clear $%d"%[f.earned-f.bonuses*Book.BONUS,f.bonuses*Book.BONUS]
  if f.earned==0:note="Rewards claimed. Practice round only."
  g.txt(note,572,294,17,g.WHITE,1,565)
- g.button(18,389,212,58,"Back to park",C+"home",g.PALE,"",18)
+ g.button(18,389,212,58,"Back to park" if f.book.course=="" else "Unit list",C+"home",g.PALE,"",18)
  if not f.review:
-  g.button(244,389,208,58,"Levels","back",SKY,"",18)
+  if f.book.course=="":g.button(244,389,208,58,"Levels","back",SKY,"",18)
   g.button(466,389,201,58,"Practice again",C+"again",SKY,"",18)
   if f.book.cleared<f.book.levels.size():g.button(682,389,236,58,"Continue  →",C+"next",g.TEAL,"",19)
  elif f.book.missed_count>0:

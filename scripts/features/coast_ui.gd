@@ -66,12 +66,14 @@ func draw(g,f):
   g.venues.dawn.bubble(g,f)
   var item=f.action_info(g)
   var action=item.get("id","")
-  if item.has("label") and action!="":g.quiet.action_button(g,item.label,C+action,"chat")
+  if item.has("label") and action!="":g.quiet.action_button(g,item.label,C+action,item.get("icon","chat"))
   elif action=="airport":g.quiet.action_button(g,"At the airport",C+action,"compass")
   elif action=="walk_resume":g.quiet.action_button(g,"Continue to "+f.guide.NAMES[f.stroll.site],C+action,"compass")
   elif action=="walk_scene":g.quiet.action_button(g,"School gate" if f.stroll.school else "Take a photo",C+action,"stories")
   elif action=="stop":
    var route=f.companions.route_label(g,f)
+   var harbor=f.stage.district.harbor
+   if f.guide.story.begins_with(harbor.PREFIX):route="Stop · "+harbor.LABELS[f.guide.story.trim_prefix(harbor.PREFIX)]
    g.quiet.action_button(g,route if route!="" else "Stop · "+f.guide.NAMES[f.guide.destination],C+action,"compass")
   elif action=="beach_date":g.quiet.action_button(g,"Date with "+g.Life.PEOPLE[g.Life.FirstDate.active(g.s).who],C+action,"chat")
   elif action=="walter":g.quiet.action_button(g,"Talk pool",C+action,"chat")

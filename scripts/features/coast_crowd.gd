@@ -21,7 +21,11 @@ const LOOPS=[
  [Vector2(67.07,-78.93),Vector2(103.07,-48.93),7,1.15],
  [Vector2(104.93,-17.07),Vector2(140.93,12.93),7,-1.09],
  [Vector2(103.07,-48.93),Vector2(139.07,-18.93),10,1.35],
- [Vector2(104.93,-77.07),Vector2(140.93,-47.07),8,-1.55]
+ [Vector2(104.93,-77.07),Vector2(140.93,-47.07),8,-1.55],
+ # Keep all existing identities and the same rig budget. Two more loops
+ # cross South Harbor Street and share the centre approach in opposite lanes.
+ [Vector2(32.91,12.39),Vector2(68.84,40.54),8,1.04],
+ [Vector2(67.16,11.61),Vector2(103.09,41.28),8,1.13]
 ]
 const COATS=["e48245","329596","9b7dc6","5276b3","7aaf68","ecad30","d55e71",
  "68abc3","c26248","6962a2","419369","e499a6","43608b","bb813e"]
@@ -69,17 +73,22 @@ static func perimeter(loop):
  var size=loop[1]-loop[0]
  return 2.*(size.x+size.y)
 
+static func _pavement(p):
+ # The three approaches flatten out before they touch the timber deck.
+ if p.y<=16.:return Bay.along(p)
+ return Vector2(p.x,p.y+Bay.bend(p.x)*(1.-smoothstep(16.,28.,p.y)))
+
 static func sample(loop,metres):
  var start=loop[0]
  var end=loop[1]
  var size=end-start
  var d=fposmod(metres,perimeter(loop))
- if d<size.x:return Bay.along(start+Vector2(d,0))
+ if d<size.x:return _pavement(start+Vector2(d,0))
  d-=size.x
- if d<size.y:return Bay.along(Vector2(end.x,start.y+d))
+ if d<size.y:return _pavement(Vector2(end.x,start.y+d))
  d-=size.y
- if d<size.x:return Bay.along(end-Vector2(d,0))
- return Bay.along(Vector2(start.x,end.y-(d-size.x)))
+ if d<size.x:return _pavement(end-Vector2(d,0))
+ return _pavement(Vector2(start.x,end.y-(d-size.x)))
 
 static func traffic(minutes,wet):
  var count=74

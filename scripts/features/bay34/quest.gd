@@ -24,12 +24,12 @@ func _sync(g,f):
   if not pauses.is_empty():mystery.suspend()
  return true
 
-func open(g,f,key):
+func open(g,f,key,from_pier=false):
  if not g.sim.is_solo() or not f.active or g.page!=f.PAGE or f.mode!="walk" or not pauses.is_empty():return
  if f.stroll.active() or f.commons.on_site or f.guide.destination>=0 or g.venues.lights.opened:return
  match key:
   "grooming":
-   if f.companions.open(g,f,"pets") and not groom.open(g):g.notice("Finish your outing first.")
+   if f.companions.open(g,f,"pets") and not groom.open(g,from_pier):g.notice("Finish your outing first.")
   "mystery":
    var lights=g.venues.lights
    g.venues.daily.open(g)

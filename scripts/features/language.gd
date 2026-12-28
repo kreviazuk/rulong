@@ -4,7 +4,7 @@ extends RefCounted
 const Legacy=preload("res://scripts/features/legacy_english.gd")
 const PREFS="user://maple-language.cfg"
 const ROOT="res://data/zh/"
-const CATALOGS=["base","lights","quay","ui"]
+const CATALOGS=["base","lights","quay","viu_ui","ui"]
 const CACHE_MAX=2048
 var chinese=false
 var path=""

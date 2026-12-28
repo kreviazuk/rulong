@@ -3,6 +3,7 @@ extends RefCounted
 # A folded tourist map. Give the shop entrances and the four small islands
 # more room than the northern range. The marker uses this same projection.
 const Bay=preload("res://scripts/features/coast_bay.gd")
+const HarborMap=preload("res://scripts/features/harbor/map.gd")
 const QuayMap=preload("res://scripts/features/quay/map.gd")
 const SHEET=Vector2(970,470)
 const SEA=Color("79c9cb")
@@ -129,6 +130,9 @@ static func draw(g,f,guide):
  g.origin=((g.view-SHEET)*.5).round()
  g.card(g.rect(0,0,SHEET.x,SHEET.y),g.PAPER,26,5)
  var quay=guide.quay(d)
+ if guide.harbor_page:
+  HarborMap.draw(g,f,guide)
+  return
  if quay!=null and guide.quay_page:
   QuayMap.draw(g,f,guide,quay)
   return
@@ -236,6 +240,12 @@ static func draw(g,f,guide):
   g.txt(label,p.x,p.y-1,15,g.PAPER if outdoor and id!=camp else g.INK,1,w-3)
   g.hit(box.grow_individual(2.,27. if outdoor and id>=guide.BEACH else 2.,2.,2.),guide.C+"route:"+str(id))
  var marker=paper(f.point)
+ HarborMap.tab(g,guide,d.harbor.available(g,f))
+ if d.harbor.contains(f.point):
+  # The town sheet compresses the three approaches to leave the full
+  # east bridge visible beside the tab. Keep the pin on its own bridge.
+  marker.y=lerpf(397.,436.,clampf((f.point.y-16.)/16.,0.,1.))
+  marker.x=minf(marker.x,HarborMap.TAB.position.x-10.)
  if quay!=null:
   # The southern island is beyond the edge of this sheet. Mark its tab
   # while there and show the precise position on the unfolded inset.

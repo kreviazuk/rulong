@@ -14,7 +14,7 @@ const AREAS={"Coast Avenue":"Coast Avenue","Shops":"Shopping Street","Maple Park
  "Flower Island Park":"Flower Island Park","Lighthouse Island":"Lighthouse Island","Bay Airport":"Bay Airport","Pine Ridge":"the mountain trail",
  "Cloud Peak":"Cloud Peak","Sun Pyramid":"Sun Pyramid","Pine Ridge Bridge":"the mountain bridge","Tide Pier":"the boardwalk",
  "Maple Bridge":"the garden bridge","Sky Bridge":"the airport bridge","Sea Breeze Bridge":"the airport bridge","Word Park":"Word Park",
- "Lantern Quay":"Lantern Quay","Lantern Bridge":"Lantern Bridge","Ribbon Pier":"Ribbon Pier"}
+ "South Pier":"South Pier","Lantern Quay":"Lantern Quay","Lantern Bridge":"Lantern Bridge","Ribbon Pier":"Ribbon Pier"}
 const QUAY_HINTS=["in the northwest corner","between Ring Toss and Harbor Dash","at the east end of the north path",
  "in the southwest corner","on the south path, east of Sky Wheel","in the southeast corner",
  "between Pin Break and Pier Hoops","near the center, southeast of Star Catch"]
@@ -89,6 +89,8 @@ static func locate(g)->Dictionary:
  elif district!=null:
   result.here=district.entrance(point)
   result.area=district.name_at(point)
+  var key=district.harbor.nearby(point)
+  if key!="":result["storefront"]=district.harbor.LABELS[key]
   if q!=null:
    var gate=q.nearby(point)
    if gate is int and gate>=0 and gate<Guide.QUAY_COUNT:result.here=Guide.FIRST_QUAY+gate
@@ -108,6 +110,7 @@ static func locate(g)->Dictionary:
   labels.append(name_en(i))
   result.nearby.append(i)
  if result.here>=0:result.hint=("Inside " if inside else "At ")+name_en(result.here)+"."
+ elif result.has("storefront"):result.hint="At "+result.storefront+"."
  else:result.hint="In "+AREAS.get(result.area,"Maple Bay")+"."
  if not labels.is_empty():result.hint+=" Nearby: "+", ".join(labels)+"."
  return result

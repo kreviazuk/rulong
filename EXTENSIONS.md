@@ -222,6 +222,13 @@
 - `word_park_book.gd` 延迟载入词库。`extensions.word_park` 保存已答对 ID 集合 `known`、错词集合 `missed` 和上次开始关的首个词条 ID `last`。旧档可缺省。按 ID 重算完成进度，答对最后一个未学词时一次性发放新词和通关奖励，与 `cash`、`pay` 一起保存。复习可以补齐未学词。原先的英语足迹、职业班次和账本编号不变。
 - 修改后运行 `tools/word_park_book_test.gd` 和 `tools/word_park_test.gd`，前者覆盖全词库、跨关错词与读档防重复结算，后者从街区地图模拟触摸直至退出。用 `python3 art/font.py` 重建中文字库并通过 Godot 导入。
 
+**剑桥词汇两册**　入口在单词乐园首页。两册沿用通关、双向练习和错词回练逻辑，进度独立存于 `extensions.viu_e` 和 `extensions.viu_i`，字段与 OPD 一致。寻物继续使用原 OPD 词卡。
+
+- 在项目根目录执行 `python3 tools/viu_import.py`，默认读取下载目录的两本 2017 年版 PDF，也可传入目录。需要 PyMuPDF。仅补本机书页用 `--pages-only`，仅重建英文词库用 `--catalog-only`。不要把 PDF 或本地生成的两个书页压缩包推送到仓库。原书页位于 `assets/viu_e.zip`、`assets/viu_i.zip`，海岸版导出时按过滤规则收录本机已有的文件。若更换工作树，需另行复制或重建这两份资源。缺少书页仍可使用词卡和挑战。
+- 解析书签和索引得到 1,506 和 2,659 条索引记录，保留同词跨单元归属。已核对正文并校正部分误标单元。初级 44、45 单元另取课文中的 5 条表达补全短关，8 条原索引缺音标的词由脚本补充。两册合计 4,760 张词卡，545 关。书页按印刷页码定位。160 个单元共含 320 页课文与练习、67 页参考答案，练习采用自行对照答案的方式。
+- `data/viu_e.json` 和 `data/viu_i.json` 的每个区域对应一个单元。卡片结构为 `[ID, 课文页, 英文, 拼写提示, 英式音标, 词性, 高亮框]`。高亮框用 PDF 点坐标，末尾附 1 时指向下一页练习，空数组表示只定位单元。中文提示和标题在 `data/zh/` 的同名文件里，按固定 ID 和单元号匹配。更改词条、词性或单元后务必核对中文键和旧进度。音标使用 Noto Sans 子集，授权见 `assets/OFL-IPA.txt`。
+- 用 `python3 tools/check_language.py` 检查字形、中文提示和编号。运行 `godot --headless --audio-driver Dummy -s tools/viu_test.gd -- --smoke --coast --zh --pages` 检查全词库、图片解码、跨页答案、触摸、读档及奖励。去掉 `--zh` 可验证英文界面。没有本地书页时可去掉 `--pages` 测试独立的词卡功能。
+
 **门面与橱窗**　咖啡馆由 `coast_stage.shops()` 组合原模型、露台花园与 `coast_cafe.gd`。其他房屋通过 `coast_district.house()` 挂接 `coast_trim.gd` 和 `coast_displays.gd`。立牌和陈列都在建筑局部坐标中生成，正面朝 +Z。若修改 `art/houses.py` 的窗框、商品或遮阳篷，同时核对 `SIGNS` 的中心与宽高，以及 `_clear_stock()` 的筛选范围。此处只调整场景实例的索引，保留资源库和室内共用的原网格。住宅落点不配置店名。
 
 `coast_batch.gd` 负责合批和立体文字。随距离隐藏的细节应挂在对应楼体下，使用现有遮挡逻辑。门口的两盏补光灯由 `storefront()` 在近处复用，离开时渐暗。新增柜台、盆花和吊灯不要挡住门口、交互按钮或相邻的通路。用 `tools/coast_explore_test.gd` 和[昼夜实渲](HANDOFF.md)复核。

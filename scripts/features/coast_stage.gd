@@ -639,6 +639,8 @@ func _camera(point,heading,blend):
  var front=(1.-smoothstep(2.3,6.5,absf(center.y)))*smoothstep(6.3,8.2,center.x)*(1.-smoothstep(11.6,15.,center.x))*smoothstep(.56,.98,-sin(angle))*smoothstep(3.7,6.45,lens)
  var portal=district.storefront(self,center)*smoothstep(3.5,6.6,lens)*smoothstep(.43,.91,absf(cos(angle)))
  var eye=Vector3(center.x,1.39+high*.31+(.15 if absf(center.x)>6.49 else 0.)+1.12*front+1.16*portal,center.y)
+ # Ease the lens up to the signs as the walker approaches a shop.
+ eye.y+=.84*district.harbor.lift(center)*smoothstep(3.4,7.3,lens)
  # Keep the summit and capstone in frame as the trail levels out.
  var hills=district.bay.highlands
  var pyramid=1.-smoothstep(2.,14.,center.distance_to(hills.PLAZA))

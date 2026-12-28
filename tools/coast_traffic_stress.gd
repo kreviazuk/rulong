@@ -4,7 +4,14 @@ const Traffic=preload("res://scripts/features/coast_traffic.gd")
 const Junction=preload("res://scripts/features/coast_junction.gd")
 const Signals=preload("res://scripts/features/coast_signals.gd")
 const Town=preload("res://scripts/features/coast_town.gd")
+# Both phases ask the current party about crossing dialogue and separation.
+class Party extends RefCounted:
+ func active():return false
+ func with_ruby():return true
+ func companion_offset(heading):return Vector2(cos(heading),-sin(heading))*.9
+
 class Stage extends Node3D:
+ var family=Party.new()
  var trees=[]
  var traffic=Traffic.new()
  var orbit=0.
@@ -18,6 +25,8 @@ class Stage extends Node3D:
   return m
 class Family extends RefCounted:
  var stage=Stage.new()
+ var sim=stage.family
+ var stroll=stage.family
  var heading=PI*.5
  var point=Vector2(Town.CURB,Town.STRIPES+.45)
  var mode="walk"
@@ -138,7 +147,7 @@ func simulate(f,lights,quality,hour,rush,wet):
     completed+=1
     seq+=1
     due=now+[0.,1.8,4.66,8.15,12.55,17.1,rng.randf_range(0.,27.)][seq%7]
-  t.offset=Vector2(cos(f.heading),-sin(f.heading))*.9
+  t.offset=f.stage.family.companion_offset(f.heading)
   t.tick(dt,f.point,Vector3.ZERO,hour)
   steps+=1
   seconds+=dt

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>枫叶湾 0.35 · 海湾新体验</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#193d42;--teal:#116a60;--muted:#506b6a;--line:#cfdfd7;--paper:#fffef9;--bg:#f6f5ec;--offset:86px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:940px;margin:auto;padding:clamp(12px,4vw,36px)}
+a{color:var(--teal);text-underline-offset:.22em}
+a:hover{color:#99471e}
+button,textarea{font:inherit;color:inherit}
+button,summary{cursor:pointer}
+a:focus-visible,button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #cf7617;outline-offset:3px}
+button{appearance:none;border:0;border-radius:11px;min-height:44px;padding:8px 14px;font-weight:650;background:#e7f1e9;color:var(--teal)}
+button:hover{background:#dcebe4}
+button:disabled{opacity:.55;cursor:default}
+header{position:relative;isolation:isolate;overflow:hidden;border-radius:25px;padding:clamp(20px,4vw,34px);background:linear-gradient(115deg,#e2f1e4,#d1eae9);box-shadow:inset 0 0 0 1px #173d4110}
+header b{display:flex;align-items:center;gap:8px;font-size:15px;letter-spacing:.08em}
+header .coast{position:absolute;right:0;bottom:0;width:46%;height:100%;z-index:-1}
+h1{margin:8px 0 4px;font-size:clamp(27px,4.4vw,40px);line-height:1.32;letter-spacing:.03em}
+header p{margin:5px 0 0;max-width:56%;font-size:15px}
+.meta,footer{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+.meta{margin-top:12px}
+.meta span{margin-right:auto}
+.meta strong{font-size:17px;color:var(--teal)}
+#clear{padding:6px 0;background:none;font-size:14px}
+nav{position:sticky;top:0;background:var(--bg);z-index:2;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;padding:9px 0 12px}
+nav a{display:grid;place-items:center;position:relative;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);font-size:15px;min-height:42px;text-decoration:none;font-variant-numeric:tabular-nums;font-weight:700}
+nav a:hover{border-color:var(--teal)}
+nav a[aria-current]{background:#ffe3a4;border-color:#d2993c;color:#623b16}
+nav a.copied::after{content:"";position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--teal)}
+article{scroll-margin-top:var(--offset);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:0 18px;border-radius:20px;border:1px solid var(--line);background:var(--paper);padding:clamp(15px,3vw,24px);margin-bottom:14px;box-shadow:0 5px 12px #173d4105}
+article:target{border-color:#d79b42;box-shadow:0 0 0 2px #f5d58a}
+.num{display:grid;place-items:center;background:#fbe9cc;color:#924722;border-radius:15px;width:54px;height:54px;font:700 26px/1 Georgia,serif;text-decoration:none}
+.group{color:var(--teal);font-weight:650;font-size:13px;letter-spacing:.08em}
+h2{margin:2px 0 0;font-size:clamp(18px,2.8vw,22px);line-height:1.4;text-wrap:balance}
+.desc{grid-column:2;margin:8px 0 0;color:#39585a;overflow-wrap:anywhere}
+.actions{grid-area:1/3/3/4;display:grid;gap:4px;justify-items:stretch;align-self:center}
+.copy{background:var(--teal);color:white;display:flex;justify-content:center;align-items:center;gap:8px;min-height:46px;padding-inline:19px}
+.copy:hover{background:#09544e}
+.copy svg{width:18px;height:18px}
+.state{font-size:13px;color:var(--teal);text-align:center;font-weight:650}
+.state:empty{display:none}
+details{grid-column:2/-1;margin:8px 0 -5px;min-width:0}
+summary{color:var(--teal);width:fit-content;padding:7px 0;font-weight:600;font-size:14px}
+summary a{margin-left:15px;font-weight:400}
+textarea{width:100%;display:block;resize:vertical;min-height:10em;border:1px solid #bdd3cd;border-radius:10px;background:#f5faf6;padding:14px;line-height:1.65;overflow-wrap:anywhere}
+.manual{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0;font-size:14px;color:var(--muted)}
+.notice{position:fixed;z-index:3;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#163e40;color:white;border-radius:12px;box-shadow:0 5px 16px #0b282336;font-size:15px;padding:12px 18px;width:max-content;max-width:91%;pointer-events:none}
+.notice:empty{display:none}
+footer{padding:8px 0 25px}
+footer a:first-child{margin-right:auto}
+@media(max-width:720px){
+ :root{--offset:115px}
+ nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ header .coast{width:42%;height:76%;mask-image:linear-gradient(to right,transparent,#000 18%)}
+ article{grid-template-columns:auto minmax(0,1fr);gap:0 12px}
+ .num{width:48px;height:48px;font-size:23px}
+ .desc,details{grid-column:1/-1}
+ .actions{grid-area:3/1/4/-1;margin-top:14px}
+ details{margin-top:4px}
+ summary{padding:10px 0}
+}
+@media(max-width:490px){
+ header .coast{width:43%;height:62%;opacity:.96}
+ header p{max-width:55%;font-size:14px}
+ .meta{gap:0 10px}
+ .meta small{display:block}
+ .manual span{flex:1}
+}
+@media(max-width:365px){header .coast{width:38%;height:49%}header p{max-width:60%}}
+</style>
+</head>
+<body>
+<main id="top">
+<header>
+<b><svg width="22" height="23" viewBox="0 0 30 32" aria-hidden="true"><path fill="#c95531" d="M15 0l3 7 4-2-2 10 5-5 1 4 4-1-3 6 2 2-10 3 1 3-4-1v6h-2v-6l-5 1 1-3-10-3 3-2-3-6 5 1 1-4 5 5L8 5l4 2z"/></svg>枫叶湾 · 0.35</b>
+<h1>海湾新体验</h1>
+<p>31～40 号可同时开工。<br>每条指令发给一个新聊天。</p>
+<svg class="coast" aria-hidden="true" viewBox="0 0 366 188" preserveAspectRatio="xMaxYMax slice">
+<defs>
+ <linearGradient id="sea" x2="1" y2="0"><stop stop-color="#73bfb9" stop-opacity="0"/><stop offset=".55" stop-color="#70b8b1"/><stop offset="1" stop-color="#56a49f"/></linearGradient>
+ <linearGradient id="shale"><stop stop-color="#6faaa0" stop-opacity="0"/><stop offset="1" stop-color="#62928b"/></linearGradient>
+</defs>
+<circle cx="205" cy="72" r="38" fill="#ffdf9b"/>
+<path fill="url(#shale)" opacity=".56" d="M0 113l50-24 19 6 34-15 54 26 32-7 28 7 97-52 52 21v61H0z"/>
+<path fill="url(#shale)" d="M0 119l88-17 80 13 66-13 20 5 112-25v53H0z"/>
+<path fill="url(#sea)" d="M0 121h366v67H0z"/>
+<path d="M199 129h30m-43 9h36m-30 11h16m-38 12h29m-121 8h50m119-1h34" stroke="#ffecba" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+<path d="M155 46q7-2 12 5 2-7 11-8m43-13q5-2 9 4 1-5 8-6" fill="none" stroke="#416d6b" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M105 144h55l-11 9h-34z" fill="#2b5554"/><path d="M133 94l-23 46h23z" fill="#fffdf1"/><path d="M137 111v29h18z" fill="#df7544"/>
+<path fill="#4e8477" d="M239 144l15-19 28-7 19-15 65 1v47z"/>
+<path fill="#fff8dc" d="M274 60h25l10 69h-44z"/>
+<path fill="#cc5435" d="M272 74h29l2 15h-33zm-5 30h38l2 15h-42z"/>
+<path fill="#244b50" d="M274 39h25v23h-25zm-6 20h37v5h-37zm14 33h8v9h-8zm0 26h8v10h-8z"/>
+<path fill="#ffdd83" d="M278 45h7v12h-7zm10 0h7v12h-7z"/>
+<path fill="#cd5234" d="M267 42l19-14 19 14z"/>
+<path fill="#34665f" d="M307 122l17-42 16 42zm18-2 19-55 20 55z"/>
+<path fill="#2c5553" d="M218 147l28-7 12-10 28 1 27-9 38 2 15-8v42z"/>
+</svg>
+</header>
+<div class="meta"><span>已复制 <strong id="count">0 / 10</strong> <small>只记录复制，不代表已开工</small></span><button type="button" id="clear">清除复制标记</button></div>
+<nav aria-label="按任务编号跳转"></nav>
+<section id="cards" aria-label="十个聊天窗口的开工指令"></section>
+<noscript>请在<a href="启动.md">启动文档</a>中手动复制各条指令。</noscript>
+<footer><a href="#top">回到顶部 ↑</a><a href="规则.md">并行规则</a><a href="启动.md">全部指令</a></footer>
+</main>
+<div class="notice" role="status" aria-live="polite" aria-atomic="true"></div>
+<template id="row">
+<article>
+ <a class="num"></a>
+ <div><span class="group"></span><h2></h2></div>
+ <p class="desc"></p>
+ <div class="actions">
+  <button type="button" class="copy"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="7" y="7" width="12" height="13" rx="2"/><path d="M14 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg><span></span></button>
+  <span class="state"></span>
+ </div>
+ <details>
+  <summary>查看指令原文<a>任务卡 ↗</a></summary>
+  <textarea readonly spellcheck="false" rows="6"></textarea>
+  <div class="manual"><button type="button">全选原文</button><span>按 ⌘C 或 Ctrl+C 复制，手机可长按复制。</span></div>
+ </details>
+</article>
+</template>
+<script type="application/json" id="task-data">[{"n": "31", "title": "海湾公交司机", "summary": "把观光巴士稳稳停进站台，听懂乘客要去哪一站，在雨夜完成一趟末班车。", "group": "小镇交通", "prompt": "继续开发 /Users/ubes/Desktop/个人项目/MapleBay，只负责 31 号「海湾公交司机」。\n把观光巴士稳稳停进站台，听懂乘客要去哪一站，在雨夜完成一趟末班车。\n先读主项目 docs/parallel/bay35/规则.md 和 docs/parallel/bay35/31.md。从 v0.34.1 建独立工作树和 bay35/31 分支，按卡内五项并行开发，尽量多用子代理。优先三维画面、可玩性和细节，自主试玩、测试修复、写报告并本地提交。严格按卡分工，不改公共文件，不推送、合并、打包或装机。"}, {"n": "32", "title": "海湾轮胎工坊", "summary": "听顾客描述车子哪里不对，绕车检查四轮，在举升台上换轮，再看低速试车结果。", "group": "小镇交通", "prompt": "继续开发 /Users/ubes/Desktop/个人项目/MapleBay，只负责 32 号「海湾轮胎工坊」。\n听顾客描述车子哪里不对，绕车检查四轮，在举升台上换轮，再看低速试车结果。\n先读主项目 docs/parallel/bay35/规则.md 和 docs/parallel/bay35/32.md。从 v0.34.1 建独立工作树和 bay35/32 分支，按卡内五项并行开发，尽量多用子代理。优先三维画面、可玩性和细节，自主试玩、测试修复、写报告并本地提交。严格按卡分工，不改公共文件，不推送、合并、打包或装机。"}, {"n": "33", "title": "机场行李认领处", "summary": "看转盘、听旅客描述，从几只几乎一样的箱子里找出正确行李，处理错拿和延误。", "group": "小镇交通", "prompt": "继续开发 /Users/ubes/Desktop/个人项目/MapleBay，只负责 33 号「机场行李认领处」。\n看转盘、听旅客描述，从几只几乎一样的箱子里找出正确行李，处理错拿和延误。\n先读主项目 docs/parallel/bay35/规则.md 和 docs/parallel/bay35/33.md。从 v0.34.1 建独立工作树和 bay35/33 分支，按卡内五项并行开发，尽量多用子代理。优先三维画面、可玩性和细节，自主试玩、测试修复、写报告并本地提交。严格按卡分工，不改公共文件，不推送、合并、打包或装机。"}, {"n": "34", "title": "云顶峰岩壁攀登", "summary": "亲手选择下一块岩点，移动重心跨过悬壁，在山顶俯瞰整个海湾。", "group": "山海探险", "prompt": "继续开发 /Users/ubes/Desktop/个人项目/MapleBay，只负责 34 号「云顶峰岩壁攀登」。\n亲手选择下一块岩点，移动重心跨过悬壁，在山顶俯瞰整个海湾。\n先读主项目 docs/parallel/bay35/规则.md 和 docs/parallel/bay35/34.md。从 v0.34.1 建独立工作树和 bay35/34 分支，按卡内五项并行开发，尽量多用子代理。优先三维画面、可玩性和细节，自主试玩、测试修复、写报告并本地提交。严格按卡分工，不改公共文件，不推送、合并、打包或装机。"}, {"n": "35", "title": "白沙滩水下机器人", "summary": "用声呐寻找海底目标，控制潜航器悬停，伸出机械臂回收沉船旁的遗失物。", "group": "山海探险", "prompt": "继续开发 /Users/ubes/Desktop/个人项目/MapleBay，只负责 35 号「白沙滩水下机器人」。\n用声呐寻找海底目标，控制潜航器悬停，伸出机械臂回收沉船旁的遗失物。\n先读主项目 docs/parallel/bay35/规则.md 和 docs/parallel/bay35/35.md。从 v0.34.1 建独立工作树和 bay35/35 分支，按卡内五项并行开发，尽量多用子代理。优先三维画面、可玩性和细节，自主试玩、测试修复、写报告并本地提交。严格按卡分工，不改公共文件，不推送、合并、打包或装机。"}, {"n": "36", "title": "灯塔守夜人", "summary": "沿旋梯登上灯室，在雾里转动透镜、调整光束，用一组约定的闪光帮晚归的船找到海湾。", "group": "山海探险", "prompt": "继续开发 /Users/ubes/Desktop/个人项目/MapleBay，只负责 36 号「灯塔守夜人」。\n沿旋梯登上灯室，在雾里转动透镜、调整光束，用一组约定的闪光帮晚归的船找到海湾。\n先读主项目 docs/parallel/bay35/规则.md 和 docs/parallel/bay35/36.md。从 v0.34.1 建独立工作树和 bay35/36 分支，按卡内五项并行开发，尽量多用子代理。优先三维画面、可玩性和细节，自主试玩、测试修复、写报告并本地提交。严格按卡分工，不改公共文件，不推送、合并、打包或装机。"}, {"n": "37", "title": "蜂蜜面包房蛋糕定制", "summary": "看英文订单叠蛋糕、转动托盘抹奶油，亲手挤出花边，再让顾客验收切面。", "group": "小镇手艺", "prompt": "继续开发 /Users/ubes/Desktop/个人项目/MapleBay，只负责 37 号「蜂蜜面包房蛋糕定制」。\n看英文订单叠蛋糕、转动托盘抹奶油，亲手挤出花边，再让顾客验收切面。\n先读主项目 docs/parallel/bay35/规则.md 和 docs/parallel/bay35/37.md。从 v0.34.1 建独立工作树和 bay35/37 分支，按卡内五项并行开发，尽量多用子代理。优先三维画面、可玩性和细节，自主试玩、测试修复、写报告并本地提交。严格按卡分工，不改公共文件，不推送、合并、打包或装机。"}, {"n": "38", "title": "图书馆夜班管理员", "summary": "推着还书车穿过书架，按书脊编号归架，听懂读者的描述，把预约书交给正确的人。", "group": "小镇手艺", "prompt": "继续开发 /Users/ubes/Desktop/个人项目/MapleBay，只负责 38 号「图书馆夜班管理员」。\n推着还书车穿过书架，按书脊编号归架，听懂读者的描述，把预约书交给正确的人。\n先读主项目 docs/parallel/bay35/规则.md 和 docs/parallel/bay35/38.md。从 v0.34.1 建独立工作树和 bay35/38 分支，按卡内五项并行开发，尽量多用子代理。优先三维画面、可玩性和细节，自主试玩、测试修复、写报告并本地提交。严格按卡分工，不改公共文件，不推送、合并、打包或装机。"}, {"n": "39", "title": "英语电影配音棚", "summary": "为小镇原创短片中的一个角色接台词，跟着人物表情和停顿练口语，再看整段对白回放。", "group": "实景英语", "prompt": "继续开发 /Users/ubes/Desktop/个人项目/MapleBay，只负责 39 号「英语电影配音棚」。\n为小镇原创短片中的一个角色接台词，跟着人物表情和停顿练口语，再看整段对白回放。\n先读主项目 docs/parallel/bay35/规则.md 和 docs/parallel/bay35/39.md。从 v0.34.1 建独立工作树和 bay35/39 分支，按卡内五项并行开发，尽量多用子代理。优先三维画面、可玩性和细节，自主试玩、测试修复、写报告并本地提交。严格按卡分工，不改公共文件，不推送、合并、打包或装机。"}, {"n": "40", "title": "单词乐园立体拼句", "summary": "把学过的单词拼成英文句子，角色按句意摆放物品、完成动作，再用错词换场景练习。", "group": "实景英语", "prompt": "继续开发 /Users/ubes/Desktop/个人项目/MapleBay，只负责 40 号「单词乐园立体拼句」。\n把学过的单词拼成英文句子，角色按句意摆放物品、完成动作，再用错词换场景练习。\n先读主项目 docs/parallel/bay35/规则.md 和 docs/parallel/bay35/40.md。从 v0.34.1 建独立工作树和 bay35/40 分支，按卡内五项并行开发，尽量多用子代理。优先三维画面、可玩性和细节，自主试玩、测试修复、写报告并本地提交。严格按卡分工，不改公共文件，不推送、合并、打包或装机。"}]</script>
+<script>
+'use strict';
+const items=JSON.parse(document.getElementById('task-data').textContent);
+const nav=document.querySelector('nav'),rows=document.getElementById('cards');
+const key='maplebay.bay35.copied',markers=new Map(),copied=new Set();
+try{
+ const saved=JSON.parse(localStorage.getItem(key)||'[]');
+ if(Array.isArray(saved))for(const item of items)if(saved.includes(String(item.n)))copied.add(String(item.n));
+}catch{}
+let timer;
+function notify(msg){
+ const popup=document.querySelector('.notice');
+ popup.textContent=msg;
+ clearTimeout(timer);
+ timer=setTimeout(()=>{popup.textContent=''},3200);
+}
+function paint(){
+ for(const [n,{link,state,title}] of markers){
+  const done=copied.has(n);
+  link.classList.toggle('copied',done);
+  link.setAttribute('aria-label',n+' 号 '+title+(done?'，已复制':''));
+  state.textContent=done?'✓ 已复制':'';
+ }
+ document.getElementById('count').textContent=copied.size+' / '+items.length;
+}
+function save(){
+ paint();
+ try{localStorage.setItem(key,JSON.stringify([...copied]))}catch{}
+}
+function jump(){
+ for(const [n,{link}] of markers){
+  if(location.hash==='#'+n)link.setAttribute('aria-current','location');
+  else link.removeAttribute('aria-current');
+ }
+ const el=document.getElementById(location.hash.slice(1));
+ if(el&&el.tagName==='ARTICLE')el.scrollIntoView({block:'start'});
+}
+for(const {n:number,title,summary,group,prompt} of items){
+ const n=String(number);
+ if(!/^(3[1-9]|40)$/.test(n)||markers.has(n))throw Error('任务编号无效');
+ const article=document.getElementById('row').content.firstElementChild.cloneNode(true);
+ article.id=n;
+ const q=s=>article.querySelector(s);
+ const link=document.createElement('a');
+ link.href='#'+n;
+ link.textContent=n;
+ link.title=title;
+ nav.append(link);
+ q('.num').textContent=n;
+ q('.num').href='#'+n;
+ q('.num').setAttribute('aria-label','定位第 '+n+' 号任务');
+ q('h2').textContent=title;
+ q('.group').textContent=group;
+ q('.desc').textContent=summary;
+ const sheet=q('summary a');
+ sheet.href=n+'.md';
+ sheet.target='_blank';
+ sheet.rel='noopener';
+ sheet.setAttribute('aria-label','打开 '+n+' 号任务卡');
+ const details=q('details'),field=q('textarea'),btn=q('.copy');
+ q('.copy span').textContent='复制 '+n+' 号指令';
+ field.value=prompt;
+ field.setAttribute('aria-label',n+' 号指令原文');
+ markers.set(n,{link,state:q('.state'),title});
+ function select(){
+  details.open=true;
+  field.focus({preventScroll:true});
+  field.select();
+  field.setSelectionRange(0,field.value.length);
+ }
+ q('.manual button').addEventListener('click',select);
+ btn.addEventListener('click',async()=>{
+  btn.disabled=true;
+  let ok=false;
+  try{
+   if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){
+    await navigator.clipboard.writeText(prompt);
+    ok=true;
+   }
+  }catch{}
+  if(!ok){
+   const visible=details.open;
+   select();
+   try{ok=document.execCommand('copy')===true}catch{}
+   if(ok)details.open=visible;
+   else field.scrollIntoView({block:'center'});
+  }
+  btn.disabled=false;
+  if(ok){
+   btn.focus({preventScroll:true});
+   copied.add(n);
+   save();
+   notify('已复制 '+n+' 号指令，请粘贴到新聊天');
+  }else notify('请手动复制已选中的 '+n+' 号指令');
+ });
+ rows.append(article);
+}
+document.getElementById('clear').addEventListener('click',()=>{
+ copied.clear();
+ save();
+ notify('复制标记已清除');
+});
+paint();
+window.addEventListener('hashchange',jump);
+requestAnimationFrame(jump);
+</script>
+</body>
+</html>

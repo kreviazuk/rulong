@@ -167,6 +167,8 @@ func valid(record):
  if not Lights.valid(record):return false
  if not DartRecord.valid(ext.get(DartRecord.KEY,{}),record.day):return false
  if not WordParkBook.valid(ext.get(WordParkBook.KEY,{})):return false
+ for code in WordParkBook.COURSES:
+  if not WordParkBook.valid(ext.get("viu_"+code,{})):return false
  if not NightBook.valid(ext.get(NightBook.KEY,{}),record.day):return false
  if not ShortRideBook.valid(ext.get(ShortRideBook.KEY,{}),record.day):return false
  if not Wardrobe.valid(ext.get("wardrobe",{}),record.day):return false

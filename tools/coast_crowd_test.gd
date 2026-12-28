@@ -29,7 +29,7 @@ func run():
  await frame()
  crowd=f.neighbors.crowd
  check(f.primary(g)=="cafe" and f.neighbors.paths.size()==18,"café and original residents still present")
- check(crowd.people.size()==108 and check_space()>=3,"opening promenade has pedestrians")
+ check(crowd.people.size()==124 and check_space()>=3,"opening promenade has pedestrians")
  routes()
  await explore()
  f.close(g)
@@ -79,6 +79,9 @@ func check_space():
 
 func explore():
  await snap("promenade")
+ visit(Vector2(45,40),-PI*.5)
+ check(check_space()>0,"walkers reach the pier")
+ await snap("south_pier")
  for p in [Vector2(9.,0.),Vector2(32.,-16.5),Vector2(68.,-18.),Vector2(104.,-48.),Vector2(140.,-86.)]:
   visit(p,-PI*.5)
   check(check_space()>0,"pedestrians in district "+str(p))

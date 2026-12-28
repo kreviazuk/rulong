@@ -15,6 +15,7 @@ var pressed := -1
 var down := Vector2.ZERO
 var process_before := false
 var focus_before := -1
+var street_entry := false
 var staying := ""
 var modes := {}
 var pauses := {}
@@ -59,10 +60,11 @@ func draw_entry():
 func _focused(g) -> bool:
  return g.focus >= 0 and g.focus < g.hitboxes.size() and g.hitboxes[g.focus][1] == OPEN
 
-func open(g) -> bool:
+func open(g, from_pier := false) -> bool:
  var f = g.venues.coast
  pressed = -1
  if activity != null or not _available(g, f): return false
+ street_entry = from_pier
  focus_before = g.focus
  var pets = f.companions.pets
  staying = pets.profile.get("key", "") if pets.play.action == "stay" else ""
@@ -120,7 +122,9 @@ func _close():
    if pets.profile.get("key", "") == staying and pets.play.action == "follow":
     pets.play.start("stay", f.point, f.point)
   game.display(f.PAGE)
-  game.focus = focus_before
+  if street_entry: f.companions.back(game, f)
+  else: game.focus = focus_before
+ street_entry = false
  staying = ""
  modes.clear()
  game.set_process(process_before)

@@ -39,7 +39,7 @@ func _street(g,f):
  return enabled and f.active and f.mode=="walk" and g.page==f.PAGE and g.sim.is_solo() \
   and not busy() and not f.stroll.active() and not f.commons.on_site and not g.venues.lights.opened
 
-func open(g,f,key):
+func open(g,f,key,from_pier=false):
  if not _street(g,f):return
  if key in DOORS:
   var id=DOORS[key]
@@ -52,6 +52,7 @@ func open(g,f,key):
   if g.page==market.PAGE:
    market.command(g,"play:night")
    market.command(g,"foodtruck:open")
+   if truck and from_pier:market.source="pier"
  elif key=="greenhouse":
   f.enter_home(g)
   balcony.open()
@@ -146,7 +147,7 @@ func foodtruck(g):
  truck.mount(self,g)
  if _paused():truck.suspend()
 
-func close_foodtruck():
+func close_foodtruck(return_to_source=true):
  if truck==null:return
  truck.release()
  truck=null
@@ -155,6 +156,8 @@ func close_foodtruck():
  market.cancel()
  market.paused=false
  _unlock(_root)
+ if return_to_source and market.source=="pier" and _root.page==market.PAGE:
+  market.exit_to_world(_root)
 
 func settle_foodtruck(request):
  if not truck or truck.phase!="review" or request!=truck._receipt:return false
@@ -246,7 +249,7 @@ func resume(what):
 
 func release(g):
  if desk:_leave_bench(g)
- close_foodtruck()
+ close_foodtruck(false)
  balcony.release()
  enabled=false
  _root=null

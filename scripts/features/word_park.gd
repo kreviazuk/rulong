@@ -5,7 +5,12 @@ const PAGE="screen/word_park"
 const PER_PAGE=12
 const ILLUSTRATIONS="res://data/word_park_pictures.json"
 var ui=preload("res://scripts/features/word_park_ui.gd").new()
-var book=Book.new()
+var opd=Book.new()
+var book=opd
+var reader=preload("res://scripts/features/viu_reader.gd").new()
+var unit_sheet=0
+var someone=RegEx.create_from_string("\\bsb\\b")
+var something=RegEx.create_from_string("\\bsth\\b")
 var mode="home"
 var zone=0
 var sheet=0
@@ -33,37 +38,65 @@ func register(v):
  v.add_screen("word_park",paint,back,command)
 
 func open(g):
+ # Also used by the street hunt, which always starts with OPD.
+ book=opd
+ reader.close()
  if not book.load_catalog():
   g.notice("Word list unavailable. Check game files.")
   return
  book.sync(g.sim)
  home(g)
 
+func open_course(g,code):
+ var target=Book.new(code)
+ if not target.load_catalog():
+  g.notice("Word list unavailable. Check game files.")
+  return
+ book=target
+ book.sync(g.sim)
+ zone=book.levels[book.resume_index()].zone
+ unit_sheet=zone/PER_PAGE
+ home(g)
+
 func home(g):
  review=false
  level=book.resume_index()
- show(g,"home")
+ show(g,"home" if book.course=="" else "units")
 
 func show(g,state):
+ if state!="reader":reader.close()
  if state!="preview" and state!="picture":pictures.clear()
  mode=state
  g.display(PAGE)
 
 func paint(g):ui.draw(g,self)
 
+func capture_input(g,event):
+ return g.page==PAGE and mode=="reader" and reader.capture(g,event)
+
 func back(g):
  match mode:
   "home":g.display("")
+  "units":open(g)
+  "reader":show(g,"preview")
   "quiz":preview(g,level,review)
   "picture":show(g,"preview")
   "preview","result":
-   if review:home(g)
+   if review or book.course!="":home(g)
    else:show(g,"levels")
   _:home(g)
 
 func select_zone(g,idx):
  zone=idx
  var area=book.areas[zone]
+ if book.course!="":
+  var target=area.start
+  for item in area.levels:
+   if item.done<item.words.size():
+    target=item.number
+    break
+  preview(g,target)
+  return
  sheet=0
  for item in area.levels:
   if item.done<item.words.size():
@@ -85,7 +118,12 @@ func preview(g,idx,mistakes=false):
   zone=data.zone
   sheet=(level-book.areas[zone].start)/PER_PAGE
   cards=data.words
- load_pictures(g)
+ if book.course=="":
+  load_pictures(g)
+ else:
+  if not review:unit_sheet=zone/PER_PAGE
+  pictures.clear()
+  grid=false
  show(g,"preview")
 
 # Look up each meaning by its stable ID, including in mixed mistake reviews.
@@ -176,10 +214,18 @@ func advance(g):
  ask(g)
 
 func speak(g,word):
- g.speak(word[Book.EN].replace(" / ",", "))
+ var text=word[Book.EN]
+ if book.course!="":
+  # Spoken forms omit explanatory sense labels and expand dictionary shortcuts.
+  text=text.get_slice("[",0).strip_edges().replace("sb/sth","somebody or something")
+  text=someone.sub(text,"somebody",true)
+  text=something.sub(text,"something",true).trim_suffix("…").replace(" (-ies)","")
+  text=text.replace("(","").replace(")","").replace("/",", ")
+ g.speak(text.replace(" / ",", "))
 
 func command(g,op):
  if op=="exit":
+  reader.close()
   pictures.clear()
   g.display("")
   return
@@ -187,8 +233,16 @@ func command(g,op):
  var index=-1
  if parts.size()==2 and parts[1].is_valid_int():index=int(parts[1])
  match mode:
-  "home":
-   if op=="resume":preview(g,book.resume_index())
+  "home","units":
+   if mode=="home" and parts[0]=="course" and parts.size()==2 and Book.COURSES.has(parts[1]):
+    open_course(g,parts[1])
+   elif mode=="units" and op=="prev" and unit_sheet>0:
+    unit_sheet-=1
+    show(g,"units")
+   elif mode=="units" and op=="more" and (unit_sheet+1)*PER_PAGE<book.areas.size():
+    unit_sheet+=1
+    show(g,"units")
+   elif op=="resume":preview(g,book.resume_index())
    elif op=="review":preview(g,level,true)
    elif parts[0]=="zone" and index>=0 and index<book.areas.size():select_zone(g,index)
   "levels":
@@ -203,13 +257,22 @@ func command(g,op):
    elif parts[0]=="level" and index>=first and index<mini(first+PER_PAGE,area.start+area.levels.size()):
     preview(g,index)
   "preview":
-   if op=="wordhunt:open":g.quest.start_hunt(g)
+   if op=="wordhunt:open" and book.course=="":g.quest.start_hunt(g)
+   elif op=="read" and book.course!="":
+    if reader.open(book,cards[maxi(spoken,0)],spoken>=0):show(g,"reader")
+    else:g.notice("Page unavailable. You can keep using the cards.")
+   elif op in ["prior_set","next_set"] and book.course!="" and not review:
+    var idx=level+(-1 if op=="prior_set" else 1)
+    if idx>=0 and idx<book.levels.size() and book.levels[idx].zone==zone:preview(g,idx)
    elif op=="start":start(g)
    elif parts[0]=="picture":picture(g,index)
    elif parts[0]=="speak" and index>=0 and index<cards.size():
     spoken=index
     speak(g,cards[index])
    elif op=="listen":speak(g,cards[maxi(0,spoken)])
+  "reader":
+   if op=="listen":speak(g,cards[maxi(0,spoken)])
+   else:reader.command(g,op)
   "picture":
    if op=="listen":speak(g,cards[spoken])
    elif op=="before" or op=="after":

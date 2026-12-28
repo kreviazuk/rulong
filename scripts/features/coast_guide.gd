@@ -29,6 +29,7 @@ var crossing=false
 var stuck=0.
 var dismount=0.
 var quay_page=false
+var harbor_page=false
 
 static func _island(bay):
  var q=bay.get("quay")
@@ -45,6 +46,7 @@ static func quay(d):
  return _island(d.bay) if d!=null else null
 
 func clear():
+ harbor_page=false
  quay_page=false
  path.clear()
  cursor=0
@@ -79,8 +81,8 @@ func _wall(box,solid=true):
 func _build(stage):
  var d=stage.district
  grid=AStarGrid2D.new()
- # Include the south pier through z=55 only when the island is present.
- grid.region=Rect2i(-322,-374,612,490 if quay(d)!=null else 421)
+ # Cover South Pier even when the optional Lantern Quay island is absent.
+ grid.region=Rect2i(-322,-374,612,490)
  grid.cell_size=Vector2.ONE*STEP
  grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
  grid.update()
@@ -97,6 +99,7 @@ func _build(stage):
   grid.fill_solid_region(Rect2i(x,y,1,bottom-y+1),false)
  _wall(Rect2(11.68,-85,7.31,105))
  for z in d.ZS:_wall(Rect2(11.68,z-3.5,7.31,7.),false)
+ for strip in d.harbor.paths:_wall(strip.grow(-.3),false)
  for box in stage.clip_boxes:_wall(box.grow(.23))
  for obs in stage.obstacles:
   var extent=Vector2.ONE*(sqrt(obs[1])+.12)
@@ -129,6 +132,10 @@ func start(g,f,id,enter_room=false,story_route=""):
   return
  if not grid:_build(f.stage)
  var target=goal(f.stage.district,id)
+ var area=f.stage.district.harbor
+ if story_route.begins_with(area.PREFIX):
+  target=area.doors.get(story_route.trim_prefix(area.PREFIX))
+  if target==null:return
  if story_route.begins_with("news:"):target=f.bulletin.meeting(f,id)
  if story_route.begins_with("commons:"):
   target=f.commons.approach(f,f.commons.B.read(g.s),int(story_route.get_slice(":",1)))
@@ -221,6 +228,13 @@ func advance(g,f,dt):
   if crossing and f.town.curb(f):
    f.town.command(g,f,"cross")
   else:
+   var area=f.stage.district.harbor
+   if story.begins_with(area.PREFIX):
+    var key=story.trim_prefix(area.PREFIX)
+    clear()
+    area.frame(f,key)
+    dismount=1.5
+    return Vector2.ZERO
    frame_stop(f,destination)
    var room=destination if enter_on_arrival else -1
    var visit=story

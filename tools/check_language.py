@@ -32,12 +32,12 @@ def main():
     zh = {}
     with TTFont(ROOT / "assets/maple.ttf") as font:
         supported = set(map(chr, font.getBestCmap()))
-    for name in ("ui", "base", "lights", "quay", "phrases", "clues", "lookup"):
+    for name in ("ui", "base", "lights", "quay", "phrases", "clues", "lookup", "viu_ui", "viu_e", "viu_i"):
         rows = read("zh/" + name)
         require(isinstance(rows, dict) and rows, name)
         for source, value in rows.items():
             require(source.strip() and isinstance(value, str) and HAN.search(value), f"{name} / {source}")
-            if name in ("ui", "base", "lights", "quay"):
+            if name in ("ui", "base", "lights", "quay", "viu_ui"):
                 require(TOKEN.findall(source) == TOKEN.findall(value), f"format mismatch: {source}")
         missing = set("".join(rows.values())) - supported - set("\r\n\t")
         require(not missing, f"{name} missing font glyphs: {sorted(missing)}")
@@ -56,6 +56,23 @@ def main():
     require(zh["lookup"].keys() == read("lookup").keys(), "dictionary mismatch")
     ids = {row[0] for area in read("word_park") for level in area["levels"] for row in level["words"]}
     require(zh["clues"].keys() == ids, "word park IDs")
+    with TTFont(ROOT / "assets/viu_ipa.ttf") as ipa:
+        phonetics = set(map(chr, ipa.getBestCmap()))
+    for course, count in (("viu_e", 60), ("viu_i", 100)):
+        units = read(course)
+        require(len(units) == count, course)
+        keys = {f"unit{n+1}" for n in range(count)}
+        for i, unit in enumerate(units):
+            clues = set()
+            for level in unit["levels"]:
+                for key, page, en, clue, pronunciation, pos, box in level["words"]:
+                    require(key not in keys and page == 8+2*i, key)
+                    require(zh[course][key] not in clues, f"duplicate clue: {key}")
+                    require(pronunciation and set(pronunciation) <= phonetics, f"IPA: {key}")
+                    require(set(en+clue+pos+unit["title"]) <= supported, f"English: {key}")
+                    clues.add(zh[course][key])
+                    keys.add(key)
+        require(zh[course].keys() == keys, f"{course} IDs")
     for decks, columns in ((read("dialogues"), (0, 3)), (read("expressions").values(), (0, 2))):
         missing = {row[i] for deck in decks for row in deck for i in columns} - zh["phrases"].keys()
         require(not missing, f"{len(missing)} missing exercise hints")

@@ -63,7 +63,7 @@ case "${1:-}" in
     extra_suites+=(bay34/ski/test bay34/balloon/test bay34/rescue/test bay34/fossil/test bay34/foodtruck/test)
     extra_suites+=(bay34/florist/test bay34/greenhouse/test bay34/grooming/test bay34/mystery/test bay34/wordhunt/test)
     extra_suites+=(bay34/outings_test bay34/workshop_test bay34/quest_test bay34/upgrade_test coast_bay34_test)
-    extra_suites+=(coast_position_test)
+    extra_suites+=(coast_position_test coast_harbor_test coast_harbor_entry_test)
     extra_suites+=(word_park_book_test word_park_test)
     extra_suites+=(quay_land_test quay_hall_test quay_fixture/passport_test quay_integration_test)
     extra_suites+=(quay_rings_test quay_stars_test quay_dash_test quay_wheel_test)
