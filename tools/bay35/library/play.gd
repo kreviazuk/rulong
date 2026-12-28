@@ -73,6 +73,7 @@ func boot(auto: bool) -> bool:
 func launch():
  g = load("res://main.tscn").instantiate()
  g.sim = Slots.new(slot).open_life()
+ g.set_meta("bay35_indoor_trial",true)
  root.add_child(g)
  g.set_process(false)
  f = g.venues.coast

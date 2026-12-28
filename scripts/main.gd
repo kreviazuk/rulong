@@ -1,5 +1,6 @@
 extends "res://scripts/shopping.gd"
 
+var experiences=preload("res://scripts/features/bay35/experiences.gd").new()
 var workshop=preload("res://scripts/features/bay34/workshop.gd").new()
 var quest=preload("res://scripts/features/bay34/quest.gd").new()
 var testing=false
@@ -55,6 +56,7 @@ func _ready():
    venues.social33=preload("res://scripts/features/bay33/social.gd").new()
    venues.social33.attach(self,venues.coast)
    quest.attach(self)
+   experiences.attach(self)
    if sim.local and sim.is_solo():sim.saving.connect(_remember_position)
   if sim.fallback:notice("Progress restored from backup")
  if "--tour" in flags:showcase.call_deferred()
@@ -63,6 +65,7 @@ func _remember_position():
  if venues!=null and venues.coast!=null:Position.remember(self,venues.coast)
 
 func _exit_tree():
+ experiences.release(self)
  workshop.release(self)
  quest.release(self)
  if venues!=null and venues.coast!=null:venues.coast.outings.release()
@@ -71,6 +74,7 @@ func _exit_tree():
 func _notification(what):
  if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
   if sim!=null:
+   experiences.suspend(what)
    workshop.suspend(what)
    quest.suspend(what)
    if venues!=null and venues.social33!=null:venues.social33.suspend(what)
@@ -84,6 +88,7 @@ func _notification(what):
   if venues!=null and venues.coast!=null:venues.coast.resume(what)
   if venues!=null and venues.lights!=null:venues.lights.resume(what)
   if venues!=null and venues.social33!=null:venues.social33.resume(what)
+  experiences.resume(what)
   workshop.resume(what)
   quest.resume(what)
  elif what==NOTIFICATION_WM_GO_BACK_REQUEST:back()
@@ -125,7 +130,7 @@ func display(next):
  hitboxes.clear()
  ui.queue_redraw()
 func back():
- if workshop.back(self) or quest.back(self):return
+ if experiences.back(self) or workshop.back(self) or quest.back(self):return
  if venues.social33!=null and venues.social33.back(self,venues.coast):return
  if scenic:
   toggle_scenic()
@@ -522,7 +527,7 @@ func activate(id):
 func paint():
  hitboxes.clear()
  origin=Vector2.ZERO
- if workshop.draw(self) or quest.draw(self):return
+ if experiences.draw(self) or workshop.draw(self) or quest.draw(self):return
  if venues.social33!=null and venues.social33.visitors.busy():
   venues.social33.visitors.draw(self,venues.coast)
   return
@@ -715,7 +720,7 @@ func pad(key,down):
  elif market_free() and key=="map":activate("market_map")
  elif (page=="" or cafe_free() or market_free() or visit_free()) and key in ["phone","map","book","settings"]:activate(key)
 func _input(e):
- if workshop.capture_input(self,e) or quest.capture_input(self,e):return
+ if experiences.capture_input(self,e) or workshop.capture_input(self,e) or quest.capture_input(self,e):return
  if venues.social33!=null and venues.social33.capture_input(self,venues.coast,e):return
  for feature in venues.inputs:
   if feature.capture_input(self,e):return
@@ -741,7 +746,7 @@ func _process(delta):
   var width=DisplayServer.screen_get_size().x
   margin=maxf(21,7+view.x*maxi(safe.position.x,width-safe.end.x)/maxi(1,width))
  if page==Recovery.PAGE:return
- if workshop.tick(self,dt) or quest.tick(self,dt) or (venues.social33!=null and venues.social33.tick(self,venues.coast,dt)):
+ if experiences.tick(self,dt) or workshop.tick(self,dt) or quest.tick(self,dt) or (venues.social33!=null and venues.social33.tick(self,venues.coast,dt)):
   ui.queue_redraw()
   return
  if (page=="" or cafe_free() or market_free() or visit_free()) and not scenic:

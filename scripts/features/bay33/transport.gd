@@ -58,7 +58,9 @@ func command(g,f,op):
  return true
 
 func draw_airport(g,f):
- g.panel(600,180,"At the airport","compass",f.CMD+"back")
+ var baggage=near(g,f) and g.experiences.outdoor.enabled(g)
+ g.panel(600,246 if baggage else 180,"At the airport","compass",f.CMD+"back")
+ if baggage:g.button(22,166,556,58,g.experiences.outdoor.Baggage.entry_label(g),f.CMD+"baggage:open",g.PAPER,"compass",20,true)
  g.button(22,82,271,72,Pilot.entry_label(g),f.CMD+"pilot:board",g.TEAL,"compass",20)
  g.button(307,82,271,72,"Airport terminal",f.CMD+"terminal:enter",g.GOLD,"planner",20)
 

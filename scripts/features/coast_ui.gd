@@ -35,6 +35,7 @@ func draw(g,f):
  if f.mode=="bay34":return f.holiday.draw(g,f)
  if f.mode=="bay33":return f.more.draw(g,f)
  if f.mode=="airport":return f.transport.draw_airport(g,f)
+ if f.mode in g.experiences.outdoor.MENUS:return g.experiences.outdoor.menu(g,f)
  if f.mode=="menu":
   menu(g,f)
   return
@@ -78,7 +79,7 @@ func draw(g,f):
   elif action=="beach_date":g.quiet.action_button(g,"Date with "+g.Life.PEOPLE[g.Life.FirstDate.active(g.s).who],C+action,"chat")
   elif action=="walter":g.quiet.action_button(g,"Talk pool",C+action,"chat")
   elif action=="dawn":g.quiet.action_button(g,g.venues.dawn.label(),C+action,"chat")
-  elif action=="sun":g.quiet.action_button(g,g.venues.sun.label(g,f),C+action,"compass")
+  elif action=="sun":g.quiet.action_button(g,f.guide.NAMES[20] if g.experiences.outdoor.Climb.can_enter(g) else g.venues.sun.label(g,f),C+action,"compass")
   elif action=="camp":g.quiet.action_button(g,"Go to camp",C+action,"moon")
   elif action=="picnic":g.quiet.action_button(g,"Join picnic",C+action,"cupcake")
   elif action=="news":g.quiet.action_button(g,f.bulletin.TITLES.get(f.bulletin.site(g,f),"Bay Gazette"),C+action,"chat")

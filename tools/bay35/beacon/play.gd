@@ -63,6 +63,7 @@ func seed_story(_life):
 
 func launch(auto, arrival = true):
 	g = load("res://main.tscn").instantiate()
+	g.set_meta("bay35_outdoor_trial", true)
 	g.sim = Slots.new(slot).open_life()
 	if arrival:
 		g.sim.s.pace = false

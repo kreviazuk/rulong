@@ -38,7 +38,7 @@ func station(expected):
  f.open(g)
  if not check(g.page==g.venues.coast.PAGE and f.mode=="","cannot board from the street"):return false
  if expected=="ticket":g.s.extensions.seasons.seed=23
- if not await walk_to_door(14,"door:14"):return false
+ if not await walk_to_door(14,"door:14") or not await tap(H+"bus:hall"):return false
  if not check(g.visit_free() and g.room==14,"enter the station"):return false
  return await enter_model(expected)
 

@@ -27,11 +27,12 @@ func draw(g,f):
 func heading(g,f,title,icon):
  if f.mode=="preview" or (f.book.course!="" and f.mode in ["quiz","result"]):
   g.panel(936,466,"",icon,C+"exit")
-  g.txt(title,69,34,24,g.INK,0,345)
+  var room=345 if f.book.course=="" or f.pages_available else 514
+  g.txt(title,69,34,24,g.INK,0,room)
   if f.mode=="preview":
    if f.book.course=="":
     g.button(423,12,160,46,g.quest.Hunt.entry_label(g),C+"wordhunt:open",g.GOLD,"",17,true)
-   else:
+   elif f.pages_available:
     g.button(423,12,160,46,"Book pages",C+"read",g.GOLD,"book",17)
  else:g.panel(936,466,title,icon,C+"exit")
  g.pic("cash",741,35,32)
@@ -200,7 +201,11 @@ func preview(g,f):
   else:list_card(g,f,i,bg,done)
  var note="Up to $%d left to earn"%(todo*Book.WORD_REWARD+Book.BONUS) if todo else "Already cleared. No repeat rewards."
  if f.review:note="Correct answers leave this list. New words still earn rewards."
- g.txt(note,25,425,17,g.TEAL,0,527)
+ var indoor=g.experiences.indoor
+ if indoor.available(g,"sentences"):
+  g.txt(note,24,425,16,g.TEAL,0,365)
+  g.button(404,399,203,53,indoor.Sentences.entry_label(g),C+"sentences:open",g.GOLD,"",18,true)
+ else:g.txt(note,25,425,17,g.TEAL,0,527)
  var label="Review mistakes" if f.review else ("Play %d words"%todo if todo else "Practice again")
  g.button(620,399,298,53,label,C+"start",g.TEAL,"",19)
 
@@ -209,7 +214,8 @@ func workbook(g,f,known,todo):
  var focus=f.cards[maxi(f.spoken,0)]
  var page=int(focus[Book.SOURCE])+(1 if f.spoken>=0 and focus[Book.BOX].size()==5 else 0)
  g.txt("Page %d"%page,24,78,16,g.TEAL,0,120)
- g.txt("Tap a word to listen. Open the lesson to see it in context.",153,78,16,g.SLATE,0,755)
+ var tip="Tap a word to listen. Open the lesson to see it in context." if f.pages_available else "Tap a card to hear the word."
+ g.txt(tip,153,78,16,g.SLATE,0,755)
  for i in f.cards.size():
   var word=f.cards[i]
   var done=known.has(word[Book.ID])

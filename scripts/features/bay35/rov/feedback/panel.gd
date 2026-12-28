@@ -177,7 +177,7 @@ func draw(ui: Control,s):
   _box(Rect2(p-Vector2(132,29),Vector2(264,58)))
   _label(_t("Descending" if s.phase == "descend" else ("Reserve power · Surfacing" if s.low else "Surfacing")),p-Vector2(0,5),18,PAPER,240.)
   _bar(p+Vector2(-110,15),220.,s.phase_time/(2. if s.phase=="descend" else 2.4),MINT)
- if rectangles.has("rov:language"): _button("language","EN" if _zh else "中文")
+ if rectangles.has("rov:language"): _button("language","EN" if _zh else "\u4e2d\u6587")
  if rectangles.has("rov:mute"): _button("mute","",GLASS,15,"mute" if s.muted else "audio")
  _ui = null
 

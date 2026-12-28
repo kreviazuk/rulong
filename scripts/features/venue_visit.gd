@@ -182,6 +182,9 @@ func command(g,op):
   from_guide=true
   walk(g,int(op.substr(3)))
   return
+ if op in ["pitstop:open","library:open","dubbing:open"]:
+  g.experiences.indoor.open(g,op.get_slice(":",0))
+  return
  if op=="fossil:open":
   g.workshop.fossil(g)
   return
@@ -251,6 +254,7 @@ func hud(g):
 
 func draw(g):
  if not active():return
+ var indoor=g.experiences.indoor
  var stops=floor_plan.stops
  if focus<0:
   g.panel(850,430,g.Life.EN[g.room]+"  ·  Tour","compass")
@@ -270,6 +274,10 @@ func draw(g):
    g.hit(box,C+"go:"+str(i))
   if g.room==13 and g.workshop.enabled and g.sim.is_solo():
    g.button(431,233,396,70,g.workshop.Fossil.entry_label(g),C+"fossil:open",g.GOLD,"compass",19,true)
+  if indoor.available(g,"pitstop"):
+   g.button(431,233,396,70,indoor.Pitstop.entry_label(g),C+"pitstop:open",g.GOLD,"cab",19,true)
+  if indoor.available(g,"dubbing"):
+   g.button(22,313,805,70,indoor.Dubbing.entry_label(g),C+"dubbing:open",g.TEAL,"sound",19,true)
   g.txt("Pick a stop, tap the floor to walk or tap an item for a closer look.",24,409,16,g.SLATE)
   g.txt("Visited  %d / %d"%[floor_plan.seen.size(),stops.size()],823,409,16,g.TEAL,2,225)
   return
@@ -282,6 +290,8 @@ func draw(g):
   g.button(g.view.x-x-304,16,172,46,"Sit and play",C+"games",g.GOLD,"chat",17)
  elif at_train(g):
   g.button(g.view.x-x-304,16,172,46,"The Midnight Train",C+"midnight",g.GOLD,"play_train",17)
+ elif indoor.available(g,"library"):
+  g.button(g.view.x-x-330,16,198,46,indoor.Library.entry_label(g),C+"library:open",g.GOLD,"moon",17,true)
  g.button(g.view.x-x-120,16,120,46,"Keep exploring",C+"resume",g.PAPER,"",17)
  var w=g.view.x-x*2
  g.card(g.rect(x,y,w,100),Color("fffaf0f7"),21,3)

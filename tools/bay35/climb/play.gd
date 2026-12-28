@@ -86,6 +86,7 @@ func boot(auto: bool) -> bool:
 
 func launch(auto: bool) -> bool:
 	g = load("res://main.tscn").instantiate()
+	g.set_meta("bay35_outdoor_trial", true)
 	g.sim = Slots.new(slot).open_life()
 	g.sim.s.pace = false
 	g.sim.s.time = 660

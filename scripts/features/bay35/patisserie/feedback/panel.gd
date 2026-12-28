@@ -325,7 +325,7 @@ func _toolbar():
 	if m.phase != "order":
 		_button("back",_t("Back"),left+half+8,top,half,40,DARK)
 	_button("mute",_t("Sound on" if m.muted else "Mute"),right,top,half,40,DARK)
-	_button("language","English" if zh else "中文",right+half+8,top,half,40,DARK)
+	_button("language","English" if zh else "\u4e2d\u6587",right+half+8,top,half,40,DARK)
 	var title = _t(STEPS[m.phase])
 	if m.phase == "order":
 		title = _t("Honey Bakery")+"   ·   "+title

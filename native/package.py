@@ -13,16 +13,34 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("game", type=Path)
 parser.add_argument("dest", type=Path)
 parser.add_argument("--coast", action="store_true")
+parser.add_argument("--host", type=Path, help="use an existing Gradle host with matching package and version")
+parser.add_argument("--with-pages", action="store_true", help="private Coast export with OPD illustrations and both local book archives")
 args = parser.parse_args()
+if args.with_pages and not args.coast:
+    parser.error("--with-pages requires --coast")
 host_root = folder / "build" / ("coast" if args.coast else "")
-host = host_root / "outputs/apk/debug/MapleVoice-debug.apk"
+host = args.host or host_root / "outputs/apk/debug/MapleVoice-debug.apk"
 game, dest = args.game, args.dest
-prefix = "coast-" if args.coast else ""
+prefix = "coast-private-" if args.with_pages else ("coast-" if args.coast else "")
 unsigned, aligned = CACHE / (prefix+"merged.apk"), CACHE / (prefix+"aligned.apk")
 tool = Path(os.environ["ANDROID_HOME"]) / "build-tools/35.0.0"
+if args.coast:
+    badging = subprocess.check_output([tool / "aapt", "dump", "badging", host], text=True)
+    if "package: name='com.ubes.maplebay.coast' versionCode='42' versionName='0.35.0'" not in badging:
+        raise RuntimeError("Wrong Coast native host package or version")
 with zipfile.ZipFile(host) as apk, zipfile.ZipFile(game) as content, zipfile.ZipFile(CACHE / "vosk.zip") as model, zipfile.ZipFile(unsigned, "w") as out:
     if args.coast and any(name.lower().endswith(".gguf") for source in (apk, content, model) for name in source.namelist()):
         raise RuntimeError("Coast APK inputs must not contain GGUF weights")
+    if args.coast:
+        archives = {name for source in (apk, content, model) for name in source.namelist()
+                    if re.search(r"(^|/)viu_[^/]*\.zip$", name, re.I)}
+        expected = {"assets/assets/viu_e.zip", "assets/assets/viu_i.zip"} if args.with_pages else set()
+        if archives != expected:
+            raise RuntimeError("Wrong book archives. Use the matching public or private Coast Godot preset.")
+        if not args.with_pages and any(name.startswith("assets/assets/word_park/") or
+                                        re.search(r"/\d{3}(?:_\d+){4}\.jpg-", name, re.I)
+                                        for name in content.namelist()):
+            raise RuntimeError("Public Coast export contains original book illustrations")
     for entry in apk.infolist():
         if entry.filename.startswith("META-INF/") and entry.filename.upper().endswith((".MF", ".SF", ".RSA", ".DSA", ".EC")):
             continue

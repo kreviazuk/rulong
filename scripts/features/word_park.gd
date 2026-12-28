@@ -9,6 +9,7 @@ var opd=Book.new()
 var book=opd
 var reader=preload("res://scripts/features/viu_reader.gd").new()
 var unit_sheet=0
+var pages_available=false
 var someone=RegEx.create_from_string("\\bsb\\b")
 var something=RegEx.create_from_string("\\bsth\\b")
 var mode="home"
@@ -106,6 +107,7 @@ func select_zone(g,idx):
 
 func preview(g,idx,mistakes=false):
  review=mistakes
+ pages_available=book.course!="" and FileAccess.file_exists("res://assets/viu_"+book.course+".zip")
  spoken=-1
  if review:
   cards=book.review_list()
@@ -258,7 +260,8 @@ func command(g,op):
     preview(g,index)
   "preview":
    if op=="wordhunt:open" and book.course=="":g.quest.start_hunt(g)
-   elif op=="read" and book.course!="":
+   elif op=="sentences:open":g.experiences.indoor.open(g,"sentences")
+   elif op=="read" and book.course!="" and pages_available:
     if reader.open(book,cards[maxi(spoken,0)],spoken>=0):show(g,"reader")
     else:g.notice("Page unavailable. You can keep using the cards.")
    elif op in ["prior_set","next_set"] and book.course!="" and not review:

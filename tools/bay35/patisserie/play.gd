@@ -47,6 +47,7 @@ func frame(count = 1):
 func boot():
 	g = load("res://main.tscn").instantiate()
 	g.sim = Slots.new(slot).open_life()
+	g.set_meta("bay35_indoor_trial",true)
 	root.add_child(g)
 	g.set_process(false)
 	g.set_process_input(false)

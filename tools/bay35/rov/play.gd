@@ -80,6 +80,7 @@ func open_game(auto):
 
 func load_game(auto):
  g = load("res://main.tscn").instantiate()
+ g.set_meta("bay35_outdoor_trial", true)
  g.sim = Slots.new(slot).open_life()
  root.add_child(g)
  f = g.venues.coast

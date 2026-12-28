@@ -60,18 +60,23 @@ func cafe_note(key):
    if not await tap("page_site:1"):return false
  return await tap(cmd)
 
+func open_postcard():
+ if not await tap(H+"sun"):return false
+ if c.mode=="summit35":return await tap(H+"climb:postcard")
+ return true
+
 func gate_first():
  if not await tap("back") or not await tap("leave"):return false
  if not check(g.page==c.PAGE and not g.s.extensions.has(Book.KEY),"can decline at cafe"):return false
  if not await travel(21,true):return false
  await photo("court")
- if not await tap(H+"sun"):return false
+ if not await open_postcard():return false
  g.activate(SUN+"open")
  if not check(f.mode=="gate" and not g.s.extensions.has(Book.KEY),"door before picture"):return false
  await photo("gate")
  if not await travel(20,false):return false
  await photo("summit")
- if not await tap(H+"sun") or not await actions(["listen","cn"]):return false
+ if not await open_postcard() or not await actions(["listen","cn"]):return false
  if not check(f.mode=="clue" and f.cn and f.place==20,"bilingual flag clue"):return false
  await photo("clue")
  return await tap(SUN+"take")
@@ -88,7 +93,7 @@ func summit():
  if g.view.aspect()<1.65:
   if not await tap(SUN+"take"):return false
   if not check(c.guide.destination==20 and g.room<0 and c.at_cafe(),"start at Mia's counter and walk from the cafe"):return false
-  if not await travel(20,false) or not await tap(H+"sun") or not await tap(SUN+"cn"):return false
+  if not await travel(20,false) or not await open_postcard() or not await tap(SUN+"cn"):return false
  elif not await gate_first():return false
  var point=c.point
  if not saved(1):return false
@@ -105,7 +110,7 @@ func summit():
  g._input(drag)
  touch_at(drag.position,false)
  if not check(f.aligned(g) and f.drag_id<0 and c.point==point,"drag over the landscape without walking"):return false
- if not await tap("back") or not await tap(H+"sun"):return false
+ if not await tap("back") or not await open_postcard():return false
  if not check(f.mode=="aim" and not f.aligned(g) and saved(1),"retake the unfinished photograph"):return false
  if not await tap(SUN+"cn"):return false
  if not await actions(["right","right","right"]):return false
@@ -118,7 +123,7 @@ func summit():
  return true
 
 func dials():
- if not await travel(21,false) or not await tap(H+"sun"):return false
+ if not await travel(21,false) or not await open_postcard():return false
  if not await actions(["listen","cn"]):return false
  if not check(f.mode=="dial" and f.cn,"courtyard puzzle"):return false
  await photo("dial")
@@ -136,7 +141,7 @@ func dials():
  if visual:RenderingServer.force_draw(false)
  await start_walk()
  if not check(g.sim.source=="primary" and Book.read(g.s)==first,"resume after one turn"):return false
- if not await travel(21,true,"route") or not await tap(H+"sun"):return false
+ if not await travel(21,true,"route") or not await open_postcard():return false
  if not check(f.mode=="dial" and f.progress==first,"same stones on return"):return false
  if not await actions(["cn","turn:0","turn:0","turn:1"]):return false
  for i in 10:g._process(.05)
@@ -170,7 +175,7 @@ func post(choice):
  var pos=c.point
  if not await tap("back"):return false
  if not check(c.point==pos and g.page==c.PAGE and not is_instance_valid(f.room.viewport),"release post office"):return false
- if not await tap(H+"sun") or not await tap(SUN+"desk"):return false
+ if not await open_postcard() or not await tap(SUN+"desk"):return false
  g.activate(SUN+"send")
  g.activate(SUN+"read")
  if not check(f.mode=="sent" and Book.read(g.s)==sent and not Book.ready(g.s) and not f.wall(g) and f.destination(g)<0,"no same-day reply or duplicate mail"):return false
@@ -182,7 +187,7 @@ func collect(choice):
  if not await travel(place,true,"return_route"):return false
  if choice==0:
   if not await tap(H+"cafe") or not await cafe_note("wall"):return false
- elif not await tap(H+"sun"):return false
+ elif not await open_postcard():return false
  if not check(f.mode=="reply" and f.place==place and f.progress.choice==choice,"reply at chosen place") or not saved(5):return false
  if not await actions(["listen","cn"]):return false
  if not check(f.cn and f.line()[0].begins_with(Book.LINES[5+choice][0]),"bilingual reply"):return false
@@ -191,7 +196,7 @@ func collect(choice):
  if not await tap(SUN+"done"):return false
  if choice==0:
   if not await cafe_note("wall"):return false
- elif not await tap(H+"sun"):return false
+ elif not await open_postcard():return false
  if not check(f.mode=="reply" and g.s==complete and not Book.ready(g.s) and f.destination(g)<0,"reread without another postmark"):return false
  if not await tap(SUN+"done"):return false
  # Render the new outdoor view before retiring its main and mirror cameras.

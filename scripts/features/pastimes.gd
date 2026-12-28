@@ -149,6 +149,7 @@ func command(g,op):
  if op=="back":
   close(g)
   return
+ if g.experiences.outdoor.fishing(g,op):return
  if is_instance_valid(sports) and op==sports.RENT:
   sports.open(g)
   return

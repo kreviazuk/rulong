@@ -423,7 +423,10 @@ func action_info(g):
  if not candidate.is_empty():return candidate
  if base=="":
   var option=outdoors.nearby(g,self)
-  return outings.nearby(g) if option.is_empty() else option
+  if option.is_empty():option=outings.nearby(g)
+  if option.is_empty() and g.experiences.outdoor.on_island(g,self):
+   return {"id":"beacon:island","label":guide.NAMES[18],"icon":"compass"}
+  return option
  return fallback
 
 func action(g):
@@ -455,6 +458,7 @@ func command(g,op):
  if op=="back":
   back(g)
   return
+ if integrated and g.experiences.outdoor.command(g,self,op):return
  if outings.command(g,op) or g.quest.command(g,self,op):return
  if holiday.command(g,self,op):return
  if more.command(g,self,op):return

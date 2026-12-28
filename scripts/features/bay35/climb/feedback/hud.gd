@@ -168,7 +168,7 @@ func draw(ui:Control,m):
 	if hot.has("climb:back"):
 		_button(ui,"back","Pause")
 		_button(ui,"calm","Steady",MINT if m.calm else PANEL)
-		_button(ui,"language","English" if _zh else "中文")
+		_button(ui,"language","English" if _zh else "\u4e2d\u6587")
 	match m.phase:
 		"lesson", "select":
 			_intro(ui,m)

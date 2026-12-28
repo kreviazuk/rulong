@@ -124,6 +124,7 @@ static func draw(g,f):
 static func fishing(g,f,r):
  g.card(g.rect(20,148,884,147),Color("96dce4"),16,1)
  f.stage.fishing(g,f)
+ if g.experiences.outdoor.can_dive(g):g.button(172,160,171,45,g.experiences.outdoor.ROV.entry_label(g),C+"rov:station",g.NAVY,"",17,true)
  var bite=f.fishing and f.timer>=f.bite
  var note=f.note
  if f.fishing:note="A bite! Reel in now!" if bite else "Watch for the float to sink…"

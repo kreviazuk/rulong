@@ -26,7 +26,7 @@ def resource_paths(app, remap):
     require(targets, f"no resource path in {remap}")
     return targets
 
-def check_word_park(app):
+def check_word_park(app, with_pictures):
     # Local scan files are optional in a checkout. Derive the complete list
     # from the same stable word IDs and coordinates used by word_park.gd.
     files = set(app.namelist())
@@ -55,14 +55,45 @@ def check_word_park(app):
             require(len(entry) >= 7, f"missing picture coordinates {word_id}")
             scans.add("word_park/%03d_%d_%d_%d_%d.jpg" % tuple(entry[2:7]))
     require(len(scans) == 4120 and len(sheets) == 6, "Word Park picture index coverage")
-    for image in sorted(scans | sheets):
+    if not with_pictures:
+        # Godot 4.5 maps a logical .jpg through .import to a hashed texture.
+        # Both names must also disappear from the Android sparse pack index.
+        forbidden = re.compile(rb"assets/word_park/|/\d{3}(?:_\d+){4}\.jpg(?:-|\b)|/viu_[^/\0]*\.zip", re.I)
+        for name in files:
+            require(not forbidden.search(name.encode()), f"private course resource {name}")
+        # uid_cache.bin retains editor IDs and coordinates for excluded files.
+        # Keep it intact. Only paths indexed by assets.sparsepck are exported.
+        require(not forbidden.search(app.read("assets/assets.sparsepck")), "private course resources in sparse pack")
+    included = scans if with_pictures else set()
+    for image in sorted(included | sheets):
         remap = "assets/assets/" + image + ".import"
         require(remap in files, f"missing {remap}")
         for target in resource_paths(app, remap):
             key = "assets/" + target
             require(key.endswith(".ctex") and key in files and app.getinfo(key).file_size > 0,
                     f"missing or invalid Word Park texture {key} for {image}")
-    print(f"Word Park OK: {len(words)} words, {len(scans)} pictures, {len(sheets)} sheets")
+    print(f"Word Park OK: {len(words)} words, {len(included)} pictures, {len(sheets)} sheets")
+
+def check_pages(app, with_pages):
+    # Keep local course archives out of the public build, even if a preset changes.
+    archives = {name for name in app.namelist() if re.search(r"(^|/)viu_[^/]*\.zip$", name, re.I)}
+    require(not any(name.lower().endswith((".pdf", ".epub")) for name in app.namelist()), "unexpected source book")
+    courses = {"e": 158, "i": 245} if with_pages else {}
+    require(archives == {f"assets/assets/viu_{course}.zip" for course in courses}, "book page archive selection")
+    for course, end in courses.items():
+        source = Path("assets", f"viu_{course}.zip")
+        key = "assets/" + source.as_posix()
+        require(source.as_posix().encode() + b"\0" in app.read("assets/assets.sparsepck"),
+                f"book not indexed in Godot sparse pack: {key}")
+        with app.open(key) as packed:
+            require(sha(packed) == digest(source), f"book page contents {key}")
+        with zipfile.ZipFile(source) as pages:
+            expected = {f"{number}.jpg" for number in range(8, end)}
+            require(len(pages.infolist()) == len(expected) and set(pages.namelist()) == expected,
+                    f"book page list {key}")
+            require(all(entry.file_size > 0 for entry in pages.infolist()) and pages.testzip() is None,
+                    f"book page integrity {key}")
+    print(f"Vocabulary in Use OK: {sum(end - 8 for end in courses.values())} book pages")
 
 def check_coast(app):
     # Follow Godot imports and remaps. A .glb.import or .gd.remap alone
@@ -79,7 +110,9 @@ def check_coast(app):
     assets.extend(p for p in bay.rglob("*") if p.suffix in {".json", ".tres"})
     assets.extend(p for p in Path("scripts/features/bay34").rglob("*") if p.suffix in {".json", ".tres"})
     assets.extend(p for p in Path("scripts/features/bay33").rglob("*") if p.suffix in {".json", ".tres"})
-    for folder in ("lights", "festival", "quay", "bay32", "bay33", "bay34"):
+    assets.extend(p for p in Path("scripts/features/bay35").rglob("*")
+                  if p.suffix in {".json", ".tres", ".res", ".gdshader", ".gdshaderinc"})
+    for folder in ("lights", "festival", "quay", "bay32", "bay33", "bay34", "bay35"):
         sources.extend(Path("scripts/features", folder).rglob("*.gd"))
     sources.extend(Path("scripts/features").glob("trade*.gd"))
     sources.extend(Path("scripts/features").glob("cafe_*.gd"))
@@ -88,7 +121,7 @@ def check_coast(app):
         sources.extend(Path("scripts/features").glob(feature + "*.gd"))
     sources.extend(Path("scripts/features", name + ".gd") for name in
                    ("street_dialogue", "save_recovery", "life_slots", "first_day", "life_path", "learning_solo",
-                    "world_places", "maple_voice"))
+                    "world_places", "maple_voice", "word_park", "word_park_book", "word_park_ui", "viu_reader"))
     require(Path("scripts/features/coast.gd") in sources, "missing coast entry point")
     for path in assets + sources:
         key = "assets/" + path.as_posix()
@@ -109,13 +142,16 @@ def check_coast(app):
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("apk", type=Path)
 parser.add_argument("--coast", action="store_true")
+parser.add_argument("--with-pages", action="store_true", help="expect all OPD illustrations and both private course archives")
 args = parser.parse_args()
+if args.with_pages and not args.coast:
+    parser.error("--with-pages requires --coast")
 apk = args.apk
 tool = Path(os.environ["ANDROID_HOME"]) / "build-tools/35.0.0"
 subprocess.run([tool / "zipalign", "-c", "-P", "16", "4", apk], check=True)
 badging = subprocess.check_output([tool / "aapt", "dump", "badging", apk], text=True)
 if args.coast:
-    package, code, version, label = "com.ubes.maplebay.coast", 41, "0.34.1", "Maple Bay Coast"
+    package, code, version, label = "com.ubes.maplebay.coast", 42, "0.35.0", "Maple Bay Coast"
 else:
     package, code, version, label = "com.ubes.maplebay", 17, "0.16.1", "Maple Bay"
 require(f"package: name='{package}' versionCode='{code}' versionName='{version}'" in badging,
@@ -128,16 +164,17 @@ require(digest(CACHE / "vosk.zip") == VOSK, "Vosk source archive")
 with zipfile.ZipFile(apk) as app, zipfile.ZipFile(CACHE / "vosk.zip") as model:
     require(len(app.namelist()) == len(set(app.namelist())), "duplicate entries")
     check_coast(app)
+    check_pages(app, args.with_pages)
     if args.coast:
-        check_word_park(app)
-    for name in ("ui", "base", "lights", "quay", "phrases", "clues", "lookup", "bay33"):
+        check_word_park(app, args.with_pages)
+    for name in ("ui", "base", "lights", "quay", "phrases", "clues", "lookup", "bay33", "viu_e", "viu_i", "viu_ui"):
         source = Path("data/zh", name + ".json")
         require(app.read("assets/" + source.as_posix()) == source.read_bytes(), str(source))
     print("Offline language catalogs OK")
     for name in ("godot_android", "maplechat", "vosk", "jnidispatch", "c++_shared"):
         require(app.getinfo(f"lib/arm64-v8a/lib{name}.so").file_size > 0, name)
     for name in ("data/journeys.json", "data/lookup.json", "assets/Maple-learning-notices.txt",
-                 "assets/wordnet-license.txt", "assets/ECDICT-LICENSE.txt", "assets/Apache-2.0.txt", "assets/llama-license.txt"):
+                 "assets/OFL-IPA.txt", "assets/wordnet-license.txt", "assets/ECDICT-LICENSE.txt", "assets/Apache-2.0.txt", "assets/llama-license.txt"):
         require(app.read("assets/" + name) == Path(name).read_bytes(), name)
     if args.coast:
         require(not any(name.lower().endswith(".gguf") for name in app.namelist()), "unexpected GGUF weights")

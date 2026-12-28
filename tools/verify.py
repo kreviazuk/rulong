@@ -263,12 +263,13 @@ def check_apk(path, names, dialogues):
         for name in names:
             imported(f"assets/models/{name}.glb", ".scn")
         imported("assets/maple.ttf", ".fontdata")
+        imported("assets/viu_ipa.ttf", ".fontdata")
         for icon in icons:
             imported("assets/" + icon, ".ctex")
         damaged = apk.testzip()
         require(damaged is None, f"bad ZIP checksum: {damaged}")
         print(f"APK: {path.name}, {len(names)} model scenes, {len(source)-1} scripts, "
-              f"{len(icons)} textures, font, main scene and dialogue data OK")
+              f"{len(icons)} textures, both fonts, main scene and dialogue data OK")
 
 
 def main():
