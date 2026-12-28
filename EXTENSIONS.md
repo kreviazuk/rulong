@@ -1,4 +1,4 @@
-# 《枫叶湾》场景扩展约定 · 0.34.1
+# 《枫叶湾》场景扩展约定 · 0.35.0
 
 开发新版本先读[新会话交接](HANDOFF.md)和[版本路线图](ROADMAP.md)。海岸版 0.31.0 的变更见[灯港乐园](#灯港乐园)和[安卓海岸版离线模型](#安卓海岸版离线模型)。早期版本章节保留当时的接口和构建方式。
 
@@ -214,7 +214,7 @@
 **单词游乐场**　`coast_word_park.gd` 在海岸场景内创建旋转摩天轮与售票亭。保留海岸实例，`word_park.gd` 接管输入，关闭后恢复原位置。地图编号 23 不能用作 `Life.KEY` 下标。问路称呼与目的地别名见 `world_places.gd`。
 
 - `data/word_park.json` 由玩家提供的《Oxford Picture Dictionary》第三版教学词条、索引和动词表整理而来。采用印刷页码，合并重复词义，保留不同场景下的常见义项及短语。手机运行无需 PDF。
-- 原书插图在项目根目录用 `python3 art/word_park_pictures.py "$PDF"` 生成，需要 PyMuPDF。将 `PDF` 设为玩家提供的同一份扫描件路径。只补缺失文件可加 `--missing-only`，修改图框内部裁剪时要完整重跑。再用 Godot 4.5.1 执行 `godot --headless --editor --import`。源书和生成的 `assets/word_park/` 不入 Git。本地导出全部资源时会打包已导入的图卡。本机开发时缺图仍能点读。0.31.2 起，构建海岸版 APK 前需把完整的 `assets/word_park/` 带入实际导出工作树，再执行导入。仅拉取 Git 仓库无法取得这部分图片。构建脚本会以 `--with-pictures` 逐关验证，`--verify-coast` 则直接按包内索引查找导入路径及纹理。
+- 原书插图在项目根目录用 `python3 art/word_park_pictures.py "$PDF"` 生成，需要 PyMuPDF。将 `PDF` 设为玩家提供的同一份扫描件路径。只补缺失文件可加 `--missing-only`，修改图框内部裁剪时要完整重跑。再用 Godot 4.5.1 执行 `godot --headless --editor --import`。源书和生成的 `assets/word_park/` 不入 Git。从 0.35.0 起，`./build.sh --coast` 用 Android Coast 预设排除原书裁图和剑桥书页。`./build.sh --verify-coast` 检查公开包无这些资源，保留 6 份自绘图集。编辑器 UID 缓存可能保留索引中的数字路径，实际资源以稀疏索引和包内文件为准。需要本机完整教材时，先恢复 4,120 张图及两册 ZIP，分别使用 `./build.sh --coast-private` 和 `./build.sh --verify-coast-private`。两个预设的产物不能混用。
 - `data/word_park_pictures.json` 按词条 ID 查图。原书记录为 `[英文, 图中标记, 来源印刷页, x0, y0, x1, y1, 可选子矩形列表]`。坐标在以原页左上角为原点的 1.15 倍预览上测量，PDF 零基页序等于来源印刷页码加 6。同页同框共用纹理。词条所在页与来源页可不同，放大后分别显示。
 - 补画记录为 `[英文, "art", 图集编号, 格子序号, 可选横跨格数]`，对应 `assets/word_cards/编号.png`。每张图集 4 × 4 格，从左到右逐行按 0–15 编号。数字和符号采用 `[英文, "number" 或 "symbol", 展示文本]`，由界面直接绘制。学习页和错词预习只加载本轮图片，进入挑战即释放。
 - 完整图库导入后，运行 `godot --headless --audio-driver Dummy --resolution 1000x500 -s tools/word_park_test.gd --quit-after 1800 -- --smoke --coast --with-pictures`，再用 `1544x696` 复测。逐关检查所有图卡和点按区域，确认结尾有 `failures=0`。无原书图时省去 `--with-pictures` 可检查索引、补画图集、符号和基本流程。
@@ -224,7 +224,7 @@
 
 **剑桥词汇两册**　入口在单词乐园首页。两册沿用通关、双向练习和错词回练逻辑，进度独立存于 `extensions.viu_e` 和 `extensions.viu_i`，字段与 OPD 一致。寻物继续使用原 OPD 词卡。
 
-- 在项目根目录执行 `python3 tools/viu_import.py`，默认读取下载目录的两本 2017 年版 PDF，也可传入目录。需要 PyMuPDF。仅补本机书页用 `--pages-only`，仅重建英文词库用 `--catalog-only`。不要把 PDF 或本地生成的两个书页压缩包推送到仓库。原书页位于 `assets/viu_e.zip`、`assets/viu_i.zip`，海岸版导出时按过滤规则收录本机已有的文件。若更换工作树，需另行复制或重建这两份资源。缺少书页仍可使用词卡和挑战。
+- 在项目根目录执行 `python3 tools/viu_import.py`，默认读取下载目录的两本 2017 年版 PDF，也可传入目录。需要 PyMuPDF。仅补本机书页用 `--pages-only`，仅重建英文词库用 `--catalog-only`。不要把 PDF 或本地生成的两个书页压缩包推送到仓库。原书页位于 `assets/viu_e.zip`、`assets/viu_i.zip`，只有 Android Coast Private 预设收录两份原书页。若更换工作树，需另行复制或重建这两份资源。缺少书页仍可使用词卡和挑战。
 - 解析书签和索引得到 1,506 和 2,659 条索引记录，保留同词跨单元归属。已核对正文并校正部分误标单元。初级 44、45 单元另取课文中的 5 条表达补全短关，8 条原索引缺音标的词由脚本补充。两册合计 4,760 张词卡，545 关。书页按印刷页码定位。160 个单元共含 320 页课文与练习、67 页参考答案，练习采用自行对照答案的方式。
 - `data/viu_e.json` 和 `data/viu_i.json` 的每个区域对应一个单元。卡片结构为 `[ID, 课文页, 英文, 拼写提示, 英式音标, 词性, 高亮框]`。高亮框用 PDF 点坐标，末尾附 1 时指向下一页练习，空数组表示只定位单元。中文提示和标题在 `data/zh/` 的同名文件里，按固定 ID 和单元号匹配。更改词条、词性或单元后务必核对中文键和旧进度。音标使用 Noto Sans 子集，授权见 `assets/OFL-IPA.txt`。
 - 用 `python3 tools/check_language.py` 检查字形、中文提示和编号。运行 `godot --headless --audio-driver Dummy -s tools/viu_test.gd -- --smoke --coast --zh --pages` 检查全词库、图片解码、跨页答案、触摸、读档及奖励。去掉 `--zh` 可验证英文界面。没有本地书页时可去掉 `--pages` 测试独立的词卡功能。
