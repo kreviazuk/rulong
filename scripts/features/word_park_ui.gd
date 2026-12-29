@@ -75,7 +75,12 @@ func home(g,f):
  var label="Resume level %d"%(f.level+1)
  if b.studied==0 and not b.progress.has("last"):label="Start level 1"
  elif b.cleared==b.levels.size():label="All clear · Review"
- g.button(34,375,219,55,label,C+"resume",g.GOLD,"",19)
+ if g.venues.passport!=null and g.sim.is_solo():
+  var stars=g.venues.passport.Book.total_stars(g.s)
+  g.button(34,358,219,40,label,C+"resume",g.GOLD,"",17)
+  g.button(34,403,219,36,"Bay Passport  ★ %d/24"%stars,C+"passport",SKY,"play_stars",14)
+ else:
+  g.button(34,375,219,55,label,C+"resume",g.GOLD,"",19)
  for i in 12:
   var area=b.areas[i]
   var x=284+i%4*161
@@ -406,6 +411,12 @@ func result(g,f):
  if f.bonuses:note="New words $%d    +    First clear $%d"%[f.earned-f.bonuses*Book.BONUS,f.bonuses*Book.BONUS]
  if f.earned==0:note="Rewards claimed. Practice round only."
  g.txt(note,572,294,17,g.WHITE,1,565)
+ if g.venues.passport!=null and g.venues.passport.enforced(g) and g.venues.passport.pending_ready(g):
+  g.button(402,316,340,40,"License Unlocked  ·  Go Play  →",C+"passport_go",g.GOLD,"play_stars",16)
+ elif g.venues.passport!=null and g.venues.passport.can_resume_gate():
+  var offer=g.venues.passport.Book.read_state(g.s).passes>0
+  var text=("返回证照  ·  可用体验券" if offer else "返回证照") if g.language.chinese else ("Back to license  ·  Pass available" if offer else "Back to license")
+  g.button(402,316,340,40,text,C+"passport_go",g.GOLD,"play_stars",16,true)
  g.button(18,389,212,58,"Back to park" if f.book.course=="" else "Unit list",C+"home",g.PALE,"",18)
  if not f.review:
   if f.book.course=="":g.button(244,389,208,58,"Levels","back",SKY,"",18)

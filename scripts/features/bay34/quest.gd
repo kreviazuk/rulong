@@ -72,7 +72,8 @@ func case_button(g):
 
 func cases(g):
  var f=g.venues.coast
- if Mystery.Street.office(g) and _sync(g,f):mystery.open(g,f,{})
+ if not Mystery.Street.office(g) or not _sync(g,f):return
+ mystery.open(g,f,{})
 
 func nearby(g,f):
  return mystery.nearby(g,f)

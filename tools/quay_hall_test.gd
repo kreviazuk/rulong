@@ -1,4 +1,5 @@
 extends "res://tools/coast_test.gd"
+const Atlas=preload("res://tools/atlas_helper.gd")
 
 # Exercise the real clock, map, walker, touch routing and desk with an
 # in-memory life. The host suite substitutes its eight games, and supplies
@@ -104,14 +105,13 @@ func test_stop():
  await tap(C+"guide")
  await snap("town")
  await tap(C+"quay_map")
- g.activate(C+"route:2")
+ g.activate(C+"route:20")
  g.activate(C+"route:33")
  check(f.guide.quay_page and f.guide.destination<0,"foreign and invalid route commands ignored")
  await snap("quay")
  g.back()
- check(f.mode=="guide" and not f.guide.quay_page and f.point==start,"back folds just the inset")
- await tap(C+"quay_map")
- await tap(C+"route:25")
+ check(f.mode=="guide" and not f.guide.quay_page and f.point==start,"back returns to the overview")
+ await Atlas.choose(self,25)
  g.activate(C+"stop")
  check(f.point==start and f.guide.destination<0 and f.mode=="walk","cancel without displacement")
  check(not g.s.extensions.get("lights",{}).has("quay"),"opening a map does not create progress")
@@ -120,8 +120,7 @@ func walk_to(id):
  var start=f.point
  await tap(C+"menu")
  await tap(C+"guide")
- if id>=25:await tap(C+"quay_map")
- await tap(C+"route:"+str(id))
+ await Atlas.choose(self,id)
  check(f.point==start and f.guide.destination==id and not f.guide.enter_on_arrival,"set walking route "+str(id))
  var d=f.stage.district
  var goal=f.guide.goal(d,id)

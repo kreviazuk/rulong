@@ -80,7 +80,7 @@ func _reset(steps,animate):
  for index in steps.size():
   var cmd = steps[index]
   for n in cmd.count:
-   var object = _studio.prop(cmd.item,_batch)
+   var object = _studio.flashcard(_batch,cmd.label) if cmd.item=="card" else _studio.prop(cmd.item,_batch)
    var start = Vector3(-.77,Studio.TABLE,.295)
    var slot = -1
    if shared or cmd.count==2:
@@ -144,11 +144,18 @@ func _pose():
   obj.y += .058*reach_y
  elif job.cmd.prep=="on":obj.y = lerpf(obj.y,job.end.y+.154,reach_y)
  else:obj.y = lerpf(obj.y,1.583,reach_y)
+ # A card faces the viewer when first presented. Bring the wrist along
+ # as the card tips flat before landing (or rests tilted in Mia's hands).
+ var tilt = 0.
+ if job.cmd.item=="card":
+  tilt = .49 if _giving else .49*(1.-_blend(.33,.64,t))
+  obj.y += .2025*sin(tilt)*(1.-transfer if _giving else 1.)
  for i in items.size():
   var item = items[i]
   var task = _jobs[i]
   var p = (task.end if i<_current else task.start) if i!=_current else obj
   if _giving:p.y += .012*breath*done
+  if task.cmd.item=="card":item.rotation.x = tilt
   item.position = p
   item.rotation.y = 2.91 if task.cmd.item in ["cup","mug"] else -.185
   if task.cmd.item in ["pencil","pen","ruler"]:item.rotation.y = .701

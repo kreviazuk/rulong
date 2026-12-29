@@ -178,17 +178,12 @@ func _minutes():
 
 func _move(h,op,value):
  if not _matches(h):return _fail(h,"busy")
- var old_phase=session.phase
- var previous=[session.cuts,session.side,session.sides.duplicate(),session.turns,session.heat,session.progress]
- if not session.act(op,value):return _fail(h,"turn")
+ var previous=session.checkpoint()
+ if not session.act(op,value):
+  var code="stir" if session.pot() else ("remove" if session.oven() else "turn")
+  return _fail(h,code)
  if _minutes()>h.data.actors[chef].progress and not _persist(h,_minutes()):
-  session.phase=old_phase
-  session.cuts=previous[0]
-  session.side=previous[1]
-  session.sides=previous[2]
-  session.turns=previous[3]
-  session.heat=previous[4]
-  session.progress=previous[5]
+  session.restore(previous)
   _read(h)
   return false
  if session.phase=="ready":_choices(h)
@@ -274,7 +269,7 @@ func command(h,id:String,value=0):
  elif session.phase=="ready":
   if op=="invite":ok=_invite(h,int(arg) if arg.is_valid_int() else int(value))
   elif op=="serve":ok=_serve(h)
- elif op in ["cut","flip","toss","heat","plate","retry"]:
+ elif op in ["cut","flip","toss","stir","remove","heat","plate","retry"]:
   ok=_move(h,op,int(arg) if arg.is_valid_int() else value)
  if ok:
   _last=op

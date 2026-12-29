@@ -42,6 +42,9 @@ func start(_h):
  closed = false
  _brief("case", false)
 
+func choose_radio():
+ if not closed and s.get("phase")=="check":_brief("radio",s.muted)
+
 func _brief(mission: String, muted: bool):
  panel.reset()
  s = pilot.begin()

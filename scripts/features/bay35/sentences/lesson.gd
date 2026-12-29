@@ -8,6 +8,7 @@ var room = ""
 var review = false
 var source_ids = []
 var matches = {}
+var priority = []
 var tasks = []
 var task = {}
 var history = []
@@ -30,6 +31,11 @@ func read_source(park):
   source_ids.append(park.cards[park.spoken][0])
  for card in park.cards:
   if not source_ids.has(card[0]):source_ids.append(card[0])
+ priority = []
+ if park.spoken >= 0 and not source_ids.is_empty():priority.append(source_ids[0])
+ var missed = park.book.progress.get("missed",{})
+ for id in source_ids:
+  if missed.has(id) and id not in priority:priority.append(id)
  var supported = {}
  for name in ROOMS:supported[name] = {}
  for row in rules.catalog(park.book):
@@ -47,6 +53,13 @@ func read_source(park):
    if supported[name].has(source_ids[0]):
     room = name
     break
+ if matches[room]==0 and not source_ids.is_empty():
+  var idx = park.book.owner.get(source_ids[0],-1)
+  if idx>=0:
+   var area = park.book.areas[park.book.levels[idx].zone].title
+   if area in ["Food","Home","Family"]:room = "kitchen"
+   elif area in ["Travel","Explore","Leisure"]:room = "beach"
+   else:room = "classroom"
  round_index = 0
 
 func plan(book,choice,repeat_misses=false):
@@ -54,7 +67,7 @@ func plan(book,choice,repeat_misses=false):
  if repeat_misses:
   for row in history:
    if not row.correct:lessons.append(rules.retheme(row.task,choice))
- var fresh = rules.build(book,choice,source_ids,round_index)
+ var fresh = rules.build(book,choice,source_ids,round_index,priority)
  if fresh.size() != LENGTH:return false
  var chosen = {}
  for row in lessons:chosen[row.id] = true

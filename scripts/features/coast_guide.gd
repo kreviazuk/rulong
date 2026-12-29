@@ -28,8 +28,11 @@ var story_arrival=""
 var crossing=false
 var stuck=0.
 var dismount=0.
-var quay_page=false
-var harbor_page=false
+var atlas=preload("res://scripts/features/coast_bay_map.gd").new()
+var quay_page:bool:
+ get:return atlas.area=="quay"
+var harbor_page:bool:
+ get:return atlas.area in ["pier","shops"]
 
 static func _island(bay):
  var q=bay.get("quay")
@@ -38,6 +41,7 @@ static func _island(bay):
 # Read the actual district after stage composition. No second terrain
 # instance, and no assumption about when the optional island is built.
 func bind_district(d):
+ atlas.invalidate()
  var q=quay(d)
  NAMES=BASE_NAMES+Array(q.NAMES) if q!=null else BASE_NAMES
  grid=null
@@ -46,8 +50,8 @@ static func quay(d):
  return _island(d.bay) if d!=null else null
 
 func clear():
- harbor_page=false
- quay_page=false
+ atlas.area=""
+ atlas.invalidate()
  path.clear()
  cursor=0
  destination=-1
@@ -100,6 +104,7 @@ func _build(stage):
  _wall(Rect2(11.68,-85,7.31,105))
  for z in d.ZS:_wall(Rect2(11.68,z-3.5,7.31,7.),false)
  for strip in d.harbor.paths:_wall(strip.grow(-.3),false)
+ if is_instance_valid(d.forest.root):d.forest.open_grid(grid,STEP)
  for box in stage.clip_boxes:_wall(box.grow(.23))
  for obs in stage.obstacles:
   var extent=Vector2.ONE*(sqrt(obs[1])+.12)
@@ -127,11 +132,17 @@ func start(g,f,id,enter_room=false,story_route=""):
  var rescue=id==27 and story_route=="outing:rescue" and not enter_room
  if id>=FIRST_QUAY and ((story_route!="" and not rescue) or quay(f.stage.district)==null):return
  clear()
+ if f.patrol.aboard or f.stage.district.forest.riding:f.on_foot(g)
  if absf(f.point.x)<6.5:
   g.notice("Step onto the sidewalk to check your route.")
   return
  if not grid:_build(f.stage)
  var target=goal(f.stage.district,id)
+ if story_route=="coast:woods":target=f.stage.district.forest.STABLE
+ if story_route=="coast:swim":target=f.stage.swim.SHORE
+ if story_route=="coast:rov_post":target=f.patrol.POST
+ if story_route=="coast:join" or story_route.begins_with("coast:school:"):
+  target=f.stage.swim.EAST if f.point.x> -24. else f.stage.swim.SHORE
  var area=f.stage.district.harbor
  if story_route.begins_with(area.PREFIX):
   target=area.doors.get(story_route.trim_prefix(area.PREFIX))
@@ -151,7 +162,13 @@ func start(g,f,id,enter_room=false,story_route=""):
    target=f.stage.district.Bay.along(Vector2(midpoint.x,plot[1]-plot[2]*.31))
  crossing=target.x*f.point.x<0.
  if crossing:target=Vector2(signf(f.point.x)*CROSS.x,CROSS.y)
- var origin=_nearest(f.point)
+ var swim_back=PackedVector2Array()
+ if f.stage.swim.wet(f.point):
+  swim_back=f.patrol.return_path(f)
+  if swim_back.is_empty():
+   g.notice("请先游回旗帜间的浅滩。" if g.language.chinese else "Swim back between the flags first.")
+   return
+ var origin=_nearest(f.point if swim_back.is_empty() else swim_back[-1])
  if not grid.is_in_boundsv(origin) or grid.is_point_solid(origin):
   g.notice("Walk toward the intersection first.")
   return
@@ -169,6 +186,7 @@ func start(g,f,id,enter_room=false,story_route=""):
   g.notice("It's crowded. Try a different spot.")
   return
  path.append(target)
+ if not swim_back.is_empty():path=swim_back+path
  destination=id
  story=story_route
  enter_on_arrival=enter_room and id<PARK
@@ -261,4 +279,4 @@ func progress(g,moved,dt):
   g.notice("Path blocked. Steer around it.")
 
 func draw(g,f):
- preload("res://scripts/features/coast_bay_map.gd").draw(g,f,self)
+ atlas.draw(g,f,self)

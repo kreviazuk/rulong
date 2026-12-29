@@ -189,9 +189,45 @@ func _rotate(pool,turn):
  var start = posmod(turn*5,pool.size())
  return pool.slice(start)+pool.slice(0,start)
 
-# Choose at most one exercise per source meaning before filling empty slots.
-# A lesson can be staged in another room without changing the checked IDs.
-func build(book,room,ids:Array,seed_index:int=0):
+# An abstract sense (e.g. an entire greeting) has no physical model. Print
+# that exact entry on a card and use it in a real sorting or handoff task.
+# The alternate word is from this same preview, never an unrelated homonym.
+func _card_task(book,room,id,other,design,turn):
+ var word = book.words[id][book.EN]
+ var label = "the “%s” card"%word
+ var step
+ match design:
+  0:step = _put("card","in","box")
+  1:step = _move("card","next to","basket")
+  2:step = _give("card")
+  3:step = _put("card","on","box")
+  _:step = _move("card","under","basket")
+ step.label = word
+ var answer = _chunks(step,true)
+ answer[1] = label
+ var bank = _bank(answer,[step])
+ # One row for the two longer labels and two short rows for action tiles.
+ if step.verb != "give":bank.resize(7)
+ var printed = {label.to_lower():word}
+ if other != "":
+  var distractor = book.words[other][book.EN]
+  var tile = "the “%s” card"%distractor
+  printed[tile.to_lower()] = distractor
+  bank.append(tile)
+ var term = book.words[id][book.CLUE].get_slice(" · ",1)
+ if term.is_empty():term = word
+ var task = {
+  "id":"card-%s-%d"%[id,design], "ids":[id], "room":room, "steps":[step],
+  "answer":answer, "bank":bank, "card_tiles":printed,
+  "clue":_clue([step]).replace(" card"," “%s” card"%term),
+  "target":" ".join(answer)+"."
+ }
+ _shuffle(task,turn)
+ return task
+
+# Reserve up to three slots for cards from this level or review. Prefer
+# full 3D objects when available, then fill with actions from this room.
+func build(book,room,ids:Array,seed_index:int=0,priority:Array=[]):
  if room not in ROOMS:return []
  var local = []
  var other = []
@@ -201,21 +237,48 @@ func build(book,room,ids:Array,seed_index:int=0):
   if task.room == room:local.append(task)
   else:other.append(task)
  var wanted = []
+ var available = []
  for id in ids:
-  if id is String and supported.has(id) and id not in wanted:wanted.append(id)
+  if not id is String or not book.words.has(id) or id in available:continue
+  available.append(id)
+  if id in priority:wanted.append(id)
+ for id in available:
+  if supported.has(id) and id not in wanted:wanted.append(id)
+ for id in available:
+  if id not in wanted:wanted.append(id)
+ var seed_value = posmod(hash([room,available]),1009) if not available.is_empty() else 0
  var candidates = _rotate(local,seed_index)+_rotate(other,seed_index)
  var selected = []
- if seed_index == 0 and room == "kitchen" and WORDS.cup[0] in wanted:
+ var cup_intro = not wanted.is_empty() and seed_index == 0 and room == "kitchen" and WORDS.cup[0] == wanted[0]
+ if cup_intro:
   selected = local.slice(0,2)
+ if seed_index>0 and wanted.size()>3:
+  var start = posmod(seed_index*3,wanted.size())
+  wanted = wanted.slice(start)+wanted.slice(0,start)
  for id in wanted:
-  if selected.size() == 5:break
+  if selected.size()>=3:break
   if selected.any(func(t):return id in t.ids):continue
-  for task in candidates:
-   if id in task.ids:
-    selected.append(task)
-    break
+  if supported.has(id):
+   for task in candidates:
+    if id in task.ids:
+     selected.append(task)
+     break
+  else:
+   var distractor = ""
+   var word = book.words[id][book.EN].to_lower()
+   for alt in available:
+    var label = book.words[alt][book.EN].to_lower()
+    if label != word and label.length()<=20:
+     distractor = alt
+     break
+   var design = posmod(seed_value + selected.size()*2 + seed_index,5)
+   selected.append(_card_task(book,room,id,distractor,design,seed_index))
+ # Rotate the extra props independently of the player's current cards.
+ if not selected.is_empty() and not cup_intro:
+  var offset = posmod(seed_value+seed_index*5,local.size())
+  candidates = local.slice(offset)+local.slice(0,offset)+other
  for task in candidates:
-  if selected.size() == 5:break
+  if selected.size()==5:break
   if task not in selected:selected.append(task)
  for task in selected:
   task.room = room
@@ -257,7 +320,7 @@ func _parse(tiles,offset,expected):
  else:
   if not tiles[1].begins_with("the "):return _result("grammar",offset+1)
   item = tiles[1].trim_prefix("the ")
-  if not WORDS.has(item) or item in ["box","basket"]:return _result("object",offset+1)
+  if (not WORDS.has(item) and item!="card") or item in ["box","basket"]:return _result("object",offset+1)
  var prep = _normal(tiles[-2])
  if not ALT.has(prep):return _result("grammar",offset+tiles.size()-2)
  if tiles[-1] not in ["the box","the basket"]:return _result("grammar",offset+tiles.size()-1)
@@ -286,9 +349,21 @@ func judge(task,chunks:Array):
  for i in steps.size():
   var offset = i*5
   var tiles = words.slice(offset,offset+4) if split >= 0 else words
+  var label = ""
+  var at = 1
+  if task.has("card_tiles"):
+   if tiles.size()==3 and tiles[1]=="mia":at = 2
+   label = task.card_tiles.get(tiles[at],"")
+   if label.is_empty():return _result("object",offset+at)
+   tiles = tiles.duplicate()
+   tiles[at] = "the card"
   var parsed = _parse(tiles,offset,steps[i])
   if not parsed.ok:return parsed
-  actual.append(parsed.steps[0])
+  var action = parsed.steps[0]
+  if label!="":
+   action.label = label
+   if label!=steps[i].label:return _result("object",offset+at,[action])
+  actual.append(action)
  if steps.size() == 2 and _same_meaning(actual[0],steps[1]) and _same_meaning(actual[1],steps[0]):
   return _result("order",0,actual)
  for i in steps.size():

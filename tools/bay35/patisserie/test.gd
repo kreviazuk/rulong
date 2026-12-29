@@ -342,17 +342,31 @@ func _challenge():
 		if not await tap("submit"):
 			return false
 		m.act(PREFIX + "submit")
+		check(stored().extensions[Book.KEY].best == (300 if attempt == 2 else 0), "complete sets only")
 		if not check(m.scores.size() == attempt + 1, "one score per challenge ticket"):
 			return false
 		if attempt < 2 and not await tap("continue"):
 			return false
 	return check(m.best > 0 and m.scores.size() == 3, "three-order challenge completed")
 
+func _records():
+	check(not g.s.extensions.has(Book.KEY) and g.sim.valid(g.s), "older save does not need the bakery key")
+	check(Book.valid({}) and Book.valid({"intro":true,"best":300.0}), "empty and JSON scores accepted")
+	for record in [null,[],false,{"best":20},{"intro":true},{"intro":0,"best":8},{"intro":false,"best":300},
+			{"intro":true,"best":30,"cake":[]},{"intro":true,"best":-1},{"intro":true,"best":301},
+			{"intro":true,"best":1.2},{"intro":true,"best":"300"},{"intro":true,"best":true}]:
+		var bad = g.s.duplicate(true)
+		bad.extensions[Book.KEY] = record
+		check(not Book.valid(record) and not g.sim.valid(bad), "invalid bakery record " + str(record))
+
 func automatic():
+	_records()
 	_recipes()
 	if not await enter(1) or not await _language() or not await make_cake():
 		return false
 	_geometry()
+	var first = stored().extensions.get(Book.KEY, {})
+	check(first.size() == 2 and first.get("intro") == true and first.get("best") == 0, "first order saved on serving " + str(first))
 	if not check(m.unlocked, "free and challenge modes unlocked") or not await leave():
 		return false
 	if not await enter(0) or not await _free_stress() or not await leave(true):
@@ -365,7 +379,9 @@ func shutdown():
 	if is_instance_valid(g) and original != null and failures == 0:
 		g.sim.save()
 		var saved = stored()
-		check(saved == JSON.parse_string(JSON.stringify(original)), "normal exit preserves old save")
+		var expected = original.duplicate(true)
+		expected.extensions[Book.KEY] = {"intro":true, "best":300}
+		check(saved == JSON.parse_string(JSON.stringify(expected)), "normal exit changes only bakery progress")
 		await unload()
 		if await boot():
 			var street = saved.extensions.coast_position.street
@@ -373,7 +389,11 @@ func shutdown():
 				and f.point.distance_to(Vector2(street[0], street[1])) < 0.02, "cold restart at valid bakery entrance")
 			check(g.s.cash == saved.cash and g.s.bread == saved.bread and g.s.bad == saved.bad and g.s.book == saved.book,
 				"inventory and study survive cold restart")
-			if await hit(f.CMD + "door:4"):
+			if await shop() and await enter(1):
+				check(m.unlocked and m.best == 300 and m.hot.has(PREFIX + "challenge"), "unlock, challenge and high score restored")
+				if not await leave() or not await hit("site_more"):
+					await super.shutdown()
+					return
 				await frame(3)
 				check(g.visit_free() and g.venues.visit.active(), "bakery visit still active")
 				var cash = g.s.cash

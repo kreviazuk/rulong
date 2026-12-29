@@ -4,6 +4,28 @@
 
 给现有地点加任务，先看 `data/errands.json`。加一次亲子出行，先看 `data/outings.json`。需要新交互时，优先给现有场所、手机或事件注册回调。保留已发布的场所编号、内容 ID 和玩家进度。
 
+## 连续世界地图
+
+- 海岸散步时点时钟里的「小镇地图」。从同一张图上可看见灯塔岛、花灯桥、灯港乐园、彩带栈桥、海岸大道和南港的三条引桥。单指拖动，双指缩放。鼠标可拖动和滚轮缩放，键盘支持加减键、Home 定位和 0 回全图。红点是当前位置，侧栏用直线距离，自动步行仍会沿路过街、过桥。
+- 人生模式有中心城区 19 处、枫林 1 处、白沙滩与海岛 6 处、云峰与金字塔 2 处、灯港乐园 8 处、街区与活动 8 处、南港栈桥 9 处。区域只调整地图视野，选地点才启动带路。右侧地点列表可以滑动或翻页。灯港保留最佳成绩和护照印章，地图顶部保留进行中的任务。旧存档沿用原有目的地编号。
+- [地图入口](scripts/features/coast_bay_map.gd)管理地图和可点击目标。[底图](scripts/features/atlas/terrain.gd)和[投影](scripts/features/atlas/camera.gd)共用街景的 X/Z 米制坐标。扩充地点时在[目录](scripts/features/atlas/directory.gd)引用实际门口或码头坐标。缩放时[标注](scripts/features/atlas/markers.gd)会避让，未显示的地点仍能在目录找到。新地点需同步核对步行路网和可用条件。
+- Godot 4.5.1 可运行 `--headless --audio-driver Dummy --path . --script res://tools/coast_atlas_test.gd -- --smoke --coast` 检查投影、双语、尺寸切换、触摸和鼠标输入。用相同参数运行 `coast_guide_test.gd`、`coast_harbor_test.gd`、`quay_hall_test.gd`、`coast_wilds_test.gd` 复测入口与实际带路。
+
+## 白沙滩和枫林
+
+- 从海岸大道大地图选「游泳区」「水下搜寻站」「枫林 · 松溪马厩」，只步行带路，不在抵达时切换场景。原 33 个编号不变。白沙滩北侧两对旗帜标出入水口，向外走会从涉水过渡到游泳，停下后踩水。浮标外仍为边界。水中使用导航会先游回沙滩，家庭散步和送学也先上岸会合。在水里存档会保留岸上恢复点。
+- 海洋方向三星或相应项目当日体验资格可驾驶救援艇、启动水下机器人。东边岸站和黄色浮台复用原机器人视角。按西礁线索打捞电台并带回，离开报告页后，当天从西侧开艇可看到红船的实时方位和距离。没有电台时按大致方向观察船上两盏灯。靠近红船松开摇杆，降到 1.6 米每秒以内再挂拖绳。用半程摇杆缓缓返港，急转或拉力持续过大会断绳。回到泊位慢速交接。灯港原快艇任务保留，两地救援共享每日首奖及灯塔后续。
+- 车站北路通往松溪马厩，骑马或步行均可探索。上马后到岔路向任一方向出发，穿过两座桥、加速起跳跨过两处倒木，按顺序经过八处地标再回岔路。完整一圈才记录日记和马场当日首奖。可沿途下马再上马，马厩也可重新唤马。最快圈速只在本次场景保留。原马场的计时骑马增加五处金旗，漏旗每处加两秒，练习与自由骑行不受影响。
+- 立体拼句按本课和错词生成任务，抽象词使用可操作的词卡。配音排练保留示范，正式挑战用输入或离线语音完成。节奏连点会丢拍。汤和炖菜要控沸搅拌，蛋糕与饼干要调温出炉。蛋糕首单解锁和三单最高总分写入可选的 `extensions.patisserie`。餐车每日轮换热卖品和客人需求，备货可参考预计销量，保留原价与街坊小费。
+- 回归用 Godot 4.5.1 启动 `--headless --audio-driver Dummy --path . --script res://tools/coast_wilds_test.gd -- --smoke --coast`，末尾加 `--tablet` 走另一条不依赖电台的路线。另有 `swim_test`、`forest_test`、`coast_guide_test`、`coast_walk_test`、`coast_school_test`、`coast_position_test`。无窗口测试覆盖操作、碰撞、跟随、导航和结算，发布前仍需在实机核对水面、树冠遮挡、手势与帧率。
+
+## 证照与街坊故事
+
+- [证照夹](scripts/features/passport/book.gd)按八个方向记录星章。仅在驾驶、观光巴士、轮胎工坊、游艇、游轮、守夜、救援、水下机器人和飞行开始操作时检查资格。课程旧进度仍然计入星章。考试单独写入 `extensions.bay_passport.certified`，错词进入对应课程，不写已掌握词或发学习奖金。复习清掉错词每天最多领一张体验券，最多存三张。使用后只对所选项目当日有效。
+- 专项活动按本次完成记录结算每日首奖。灯塔与救援在同笔结算内更新 [守夜与救援](scripts/features/harbor/dispatch.gd) 的 `extensions.harbor_dispatch`。值守后成功拖船，次日开始可在日落餐厅营业时免费聚餐一次。即使当天已经领过救援奖，再次完成拖船仍可推进故事。
+- [南港夜市](scripts/features/breakwater/story.gd)把三次选择、结案日和回访日保存在 `extensions.breakwater`。结案后每单实际交付的小费按四个结局分别为 $3、$3、$2、$4，与餐车收据一同结算。两条故事按实际日期生成次日的《海湾报》和后续剪报，无需定时任务。旧档缺少这些扩展字段时可照常读档。
+- 用 Godot 4.5.1 和隔离存档运行 `--headless --path . --script res://tools/breakwater_test.gd -- --smoke --coast`，追加 `--tablet` 检查平板布局。其余入口为 `bay_certification_test.gd`、`bay_licenses_test.gd`、`activity_rewards_test.gd`、`pier_receipt_test.gd` 和 `harbor_dispatch_test.gd`，均位于 `tools/`。
+
 ## 原地续玩
 
 - 0.34.1 在人生档的 `extensions.coast_position` 里保存可选的 `street`、`lens`、`home`、`home_lens` 和驾驶标记。姿态为地图 X、Z 和弧度朝向，镜头为水平角、俯仰角和距离。旧版存档缺少这些字段时保留起点。位置异常只忽略对应字段，不使整份存档失效。
@@ -49,7 +71,7 @@
 
 ## 灯港乐园
 
-从时钟打开 **Town Map → Lantern Quay**，点选站牌后步行到门口。主地图沿用 0～24，分图使用 25～32。[地形和门口](scripts/features/coast_quay.gd)的 `NAMES`、`GOALS`、`nearby()` 共用同一顺序。两桥连通岸边和灯塔岛。`coast_guide.gd` 在街景创建后调用 `bind_district`，导航与 `world_places.gd` 问路都用这份坐标。新增编号用于室外导航和场馆入口，不能作为旧房间、山地或商店数组的下标。
+从时钟打开 **Town Map → Lantern Quay**，放大到灯港，点选站牌后步行到门口。原有地点沿用 0～24，灯港使用 25～32。[地形和门口](scripts/features/coast_quay.gd)的 `NAMES`、`GOALS`、`nearby()` 共用同一顺序。两桥连通岸边和灯塔岛。`coast_guide.gd` 在街景创建后调用 `bind_district`，导航与 `world_places.gd` 问路都用这份坐标。新增编号用于室外导航和场馆入口，不能作为旧房间、山地或商店数组的下标。
 
 | 地图站点 | 正式入口 | 读写位置 |
 | --- | --- | --- |
@@ -68,7 +90,7 @@
 
 `lights/book.gd` 通过 `EXTRA.quay` 校验人生档的 `extensions.lights.quay`。旧档可缺省，也允许空字典。最多八个固定代号，每项仅含整数 `best`（0～999999）与 `plays`（1～999999）。首次完赛即盖章，零分也有效。后续取最高分，次数封顶，暂停、重开和中途退出不结算。镜头、触点和局内进度不入档。换代保留护照和旧街机记录。
 
-[Passport.station(s,id)](scripts/features/quay/passport.gd) 只读进度，返回 `best`、`plays`、`stamps`、`total`。32 号馆取四项中的最高分与合计次数，分图显示最高分和集章进度。旧街机从 `extensions.lights.lanes` 读成绩，按各项完赛次数判定印章。八站共 11 枚印章，无需再保存总数。
+[Passport.station(s,id)](scripts/features/quay/passport.gd) 只读进度，返回 `best`、`plays`、`stamps`、`total`。32 号馆取四项中的最高分与合计次数，地图右侧的灯港目录显示最高分和集章进度。旧街机从 `extensions.lights.lanes` 读成绩，按各项完赛次数判定印章。八站共 11 枚印章，无需再保存总数。
 
 - 使用隔离用户目录，运行 `godot --headless --audio-driver Dummy -s tools/quay_integration_test.gd -- --smoke --coast` 检查正式场馆、两桥、结算及原地返回。`tools/quay_hall_test.gd` 单独覆盖替身和异常入口。
 - [升级测试](tools/quay_upgrade_test.gd)使用同一个临时用户目录和三个独立进程。分别导入 0.30.0（`93c4959`）与当前工程的资源，用 `--path` 指定工程，用 `-s` 指定当前测试脚本的绝对路径。先在旧版传入 `-- --smoke --coast seed 34002` 生成模拟家庭档和人生档，再在新版将 `seed` 依次换成 `upgrade` 和 `cold`。每轮另选未用过的数字编号。末步会故意损坏模拟人生档的主备文件，验证主档损坏时从备份恢复，主备均损坏时禁止覆盖，家庭档和选择器逐字节不变。

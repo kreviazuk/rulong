@@ -108,7 +108,7 @@ func arrive() -> bool:
 		and f.at_cafe() and not h.available(), "original cafe, no remote climb"):
 		return false
 	var start = f.point
-	for command in ["menu", "guide", "route:20"]:
+	for command in ["menu", "guide", "area:peak", "route:20"]:
 		if not street(command):
 			return false
 		await frames()

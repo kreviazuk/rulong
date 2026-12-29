@@ -242,7 +242,8 @@ func tour():
  check(a.scene.viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED,"original cards freeze the stage")
  if not await press("prev") or not await press("close"):return false
  if not await press("room:kitchen") or not await press("start"):return false
- if not check(a.review and a.tasks.size() == 5 and a.task.target == "Put the cup in the box.","cup review with four supplements"):return false
+ if not check(a.review and a.tasks.size() == 5 and a.task.target == "Put the cup in the box.","review begins with the physical cup"):return false
+ check(a.tasks[2].ids==[ABSTRACT] and a.tasks[2].steps[0].label=="Spell your name","review includes the missed phrase")
  var initial = a.task.duplicate(true)
  if not await press("listen"):return false
  check(a.last_spoken == a.task.target and g.testing,"English target routed through silent playback")
@@ -297,6 +298,9 @@ func tour():
  if not await observe(a):return false
  check(a.history.size() == 2 and [a.scene.items[0].position,a.scene.items[1].position] == final_pose,"replay reaches same result without scoring twice")
  if not await press("next"):return false
+ var ink = a.scene.items[0].get_child(0)
+ check(ink is Label3D and ink.text=="Spell your name","original phrase printed on the prop")
+ await snap("word-card")
  for i in 3:
   if not await solve(a):return false
  if not check(a.phase == "result" and a.history.size() == 5,"complete five tasks"):return false

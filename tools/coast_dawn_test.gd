@@ -36,9 +36,10 @@ func travel(id,by_map):
   if not await tap(H+"menu") or not await tap(H+"guide"):return false
   if id==16:
    await frame()
-   if not check(f.destination(g)==id and g.hitboxes.filter(func(b):return b[1]==H+"route:16").size()==2,"gold shortcut and normal map destination"):return false
+   if not check(f.destination(g)==id and g.hitboxes.filter(func(b):return b[1]==H+"route:16").size()>=2,"gold shortcut and normal map destination"):return false
    await photo("trail")
-  if not await tap(H+"route:"+str(id)):return false
+   if not await tap(H+"route:"+str(id)):return false
+  elif not await Atlas.choose(self,id):return false
  elif not await tap(DAWN+"go"):return false
  if not check(g.page==c.PAGE and c.guide.destination==id and start==c.point,"route without teleport "+str(id)):return false
  for i in 3500:

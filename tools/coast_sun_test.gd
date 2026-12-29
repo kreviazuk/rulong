@@ -37,7 +37,8 @@ func travel(id,by_map,label=""):
   if label!="":
    if not check(f.destination(g)==id,"postcard destination "+str(id)):return false
    await photo(label)
-  if not await tap(H+"route:"+str(id)):return false
+   if not await tap(H+"route:"+str(id)):return false
+  elif not await Atlas.choose(self,id):return false
  elif c.guide.destination<0 and not await tap(SUN+"go"):return false
  if not check(g.page==c.PAGE and c.guide.destination==id and c.point==start,"route without teleport "+str(id)):return false
  for i in 5000:

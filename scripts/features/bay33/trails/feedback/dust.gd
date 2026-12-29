@@ -33,15 +33,23 @@ func clear():
  _step=0
 
 func update(track,s,dt):
+ var on_wood=s.s>=track.BRIDGE_START and s.s<=track.BRIDGE_END+1.
+ var spot=null
+ if not on_wood and s.speed>2. and s.jump<=0.:
+  spot=track.sample(s.s-(.47 if s.vehicle=="bike" else .43),s.branch)
+ scatter(s,dt,spot)
+
+# A rear hoof or wheel in world coordinates. Pass null on a bridge,
+# in rain or in the air so only previously emitted particles age.
+func scatter(s,dt,sample):
  var bike=s.vehicle=="bike"
  var braking=bike and (s.gait=="brake" or s.slip>.01)
  var landed=s.land>_land and not bike
  _land=s.land
- if s.speed>2. and s.jump<=0. and not (s.s>=track.BRIDGE_START and s.s<=track.BRIDGE_END+1.):
+ if sample!=null:
   _distance+=s.speed*dt
   if landed or _distance>=(.24 if braking else (.8 if bike else 1.21)):
    _distance=0.
-   var sample=track.sample(s.s-(.47 if bike else .43),s.branch)
    for i in (6 if landed else (3 if braking else 2)):
     if _motes.size()>=POOL:break
     var sign_x=1. if _step%2 else -1.

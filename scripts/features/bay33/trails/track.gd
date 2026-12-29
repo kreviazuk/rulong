@@ -9,8 +9,17 @@ const BRIDGE_END=122.0
 const SPLIT=155.0
 const JOIN=209.0
 const CHECKPOINTS=[0.0,25.0,55.0,95.0,133.0,216.0]
+# Gold flag zones sit off the centre line. Both branches have the same
+# number of flags, with the fourth one on the inside of the chosen trail.
+const FLAGS=[65.,89.,136.,183.,225.]
+const FLAG_X=1.28
+const FLAG_RADIUS=.88
 const PITCH=0.25
 var _line=PackedVector3Array()
+
+func flag_side(index:int,branch:int)->int:
+ if index==3:return -1 if branch==1 else 1
+ return -1 if index%2==0 else 1
 
 func _heading(s:float)->float:
  var u=fposmod(s,LENGTH*.5)

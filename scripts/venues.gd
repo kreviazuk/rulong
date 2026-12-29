@@ -55,6 +55,8 @@ var coast
 var social33
 var first_day
 var wardrobe
+var passport
+var breakwater
 
 func _init(venue_keys):
  keys=venue_keys.duplicate()

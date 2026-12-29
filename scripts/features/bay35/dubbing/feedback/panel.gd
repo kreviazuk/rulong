@@ -11,6 +11,40 @@ const SOFT := Color("c2d5e2")
 const PEACH := Color("ffa890")
 const TOPICS := ["Change a plan", "Ask politely", "Clear up a mix-up"]
 const TIMING := {"good": "Right on cue", "late": "Try coming in sooner", "early": "Wait for the pause"}
+# Supply the facts of the scene, not the wording the player must produce.
+# Cue order follows the eight alternating lines of each film.
+const CUES := [
+	[
+		["Check whether the meeting is still at 5.", "确认是不是还在五点见面。"],
+		["Ask to move the meeting to 6.", "提议把见面时间改到六点。"],
+		["Accept 6 and check if the ferry runs.", "同意六点见，问渡船还开不开。"],
+		["Tell Alex the last ferry departs at 7.", "告诉亚历克斯，末班渡船七点开。"],
+		["Offer to bring a camera.", "主动提出带相机。"],
+		["Agree. Ask if Alex can keep a secret.", "答应下来，问亚历克斯能不能保密。"],
+		["Agree and ask what is happening.", "答应保密，问发生了什么。"],
+		["Reveal the surprise party for Ben.", "说出要给本办惊喜派对的计划。"],
+	],
+	[
+		["Politely order one large milkshake.", "礼貌地点一杯大号奶昔。"],
+		["Offer strawberry or vanilla.", "请客人在草莓味和香草味中选一种。"],
+		["Pick strawberry and request two straws.", "选草莓味，再要两根吸管。"],
+		["Check if the order is for two shakes.", "确认一下是不是要两杯奶昔。"],
+		["Correct it to one shake to share.", "纠正数量，说明两人合喝一杯。"],
+		["Guess if Alex is on a date.", "猜猜亚历克斯是不是来约会。"],
+		["Explain that you are with your grandpa.", "说你是和爷爷一起来的。"],
+		["Offer to add two cherries.", "主动提出多加两颗樱桃。"],
+	],
+	[
+		["Tell Mia that the umbrella is yours.", "告诉米娅那把伞是你的。"],
+		["Apologize for thinking it was yours.", "道歉，解释刚才误以为是自己的伞。"],
+		["Describe the red handle on yours.", "说说你那把伞的红色伞柄。"],
+		["Ask whether Alex’s umbrella is broken.", "问亚历克斯的伞是不是坏了。"],
+		["Explain that it will not close.", "说明你的伞收不起来。"],
+		["Say this one closes and suggest the door.", "说这把能收起来，让他去门边找找。"],
+		["You spotted your umbrella. Admit your error.", "看到自己的伞了，承认刚才弄错了。"],
+		["Invite Alex to share your umbrella.", "邀请亚历克斯与你合撑一把伞。"],
+	]
+]
 const NOTICES := {
 	"busy": "Mic busy. Type or pick a line.",
 	"missing": "Speech unavailable. Type or pick a line.",
@@ -245,9 +279,14 @@ func _menu(a):
 		_label(topic, Rect2(x + 85, top + 36, w - 120, 24), 15, SOFT)
 		_label("›", Rect2(x + w - 46, top + 12, 24, 44), 26, color, true)
 	if not films:
-		_label(_t("Give each line your own words."), Rect2(x + 22, y + 266, w - 44, 25), 16, HONEY)
-		_label(_t("Mic starts on tap. No audio is kept."), Rect2(x + 22, y + 294, w - 44, 24), 15, SOFT)
-	_label(_t("Type, speak or choose a line."), Rect2(x + 22, y + 334, w - 44, 32), 15, MINT)
+		var cell := (w - 40) * .5
+		_button("practice", _t("Rehearsal"), Rect2(x + 16, y + 255, cell, 40), FACE if a.challenge else MINT)
+		_button("challenge", _t("Final take"), Rect2(x + 24 + cell, y + 255, cell, 40), HONEY if a.challenge else FACE)
+		var guidance := _t("Speak or type for the daily bonus." if a.challenge else "Model lines and choices · no bonus")
+		_label(guidance, Rect2(x + 16, y + 302, w - 32, 28), 16, HONEY)
+		_label(_t("Mic starts on tap. No audio is kept."), Rect2(x + 16, y + 333, w - 32, 26), 15, SOFT)
+	else:
+		_label(_t("Type, speak or choose a line."), Rect2(x + 22, y + 334, w - 44, 32), 15, MINT)
 
 func _result(a):
 	var y := _height - 155.
@@ -257,13 +296,17 @@ func _result(a):
 	var count := 0
 	for wrong in a.misses.values(): count += wrong
 	var stats := [_t("%d lines matched") % a.takes.size(), _t("%d on cue") % a.timing.values().count("good"), _t("%d retries") % count]
-	_label(_t("One-take wonders!" if a.premiere() else "Scene complete") + "   /   " + film.roles[a.role], Rect2(_edge + 24, y + 10, w * .38, 36), 22, MINT)
+	var outcome := _t("One-take wonders!" if a.premiere() else ("Scene complete" if a.challenge else "Rehearsal complete"))
+	_label(outcome + "   /   " + film.roles[a.role], Rect2(_edge + 24, y + 10, w * .38, 36), 22, MINT)
 	_label("     ·     ".join(stats), Rect2(_edge + w * .41, y + 10, w * .57, 36), 17, HONEY)
-	_label(_t("Meaning and timing only. No pronunciation score."), Rect2(_edge + 24, y + 45, w - 48, 25), 15, SOFT)
+	_label(_t("Meaning and timing only. No pronunciation score." if a.challenge else "Try the final take without model lines for the daily bonus."), Rect2(_edge + 24, y + 45, w - 48, 25), 15, SOFT)
 	var step := (w - 30) * .25
 	for i in 4:
 		var op: String = ["replay", "again", "swap", "films"][i]
 		var title := _t(["Replay scene", "Rehearse again", "Swap roles", "Films"][i])
+		if i == 1 and not a.challenge:
+			op = "try_challenge"
+			title = _t("Final take")
 		_button(op, title, Rect2(_edge + 20 + step * i, y + 78, step - 10, 46), HONEY if i == 0 else FACE)
 
 func _dialogue(a):
@@ -273,9 +316,10 @@ func _dialogue(a):
 	var mode: String = {"cue": "Your line", "partner": "Partner", "take": "Line accepted", "replay": "Playback"}[a.phase]
 	if a.demo: mode = "Model line"
 	var w := _width - _edge * 2.
-	var show_options: bool = a.captions or _choices
+	var independent: bool = cue and a.challenge
+	var show_options: bool = not independent and (a.captions or _choices)
 	var y := _height - (172. if cue and show_options else 132.)
-	var extra := 125. if cue and not a.captions else 0.
+	var extra := 125. if cue and not a.captions and not independent else 0.
 	_plate(Rect2(_edge, y, w, _height - y - 9), PANEL, 16)
 	var x := _edge + 15.
 	var right := _width - _edge - 15.
@@ -283,21 +327,26 @@ func _dialogue(a):
 	_button("prev", _t("Previous"), Rect2(right - 193, y + 12, 92, 42))
 	if extra:
 		_button("options", _t("Hide choices" if show_options else "Choices"), Rect2(right - 318, y + 12, 118, 42))
-	_button("listen", _t("Stop" if a.demo else ("Listen" if cue else "Again")), Rect2(right - 94, y + 12, 94, 42))
-	var subtitles: String = a.text() if a.captions else _t("Lines hidden")
+	if independent:
+		_label(_t("Final take"), Rect2(right - 94, y + 12, 94, 42), 16, HONEY, true)
+	else:
+		_button("listen", _t("Stop" if a.demo else ("Listen" if cue else "Again")), Rect2(right - 94, y + 12, 94, 42))
+	var subtitles: String = CUES[a.film_index][a.index][int(_zh)] if independent else (a.text() if a.captions else _t("Lines hidden"))
 	# Leave space for a second line when replaying a player's own wording.
 	var caption_width := w - 235 - extra
 	var wrap: bool = not cue and _game.FONT.get_string_size(subtitles, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x > caption_width
 	_label(subtitles, Rect2(x, y + 28, caption_width, 51 if wrap else 32), 22, WHITE if a.captions else SOFT, false, wrap)
 	var info := ""
 	var tone := SOFT
-	if cue and a.captions: info = _t(line.hint)
+	if cue and a.captions and not independent: info = _t(line.hint)
 	if a.phase == "partner": info = _t("Watch your partner for the cue.")
 	if a.listening:
 		info = _t("Listening… Tap Finish when ready.")
 		tone = PEACH
 	elif a.notice != "":
 		info = _t(NOTICES.get(a.notice, "Speech unavailable. Type or pick a line."))
+		if independent and a.notice in ["busy","missing","denied","blank"]:
+			info = _t("Use your own words. Type or speak." if a.notice == "blank" else "Mic unavailable. Type your line.")
 		tone = MINT if a.notice == "heard" else HONEY
 	elif not a.verdict.is_empty():
 		tone = MINT if a.verdict.ok else PEACH

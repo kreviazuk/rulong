@@ -55,3 +55,6 @@ static func configure(venues,sim,coast=false):
   venues.install(preload("res://scripts/features/pastimes.gd").new())
   venues.install(preload("res://scripts/features/coast.gd").new())
   venues.install(preload("res://scripts/features/first_day.gd").new())
+  venues.install(preload("res://scripts/features/passport/passport.gd").new())
+  venues.install(preload("res://scripts/features/breakwater/main.gd").new())
+  venues.install(preload("res://scripts/features/harbor/dispatch.gd").new())

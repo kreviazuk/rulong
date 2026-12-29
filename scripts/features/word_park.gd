@@ -28,6 +28,7 @@ var payout=0
 var earned=0
 var errors=0
 var bonuses=0
+var mistakes_before=0
 var serial=0
 var spoken=-1
 var regions=null
@@ -77,7 +78,7 @@ func capture_input(g,event):
 
 func back(g):
  match mode:
-  "home":g.display("")
+  "home":command(g,"exit")
   "units":open(g)
   "reader":show(g,"preview")
   "quiz":preview(g,level,review)
@@ -178,6 +179,7 @@ func start(g):
  earned=0
  errors=0
  bonuses=0
+ mistakes_before=book.missed_count
  for word in cards:
   if review or not book.progress.known.has(word[Book.ID]):queue.append(word)
  # Replaying a completed level practices all words with no second payout.
@@ -191,6 +193,8 @@ func start(g):
 
 func ask(g):
  if queue.is_empty():
+  if g.venues.passport!=null:
+   g.venues.passport.on_word_park_finished(g,review,maxi(0,mistakes_before-book.missed_count))
   show(g,"result")
   return
  serial+=1
@@ -215,9 +219,9 @@ func advance(g):
  if picked!=right:queue.append(word)
  ask(g)
 
-func speak(g,word):
+func speak(g,word,source=null):
  var text=word[Book.EN]
- if book.course!="":
+ if (book if source==null else source).course!="":
   # Spoken forms omit explanatory sense labels and expand dictionary shortcuts.
   text=text.get_slice("[",0).strip_edges().replace("sb/sth","somebody or something")
   text=someone.sub(text,"somebody",true)
@@ -226,7 +230,11 @@ func speak(g,word):
  g.speak(text.replace(" / ",", "))
 
 func command(g,op):
+ if op=="passport" and g.venues.passport!=null:
+  g.venues.passport.open_hub(g)
+  return
  if op=="exit":
+  if g.venues.passport!=null:g.venues.passport.clear_pending()
   reader.close()
   pictures.clear()
   g.display("")
@@ -259,7 +267,8 @@ func command(g,op):
    elif parts[0]=="level" and index>=first and index<mini(first+PER_PAGE,area.start+area.levels.size()):
     preview(g,index)
   "preview":
-   if op=="wordhunt:open" and book.course=="":g.quest.start_hunt(g)
+   if op=="wordhunt:open" and book.course=="":
+    g.quest.start_hunt(g)
    elif op=="sentences:open":g.experiences.indoor.open(g,"sentences")
    elif op=="read" and book.course!="" and pages_available:
     if reader.open(book,cards[maxi(spoken,0)],spoken>=0):show(g,"reader")
@@ -287,6 +296,7 @@ func command(g,op):
    elif op=="next:"+str(serial) and picked!=-1:advance(g)
    elif parts[0]=="pick"+str(serial) and index>=0 and index<options.size():answer(g,index)
   "result":
-   if op=="home":home(g)
+   if op=="passport_go" and g.venues.passport!=null:g.venues.passport.resume_unlocked_gate(g)
+   elif op=="home":home(g)
    elif op=="again":preview(g,level,review)
    elif op=="next" and not review:preview(g,book.next_open(level+1))

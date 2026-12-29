@@ -65,6 +65,12 @@ func draw(g,f):
    g.txt(text,center,40,17,g.WHITE,1,width-30.)
   g.venues.legend.bubble(g,f)
   g.venues.dawn.bubble(g,f)
+  _pier_speaker(g,f)
+  f.patrol.hud(g,f)
+  var wood=f.stage.district.forest
+  if wood.riding:
+   pill(g,g.view.x-g.margin-137,16,122,"下马" if g.language.chinese else "Dismount","woods:down")
+   wood.lap.hud(g,f,wood)
   var item=f.action_info(g)
   var action=item.get("id","")
   if item.has("label") and action!="":g.quiet.action_button(g,item.label,C+action,item.get("icon","chat"))
@@ -75,6 +81,9 @@ func draw(g,f):
    var route=f.companions.route_label(g,f)
    var harbor=f.stage.district.harbor
    if f.guide.story.begins_with(harbor.PREFIX):route="Stop · "+harbor.LABELS[f.guide.story.trim_prefix(harbor.PREFIX)]
+   if f.guide.story.begins_with("coast:"):
+    var place={"coast:woods":["Maple Woods","枫林马厩"],"coast:swim":["White Beach","白沙滩泳区"],"coast:rov_post":["ROV station","水下搜寻站"]}.get(f.guide.story,["Meet on the beach","上岸会合"])
+    route=("停止带路 · " if g.language.chinese else "Stop · ")+place[int(g.language.chinese)]
    g.quiet.action_button(g,route if route!="" else "Stop · "+f.guide.NAMES[f.guide.destination],C+action,"compass")
   elif action=="beach_date":g.quiet.action_button(g,"Date with "+g.Life.PEOPLE[g.Life.FirstDate.active(g.s).who],C+action,"chat")
   elif action=="walter":g.quiet.action_button(g,"Talk pool",C+action,"chat")
@@ -109,6 +118,45 @@ func draw(g,f):
    g.quiet.action_button(g,"Talk to "+f.town.Data.PEOPLE[who].name,C+action,"chat")
   return
  family_walk(g,f)
+
+# Keep the entry at the door. The speech tag belongs to the resident,
+# so talking never replaces the cafe, post office or food truck action.
+func _pier_speaker(g,f):
+ var tale=g.venues.breakwater
+ if tale==null:return
+ var speaker=tale.speaker(g)
+ if speaker=="":return
+ var head=tale.anchor()
+ var cam=f.stage.cam
+ if not cam.is_position_in_frustum(head):return
+ var pos=cam.unproject_position(head)*g.view/Vector2(f.stage.viewport.size)
+ if pos.y<65 or pos.y>g.view.y-94:return
+ var x=clampf(pos.x,g.margin+61.,g.view.x-g.margin-61.)
+ var y=pos.y-25.
+ var box=g.rect(x-42,y-15,84,30)
+ if box.position.y<66 and box.end.x>g.view.x*.5-320 and box.position.x<g.view.x*.5+320 and g.time<f.neighbors.hello_until:return
+ if box.position.y<68 and box.position.x<g.margin+217:return
+ g.card(box,Color("173c43dc"),14,0)
+ g.raw_txt(speaker,x,y-1,16,g.PAPER,1,75)
+
+func _pier_menu(g):
+ var tale=g.venues.breakwater
+ if tale!=null:
+  var box=g.rect(351,436,287,44)
+  g.card(box,Color("6c3544"),15,3,LINE)
+  g.pic("envelope",374,458,26)
+  g.raw_txt(tale.title(g),395,457,16,g.GOLD,0,91)
+  g.raw_txt(tale.label(g),625,457,15,g.PAPER,2,133)
+  g.hit(box,C+"breakwater")
+ var p=g.venues.passport
+ if p!=null:
+  var x=647 if tale!=null else 351
+  var box=g.rect(x,436,860-x,44)
+  g.card(box,g.NAVY,15,3,LINE)
+  g.pic("play_stars",x+22,458,24)
+  g.txt("Bay Passport",x+42,457,16,g.PAPER,0,104)
+  g.raw_txt("★ %d/24"%p.Book.total_stars(g.s),846,457,15,g.GOLD,2,62)
+  g.hit(box,C+"passport")
 
 func family_walk(g,f):
  var x=g.margin
@@ -175,6 +223,7 @@ func menu(g,f):
   g.button(612,372,119,58,g.venues.camp.label(g).replace("  ·  ","·"),C+"camp",g.PAPER,"",17)
   g.button(741,372,119,58,"Bay Festival",C+"festival",g.CORAL,"",17)
   g.button(480,372,119,58,g.venues.friend_plans.label(g),C+"friends",g.GOLD,"",17)
+  _pier_menu(g)
  if f.integrated and g.sim.is_solo():g.button(14,10,155,44,"Bay Life",C+"bay32",g.TEAL,"compass",18)
  else:g.txt(f.stage.district.name_at(f.point),21,32,22,g.INK,0,155)
  g.hit(g.rect(174,0,100,62),C+"menu")
@@ -207,19 +256,21 @@ func menu(g,f):
  g.button(224,h-60,100,45,g.language.next_label(),C+"language",g.GOLD,"",17,true)
 
 func bay_menu(g,f):
- g.origin=((g.view-Vector2(824,426))*.5).round()
- g.card(g.rect(0,0,824,426),g.quiet.SHEET,24,5)
+ var has_pass=g.venues.passport!=null and g.sim.is_solo()
+ var panel_h=478 if has_pass else 426
+ g.origin=((g.view-Vector2(824,panel_h))*.5).round()
+ g.card(g.rect(0,0,824,panel_h),g.quiet.SHEET,24,5)
  g.txt("Bay Life",26,36,27,g.INK)
  g.button(213,11,258,48,"More adventures",C+"bay33",g.MINT,"compass",18)
  g.button(482,11,264,48,f.holiday.title(g),C+"bay34",g.TEAL,"sun",18)
  g.close_btn(760,14,C+"back")
  var rows=[
-  ["address","Visit a neighbor","Find a door and ring the bell","chat"],
-  ["pets","Pet companions","Meet a pet or go for a walk","cupcake"],
-  ["go_liner","Luxury cruise","Walk to Lantern Hall · 32","moon"],
-  ["go_yacht","Sail a yacht","Walk to Harbor Dash · 27","compass"],
-  ["go_villa","Seaside courtyard","Open Build a Home, then Courtyard","house"],
-  ["reduce_motion","Reduce motion","Motion reduced" if f.reduced_motion else "Full motion","sun"]]
+  ["address","Visit a neighbor","Find a door and ring the bell","chat","address"],
+  ["pets","Pet companions","Meet a pet or go for a walk","cupcake","pets"],
+  ["go_liner","Luxury cruise","Walk to Lantern Hall · 32","moon","liner"],
+  ["go_yacht","Sail a yacht","Walk to Harbor Dash · 27","compass","yacht"],
+  ["go_villa","Seaside courtyard","Open Build a Home, then Courtyard","house","build"],
+  ["reduce_motion","Reduce motion","Motion reduced" if f.reduced_motion else "Full motion","sun",""]]
  for i in rows.size():
   var r=rows[i]
   var x=22+(i%2)*396
@@ -228,9 +279,17 @@ func bay_menu(g,f):
   var highlight=i==5 and f.reduced_motion
   g.card(box,g.MINT if highlight else g.quiet.SOFT,18,2)
   g.pic(r[3],x+37,y+49,38)
-  g.txt(r[1],x+72,y+33,21,g.INK,0,290)
+  g.txt(r[1],x+72,y+33,21,g.INK,0,264)
   g.txt(r[2],x+72,y+68,16,g.SLATE,0,290)
+  if has_pass and g.venues.passport.enforced(g) and g.venues.passport.Book.requires_license(r[4]):
+   var open=g.venues.passport.unlocked(g,r[4])
+   var req=int(g.venues.passport.Book.GATES[r[4]][1])
+   g.raw_txt("✓" if open else "★".repeat(req),x+368,y+24,15,g.TEAL if open else g.CORAL,2,48)
   g.hit(box,C+r[0])
+ if has_pass:
+  var stars=g.venues.passport.Book.total_stars(g.s)
+  var passes=g.venues.passport.Book.read_state(g.s).passes
+  g.button(22,414,780,48,"Bay Passport   ·   ★ %d / 24   ·   Day Passes %d"%[stars,passes],C+"passport",g.GOLD,"play_stars",17)
 
 func lodging(g):
  var w=600

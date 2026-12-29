@@ -29,6 +29,7 @@ static func board(lights,g,op):
  if not lights.opened or lights.finger>=0 or op!=offer(lights) or g.page!=lights.PAGE:return
  if not c.active or g.room>=0 or c.mode!="walk" or c.primary(g)!="quay:"+str(lights.quay_id):return
  if not g.sim.is_solo() or not is_same(g.s,g.sim.s):return
+ if not lights.require_boarding(g,op,lights.command.bind(g,op)):return
  var h=Desk.new()
  h.key=SAIL if op=="yacht" else CRUISE
  h.sim=g.sim

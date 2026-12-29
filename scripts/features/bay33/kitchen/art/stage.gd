@@ -1,6 +1,6 @@
 extends RefCounted
 
-const Art=preload("res://scripts/features/bay33/kitchen/art/hands.gd")
+const Art=preload("res://scripts/features/bay33/kitchen/art/appliances.gd")
 const Family=preload("res://scripts/features/lights/hearth_3d_family.gd")
 const Motion=Family.Motion
 const PAN=Vector3(Art.HOB,.148,0.)
@@ -288,6 +288,15 @@ func _camera(s,dt,table,prep,plating):
    distance=2.06
    pitch=.676
    angle=-.219
+ elif s.get("turn")=="stir":
+  center=Vector3(Art.HOB,.348,.044)
+  pitch=.986
+ elif s.get("turn")=="remove":
+  var pulled=smoothstep(.16,.75,s.age) if phase=="plate" else 0.
+  center=Vector3(Art.HOB,.307,.104+.34*pulled)
+  distance=1.75
+  pitch=.344+.43*pulled
+  angle=-.082
  if not table:angle+=[0.,.066,-.092,-.042][int(s.get("facing",0))%4]
  var factor=1. if range_m==0. or table else (1.-exp(-dt*11.))
  range_m=lerpf(range_m,distance,factor)
@@ -310,17 +319,22 @@ func update(s:Dictionary,dt:float):
  var prep=phase=="prep" or (phase=="pan" and action=="cut" and age<.205)
  var plating=phase in ["menu","ready"] or table
  var heat=int(s.get("heat",0))
+ var soup=dish in ["3","party"]
+ var oven=dish in ["31","bake"]
+ var cooking=not prep and not plating
+ var vessel=room.appliance(counter,s,cooking,PAN)
  counter.visible=not table
- pan.visible=not table
+ pan.visible=not table and not soup and not oven
+ stove.visible=not (oven and cooking)
  board.visible=not plating
- grip.visible=not prep and not plating
- heating.visible=heat>0 and not prep and not plating
+ grip.visible=cooking and pan.visible
+ heating.visible=heat>0 and cooking and not oven
  if heating.visible:
   heating.material_override.emission_energy_multiplier=heat*(.43+.13*sin(t*8.))
  blade.visible=prep
  fingers.visible=prep
  for piece in pieces:piece.visible=prep
- for topping in trimmings:topping.visible=not prep
+ for topping in trimmings:topping.visible=not prep and not (oven and cooking)
  main.visible=not prep
  porcelain.visible=plating
  serving.visible=phase=="ready" and action=="plate" and age<.86
@@ -339,7 +353,7 @@ func update(s:Dictionary,dt:float):
  var fraction=clampf(age/.6,0.,1.) if turn else 1.
  var arc=4.*fraction*(1.-fraction)
  var bob=sin(fraction*TAU)
- var drag=s.get("drag",Vector2.ZERO)*.01 if phase=="pan" else Vector2.ZERO
+ var drag=s.get("drag",Vector2.ZERO)*.01 if phase=="pan" and pan.visible else Vector2.ZERO
  pan.position+=Vector3(.018*bob+.106*drag.x,.079*arc+.059*drag.length(),-.067*bob+.129*drag.y)
  pan.rotation+=Vector3(-.23*bob+.083*drag.y,.039*bob,.119*arc+.096*drag.x)
  var served=Vector3(0,.013,.17) if table else PLATE
@@ -351,19 +365,25 @@ func update(s:Dictionary,dt:float):
   served.y-=.077*smoothstep(.56,.79,age)
  porcelain.position=served
  porcelain.scale=Vector3.ONE*tray_scale
- var soup=dish in ["3","party"]
  var h={"steak":.052,"31":.017,"breakfast":.025,"3":.014,"bake":.052,"party":.014}[dish]
  var base=served.y+.034*tray_scale if plating else pan.position.y+.029
- if soup:base+=.080*tray_scale if plating else .018
+ if soup and plating:base+=.080*tray_scale
  var food_pos=Vector3(served.x,base,served.z) if plating else Vector3(pan.position.x,base,pan.position.z)
+ if (oven or soup) and cooking:food_pos=vessel
  var flip=dish=="steak" and int(s.get("side",0))==1
  var sides=s.get("sides",[0.,0.])
  var temp=Vector2(.73,.71) if plating else Vector2(sides[0],sides[1])
+ if cooking and (soup or oven):
+  temp=Vector2.ONE*s.cooked*(.39 if soup else 1.)
  thermal.set_shader_parameter("heat",temp)
- thermal.set_shader_parameter("burnt",phase=="burnt")
+ thermal.set_shader_parameter("burnt",phase=="burnt" and not soup)
  thermal.set_shader_parameter("breakfast",dish=="breakfast")
- main.position=food_pos+Vector3.UP*(h*tray_scale+arc*(.39 if not soup else .026))
+ main.position=food_pos+Vector3.UP*(h*tray_scale+arc*.39)
  main.scale=Vector3(.895,1.,.895)*tray_scale if plating and soup else Vector3.ONE*tray_scale
+ if oven and cooking:
+  var rise=smoothstep(0.,s.target,s.cooked)
+  main.scale.y=lerpf(.38 if dish=="bake" else .72,1.,rise)
+  main.position.y=food_pos.y+h*main.scale.y
  main.rotation=Vector3((PI if flip else 0.)+(PI*(1.-fraction) if dish=="steak" else 0.),
   -.19+(.35*bob if not soup else 0.),.11*arc)
  main.rotation+=Vector3(.049*drag.y,0.,.064*drag.x)
@@ -375,6 +395,9 @@ func update(s:Dictionary,dt:float):
   if soup:
    r=.086+.042*(i%4)
    a+=t*.132 if heat else 0.
+   if cooking and action=="stir":
+    a+=TAU*smoothstep(0.,1.14,age)
+    r+=.012*sin(age*5.51)
    y=.041+.004*sin(i*7.+t*2.)
   if dish=="bake" and plating:
    y=.163
@@ -386,6 +409,8 @@ func update(s:Dictionary,dt:float):
   part.position=food_pos+tray_scale*Vector3(r*cos(a+.27*bob),y+leap,r*sin(a+.27*bob))
   part.rotation=Vector3(TAU*fraction*(i%2),a+TAU*fraction,arc*1.73)
  var hot=phase in ["burnt","plate","ready","served"] or heat>0
+ if soup and cooking:hot=s.temp>=72.
+ if oven:hot=phase in ["plate","burnt"]
  for i in vapor.size():
   var puff=vapor[i]
   puff.visible=hot and i<3+quality*3

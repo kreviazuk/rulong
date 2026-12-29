@@ -25,6 +25,9 @@ func to_school(g,c,id):
  if not g.sim.is_solo() or c.mode!="walk" or not c.active:return
  var r=School.today(g.s,id)
  if School.reason(g.sim,id)!="" or r.is_empty():return
+ if c.stage.swim.wet(c.point):
+  c.guide.start(g,c,c.guide.BEACH,false,"coast:school:"+str(id))
+  return
  pause()
  session=g.sim
  school=true

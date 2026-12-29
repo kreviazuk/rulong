@@ -1,5 +1,6 @@
 extends "res://scripts/features/lights/gazette_book.gd"
 
+const Dispatch=preload("res://scripts/features/harbor/dispatch.gd")
 const Ink=preload("res://scripts/features/lights/gazette_art.gd")
 const A=Ink.A
 const TABS=["Front page","On the street","Weddings","Park vote","Lights out"]
@@ -182,7 +183,7 @@ func paper(h):
  var event=story(h.s)
  cover(h,event,0,not event.is_empty())
  var local=view=="archive"
- var rows=h.data.log if local else R.world(h.s).get("news",[])
+ var rows=Dispatch.editions(h.s,h.data.log if local else R.world(h.s).get("news",[]),local)
  h.line(454,88,956,88,INK,2)
  h.text("Your clippings" if local else "The Bay Gazette",704,117,28,INK,465)
  h.line(454,143,956,143,INK,2)

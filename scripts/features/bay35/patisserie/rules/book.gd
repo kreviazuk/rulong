@@ -2,6 +2,8 @@ extends RefCounted
 
 # The turntable's unit disc is the only coordinate system stored here. The
 # camera, device scale and frame rate never enter the recipe or the verdict.
+const KEY = "patisserie"
+const ROUND_SIZE = 3
 const MAX_FILLS = 3
 const ICE_POINTS = 480
 const PIPE_POINTS = 960
@@ -44,6 +46,18 @@ var _ice_count = 0
 var _pipe_count = 0
 var _ice_points = 0
 var _pipe_points = 0
+
+# The key is absent until the first order is served. JSON numbers may
+# round-trip as floats, but a score is always an integer out of 300.
+static func valid(record) -> bool:
+	if not record is Dictionary:
+		return false
+	if record.is_empty():
+		return true
+	if record.size() != 2 or not record.get("intro") is bool or not record.intro:
+		return false
+	var best = record.get("best")
+	return (best is int or best is float) and best >= 0 and best <= 100 * ROUND_SIZE and best == int(best)
 
 func reset(index:int, free:bool):
 	order = ORDERS[posmod(index, ORDERS.size())].duplicate(true)

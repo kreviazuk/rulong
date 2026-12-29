@@ -60,6 +60,10 @@ const Pastimes=preload("res://scripts/features/pastimes.gd")
 const Estate=preload("res://scripts/features/estate.gd")
 const Journey=preload("res://scripts/features/journey.gd")
 const Wardrobe=preload("res://scripts/features/wardrobe.gd")
+const HarborDispatch=preload("res://scripts/features/harbor/dispatch.gd")
+const PierStory=preload("res://scripts/features/breakwater/story.gd")
+const PatisserieBook=preload("res://scripts/features/bay35/patisserie/rules/book.gd")
+const PassportBook=preload("res://scripts/features/passport/book.gd")
 const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
 var s={"extensions":{},"day":1,"time":480.0,"cash":500,"bank":0,"energy":92,"meals":0,"bread":0,"coffee":0,"rent":0,"rate":80,"deal":false,"employed":false,"shift":0,"pay":0,"orders":0,"talk":0,"friends":{},"book":{},"bad":[],"met":{},"count":{},"home":[1.8,3.15],"bike":false,"ride_on":true,"route":-1,"posts":0,"today":[],"diary":[],"flowers":0,"visit":{},"cn":true,"compact":true,"recall":false,"pace":true,"goal":0,"done":[],"kid":0,"xp":0,"last_rest":0}
 var local=true
@@ -134,6 +138,7 @@ func valid(record):
  if not tasks.valid(record) or not careers.valid(record):return false
  var ext=record.get("extensions",{})
  if not ext is Dictionary or not LifePath.valid(ext) or not RubyBook.valid(ext.get("ruby",{}),record.get("day",0)):return false
+ if not PatisserieBook.valid(ext.get(PatisserieBook.KEY,{})):return false
  if not _natural(record.get("day")) or not SeasonBook.valid(ext.get("seasons",{}),record.get("day",0)):return false
  if not Years.valid(record):return false
  if not GrowthBook.valid(ext.get("growth",{}),record.get("day",0)):return false
@@ -167,6 +172,7 @@ func valid(record):
  if not Lights.valid(record):return false
  if not DartRecord.valid(ext.get(DartRecord.KEY,{}),record.day):return false
  if not WordParkBook.valid(ext.get(WordParkBook.KEY,{})):return false
+ if not PassportBook.valid(record) or not PierStory.valid(record) or not HarborDispatch.valid(record):return false
  for code in WordParkBook.COURSES:
   if not WordParkBook.valid(ext.get("viu_"+code,{})):return false
  if not NightBook.valid(ext.get(NightBook.KEY,{}),record.day):return false

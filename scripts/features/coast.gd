@@ -66,6 +66,7 @@ var fps=0
 var show_fps=false
 var outdoors=preload("res://scripts/features/bay32/outdoors.gd").new()
 var companions=preload("res://scripts/features/bay32/companions.gd").new()
+var patrol=preload("res://scripts/features/wilds/patrol.gd").new()
 var reduced_motion=false
 var integrated=true
 
@@ -130,6 +131,7 @@ func rebuild(g):
  stage=Stage.new()
  stage.compose(g,quality)
  guide.bind_district(stage.district)
+ if integrated:patrol.build(g,self)
  if lens_state.is_empty():reset_lens(0)
  else:
   stage.orbit=lens_state[0]
@@ -164,6 +166,8 @@ func release():
  outings.release()
  if not is_instance_valid(stage):return
  lens_state=[stage.orbit,stage.elevation,stage.zoom]
+ _dismount()
+ patrol.release()
  motor.clear(self)
  transport.release()
  if mode in ["pilot","balloon","balloon:park"]:mode="walk"
@@ -244,14 +248,26 @@ func sync_light(g):
  night_walk.active=night_walk.Book.current(g.s.time) if g.sim.is_solo() else -1
  if g.sim.is_solo():night_table.update(stage,g.s)
 
+func _dismount():
+ var wood=stage.district.forest
+ if not wood.riding:return
+ if not wood.contains(point):point=wood._last_safe
+ wood.dismount()
+
+func on_foot(g):
+ if not is_instance_valid(stage):return
+ _dismount()
+ if patrol.aboard:patrol.leave(g,self)
+
 func show(g,state):
+ # Looking at the map should not drop the towline or abandon a lap.
+ if state not in ["walk","menu","guide"]:on_foot(g)
  if mode=="detail":closeup.leave(stage)
- if state=="guide":
-  guide.quay_page=false
-  guide.harbor_page=false
+ if mode=="guide":guide.atlas.gestures.reset()
+ if state=="guide":guide.atlas.open(g,self,guide)
  next_point=null
  mode=state
- stage.family.set_visible(mode!="photo" and (mode!="detail" or closeup.table<0))
+ stage.family.set_visible(not patrol.aboard and mode!="photo" and (mode!="detail" or closeup.table<0))
  g.display(PAGE)
 
 func leave_home(g):
@@ -261,6 +277,7 @@ func leave_home(g):
  rebuild(g)
 
 func suspend(g,what=0):
+ guide.atlas.gestures.reset()
  outings.suspend(what)
  if mode in ["motor","pilot"] and g.page==PAGE:transport.suspend(what)
  if integrated:
@@ -284,9 +301,7 @@ func back(g):
  if mode=="bay32":
   show(g,"menu")
   return
- if mode=="guide" and (guide.quay_page or guide.harbor_page):
-  guide.harbor_page=false
-  guide.quay_page=false
+ if mode=="guide" and guide.atlas.back(g):
   g.display(PAGE)
   return
  if mode=="motor":
@@ -412,9 +427,20 @@ func action_info(g):
  var base=primary(g)
  var fallback={"id":base}
  if not integrated or mode!="walk" or not g.sim.is_solo() or stroll.active():return fallback
+ if guide.destination<0 and not commons.on_site:
+  var wood=stage.district.forest
+  if wood.riding:return {"id":"woods:jump","label":"跃过倒木" if g.language.chinese else "Jump","icon":"play_meadow"}
+  if wood.near(point) and stage.family.walk_leader==null:
+   return {"id":"woods:ride","label":"骑马进林" if g.language.chinese else "Ride the trail","icon":"play_meadow"}
+  var sea=patrol.offer(g,self)
+  if not sea.is_empty() or stage.swim.wet(point):return sea
  if base.begins_with("door:"):
   var clue=g.quest.nearby(g,self)
   if not clue.is_empty():return clue
+ if base in ["","cafe","door:12"] or base.get_slice(":",0) in ["passer","neighbor"]:
+  if g.venues.breakwater!=null:
+   var story_action=g.venues.breakwater.offer(g,self)
+   if not story_action.is_empty():return story_action
  if base!="" and base.get_slice(":",0) not in ["passer","neighbor","meet"]:return fallback
  if transport.near(g,self):return {"id":"airport"}
  var door=stage.district.harbor.offer(g,self)
@@ -431,6 +457,11 @@ func action_info(g):
 
 func action(g):
  return action_info(g).get("id","")
+
+func drive_car(g):
+ if not active or mode!="walk" or g.page!=PAGE or g.room>=0:return false
+ if g.venues.passport!=null and not g.venues.passport.require_gate(g,"drive",drive_car.bind(g)):return false
+ return motor.start(g,self)
 
 func _bay_menu(g,op):
  if op in ["address","pets"]:
@@ -458,6 +489,28 @@ func command(g,op):
  if op=="back":
   back(g)
   return
+ if mode=="menu" and op not in ["guide","menu","language"]:on_foot(g)
+ if integrated and g.sim.is_solo() and mode=="walk":
+  if patrol.command(g,self,op):return
+  if op.begins_with("woods:"):
+   var wood=stage.district.forest
+   if op=="woods:down" and wood.riding:
+    if wood.jump_height>0.:return
+    _dismount()
+   elif op=="woods:ride" and action(g)==op and wood.mount(point):
+    guide.clear()
+    stage.orbit=0.
+    heading=0.
+    stage.elevation=.34
+    stage.zoom=8.35
+    _travel(g)
+    g.notice("向北进林，靠近倒木前加速跳跃。" if g.language.chinese else "Head north. Build speed before jumping a log.")
+   elif op=="woods:jump" and wood.riding:
+    if not wood.jump() and wood.speed<wood.TAKEOFF_SPEED:g.notice("先加速再跳跃" if g.language.chinese else "Pick up speed before jumping")
+    return
+   next_point=null
+   g.clear_inputs()
+   return
  if integrated and g.experiences.outdoor.command(g,self,op):return
  if outings.command(g,op) or g.quest.command(g,self,op):return
  if holiday.command(g,self,op):return
@@ -466,6 +519,16 @@ func command(g,op):
  if integrated and g.sim.is_solo():
   if op.begins_with("harbor:"):
    if mode=="walk":stage.district.harbor.enter(g,self,op.trim_prefix("harbor:"))
+   return
+  if mode in ["menu","walk"] and op=="breakwater" and g.venues.breakwater!=null:
+   if mode=="menu" or action(g)=="breakwater":g.venues.breakwater.open(g)
+   return
+  if mode=="menu" and op=="passport" and g.venues.passport!=null:
+   show(g,"walk")
+   g.venues.passport.open_hub(g)
+   return
+  if mode=="bay32" and op=="passport" and g.venues.passport!=null:
+   g.venues.passport.open_hub(g)
    return
   if mode=="menu" and op=="bay32":
    show(g,"bay32")
@@ -483,7 +546,8 @@ func command(g,op):
   g.toggle_language()
   return
  if mode=="motor":return motor.command(g,self,op)
- if mode=="walk" and op=="drive" and primary(g)=="drive":return motor.start(g,self)
+ if mode=="walk" and op=="drive" and primary(g)=="drive":
+  return drive_car(g)
  if mode=="sky_watch":return sky_watch.command(g,self,op)
  if mode=="commons" or (mode=="walk" and op.begins_with("fair")):
   commons.command(g,self,op)
@@ -505,22 +569,17 @@ func command(g,op):
    g.navigate(3 if op=="inn" else 1)
   return
  if mode=="guide":
-  var harbor=stage.district.harbor
-  if guide.harbor_page:
-   if op.begins_with("walk_to:") and harbor.available(g,self):
-    var key=op.trim_prefix("walk_to:")
-    # The normal South Harbor Street crossing precedes the local footpath.
-    if harbor.doors.has(key):guide.start(g,self,3,false,harbor.PREFIX+key)
-   return
-  if op=="harbor_map" and not guide.quay_page and harbor.available(g,self):
-   guide.harbor_page=true
-   g.display(PAGE)
-  elif op=="quay_map" and not guide.quay_page and guide.quay(stage.district):
-   guide.quay_page=true
-   g.display(PAGE)
+  if guide.atlas.controls(g,self,op):return
+  if not guide.atlas.offered(op):return
+  if op in ["woods","swim","rov_post"]:
+   if integrated and g.sim.is_solo() and not stroll.active() and not commons.on_site:
+    guide.start(g,self,14 if op=="woods" else guide.BEACH,false,"coast:"+op)
+  elif op.begins_with("walk_to:"):
+   var harbor=stage.district.harbor
+   var key=op.trim_prefix("walk_to:")
+   if harbor.available(g,self) and harbor.doors.has(key):guide.start(g,self,3,false,harbor.PREFIX+key)
   elif op.begins_with("route:") and op.substr(6).is_valid_int():
-   var id=int(op.substr(6))
-   if guide.quay_page==(id>=guide.FIRST_QUAY):guide.start(g,self,id)
+   guide.start(g,self,int(op.substr(6)))
   return
  if mode=="menu":
   if op=="walk_continue" and g.sim.is_solo():
@@ -544,12 +603,10 @@ func command(g,op):
    darts.open(g,self)
    return
   if op=="first_date" and g.sim.is_solo():
-   show(g,"walk")
-   g.venues.first_date.open(g)
+   _open_social(g,g.venues.first_date)
    return
   if op=="friend_stories" and g.sim.is_solo():
-   show(g,"walk")
-   g.venues.friend_stories.open(g)
+   _open_social(g,g.venues.friend_stories)
    return
   if op=="festival":
    g.venues.festival.open(g)
@@ -558,8 +615,7 @@ func command(g,op):
    g.venues.camp.open(g)
    return
   if op=="friends" and g.sim.is_solo():
-   show(g,"walk")
-   g.venues.friend_plans.open(g)
+   _open_social(g,g.venues.friend_plans)
    return
   if op=="casual" and g.sim.is_solo():
    show(g,"walk")
@@ -704,15 +760,20 @@ func command(g,op):
    _enter(g,0)
    if op=="order":g.venues.learning.chat_here(g,0)
 
+func _open_social(g,target):
+ show(g,"walk")
+ target.open(g)
+
 func _enter(g,id):
  if id<0 or id>=guide.FIRST_QUAY:return
  if id==guide.ARCADE:
   g.venues.arcade.enter(g)
   return
- close(g)
  if id==guide.DONKI:
+  close(g)
   g.venues.donki.enter(g)
   return
+ close(g)
  g.enter(id)
 
 func _travel(g):
@@ -720,6 +781,12 @@ func _travel(g):
  if not g.sim.with_ruby() and mode not in ["detail","wait","cross"] and not (guide.story=="ben" and guide.destination==ride.Book.FLOWERS):
   if g.cycling() and not stroll.active() and not commons.on_site:style="bike" if guide.dismount<=0. else "walk"
   elif running:style="run"
+ var water=stage.swim
+ var wet=water.wet(point)
+ var woodland=stage.district.forest
+ water.allowed=wet or (mode=="walk" and guide.destination<0 and not stroll.active() and not commons.on_site)
+ if wet or woodland.riding or (point.x>35. and point.y<-83.) or guide.story.begins_with("coast:") or (water.enabled and point.distance_squared_to(water.SHORE)<80.):
+  style="walk"
  stage.travel=style
  stage.family.set_travel(style)
 
@@ -777,7 +844,19 @@ func tick(g,dt):
   if guide.story_arrival!="":
    var story=guide.story_arrival
    guide.clear()
-   if story.begins_with("pair:"):
+   if story.begins_with("coast:"):
+    stage.orbit=0.
+    stage.elevation=.31
+    stage.zoom=7.4
+    heading=0.
+    if story=="coast:join":stroll.start(g,self)
+    elif story.begins_with("coast:school:"):stroll.to_school(g,self,story.trim_prefix("coast:school:"))
+    elif story=="coast:woods":g.notice("松溪马厩 · 可上马或徒步进林" if g.language.chinese else "Pine Creek Stable · Ride or explore on foot")
+    elif story=="coast:rov_post":
+     if patrol.RADIO in g.s.today:g.notice("电台已找回 · 可继续水下搜寻" if g.language.chinese else "Radio recovered · Explore the reef")
+     else:g.notice("水下搜寻 · 用机械臂找回电台" if g.language.chinese else "Use the ROV to recover the radio.")
+    else:g.notice("沿两面旗帜之间走进海里" if g.language.chinese else "Walk into the sea between the flags.")
+   elif story.begins_with("pair:"):
     var id=int(story.get_slice(":",1))
     var other=int(story.get_slice(":",2))
     var site=int(story.get_slice(":",3))
@@ -819,7 +898,10 @@ func tick(g,dt):
   if g.auto_id>=0 and not guide.enter_on_arrival:
    g.auto_id=-1
    g.auto_scene=-1
-  var moved=stage.walk(point,heading,axis,dt)
+  var moved
+  if patrol.aboard:moved=patrol.drive(g,self,axis,dt)
+  elif stage.district.forest.riding:moved=stage.district.forest.walk(stage,point,heading,axis,dt)
+  else:moved=stage.walk(point,heading,axis,dt)
   if guide.destination>=0 and stage.travel=="bike" and moved[0]==point and axis.length_squared()>.01:
    # Lead the bike through a narrow corner, then resume the selected pace.
    guide.dismount=1.
@@ -827,13 +909,15 @@ func tick(g,dt):
    moved=stage.walk(point,heading,axis,dt)
   point=moved[0]
   heading=moved[1]
-  if stage.travel in ["run","bike"] and old!=point:g.Life.Daily.exercise(g.sim,old.distance_to(point))
+  if stage.district.forest.riding:stage.district.forest.lap.update(g,stage.district.forest,point,dt)
+  if (stage.travel in ["run","bike"] or (stage.swim.deep(point) and not patrol.aboard)) and old!=point:g.Life.Daily.exercise(g.sim,old.distance_to(point))
   if old==point:next_point=null
   if mode=="walk":guide.progress(g,old.distance_squared_to(point)>.00001,dt)
  elif mode in ["wait","cross"]:town.cross_tick(g,self,dt)
  sync_light(g)
  var facing=1.10 if mode=="detail" and closeup.table<0 else heading
  stage.update(dt,point,facing,old!=point)
+ patrol.update(g,self)
  # Use the neutral roaming pass for pedestrians so driving never opens a greeting.
  var in_car=mode=="motor"
  if in_car:mode="photo"
@@ -919,6 +1003,18 @@ func drag(g,id,p):
 func capture_input(g,e):
  if not active or g.page!=PAGE:return false
  if outings.capture_input(g,e):return true
+ if mode=="guide":
+  if guide.atlas.gestures.capture(g,e,guide.atlas):return true
+  if e is InputEventKey and e.pressed:
+   match e.keycode:
+    KEY_PLUS,KEY_EQUAL,KEY_KP_ADD:command(g,"atlas_in")
+    KEY_MINUS,KEY_KP_SUBTRACT:command(g,"atlas_out")
+    KEY_HOME:command(g,"atlas_locate")
+    KEY_0,KEY_KP_0:command(g,"atlas_fit")
+    KEY_X:command(g,"atlas_close")
+    _:return false
+   return true
+  return false
  if mode=="pilot":return transport.capture_input(g,self,e)
  if integrated and g.sim.is_solo() and companions.capture_input(g,self,e):return true
  if mode in ["walk","menu","guide"] and e is InputEventScreenTouch and e.canceled:

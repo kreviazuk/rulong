@@ -97,6 +97,9 @@ func back(g):
 func unmount(g):
 	if game == null:
 		return
+	# Touch, Back and the controller all leave through this path. Only a
+	# successful tow in this visit increments the mission counters.
+	var earned = game.leaving and desk.sim == g.sim and game.completed.max() > 0
 	game.release()
 	game = null
 	desk = null
@@ -109,6 +112,8 @@ func unmount(g):
 			_reset_inputs(g)
 	_hall = null
 	_race_view = null
+	if earned and g.venues.passport != null:
+		g.venues.passport.settle(g, "rescue")
 
 func release():
 	if game:

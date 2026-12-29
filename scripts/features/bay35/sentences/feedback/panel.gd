@@ -110,7 +110,12 @@ func _menu(g,a):
  g.card(Rect2(_x,y,_w,81),Color("f5eedb"),16,0)
  g.raw_txt(_t(title),_x+17,y+22,16,PINE)
  g.raw_txt(" · ".join(matched.slice(0,4)),_x+17,y+52,21,INK,0,_w-34)
- g.raw_txt(_t("5 tasks · Your Word Park score stays the same."),c,_y+_h-96,16,HUSH,1,_w)
+ var linked = 0
+ for t in a.tasks:
+  if t.ids.any(func(id):return id in a.source_ids):linked += 1
+ var source = "错词" if a.review else "本课"
+ var note = "%s %d 题 · 通用练习 %d 题 · 不改变单词进度"%[source,linked,5-linked] if _zh else "%d from your cards · %d general · Word Park scores stay the same"%[linked,5-linked]
+ g.raw_txt(note,c,_y+_h-96,16,HUSH,1,_w)
  var small = _w*.38
  _button(g,a,"card",Rect2(_x,_y+_h-72,small,54),_t("Word cards"),LINEN,INK,17,"book")
  _button(g,a,"start",Rect2(_x+small+10,_y+_h-72,_w-small-10,54),_t("Start")+"  →",GOLD,INK,21)
@@ -133,18 +138,40 @@ func _header(g,a):
   g.card(Rect2(cx-35+i*15,_y+38,11,5),color,2,0)
  _button(g,a,"listen",Rect2(right-201,_y+10,101,42),_t("Listen"),MINT,INK,16,"sound")
  _button(g,a,"card",Rect2(right-92,_y+10,92,42),_t("Card"),LINEN,INK,16,"book")
- var show_answer = a.hint or a.phase != "build" or _zh
+ var show_answer = a.hint or a.phase != "build"
  var lines = a.task.target.split(", then ") if show_answer else a.task.clue.split(". Then, ")
+ if not show_answer and _zh and a.task.has("card_tiles"):
+  var step = a.task.steps[0]
+  var meaning = Clues.data.get(a.task.ids[0],step.label)
+  if step.verb=="give":lines = ["把写着「%s」的词卡交给米娅。"%meaning]
+  else:
+   var where = {"in":"里","on":"上","under":"下方","next to":"旁边"}[step.prep]
+   lines = ["把「%s」的词卡放到%s%s。"%[meaning,"盒子" if step.place=="box" else "篮子",where]]
  if lines.size() > 1:
   lines[0] += "," if show_answer else "."
   lines[1] = ("then " if show_answer else "Then, ")+lines[1]
- var toggle = a.phase == "build" and not _zh
+ var toggle = a.phase == "build"
  var width = _w-(90 if toggle else 0)
  var y = _y+85+(_h-500)*.05
  for i in lines.size():
   var base = y+(i-.5)*23 if lines.size() == 2 else y
   g.raw_txt(lines[i],_x,base,19 if lines.size() == 2 else 22,INK,0,width)
  if toggle:_button(g,a,"hint",Rect2(right-79,y-20,79,40),_t("Clue" if show_answer else "Hint"),LINEN,INK,16)
+
+# Keep multi-word source cards readable on the narrow side of the panel.
+func _tile_text(g,text,box,color):
+ var w = box.size.x-10
+ var mid = box.get_center()
+ if text.length()<15 or g.FONT.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x<=w:
+  g.raw_txt(text,mid.x,mid.y,18,color,1,w)
+  return
+ var split = text.length()/2
+ var at = text.rfind(" ",split)
+ var after = text.find(" ",split)
+ if after>=0 and (at<0 or after-split<split-at):at = after
+ if at<=0:at = split
+ g.raw_txt(text.left(at),mid.x,mid.y-8,14,color,1,w)
+ g.raw_txt(text.substr(at).strip_edges(),mid.x,mid.y+8,14,color,1,w)
 
 # Fit each line independently so long nouns get a larger touch area than "in".
 func _flow(g,words,box,columns,max_height):
@@ -187,6 +214,7 @@ func _tray(g,a,failed):
    g.card(Rect2(mid.x+(i-a.task.answer.size()*.5)*dx+4,mid.y+19,dx-8,4),Color("90b3aa"),2,0)
   return
  var columns = 5 if shown.size() <= 10 else 6
+ if a.task.has("card_tiles"):columns = 4 if shown.size()<=8 else 5
  var boxes = _flow(g,shown,r.grow(-8),columns,44.)
  for i in boxes.size():
   var item = boxes[i]
@@ -202,8 +230,7 @@ func _tray(g,a,failed):
   if a.editable():a.hot[key] = item
   if c.dragging and c.pressed == key:bg = Color("688c87")
   g.card(item,bg,10,0)
-  var p = item.get_center()
-  g.raw_txt(shown[i],p.x,p.y,18,RUST if wrong else INK,1,item.size.x-10)
+  _tile_text(g,shown[i],item,RUST if wrong else INK)
   if wrong:g.card(Rect2(item.position.x+7,item.end.y-5,item.size.x-14,3),RUST,1,0)
 
 func _bank(g,a,failed):
@@ -215,6 +242,18 @@ func _bank(g,a,failed):
  _button(g,a,"clear",Rect2(_x+_w-85,top,85,40),_t("Clear"),LINEN,INK,16)
  var bank = Rect2(_x,top+48,_w,bottom-top-48)
  var tiles = _flow(g,a.task.bank,bank,4,60.)
+ if a.task.has("card_tiles"):
+  var labels = []
+  var rest = []
+  for tile in a.task.bank:
+   if a.task.card_tiles.has(tile.to_lower()):labels.append(tile)
+   else:rest.append(tile)
+  var band = (bank.size.y-12.)/3.
+  var cards = _flow(g,labels,Rect2(bank.position,Vector2(bank.size.x,band)),2,band)
+  var row = Rect2(bank.position+Vector2(0,band+6),Vector2(bank.size.x,band*2+6))
+  var actions = _flow(g,rest,row,4,band)
+  for i in a.task.bank.size():
+   tiles[i] = cards.pop_front() if a.task.bank[i] in labels else actions.pop_front()
  for i in tiles.size():
   var r = tiles[i]
   var key = a.PREFIX+"pick:"+str(i)
@@ -225,8 +264,7 @@ func _bank(g,a,failed):
   if held:bg = GOLD
   a.hot[key] = r
   g.card(r,bg,12,2 if enabled else 0,Color("dddbc9") if enabled else null,1)
-  var center = r.get_center()
-  g.raw_txt(tile,center.x,center.y,18,INK if enabled else HUSH,1,r.size.x-12)
+  _tile_text(g,tile,r,INK if enabled else HUSH)
  var y = _y+_h-68
  var half = (_w-10)*.45
  var animated = failed and not a.verdict.steps.is_empty()
@@ -312,9 +350,11 @@ func _exercise(g,a):
   if op not in ["pick","slot"]:return
   var i = int(c.pressed.get_slice(":",2))
   var tile = a.task.bank[i] if op == "pick" else a.chunks[i]
-  var p = c.point.clamp(Vector2(69,62),a.bounds.end-Vector2(69,0))-Vector2(0,35)
-  g.card(Rect2(p.x-62,p.y-22,124,44),GOLD,13,5)
-  g.raw_txt(tile,p.x,p.y,18,INK,1,112)
+  var half = 132 if tile.length()>14 else 62
+  var p = c.point.clamp(Vector2(half+7,62),a.bounds.end-Vector2(half+7,0))-Vector2(0,35)
+  var box = Rect2(p.x-half,p.y-22,half*2,44)
+  g.card(box,GOLD,13,5)
+  _tile_text(g,tile,box,INK)
 
 func _results(g,a):
  var y = _y+54

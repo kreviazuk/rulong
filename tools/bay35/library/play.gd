@@ -1,4 +1,5 @@
 extends SceneTree
+const Atlas=preload("res://tools/atlas_helper.gd")
 
 # -- --smoke --coast opens the real Loan desk. Add --auto for a silent
 # touch-driven shift, followed by exit and re-entry via the same button.
@@ -124,8 +125,9 @@ func route() -> bool:
  # collision checks run. Never plant a location in the saved street pose.
  if not check(f.active and f.mode == "walk" and f.guide.NAMES.size() == 33, "original stops"): return false
  g.s.pace = false
- for command in ["menu", "guide", "route:9"]:
+ for command in ["menu", "guide"]:
   if not await original("screen/coast/" + command): return false
+ if not await Atlas.choose(self,9):return false
  if not check(f.guide.destination == 9, "walking to the public library"): return false
  for i in 2600:
   if f.guide.destination < 0: break

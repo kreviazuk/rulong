@@ -1,4 +1,5 @@
 extends "res://tools/first_day_test.gd"
+const Atlas=preload("res://tools/atlas_helper.gd")
 # Touch the actual coast map, nearby interaction and return controls.
 # --headless --script res://tools/store_door_test.gd -- --smoke --coast
 
@@ -10,7 +11,7 @@ func walk_to_door(id,action):
  var coast=g.venues.coast
  if not (await tap(H+"menu")) or not (await tap(H+"guide")):return false
  var start=coast.point
- if not (await tap(H+"route:"+str(id))):return false
+ if not await Atlas.choose(self,id):return false
  if not check(coast.guide.destination==id and coast.point==start,"route "+str(id)):return false
  for step in 2600:
   if coast.guide.destination<0:break

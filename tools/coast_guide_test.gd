@@ -1,4 +1,5 @@
 extends "res://tools/coast_test.gd"
+const Atlas=preload("res://tools/atlas_helper.gd")
 
 const OUT="res://output/coast_guide/"
 const Places=preload("res://scripts/features/world_places.gd")
@@ -31,7 +32,7 @@ func run():
  var island=f.guide.quay(f.stage.district)
  check(f.guide.FIRST_QUAY==25 and f.guide.PARK==15 and f.guide.BEACH==16,"seventeen venues and eight outdoor stops")
  check(f.guide.NAMES.size()==(33 if island else 25),"only available place names")
- _targets(range(25),island!=null)
+ _overview(island!=null)
  check(f.guide.ARCADE==24 and f.guide.NAMES[24]=="Arcade","arcade appended after Word Park")
  check(f.guide.NAMES.slice(20,22)==["Cloud Peak","Sun Pyramid"],"mainland destinations follow the islands")
  check(f.guide.DONKI==22 and f.guide.NAMES[22]=="Don Quijote","new shop follows all previous destinations")
@@ -44,8 +45,10 @@ func run():
  for alias in ["the arcade","the claw machine","the entertainment centre","the pool table","the pool hall"]:
   var reply=Places.answer(g,"Where is "+alias+"?",Places.locate(g),0)
   check(reply.get("target",-1)==24 and "east of the post office" in reply.pair[0],"directions to "+alias)
+ check(not Atlas.find(g,"route:25").has_area(),"overview groups individual attractions at Lantern Quay")
  g.activate(C+"route:25")
- check(f.mode=="guide" and f.guide.destination==-1,"ignore quay ID on the main sheet")
+ check(f.mode=="guide" and f.guide.destination==-1,"ignore hidden quay ID on the overview")
+ await _directories()
  await snap("map")
  if island==null:
   g.activate(C+"quay_map")
@@ -53,11 +56,11 @@ func run():
   check(f.mode=="guide" and not f.guide.quay_page and f.guide.destination==-1,"no island without terrain")
   check(Places.answer(g,"Where is Ring Toss?",Places.locate(g),0).get("target",-1)==-1,"no directions to a missing island")
   var original=BayFixture.install(f)
-  await _inset()
+  await _island_zoom()
   BayFixture.restore(f,original)
   check(f.guide.NAMES.size()==25 and f.guide.quay(f.stage.district)==null,"restore original bay")
- else:await _inset()
- await tap(C+"route:10")
+ else:await _island_zoom()
+ await Atlas.choose(self,10)
  check(f.guide.destination==10 and f.at_cafe(),"route starts without jumping")
  await tap(C+"stop")
  check(f.guide.destination==-1,"cancel")
@@ -78,7 +81,7 @@ func run():
   await tap(C+"menu")
   await tap(C+"guide")
   var start=f.point
-  await tap(C+"route:"+str(id))
+  await Atlas.choose(self,id)
   check(f.point==start and f.guide.destination==id and not f.guide.enter_on_arrival,"guide to entrance "+str(id))
   if id==20:check(f.guide.path.has(f.stage.district.bay.highlands.WEST_BEND),"signposted western climb")
   var safe=true
@@ -118,7 +121,7 @@ func run():
   else:check(g.nearest()==-1 and g.room<0,"outdoor destination "+str(id))
  await tap(C+"menu")
  await tap(C+"guide")
- await tap(C+"route:10")
+ await Atlas.choose(self,10)
  check(f.guide.destination==10 and f.stage.travel=="bike","start a route while cycling")
  takeover()
  check(g.cycling() and f.stage.travel=="bike","manual takeover keeps bicycle")
@@ -149,8 +152,7 @@ func _quay_trip(island):
    await tap(C+speed)
   await tap(C+"menu")
   await tap(C+"guide")
-  if id>=25:await tap(C+"quay_map")
-  await tap(C+"route:"+str(id))
+  await Atlas.choose(self,id)
   check(f.point==start and f.guide.destination==id and not f.guide.enter_on_arrival,"start without jumping to "+str(id))
   var target=f.guide.goal(f.stage.district,id)
   var waited=false
@@ -182,33 +184,39 @@ func _quay_trip(island):
  check(bridges.size()==2 and f.at_cafe(),"both bridges and return to the cafe")
  check(motor.parked_box==parked and parked in f.stage.clip_boxes,"car stays parked through the return trip")
 
-func _targets(expected,tab):
- var routes=[]
- var tabs=0
- for i in g.hitboxes.size():
-  var hit=g.hitboxes[i]
-  if hit[1].begins_with(C+"route:"):routes.append(hit[1].get_slice(":",1).to_int())
-  if hit[1]==C+"quay_map":tabs+=1
-  var clear=true
-  for j in range(i):
-   if hit[0].intersects(g.hitboxes[j][0]):
-    clear=false
-    printerr("Map overlap: ",hit," / ",g.hitboxes[j])
-  check(clear and Rect2(Vector2.ZERO,g.view).encloses(hit[0]) and g.get_hit(hit[0].get_center())==hit[1],"unobstructed map target "+hit[1])
- routes.sort()
- check(routes==expected,"one map shows each of its "+str(expected.size())+" destinations once")
- check(tabs==int(tab),"exactly one island tab when available on the main sheet")
+func _overview(island):
+ Atlas.check_hits(self)
+ for area in ["town","shops","pier","shore","forest","peak","quay"]:
+  var present=Atlas.find(g,Atlas.area_command(area),true).has_area()
+  check(present==(area!="quay" or island),"available atlas region "+area)
 
-func _inset():
+func _directories():
+ var start=f.point
+ for area in ["town","shore","forest","peak"]:
+  var entries=[]
+  for id in 25:
+   var op="route:"+str(id)
+   if Atlas.area_for(op)==area:entries.append(op)
+  if area=="shore":entries.append_array(["swim","rov_post"])
+  if area=="forest":entries.append("woods")
+  await tap(C+Atlas.area_command(area))
+  await frame()
+  check(f.guide.atlas.area==area and f.point==start,"focus "+area+" in place")
+  await Atlas.directory(self,entries)
+  await tap(C+"back")
+  await frame()
+  check(f.guide.atlas.area=="" and f.mode=="guide" and f.point==start,"restore atlas after "+area)
+
+func _island_zoom():
  var d=f.stage.district
  var point=f.point
  await frame()
- _targets(range(25),true)
+ _overview(true)
  await tap(C+"quay_map")
  await frame()
- check(f.guide.quay_page and f.mode=="guide" and f.point==point,"unfold island without moving")
- _targets(range(25,33),false)
- for id in [-1,0,24,33]:g.activate(C+"route:"+str(id))
+ check(f.guide.quay_page and f.mode=="guide" and f.point==point,"zoom to island without moving")
+ await Atlas.directory(self,range(25,33).map(func(id):return "route:"+str(id)))
+ for id in [-1,20,21,33]:g.activate(C+"route:"+str(id))
  check(f.guide.quay_page and f.guide.destination==-1 and f.point==point,"reject hidden and unknown routes")
  var aliases=["ring throw","catch the stars","Harbour Dash","bowling","basketball","whack-a-mole","Ferris wheel on Lantern Quay","radio station"]
  for i in 8:
@@ -228,8 +236,8 @@ func _inset():
  await snap("quay")
  await tap(C+"back")
  await frame()
- check(not f.guide.quay_page and f.mode=="guide" and f.point==point,"first back opens main sheet")
- _targets(range(25),true)
+ check(not f.guide.quay_page and f.mode=="guide" and f.point==point,"first back returns to the overview")
+ _overview(true)
 
 func check_park():
  var stage=f.stage

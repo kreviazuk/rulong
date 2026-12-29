@@ -85,7 +85,7 @@ func available(home,point):
  return true
 
 func update(c,p,dt):
- if p.is_empty() or not p.follow or c.stage.travel=="bike":
+ if p.is_empty() or not p.follow or c.stage.travel=="bike" or c.stage.swim.wet(c.point) or c.stage.district.forest.riding:
   if is_instance_valid(pup):pup.visible=false
   last=Vector2.INF
   return 0.

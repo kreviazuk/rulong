@@ -1,4 +1,5 @@
 extends SceneTree
+const Atlas=preload("res://tools/atlas_helper.gd")
 
 # A disposable disk slot exercises the same save hooks as the regular game.
 # Both modes use the original town map to walk to the open station door.
@@ -99,8 +100,10 @@ func arrive():
   await frames()
  if not check(is_instance_valid(f.stage) and not h.available(),"start outside the station"): return false
  g.s.pace = false
- for action in ["menu","guide","route:14"]:
+ for action in ["menu","guide"]:
   if not await street_tap(STREET+action): return false
+ _focus_for_street_input()
+ if not await Atlas.choose(self,14):return false
  if not check(f.guide.destination == 14 and not h.available(),"route only, no boarding from map"): return false
  for i in 2600:
   if f.guide.destination < 0: break

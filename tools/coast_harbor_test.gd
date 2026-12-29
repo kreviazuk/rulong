@@ -1,4 +1,5 @@
 extends "res://tools/coast_test.gd"
+const Atlas=preload("res://tools/atlas_helper.gd")
 
 const Directory=preload("res://scripts/features/bay32/address/directory.gd")
 const OUT="res://output/harbor/"
@@ -16,37 +17,35 @@ func atlas():
  await tap(C+"menu")
  await tap(C+"guide")
  await frame()
- var tab=preload("res://scripts/features/harbor/map.gd").TAB
- tab.position+=g.origin
- var separate=g.get_hit(tab.get_center())==C+"harbor_map"
- for hit in g.hitboxes:
-  if hit[1]!=C+"harbor_map" and tab.intersects(hit[0]):separate=false
- check(separate,"map tab leaves all original destinations accessible")
+ Atlas.check_hits(self)
+ check(Atlas.find(g,"harbor_map",true).has_area() and Atlas.find(g,"area:shops",true).has_area(),"shops and South Pier have directory entries")
  await photo("town")
+ check(not Atlas.find(g,"walk_to:camp").has_area(),"overview groups the pier activities")
  g.activate(C+"walk_to:camp")
  check(f.mode=="guide" and f.guide.destination==-1,"only visible map destinations")
- await tap(C+"harbor_map")
- await frame()
- check(f.guide.harbor_page and f.point==original,"unfold in place")
- g.activate(C+"route:3")
- g.activate(C+"walk_to:unknown")
- check(f.guide.harbor_page and f.point==original and f.guide.destination<0,"reject hidden and stale targets")
- for i in g.hitboxes.size():
-  var hit=g.hitboxes[i]
-  var clear=Rect2(Vector2.ZERO,g.view).encloses(hit[0])
-  for j in i:
-   if hit[0].intersects(g.hitboxes[j][0]):clear=false
-  check(clear and g.get_hit(hit[0].get_center())==hit[1],"map touch separation "+hit[1])
- check(g.hitboxes.size()==harbor.doors.size()+1,"one target per door")
- await photo("map_en")
- g.toggle_language()
- for label in harbor.LABELS.values():
-  check(g.language.display(label)!=label,"translated "+label)
- await photo("map_zh")
- await tap(C+"back")
- check(not f.guide.harbor_page and f.mode=="guide","fold back")
- await tap(C+"harbor_map")
- await tap(C+"walk_to:camp")
+ for area in ["shops","pier"]:
+  await tap(C+Atlas.area_command(area))
+  await frame()
+  check(f.guide.atlas.area==area and f.point==original,"focus "+area+" in place")
+  g.activate(C+"route:20")
+  g.activate(C+"walk_to:unknown")
+  check(f.guide.atlas.area==area and f.point==original and f.guide.destination<0,"reject hidden and stale targets")
+  var expected=[]
+  for key in harbor.doors:
+   if (key in harbor.PIER)==(area=="pier"):expected.append("walk_to:"+key)
+  await Atlas.directory(self,expected)
+  await photo(area+"_en")
+  g.toggle_language()
+  for label in harbor.LABELS.values():
+   check(g.language.display(label)!=label,"translated "+label)
+  await frame()
+  Atlas.check_hits(self)
+  await photo(area+"_zh")
+  await tap(C+"back")
+  await frame()
+  check(f.guide.atlas.area=="" and f.mode=="guide","return to overview")
+  if area=="shops":g.toggle_language()
+ await Atlas.choose(self,"walk_to:camp")
  check(f.point==original and f.guide.story=="harbor:camp","start on foot")
  g.held.right=1
  f.tick(g,.05)
@@ -59,8 +58,7 @@ func _leg(key,style):
  f.menu(g)
  f.command(g,style)
  f.show(g,"guide")
- f.command(g,"harbor_map")
- f.command(g,"walk_to:"+key)
+ await Atlas.choose(self,"walk_to:"+key)
  var ok=f.mode=="walk" and f.guide.story=="harbor:"+key and f.point==start
  var cross=false
  for i in 2400:
@@ -149,7 +147,7 @@ func run():
   for style in ["walk","run","bike"]:
    f.point=f.guide.goal(f.stage.district,16) if style=="run" else f.guide.goal(f.stage.district,0)
    for key in ["festival","league","foodtruck","grooming","forecast","camp","craft","marina","islet","cinema","metro","drive","ranch","cases","hearth","build","journal"]:
-    _leg(key,style)
+    await _leg(key,style)
     await process_frame
    print("Pier routes ",style," failures=",failed)
  f.close(g)

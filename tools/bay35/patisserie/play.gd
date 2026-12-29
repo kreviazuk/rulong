@@ -328,5 +328,7 @@ func run():
 		print("Patisserie ready. Exit to the bakery menu. Temporary life only.")
 		return
 	check(await automatic(), "full bakery tour")
-	check(g.s == original and g.sim.valid(g.s), "old life, cash, inventory and study unchanged")
+	var expected = original.duplicate(true)
+	expected.extensions.patisserie = {"intro":true, "best":300 if suite else 0}
+	check(g.s == expected and g.sim.valid(g.s), "only the bakery record changes")
 	await shutdown()

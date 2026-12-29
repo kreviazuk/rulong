@@ -1,6 +1,8 @@
 extends "res://tools/bay35/sentences/play.gd"
 
 const Rules = preload("res://scripts/features/bay35/sentences/rules/round.gd")
+const Lesson = preload("res://scripts/features/bay35/sentences/lesson.gd")
+const Book = preload("res://scripts/features/word_park_book.gd")
 var folder = ""
 var shots = 0
 var peak = 0
@@ -23,6 +25,7 @@ func run():
   else:complete = false
  if complete:
   catalog()
+  source_coverage()
   complete = await practice()
  check(complete == true,"full review and practice tour")
  check(book.words == words and snapshot() == record,"no edits to original words, study record, rewards or checkpoint")
@@ -76,9 +79,12 @@ func catalog():
  check(seen.size() >= 30 and ids.size() >= 36,"catalog coverage")
  for room in ["kitchen","classroom","beach"]:
   var first = rules.build(book,room,[])
-  var fallback = rules.build(book,room,[ABSTRACT,LEGACY])
-  check(first.size() == 5 and first == fallback,"abstract and unknown IDs use beginner set in "+room)
+  var fallback = rules.build(book,room,[LEGACY])
+  check(first.size() == 5 and first == fallback,"unknown IDs use beginner set in "+room)
   for row in fallback:check(row.room == room and ABSTRACT not in row.ids and LEGACY not in row.ids,"no invented ID")
+  var custom = rules.build(book,room,[ABSTRACT,LEGACY])
+  var first_card = custom[0]
+  check(custom.size()==5 and first_card.ids==[ABSTRACT] and first_card.steps[0].label=="Spell your name" and rules.judge(first_card,first_card.answer).ok,"use actual abstract phrase in "+room)
  for pair in [["kitchen","055-005","077-026"],["beach","219-008","243-011"]]:
   var word = book.words[pair[1]]
   var other = book.words[pair[2]]
@@ -93,6 +99,45 @@ func catalog():
  var single = rules.judge(tasks[2],["Put","one","apple","in","the basket"])
  check(plural.code == "number" and plural.steps.is_empty() and single.code == "number" and single.steps[0].count == 1,"agreement error versus wrong count")
  check(rules.judge(tasks[3],["Hand","Mia","the spoon"]).ok,"accept double-object construction")
+
+func source_coverage():
+ var source = Book.new()
+ source.load_catalog()
+ var lesson = Lesson.new()
+ var plans = {}
+ for level in source.levels:
+  lesson.read_source({"book":source,"cards":level.words,"review":false,"spoken":-1})
+  if not check(lesson.plan(source,lesson.room),"plan "+str(level.words[0][0])):return
+  var signature = " / ".join(lesson.tasks.map(func(row):return row.target))
+  plans[signature] = true
+  var linked = 0
+  for row in lesson.tasks:
+   if row.ids.any(func(id):return id in lesson.source_ids):linked += 1
+   check(lesson.rules.judge(row,row.answer).ok,"solvable "+row.id)
+   if not row.has("card_tiles"):continue
+   var label = source.words[row.ids[0]][source.EN]
+   check(row.steps[0].label==label and row.target.contains("“"+label+"”"),"physical card carries the original term "+row.id)
+   for token in row.bank:
+    if token==row.answer[1] or not row.card_tiles.has(token.to_lower()):continue
+    var wrong = row.answer.duplicate()
+    wrong[1] = token
+    var v = lesson.rules.judge(row,wrong)
+    check(not v.ok and v.code=="object" and v.bad==1 and v.steps[0].label!=label,"wrong label changes the animation "+row.id)
+  check(linked>=3,"at least three relevant tasks "+signature)
+  lesson.round_index += 1
+  lesson.plan(source,lesson.room)
+  check(signature!=" / ".join(lesson.tasks.map(func(row):return row.target)),"refresh on replay "+signature)
+ print("Sentences unique lesson plans=",plans.size()," levels=",source.levels.size())
+ check(plans.size()==source.levels.size(),"every initial level has a distinct set of prompts")
+ var preview = {"book":source,"cards":[source.words[CUP],source.words[ABSTRACT]],"review":false,"spoken":1}
+ lesson.read_source(preview)
+ lesson.plan(source,lesson.room)
+ check(lesson.task.ids==[ABSTRACT],"start with the tapped phrase")
+ preview.spoken = -1
+ source.progress.missed = {ABSTRACT:1}
+ lesson.read_source(preview)
+ lesson.plan(source,lesson.room)
+ check(lesson.task.ids==[ABSTRACT],"prioritize a missed phrase over a familiar prop")
 
 func drag(p,id=4):
  var event = InputEventScreenDrag.new()

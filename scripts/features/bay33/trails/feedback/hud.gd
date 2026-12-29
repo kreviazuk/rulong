@@ -143,7 +143,9 @@ func _selection(h,m):
  elif m.mode=="time":
   hint=_t("Target %.0f s   ·   Retry +3 s")%m.target
   if m.best>0.:hint+="    "+_t("Best %.1f s")%m.best
- _label(h,hint,cx,316,17,PINE,338)
+ if m.run.state.flags:
+  _label(h,_t("Hold toward gold flags   ·   Miss +%d s")%m.run.FLAG_COST,cx,304,16,FOREST,338)
+ _label(h,hint,cx,326 if m.run.state.flags else 316,17,PINE,338)
  _button(h,"start",_t("Start riding"),GOLD,PINE,23)
  _button(h,"exit",_t("Pony Club"))
  _settings(h,m)
@@ -181,6 +183,9 @@ func _dialog(h,m):
    var route=_t("Ridge" if s.branch<0 else "Creek")
    var clean=_t("Clean run") if s.retries==0 else (_t("1 retry") if s.retries==1 else _t("%d retries")%s.retries)
    detail="%s    ·    240 m    ·    %s"%[route,clean]
+   if s.flags:
+    var flags=_t("%d/%d flags")%[s.hits,m.track.FLAGS.size()]
+    detail="%s    ·    %s    ·    %s"%[route,flags,clean]
    sub="%.2f s"%s.elapsed
    if m.mode=="time":sub+="    /    "+(_t("New best") if m.record else _t("Best %.1f s")%m.best)
    _button(h,"again",_t("Ride again"),GOLD,PINE,21)
@@ -275,6 +280,31 @@ func _drive(h,m):
      var eta=(m.track.LOG-s.s)/s.speed
      if eta<2.8:h.ui.draw_arc(c,44,-PI*.5,TAU*(1.-eta/2.8)-PI*.5,48,MINT,4,true)
 
+func _flags(h,m,y):
+ var s=m.run.state
+ if s.flag_time>0.:
+  var result=_t("Flag passed") if s.on_line else _t("Missed   +%d s")%m.run.FLAG_COST
+  var tally=_t("%d/%d flags")%[s.hits,m.track.FLAGS.size()]
+  _pad(h,Rect2(350,y,300,37),MINT if s.on_line else CORAL)
+  _label(h,result+"    ·    "+tally,500,y+18,17,PINE,276)
+  return true
+ var side=m.run.flag_direction()
+ if side==0:return false
+ var remaining=ceili(m.track.FLAGS[s.passed]-s.s)
+ var centre=side*m.track.FLAG_X
+ var lined=absf(s.x-centre)<=m.track.FLAG_RADIUS
+ var hint=_t("On line" if lined else ("Hold left" if side<0 else "Hold right"))
+ var color=MINT if lined else GOLD
+ _pad(h,Rect2(350,y,300,60),GLASS)
+ _arrow(h,Vector2(500+side*123,y+19),side,color)
+ _label(h,"%d/%d    ·    %s    ·    %d m"%[s.passed+1,m.track.FLAGS.size(),hint,remaining],500,y+18,17,color,222)
+ var scale=42.
+ h.box(500-2.6*scale,y+39,5.2*scale,8,"ffffff60",4)
+ h.box(500+(centre-m.track.FLAG_RADIUS)*scale,y+37,2.*m.track.FLAG_RADIUS*scale,12,GOLD,5)
+ h.dot(500+s.x*scale,y+43,8,PINE)
+ h.dot(500+s.x*scale,y+43,6,CREAM)
+ return true
+
 func _guide(h,m,y):
  var s=m.run.state
  var d=s.s
@@ -284,6 +314,7 @@ func _guide(h,m,y):
  if d>=split-m.run.CHOICE_LEAD and d<=split:
   _junction(h,s,y)
   return
+ if s.flags and s.speed>=0. and _flags(h,m,y):return
  if s.speed<0.:cue="Reverse"
  elif absf(s.x)>m.track.sample(d,s.branch).width*.68:
   cue="Keep to the middle"

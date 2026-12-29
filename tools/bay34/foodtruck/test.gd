@@ -7,13 +7,62 @@ func _init():
  expanded=true
  super()
 
+func _sell_all(day,menu,peak):
+ var shop=Shop.new()
+ if not check(shop.begin(peak,menu,3,day),"valid day and menu"):return -1
+ var actual=[0,0,0]
+ var total=0
+ for wave in (3 if peak else 2):
+  for slot in 2:
+   var ticket=shop.orders[slot]
+   var dish=ticket.dish
+   actual[dish]+=ticket.qty
+   total+=ticket.qty*Shop.PRICE[dish]
+   while shop.stock[dish]<ticket.qty:
+    if not check(shop.act("restock",slot,dish)=="","restock before a double"):return -1
+   if not check(shop.act("cook",slot,dish)=="","matching portions"):return -1
+  shop.tick(2.55)
+  for slot in 2:
+   if not check(shop.act("flip",slot)=="","flip on time"):return -1
+  shop.tick(2.55)
+  for slot in 2:
+   var ticket=shop.orders[slot]
+   for item in ["onion","cheese"]:
+    if ticket[item]:shop.act(item,slot)
+   if not check(shop.act("pack",slot,int(ticket.bag))=="" and shop.act("serve",slot,ticket.change)=="","serve after correction"):return -1
+  shop.tick(Shop.DEPARTURE)
+ check(shop.done() and shop.served==(6 if peak else 4) and shop.audit(),"closed and reconciled")
+ check(actual==Shop.forecast(day,menu,peak) and total==shop.income,"forecast at unchanged prices")
+ return shop.net
+
+func _rotation():
+ for peak in [false,true]:
+  var last={}
+  for day in range(1,8):
+   var earnings=[]
+   for menu in [[0],[1],[2],[0,1],[1,2],[0,2],[0,1,2]]:
+    var preview=Shop.new()
+    preview.begin(peak,menu,3,day)
+    var fresh=preview.orders.duplicate(true)
+    # User-visible fields must vary even when selling only one dish.
+    for ticket in fresh:ticket.erase("guest")
+    check(last.get(str(menu))!=fresh,"requests change overnight")
+    last[str(menu)]=fresh
+    earnings.append(_sell_all(day,menu,peak))
+   check(earnings[6]>earnings[0],"a full menu outsells burgers at default stock")
+   check(earnings.slice(3,6).max()>earnings[0],"a well chosen pair outsells burgers")
+
 func rules():
+ _rotation()
  for invalid in [[],[1,1],[3],[-1]]:
   check(not Shop.new().begin(true,invalid,1),"invalid menu "+str(invalid))
  var shop=Shop.new()
  if not check(shop.begin(true,[2],1) and not shop.begin(true,[0],2),"single opening"):return false
- var before=shop.ledger.duplicate(true)
- check(shop.act("cook",1,2)=="stock" and shop.stock==[0,0,1] and before==shop.ledger,"short order preserves stock")
+ var short=Shop.new()
+ short.begin(true,[1,2],1)
+ var before=short.ledger.duplicate(true)
+ check(short.act("cook",1,2)=="stock" and short.stock==[0,1,1] and before==short.ledger,"short order preserves stock")
+ before=shop.ledger.duplicate(true)
  check(shop.act("cook",0,1)=="dish" and shop.act("cook",0,2)=="","matching ingredient")
  check(shop.act("flip",0)=="early" and shop.orders[0].step=="front","no raw food")
  shop.tick(2.1)

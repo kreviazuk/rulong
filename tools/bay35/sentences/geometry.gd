@@ -102,6 +102,10 @@ func positions():
 
 func exercise(task):
  scene.prepare(task)
+ if task.has("card_tiles"):
+  var label = scene.items[0].get_child(0)
+  var viewer = label.global_position.direction_to(scene._studio.camera.global_position)
+  check(label.global_basis.z.dot(viewer)>.6,"label facing viewer "+task.id)
  var starts = positions()
  scene.play(task.steps)
  scene.tick(.87)
@@ -149,11 +153,16 @@ func run():
    if task.room != room:continue
    exercise(task)
    visited[task.id] = true
+  for turn in 5:
+   var card = rules.build(book,room,["004-022"],turn)[0]
+   check(card.has("card_tiles"),"word card in "+room)
+   exercise(card)
+   visited[room+card.id] = true
   scene.release()
   scene.release()
   for i in 3:await process_frame
   check(not is_instance_valid(viewport) and root.get_child_count() == initial,"release "+room)
- check(visited.size() == tasks.size() and tasks.size() >= 30,"every original sentence")
+ check(visited.size() == tasks.size()+5*rules.ROOMS.size() and tasks.size() >= 30,"every original sentence and all five card actions per room")
  check(peak_faces > 0 and grips > 0 and not errors.found,"geometry, grip and error monitors")
  OS.remove_logger(errors)
  print("Sentences geometry tasks=",visited.size()," sizes=",SIZES," poses=",poses," grips=",grips," max grip gap=",max_gap)

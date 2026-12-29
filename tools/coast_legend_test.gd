@@ -40,7 +40,7 @@ func meet():
  g.activate(H+"walter")
  g.activate(LGT+"invite")
  check(g.page==c.PAGE and not Book.stage(g.s),"cannot meet from the cafe")
- if not await sequence([H+"menu",H+"guide",H+"route:15"]):return false
+ if not await sequence([H+"menu",H+"guide"]) or not await Atlas.choose(self,15):return false
  if not walk(15):return false
  await photo("park")
  await frame()

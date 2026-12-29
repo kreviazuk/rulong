@@ -9,6 +9,8 @@ const APPROACH = 1.2
 const JUMP_TIME = 1.0
 const JUMP_COST = 0.12
 const RETRY_COST = 3.0
+const FLAG_COST = 2.0
+const FLAG_LEAD = 16.0
 
 var state: Dictionary = {}
 var _track
@@ -32,6 +34,7 @@ func begin(track, vehicle: String, mode: String, ranch: Dictionary = {}) -> void
 	_bond = clampf(float(ranch.get("bond", 0)) / 100.0, 0.0, 1.0)
 	state = {
 		"vehicle": vehicle, "mode": mode, "elapsed": 0.0,
+		"flags": vehicle == "horse" and mode == "time", "passed": 0, "hits": 0,
 		"checkpoint": 0, "splits": [0.0], "finished": false, "retries": 0
 	}
 	_place()
@@ -41,7 +44,7 @@ func _place() -> void:
 		"s": float(_track.CHECKPOINTS[state.checkpoint]), "x": 0.0,
 		"speed": 0.0, "stamina": 1.0, "gait": "idle", "jump": 0.0,
 		"land": 0.0, "lean": 0.0, "steer": 0.0, "fault": "",
-		"can_jump": false, "slip": 0.0
+		"can_jump": false, "slip": 0.0, "flag_time": 0.0, "on_line": false
 	}, true)
 	state.branch = _checkpoint_branch
 	_choosing = false
@@ -78,6 +81,7 @@ func step(dt: float, controls: Dictionary) -> void:
 		var t := minf(dt, STEP)
 		dt -= t
 		state.elapsed += t
+		state.flag_time = maxf(0.0, state.flag_time - t)
 		var choosing: bool = state.s >= _track.SPLIT - CHOICE_LEAD and state.s <= _track.SPLIT
 		if choosing and absf(steer) > 0.2 and not reverse:
 			_choosing = true
@@ -96,8 +100,9 @@ func step(dt: float, controls: Dictionary) -> void:
 		else:
 			_cycle(t, gas, brake, reverse, action, sample.grade)
 		takeoff = false
+		var previous_x: float = state.x
 		_guide(t, 0.0 if _choosing else steer, sample.curve)
-		_advance(t)
+		_advance(t, previous_x)
 
 func _pony(t: float, gas: bool, brake: bool, reverse: bool, takeoff: bool, grade: float) -> void:
 	var v: float = state.speed
@@ -191,9 +196,42 @@ func _guide(t: float, steer: float, curvature: float) -> void:
 	if absf(state.steer) < 0.05 and state.slip == 0.0:
 		# Gradual return to the riding line after letting go, faster in lessons.
 		state.x = move_toward(state.x, 0.0, t * minf(speed * 0.24, 1.6 if _practice else 0.8))
+	# A held direction can settle into a flag lane on a touch screen.
+	# Outside that approach the rider still has to respect the trail edges.
+	if state.flags and state.speed > 0.0:
+		var target := flag_direction()
+		if state.flag_time > 0.6:
+			target = _track.flag_side(state.passed - 1, state.branch)
+		if side * target > 0.0:
+			side *= clampf((_track.FLAG_X - target * state.x) / .26, 0.0, 1.0)
 	state.x += t * (side + drift)
 
-func _advance(t: float) -> void:
+func flag_direction() -> int:
+	if not state.flags or state.passed >= _track.FLAGS.size():
+		return 0
+	if _track.FLAGS[state.passed] - state.s > FLAG_LEAD:
+		return 0
+	return _track.flag_side(state.passed, state.branch)
+
+func _flag(old: float, next: float, previous_x: float) -> void:
+	if state.passed >= _track.FLAGS.size():
+		return
+	var station: float = _track.FLAGS[state.passed]
+	if old >= station or next < station:
+		return
+	# Interpolate at the stripe, not the end of the frame. A retry retains
+	# both hits and time charges so a flag cannot be collected twice.
+	var offset := lerpf(previous_x, state.x, (station - old) / (next - old))
+	var centre: float = _track.FLAG_X * _track.flag_side(state.passed, state.branch)
+	state.on_line = absf(offset - centre) <= _track.FLAG_RADIUS
+	state.passed += 1
+	state.flag_time = 1.05
+	if state.on_line:
+		state.hits += 1
+	else:
+		state.elapsed += FLAG_COST
+
+func _advance(t: float, previous_x: float) -> void:
 	var old: float = state.s
 	var next := clampf(old + t * state.speed, 0.0, _track.LENGTH)
 	if old >= _track.LOG and next < old and next < _track.LOG + 1.5:
@@ -236,6 +274,8 @@ func _advance(t: float) -> void:
 		state.jump = 0.25 * (1.0 + cos(PI * minf(d / 1.25, 1.0)))
 		if old < _track.LOG + 1.25 and next >= _track.LOG + 1.25:
 			state.land = 0.6
+	if state.flags:
+		_flag(old, next, previous_x)
 	state.s = next
 	# Only the next unseen checkpoint counts. Reverse and re-crossing never
 	# award another split or a faster time.

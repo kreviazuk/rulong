@@ -37,6 +37,9 @@ var last=-1
 var singing=false
 var verse=0
 var hits=[]
+var beat_presses={}
+var beat_feedback=""
+var feedback_until=0.
 var plot=0
 var dog=0
 
@@ -140,6 +143,9 @@ func finish(g,minutes,benefit,skill="",points=1):
  var i=KEYS.find(mode)
  var line=LINES[i]
  if mode=="song":
+  if hits.size()<3:
+   g.sim.save()
+   return
   Learn.lock_in(g.sim,"verse-"+str(verse)," ".join(VERSES[verse]),TRANSLATIONS[verse])
  else:Learn.lock_in(g.sim,"pastime-"+mode,line[0],line[1])
  g.sim.save()
@@ -192,11 +198,29 @@ func command(g,op):
     timer=0.
     hits=[]
     note=""
+    beat_presses.clear()
+    feedback_until=0.
     singing=true
-   elif singing and op=="beat":
-    var i=roundi(timer/BEAT)-2
-    if i>=0 and i<6 and absf(timer-(i+2)*BEAT)<.23 and i not in hits:hits.append(i)
+   elif singing and op=="beat":_tap_beat()
   "pet":pet(g,op)
+
+# A word has one attempt. Ignore duplicate delivery from the same gesture,
+# but repeated presses within one beat cancel it instead of fishing for a hit.
+func _tap_beat():
+ var i=roundi(timer/BEAT)-2
+ if i<0 or i>=6:return
+ var error=timer-(i+2)*BEAT
+ if beat_presses.has(i):
+  if timer-beat_presses[i]<.10:return
+  hits.erase(i)
+  beat_feedback="repeat"
+ else:
+  beat_presses[i]=timer
+  if absf(error)<.23:
+   hits.append(i)
+   beat_feedback="clean" if absf(error)<.08 else "good"
+  else:beat_feedback="early" if error<0. else "late"
+ feedback_until=timer+.39
 
 func tick(g,dt):
  if not g.sim.is_solo():return
@@ -217,8 +241,8 @@ func tick(g,dt):
    r.best=maxi(r.get("best",0),hits.size())
    var points=2 if hits.size()==6 else (1 if hits.size()>=3 else 0)
    note="On beat %d / 6    ·    "%hits.size()+("Music practice +%d"%points if points else "Try again. Follow the gold dot as you sing.")
-   g.sim.event("I sang along to the beat.")
-   finish(g,8,{"fun":5+hits.size()*2},"music" if points else "",maxi(1,points))
+   if points:g.sim.event("I sang along to the beat.")
+   finish(g,8,{"fun":5+hits.size()*2 if points else 0},"music" if points else "",maxi(1,points))
 
 func reel(g):
  fishing=false

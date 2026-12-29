@@ -25,6 +25,8 @@ func run():
  g.s=g.sim.s
  g.s.cash=1200
  g.s.pace=false
+ # This route exercises the activity after certification. Admission is tested separately.
+ g.Life.PassportBook.certify_tier(g.sim,g.Life.PassportBook.track_by_id("ocean"),3)
  root.add_child(g)
  g.set_process(false)
  g.set_process_input(false)

@@ -258,7 +258,7 @@ func command(key):
    else:_exercise(op)
 
 func target_words():
- return task.target.replace(",","").replace(".","").split(" ",false)
+ return task.target.replace(",","").replace(".","").replace("“","").replace("”","").split(" ",false)
 
 func _exercise(op):
  if op.begins_with("word:"):

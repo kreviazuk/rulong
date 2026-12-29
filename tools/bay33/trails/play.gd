@@ -197,7 +197,10 @@ func _ride(side, views = {}, miss_fork = false):
 			drag(FINGERS.gas, _point("action"))
 		_hold("action", take_off and not slide)
 		jumped = jumped or take_off
-		_hold(side, not miss_fork and st.s >= 144. and st.branch == 0)
+		var flag = game.run.flag_direction()
+		var choosing = not miss_fork and st.s >= 144. and st.branch == 0
+		_hold("left", flag < 0 or (choosing and side == "left"))
+		_hold("right", flag > 0 or (choosing and side == "right"))
 		g._process(.04)
 		if slide:
 			check(st.jump > 0. and game.controls.active("gas"), "sliding the throttle thumb takes off without losing pace")
@@ -216,6 +219,9 @@ func _ride(side, views = {}, miss_fork = false):
 	check(monotone and st.finished and game.phase == "finish", "complete lap without losing time")
 	check(descent and bridge and route and missed == miss_fork, "descent, bridge and " + side + " branch")
 	check(st.vehicle == "bike" or (jumped and landing), "jump and landing")
+	check(game.scene.valley.time_flags.visible == st.flags, "gold flags only on a timed pony lap")
+	if st.flags:
+		check(st.hits == game.track.FLAGS.size(), "hold the indicated lane through every flag")
 	check(st.checkpoint == game.track.CHECKPOINTS.size() - 1 and points.is_empty(), "all checkpoints and views")
 	await frame()
 	return st.finished

@@ -24,6 +24,13 @@ static func remember(g,f):
  if not f.loaded or not g.sim.local or not g.sim.is_solo() or g.sim.source=="blocked":return
  var street=[f.point.x,f.point.y,wrapf(f.heading,-PI,PI)]
  if not _triple(street):return
+ # Never restore a session-only boat, dive, rider or swimmer in deep water.
+ if is_instance_valid(f.stage) and f.stage.swim.wet(f.point):
+  var bank=f.stage.swim.SHORE
+  street=[bank.x,bank.y,0.]
+ if is_instance_valid(f.stage) and f.stage.district.forest.riding and not f.stage.district.forest.contains(f.point):
+  var at=f.stage.district.forest._last_safe
+  street=[at.x,at.y,wrapf(f.heading,-PI,PI)]
  var data={"street":street}
  var lens=_lens(f.stage) if is_instance_valid(f.stage) else f.lens_state
  if f.pending_position!=null and _triple(f.pending_position.get("street")):
@@ -79,6 +86,8 @@ static func prepare(g,f):
  if not _triple(data.get("home")) or not g.sim.housed():return
  f.enter_home(g)
  var room=f.home.stage
+ # If mounting a room fails, keep the validated outdoor anchor.
+ if f.mode!="home" or not is_instance_valid(room):return
  var pos=Vector2(data.home[0],data.home[1])
  if f.home.nav.allowed(pos) and not f.home.nav.route(pos,f.home.editor.Layout.ENTRY).is_empty():
   room.spots[0]=pos

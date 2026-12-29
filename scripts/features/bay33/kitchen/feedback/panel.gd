@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Tips=preload("res://scripts/features/bay33/kitchen/feedback/recipes.gd")
 const Learner=preload("res://data/zh/bay33.json")
 
 const FamilyArt=preload("res://scripts/features/lights/family_art.gd")
@@ -24,6 +25,7 @@ const ERRORS={
  "energy":"Rest to regain energy.","path":"Clear a path to the kitchen.",
  "late":"It's too late to start today.","home":"Check your home layout.",
  "save":"Could not save. Try again.","gone":"Your guest left. Serve without them?",
+ "stir":"Wait for the next stir mark.","remove":"Keep baking until the marker reaches green.",
  "invite":"Your guest can't come right now.","turn":"Cook both sides before plating."}
 var zh=false
 var pressed=""
@@ -63,6 +65,8 @@ func input(h,m,kind,p):
   var vertical=absf(d.y)>maxf(38.,absf(d.x)*.8)
   if m.state.phase=="prep":
    if vertical:m.command(h,"cut")
+  elif m.state.turn=="stir" and absf(d.x)>maxf(42.,absf(d.y)):m.command(h,"stir")
+  elif m.state.turn=="remove" and vertical and d.y>0.:m.command(h,"remove")
   elif m.state.turn=="toss" and vertical and d.y<0.:m.command(h,"toss")
   elif m.state.turn=="flip" and d.length()<20.:m.command(h,"flip")
  elif id==_hit(m,p):
@@ -96,6 +100,7 @@ func key(h,m,code):
 
 func _t(line):
  if not zh:return line
+ if Tips.WORDS.has(line):return Tips.WORDS[line]
  var text=String(ZH.get_message(line))
  return line if text.is_empty() else text
 
@@ -203,10 +208,11 @@ func _menu(h,m,s):
 
 func _steps(h,s):
  var step=0 if s.phase=="prep" else (1 if s.phase in ["pan","burnt"] else 2)
+ var cook="Simmer" if s.turn=="stir" else ("Bake" if s.turn=="remove" else "Cook")
  for i in 3:
   var x=717+i*90
   var active=step==i
-  _text(h,_t(["Prep","Cook","Serve"][i]),x+43,84,16,GREEN if active else INK,84)
+  _text(h,_t(["Prep",cook,"Serve"][i]),x+43,84,16,GREEN if active else INK,84)
   h.box(x,101,86,6,GREEN if i<step else (GOLD if active else OAT),3)
 
 func _prep(h,m,s):
@@ -228,7 +234,44 @@ func _threshold(s):
 func _turn_now(s):
  return s.sides[s.side]>=_threshold(s)
 
+func _cook(h,m,s):
+ var pot=s.turn=="stir"
+ var warn=Tips.danger(s)
+ var ready=Tips.ready(s)
+ _text(h,_t(Tips.status(s)),850,134,21,CORAL if warn else GREEN,258)
+ # The simmering pot waits at each spoon mark. Baked goods keep
+ # browning past the green section until the tray is removed.
+ var x=730.
+ var w=240.
+ h.box(x,166,w,14,OAT,7)
+ if pot:
+  h.box(x,166,w*s.cooked/s.target,14,GREEN,7)
+  for i in s.turn_need:
+   var marker=x+w*(i+1.)/(s.turn_need+1.)
+   h.dot(marker,173,9,GREEN if i<s.turns else INK)
+   h.dot(marker,173,4+3*s.beat if ready and i==s.turns else 4,CREAM if i<s.turns else GOLD)
+ else:
+  h.box(x,166,w*s.target,14,"efbf79",6)
+  h.box(x+w*s.target,166,w*(s.max_target-s.target),14,"4fb883")
+  h.box(x+w*s.max_target,166,w*(1.-s.max_target),14,"df5f47",5)
+  h.box(x+w*s.cooked-4,161,8,24,INK,4)
+ h.box(718,198,80,38,MINT,12)
+ _text(h,"%d°C"%roundi(s.temp),758,217,18,GREEN,75)
+ if pot:
+  _text(h,_t("Foam"),836,217,15,INK,65)
+  h.box(868,211,104,12,OAT,6)
+  if s.boil>0.:h.box(868,211,104*s.boil,12,CORAL if warn else "e39938",6)
+ else:_text(h,_t("Bake at %d°C")%int(s.oven[s.ideal]),891,217,17,INK,172)
+ _text(h,_t("Heat" if pot else "Oven"),850,252,15,GREEN,250)
+ for i in 4:
+  var label=_t(["Off","Low","Med","High"][i]) if pot or not i else "%d°C"%int(s.oven[i])
+  _button(h,m,"heat:"+str(i),label,716+i*68,268,63,43,GOLD if i==s.heat else OAT,16)
+ var gesture=_t("Swipe sideways")+"   %d / %d"%[s.turns,s.turn_need] if pot else _t("Pull down")
+ _text(h,gesture,850,346,18,INK,263)
+ _button(h,m,s.turn,_t("Stir" if pot else "Take out"),823,383,161,50,GOLD if ready else GREEN,20)
+
 func _pan(h,m,s):
+ if s.turn in ["stir","remove"]:return _cook(h,m,s)
  var flip=s.turn=="flip"
  var hot=s.sides[s.side]>=s.max_target
  var turn=_turn_now(s)
@@ -300,20 +343,26 @@ func _caption(h,s):
    if s.members.size()>1:hint="Tap a portrait to choose a chef."
   "prep":hint="Swipe down to cut."
   "pan":
-   line="Let this side brown."
-   if not s.heat:line="Turn the heat back on to continue."
-   elif s.sides[s.side]>=s.max_target:
-    line="Almost burnt! Turn it now!"
-    bg=CORAL
-   elif _turn_now(s):line="Time to flip the steak!" if s.turn=="flip" else "Give the pan a toss!"
-   hint="Keep both sides in the green."
-   if _turn_now(s):hint="Tap the pan to flip." if s.turn=="flip" else "Swipe up to toss."
+   if s.turn in ["stir","remove"]:
+    line=Tips.line(s)
+    hint="Swipe sideways to stir the pot." if s.turn=="stir" else "Pull the tray down when the bar turns green."
+    if hint==line:hint=Recipes[s.dish].name
+    if Tips.danger(s):bg=CORAL
+   else:
+    line="Let this side brown."
+    if not s.heat:line="Turn the heat back on to continue."
+    elif s.sides[s.side]>=s.max_target:
+     line="Almost burnt! Turn it now!"
+     bg=CORAL
+    elif _turn_now(s):line="Time to flip the steak!" if s.turn=="flip" else "Give the pan a toss!"
+    hint="Keep both sides in the green."
+    if _turn_now(s):hint="Tap the pan to flip." if s.turn=="flip" else "Swipe up to toss."
   "burnt":
-   line="Too hot! Let's try again."
+   line="The pot boiled over. Let's try again!" if s.turn=="stir" else "Too hot! Let's try again."
    hint="Retry with the same ingredients."
    bg=CORAL
   "plate":
-   line="Both sides are golden. Plate it up!"
+   line=Tips.done(s)
    hint=Recipes[s.dish].name
   "ready":
    line="Would you like to join me for dinner?" if not s.guests.is_empty() else "Let's eat while it's hot!"
@@ -349,8 +398,9 @@ func draw(h,m):
    "burnt","plate":
     var bad=s.phase=="burnt"
     _dish(h,s.dish,850,188)
-    _text(h,_t("Burnt" if bad else "Just right"),850,245,24,CORAL if bad else GREEN,253)
-    _text(h,_t("Retry with the same ingredients." if bad else "Both sides are golden. Plate it up!"),850,307,16,INK,255)
+    var failure="Boiled over" if s.turn=="stir" else "Burnt"
+    _text(h,_t(failure if bad else "Just right"),850,245,24,CORAL if bad else GREEN,253)
+    _text(h,_t("Retry with the same ingredients." if bad else Tips.done(s)),850,307,16,INK,255)
     _button(h,m,"retry" if bad else "plate",_t("Try again" if bad else "Plate up"),823,383,161,50,GREEN,20)
  var done=s.phase=="served"
  _button(h,m,"back",_t("Home" if done else ("Back" if s.phase=="menu" else "Queue")),716,383,268 if done else 99,50,GREEN if done else OAT)

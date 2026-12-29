@@ -40,9 +40,15 @@ func walk_school():
  g.sim.save()
  await unload()
  await setup()
- if not await school_setup() or not await select_bag("depart"):return false
+ if not await school_setup():return false
+ coast.point=Vector2(-21.5,-77.)
+ if not await select_bag("depart"):return false
  s=coast.stroll
- check(s.leader==1,"leader saved")
+ check(not s.school and not coast.stage.family.walk_leader and coast.guide.story=="coast:school:Sky","child waits on shore")
+ for i in 550:
+  if s.school:break
+  g._process(.062)
+ if not check(s.school and not coast.stage.swim.wet(coast.point) and s.leader==1,"leader saved and joins on dry land"):return false
  for i in 3900:
   if coast.mode=="stroll":break
   if coast.mode=="walk" and coast.guide.destination<0:break

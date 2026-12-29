@@ -170,6 +170,8 @@ func obstacles():
 
 func exercise():
  await setup()
+ # This route exercises the activity after certification. Admission is tested separately.
+ g.Life.PassportBook.certify_tier(g.sim,g.Life.PassportBook.track_by_id("wheels"),3)
  geometry()
  if not await circuit() or not await highway() or not await obstacles():return false
  check(g.sim.valid(JSON.parse_string(JSON.stringify(g.s))),"JSON safe")

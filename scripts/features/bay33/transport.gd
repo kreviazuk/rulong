@@ -41,6 +41,7 @@ func arrive(g,f,key):
  if key=="terminal":
   g.venues.lights.open_terminal(g,true)
  elif key=="pilot":
+  if g.venues.passport!=null and not g.venues.passport.require_gate(g,"pilot",arrive.bind(g,f,key)):return
   f.show(g,"pilot")
   pilot=Pilot.new()
   pilot.start(self)

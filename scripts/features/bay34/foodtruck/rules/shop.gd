@@ -8,7 +8,11 @@ const COST = [4, 3, 2]
 const CAPACITY = 8
 const BUY_LIMIT = 16
 const DEPARTURE = 2.5
-const QUANTITIES = [1, 2, 1, 1, 2, 1]
+# Rotating regulars place larger orders if there is a choice. Portions
+# are paid for at the ordinary unit price, with no extra bonus or tip.
+const FULL_MENU = [[0,1],[1,2],[2,2],[0,2],[2,1],[0,1]]
+const WITH_SPECIAL = [[0,2],[1,2],[0,1],[1,1],[0,2],[1,1]]
+const OTHER_PAIR = [[0,1],[1,2],[0,1],[1,1],[0,2],[1,1]]
 
 var orders = [{}, {}]
 var stock = [0, 0, 0]
@@ -29,12 +33,39 @@ var _purchased = [0, 0, 0]
 var _scraps = [0, 0, 0]
 var _initial = 0
 
-func begin(peak: bool, dishes: Array, units: int) -> bool:
- if _opened or dishes.is_empty() or units < 1 or units > CAPACITY:
+var _day = 1
+
+static func special(day:int) -> int:
+ return posmod(day-1,PRICE.size())
+
+# Both the chalkboard and the audit use the same deterministic demand.
+# Never reroll the queue on a refund, a menu edit or a payment retry.
+static func request(day:int, dishes:Array, index:int) -> Array:
+ if dishes.size() == 1:return [dishes[0],1]
+ var favorite = special(day)
+ var layout = OTHER_PAIR
+ var first = (day-1)%2
+ if favorite in dishes:
+  first = dishes.find(favorite)
+  layout = FULL_MENU if dishes.size() == 3 else WITH_SPECIAL
+ var seat = layout[index]
+ var direction = 1 if (day-1)%6 < 3 else -1
+ return [dishes[posmod(first+direction*seat[0],dishes.size())],seat[1]]
+
+static func forecast(day:int, dishes:Array, peak:bool) -> Array:
+ var portions = [0,0,0]
+ for i in (6 if peak else 4):
+  var pair = request(day,dishes,i)
+  portions[pair[0]] += pair[1]
+ return portions
+
+func begin(peak: bool, dishes: Array, units: int, day:int=1) -> bool:
+ if day < 1 or _opened or dishes.is_empty() or units < 1 or units > CAPACITY:
   return false
  for dish in dishes:
   if not dish is int or dish < 0 or dish >= PRICE.size() or dishes.count(dish) != 1:
    return false
+ _day = day
  _opened = true
  _initial = units
  rush = peak
@@ -47,16 +78,18 @@ func begin(peak: bool, dishes: Array, units: int) -> bool:
  return true
 
 func _ticket(id: int) -> Dictionary:
- var dish = menu[(id - 1) % menu.size()]
- var qty = QUANTITIES[id - 1]
+ var pair = request(_day,menu,id-1)
+ var dish = pair[0]
+ var qty = pair[1]
+ var guest = posmod(_day+id-2,6)+1
  var price = PRICE[dish] * qty
  var tender = ceili(price / 5.0) * 5
- var onion = id in [1, 3, 6]
- var cheese = id in [3, 4, 5]
+ var onion = guest in [1, 3, 6]
+ var cheese = guest in [3, 4, 5]
  return {
-  "id": id, "dish": dish, "qty": qty, "bag": id in [1, 4, 5],
+  "id": id, "dish": dish, "qty": qty, "guest":guest, "bag": guest in [1, 4, 5],
   "onion": onion, "cheese": cheese, "original_onion": onion, "original_cheese": cheese,
-  "changed": false, "change_at": [3.0, 5.0, 0.0, 0.0, 4.0, 3.0][id - 1],
+  "changed": false, "change_at": [3.0, 5.0, 0.0, 0.0, 4.0, 3.0][guest - 1],
   "step": "empty", "add_onion": false, "add_cheese": false,
   "wait": 0.0, "limit": 90.0 if rush else 160.0, "heat": 0.0,
   "turn": 2.0 if rush else 2.5, "burn": 7.0 if rush else 12.0,
@@ -102,7 +135,7 @@ func tick(dt: float):
     continue
    if not order.changed and order.change_at > 0.0 and order.wait >= order.change_at:
     order.changed = true
-    if order.id in [1, 6]:
+    if order.guest in [1, 6]:
      order.onion = false
     else:
      order.cheese = not order.cheese

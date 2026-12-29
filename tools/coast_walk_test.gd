@@ -86,7 +86,13 @@ func exercise():
  if not check(coast.guide.destination<0 and coast.primary(g)=="walk_resume","manual walk"):return false
  if not await tap(H+"walk_resume") or not await tap(H+"menu"):return false
  await capture("resume")
- if not await tap(H+"walk_continue") or not travel():return false
+ # A paused appointment can still be resumed from the sea. Nobody should
+ # be attached to the swimmer while the guide brings them to shore.
+ coast.point=coast.stage.swim.BUOY
+ if not await tap(H+"walk_continue"):return false
+ for i in 18:g._process(.06)
+ if not check(coast.guide.story=="coast:join" and not coast.stroll.active() and not coast.stage.family.walk_leader,"meet on shore first"):return false
+ if not travel():return false
  await capture("park")
  if not await tap(H+"walk_angle"):return false
  await capture("closeup")

@@ -7,6 +7,7 @@ const Stage = preload("res://scripts/features/bay34/foodtruck/art/stage.gd")
 const Hud = preload("res://scripts/features/bay34/foodtruck/feedback/panel.gd")
 const Canvas = preload("res://scripts/features/festival/stage.gd")
 const ROWS = 6
+const Pier = preload("res://scripts/features/breakwater/story.gd")
 var field = Rect2(0, 0, 1000, 500)
 var hot = {}
 var shop = Shop.new()
@@ -149,6 +150,22 @@ func tick(_h, dt):
     }
  if is_instance_valid(_root):stage.update(self, dt)
 
+# Only served tickets count. The audited till stays unchanged; tips and
+# the net till balance are posted together against a single receipt ID.
+func market_rate() -> int:
+ if not is_instance_valid(_root) or not _root.get("s") is Dictionary:return 0
+ return Pier.market_bonus(_root.s)
+
+func market_tip() -> int:
+ return market_rate() * shop.served
+
+func market_label() -> String:
+ if market_rate()==0:return ""
+ return Pier.market_title(_root.s,zh)
+
+func service_day() -> int:
+ return int(_root.s.day) if is_instance_valid(_root) else 1
+
 func prep_cost():
  var amount = 0
  for dish in menu:amount += Shop.COST[dish] * units
@@ -267,7 +284,7 @@ func _dispatch(h, id):
     "more":units = mini(Shop.CAPACITY, units + 1)
     "open":
      if is_instance_valid(_root) and prep_cost() > available_cash():return _fail("budget")
-     if not shop.begin(rush, menu, units):return _fail("menu")
+     if not shop.begin(rush, menu, units, service_day()):return _fail("menu")
      phase = "open"
      _cancel()
     _:return false

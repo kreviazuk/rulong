@@ -256,17 +256,20 @@ func _chef():
  if not await _begin("party"):return false
  check(h.data.selected=="p20" and home.current(h).queue[0][1]=="party","partner owns the cooking job")
  if not await _prep("party"):return false
- _advance(.75)
- await _snap("stew-pan")
- # The next toss checkpoints additional minutes for both existing jobs.
+ _advance(3.15)
+ await _frame()
+ await _snap("stew-pot")
+ # The next stir checkpoints additional minutes for both existing jobs.
  var pair=h.data.actors
  var chef_minutes=pair.p20.progress
  var sofa_minutes=pair.me.progress
- if not check(not pair.me.queue.is_empty() and sofa_minutes>0 and floori(k.state.progress*k.state.total)>chef_minutes,"both jobs in progress before failed toss"):return false
+ if not check(not pair.me.queue.is_empty() and sofa_minutes>0 and floori(k.state.progress*k.state.total)>chef_minutes,"both jobs in progress before failed stir"):return false
  var meal=pair.p20.queue.front()
  var sofa=pair.me.queue.front()
  var carry=home.world.minutes
- _reject_write("toss")
+ var heat_before=k.session.checkpoint()
+ _reject_write("stir")
+ check(k.session.checkpoint()==heat_before,"restore simmer, foam and spoon after write failure")
  check(is_same(meal,pair.p20.queue.front()) and is_same(sofa,pair.me.queue.front()),"both original queue entries retained")
  check(pair.me.progress==sofa_minutes and pair.p20.progress==chef_minutes and home.world.minutes==carry and k.state.turns==0,"restore stove, sofa and shared clock")
  if not await _cook("party") or not await _serve("party",food,wear):return false
@@ -286,7 +289,12 @@ func _checkpoint(id,heat,fraction):
    if job.phase!="pan":break
    var previous=job.progress
    var left=job.recipe.turns-job.turns
-   if left>0 and job.sides[job.side]>=.64/left:
+   if job.pot():
+    if job.temperature>=job.SIMMER and job.heat!=1:job.act("heat",1)
+    if job.can_stir() and not job.act("stir"):return false
+   elif job.oven():
+    if job.cooked>=job.TARGET and not job.act("remove"):return false
+   elif left>0 and job.sides[job.side]>=.64/left:
     if not job.act(job.turn_action()):return false
    job.tick(.05)
    if job.progress<previous:return false
@@ -303,6 +311,29 @@ func _matrix():
   var job=Session.new()
   job.begin(id)
   for i in job.recipe.cuts:job.act("cut")
+  if job.pot() or job.oven():
+   check(not job.act("flip") and not job.act("toss") and not job.act(job.turn_action()),"reject pan and early actions "+id)
+   job.act("heat",3)
+   job.tick(2.2)
+   var heated=job.view()
+   check(heated.temp>heated.simmer and heated.phase=="pan" and (heated.boil>0. if job.pot() else heated.cooked>0.),"heat changes vessel "+id)
+   job.tick(15.)
+   check(job.phase=="burnt" and not job.act("plate"),"boil-over or burnt tray "+id)
+   check(job.act("retry") and job.temperature==20. and job.boil==0. and job.cooked==0. and job.progress>=heated.progress,"retry preserves time "+id)
+   if job.pot():
+    job.tick(3.3)
+    check(job.act("stir") and not job.act("stir"),"no stir spam "+id)
+    job.act("heat",1)
+    job.tick(2.)
+    check(job.boil==0. and job.temperature==90.,"low heat recovers "+id)
+   else:
+    job.act("heat",job.ideal())
+    job.tick(3.)
+    var color=job.cooked
+    job.act("heat",0)
+    job.tick(.3)
+    check(job.cooked>color,"residual baking "+id)
+   continue
   job.tick(job.recipe.seconds*1.5+job.recipe.grace*.5)
   var warning=job.view()
   check(warning.phase=="pan" and warning.sides[0]>.9 and warning.sides[0]<1. and is_equal_approx(warning.grace,job.recipe.grace*.5),"rescue window "+id)

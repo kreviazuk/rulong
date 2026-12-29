@@ -16,6 +16,7 @@ var ramp:MeshInstance3D
 var log_rail:MeshInstance3D
 var shimmer:MeshInstance3D
 var start_flags:MeshInstance3D
+var time_flags:MeshInstance3D
 
 func build(parent,track,detail):
  root=parent
@@ -24,6 +25,7 @@ func build(parent,track,detail):
  rng.seed=160333
  var p=Brush.new()
  _road(p)
+ _flag_lanes(p)
  _timber(p)
  _crossing(p)
  _signs(p)
@@ -108,6 +110,33 @@ func _road(p):
  var material=p.mat.duplicate()
  material.cull_mode=BaseMaterial3D.CULL_DISABLED
  surface.material_override=material
+
+# A single batch for the timed pony lap. The target stripe on each
+# branch has the exact width and offset checked by the stopwatch.
+func _flag_lanes(p):
+ for i in route.FLAGS.size():
+  var s=route.FLAGS[i]
+  for branch in [-1,1] if s>route.SPLIT and s<route.JOIN else [0]:
+   var side=route.flag_side(i,branch)
+   var x=route.FLAG_X*side
+   var a=route.sample(s-.29,branch)
+   var b=route.sample(s+.29,branch)
+   _strip(p,a,b,x-route.FLAG_RADIUS,x+route.FLAG_RADIUS,Color(PINE),.047)
+   _strip(p,route.sample(s-.17,branch),route.sample(s+.17,branch),
+    x-route.FLAG_RADIUS+.06,x+route.FLAG_RADIUS-.06,Color(GOLD),.062)
+   for dir in [-1,1]:
+    for j in 4:
+     var start=s-4.8+1.13*j
+     p.plank(_point(start,x+dir*.44,.044,branch),_point(start+.35,x,.044,branch),.127,.025,WHITE)
+   var anchor=_point(s,side*2.85,0.,branch)
+   p.rod(anchor-Vector3.UP*.18,anchor+Vector3.UP*2.35,.053,PINE)
+   p.oval(anchor.x,anchor.y+2.38,anchor.z,.09,.09,.09,GOLD)
+   var aft=-route.sample(s,branch).right*side
+   for j in 6:
+    var centre=anchor+Vector3.UP*1.92+aft*(.075+j*.13)
+    p.plank(centre-aft*.073,centre+aft*.073,.046,.704-j*.104,PINE if j==1 else GOLD)
+ time_flags=p.put(root)
+ time_flags.visible=false
 
 func _timber(p):
  var at=route.sample(route.LOG)

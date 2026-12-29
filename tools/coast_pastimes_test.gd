@@ -58,6 +58,16 @@ func play():
   if n<5:f.tick(g,1.31+(n+1)*f.BEAT-f.timer)
  f.tick(g,.61)
  if not check(not f.singing and r.rounds==1 and r.best==6 and f.Daily.points(g.s,"music")>=2,"beat once per word"):return false
+ var skill=f.Daily.points(g.s,"music")
+ if not await tap(P+"verse"):return false
+ var id="verse-"+str(f.verse)
+ for spam in [false,true]:
+  g.activate(P+"sing")
+  for i in 324:
+   if spam and i%15==0:g.activate(P+"beat")
+   f.tick(g,1./60.)
+  check(not f.singing and f.hits.is_empty() and not f.Learn.has(g.s,id),"no credit for silence or rapid taps")
+  check(f.Daily.points(g.s,"music")==skill and r.best==6,"no music points for rapid taps")
  if not await taps([P+"back",P+"garden"]):return false
  if not await follow_route("garden"):return false
  if not check(dog.walk==1 and dog.meters==50 and dog.bond==9,"walk fifty metres in the street"):return false

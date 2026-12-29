@@ -154,6 +154,8 @@ func _menu(h,a):
  var x = a.field.position.x+20
  var y = (a.field.size.y-430)*0.5
  var prep = a.phase=="prep"
+ var daily = _t(DISH[a.Shop.special(a.service_day())])
+ var portions = a.Shop.forecast(a.service_day(),a.menu,a.rush)
  _card(h,x,y,318,430)
  h.box(x,y,318,68,INK,19)
  h.box(x,y+39,318,21,INK)
@@ -166,13 +168,15 @@ func _menu(h,a):
   _btn(h,a,"rush",_t("Dinner rush"),x+163,y+87,141,41,TEAL if a.rush else MINT)
   _text(h,_t("6 guests  ·  Hot grill" if a.rush else "4 guests  ·  Gentle heat"),x+159,y+149,16,MUTED,280)
   _rule(h,x+15,y+166,290)
-  _text(h,_t("Tonight's menu"),x+159,y+187,18,INK,270)
+  var feature = ("今日热卖  %s    ·    多选有双份单" if zh else "Today's pick  %s   ·   Mix for doubles")%daily
+  _text(h,feature,x+159,y+186,16,INK,286)
   for i in 3:
    var dy = y+225+i*51
    var included = i in a.menu
    _btn(h,a,"dish:"+str(i),"",x+14,dy-22,290,44,PAPER if included else "e5dfcd")
    _icon(h,i,x+46,dy)
-   _text(h,_t(DISH[i]),x+78,dy,17,INK,112,0)
+   _text(h,_t(DISH[i]),x+78,dy,17,INK,95,0)
+   if included:_text(h,"×%d"%portions[i],x+190,dy,16,MUTED,32)
    _text(h,"$%d"%a.shop.PRICE[i],x+230,dy,18,TEAL,50)
    h.dot(x+277,dy,11,TEAL if included else "a49f8e")
    if included:
@@ -193,7 +197,9 @@ func _menu(h,a):
   _rule(h,x+15,y+299,290)
   _text(h,_t("Prep cost"),x+25,y+320,18,INK,156,0)
   _text(h,"$%d"%a.prep_cost(),x+291,y+320,20,ROSE,81,1)
-  _text(h,_t("One batch per ticket. Watch both sides!"),x+159,y+347,15,MUTED,285)
+  var demand = []
+  for dish in a.menu:demand.append(_t(DISH[dish])+" ×%d"%portions[dish])
+  _text(h,("预计  " if zh else "Demand  ")+" · ".join(demand),x+159,y+347,15,MUTED,285)
  _btn(h,a,"open" if prep else "prepare",_t("Open the window" if prep else "Prep ingredients"),x+14,y+366,290,49,GOLD,20)
 
 func _sentence(o, chinese=false):
@@ -343,7 +349,10 @@ func _receipt(h,a):
  var paid = a.phase=="paid"
  var shop = a.shop
  _card(h,x,y,368,454)
- _text(h,_t("Settled" if paid else "Closing bill"),x+184,y+29,24,TEAL,324)
+ var tip = a.market_tip()
+ var heading = _t("Settled" if paid else "Closing bill")
+ if tip>0:heading += ("   ·   夜市小费 +$%d" if zh else "   ·   Market tips +$%d")%tip
+ _text(h,heading,x+184,y+29,21 if tip>0 else 24,TEAL,324)
  _text(h,_t("%d served   ·   %d refunded   ·   %d wasted")%[shop.served,shop.refunded,shop.wasted],x+184,y+60,15,MUTED,328)
  _rule(h,x+16,y+78,340)
  for j in a.ROWS:
@@ -364,7 +373,7 @@ func _receipt(h,a):
  for k in 3:
   var cx = x+70+k*114
   _text(h,_t(["Sales","Costs","Net"][k]),cx,y+337,15,CREAM,102)
-  _text(h,"$%d"%[shop.income,shop.cost,shop.net][k],cx,y+364,20,GOLD if k==2 else PAPER,102)
+  _text(h,"$%d"%[shop.income+tip,shop.cost,shop.net+tip][k],cx,y+364,20,GOLD if k==2 else PAPER,102)
  # Never turn a second tap on the till into a new shift.
  var locked = paid and a.clock - paid_at < 0.4
  var action = "again" if paid else "settle"
@@ -413,6 +422,13 @@ func draw(h,a):
    last_ticket[0].clear()
    last_ticket[1].clear()
    _menu(h,a)
+   if a.market_rate()>0:
+    var x = a.field.position.x+355
+    var y = (a.field.size.y-430)*.5+30
+    h.box(x,y,244,68,SHADE,16)
+    _text(h,a.market_label(),x+122,y+21,18,GOLD,216)
+    var note = ("每完成一单，小费 +$%d" if zh else "Tips per order served   +$%d")%a.market_rate()
+    _text(h,note,x+122,y+46,15,PAPER,216)
   "review","paid":_receipt(h,a)
   _:_live(h,a)
  if a.error != "":

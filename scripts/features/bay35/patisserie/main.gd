@@ -1,6 +1,6 @@
 extends RefCounted
 
-# Owns only a workbench session. No Desk.open, money transaction or kitchen state.
+# Only the first order and best set survive leaving the workbench.
 const Book = preload("rules/book.gd")
 const Studio = preload("art/studio.gd")
 const CakePanel = preload("feedback/panel.gd")
@@ -8,7 +8,7 @@ const Controls = preload("feedback/controls.gd")
 const PREFIX = "patisserie:"
 const TOOLS = ["cream", "pink", "cocoa", "berry", "lemon", "mint"]
 const REPAIR = {"fills":"stack", "ice":"ice", "pattern":"pipe", "ban":"pipe", "top":"pipe"}
-const ROUND_SIZE = 3
+const ROUND_SIZE = Book.ROUND_SIZE
 
 var book = Book.new()
 var panel = CakePanel.new()
@@ -72,10 +72,10 @@ func mount(_h, g):
 	_game = g
 	zh = g.language.chinese
 	_night = g.s.time >= 1080 or g.s.time < 450
-	# A transient unlock belongs to this life object, even if the counter
-	# is closed and opened again. Life.s and its JSON are never touched.
-	unlocked = g.sim.get_meta("patisserie_intro", false)
-	best = g.sim.get_meta("patisserie_best", 0)
+	var record = g.s.extensions.get(Book.KEY, {})
+	if Book.valid(record):
+		unlocked = record.get("intro", false)
+		best = int(record.get("best", 0))
 	g.clear_inputs()
 	_mount_stage()
 
@@ -507,15 +507,16 @@ func _work(key:String) -> bool:
 
 func _submit() -> bool:
 	# Only reachable from the cut preview. Changing phase consumes the receipt.
+	var previous = best
+	var first_order = not unlocked and mode == "order" and ticket == 0
 	if mode == "challenge":
 		scores.append(result.score)
 		if scores.size() == ROUND_SIZE:
 			best = maxi(best, scores.reduce(func(a, b): return a + b, 0))
-			if _game != null:
-				_game.sim.set_meta("patisserie_best", best)
-	elif mode == "order" and ticket == 0:
+	elif first_order:
 		unlocked = true
-		if _game != null:
-			_game.sim.set_meta("patisserie_intro", true)
+	if _game != null and (first_order or best > previous):
+		_game.s.extensions[Book.KEY] = {"intro":true, "best":best}
+		_game.sim.save()
 	angle = 0.0
 	return _set_phase("result")

@@ -21,6 +21,7 @@ var lens_filter:ShaderMaterial
 const HOUSES=["inn","bakery","home","library","florist","diner","market","museum","clinic","garage","school","post","bank","station","fountain","hedge"]
 var horizon=preload("res://scripts/features/coast_horizon.gd").new()
 var district=preload("res://scripts/features/coast_district.gd").new()
+var swim=preload("res://scripts/features/wilds/swim.gd").new()
 var travel="walk"
 var signals=preload("res://scripts/features/coast_signals.gd").new()
 var family=Motion.new()
@@ -176,12 +177,14 @@ func compose(g,level):
  setup_sky()
  avenue()
  shops()
- seafront()
+ seafront(g.sim.is_solo())
  horizon.build(self)
  district.setup(self)
  traffic.setup(self,quality)
  signals.setup(self)
  set_companion(g.sim.with_ruby())
+ swim.setup(self,g.sim.is_solo())
+ if g.sim.is_solo():district.forest.build(self,g)
  if g.sim.is_solo():g.venues.wardrobe.apply_coast(g,self)
  mia=family._spawn(self,load("res://assets/coast/actors/mini_mia.glb"),"mia",mat(7,4.))
  mia.delay=.9
@@ -506,13 +509,14 @@ func shops():
  for at in [Vector2(-48,-92),Vector2(-28,-11),Vector2(-93,7),Vector2(-84,-78),Vector2(-75,14),Vector2(-144,-21),Vector2(-101,-96),Vector2(-43,8)]:
   model("sailboat",Vector3(at.x,-.82,at.y),rng.randf_range(0.,PI),rng.randf_range(.9,2.3))
 
-func seafront():
+func seafront(solo=false):
  drizzle()
  # The former skyline now sits across the channel beyond the range.
  model("shore",Vector3(0,0,-98),0.,1.,2)
  model("steelwork",Vector3.ZERO,0.,1.,0)
  model("jetty",Vector3(-23.87,.138,-31.54),0.,.53,5)
- model("jetty",Vector3(-35.94,.138,-72.54),0.,1.,5)
+ # The outer jetty bounds the open swimming lanes north of White Beach.
+ model("jetty",Vector3(-35.94,.138,swim.PIER_Z if solo else -72.54),0.,1.,5)
  model("gulls",Vector3(-47.,12.13,-47.),-.91,.713)
  model("gulls",Vector3(-16.,18.2,-108.),.8,1.2)
  for k in 7:
@@ -577,12 +581,19 @@ func add_rails():
  add_child(fence)
 
 func ground_height(p:Vector2)->float:
+ if swim.wet(p):return swim.height(p)
+ if p.y< -82. and p.x>35. and is_instance_valid(district.forest.root):return district.forest.height(p)
  if p.y< -106. and p.x< -18.:return district.bay.highlands.height(p)
  return .15*smoothstep(6.48,6.61,absf(p.x))
 
 func pick_ground(pixel,point):
  var origin=cam.project_ray_origin(pixel)
  var dir=cam.project_ray_normal(pixel)
+ if point.y< -53. and point.x< -10. and swim.enabled:
+  var water=Plane(Vector3.UP,swim.SEA).intersects_ray(origin,dir)
+  var sand=Plane(Vector3.UP,.15).intersects_ray(origin,dir)
+  if sand!=null and district.contains(Vector2(sand.x,sand.z)):return sand
+  if water!=null and swim.contains(Vector2(water.x,water.z)):return water
  if point.y> -90.:return Plane(Vector3.UP,.15).intersects_ray(origin,dir)
  # March over the actual relief, then refine the first intersection. Looking
  # up a slope can hit the road even if the ray never crosses sea level.
@@ -608,6 +619,8 @@ func _blocked(p):
 
 func can_stand(p,heading):
  traffic.offset=family.companion_offset(heading)
+ # Do not open the water to road routing, cars, followers or bikes.
+ if swim.wet(p):return swim.can_enter(self,p)
  if _blocked(p) or traffic.blocks(p):return false
  if traffic.offset!=Vector2.ZERO:return not _blocked(p+traffic.offset)
  if travel=="bike":
@@ -622,6 +635,7 @@ func walk(point,heading,axis,dt):
  if axis.length()<=.1:return [point,heading]
  var v=axis.limit_length().rotated(-angle)
  var speed=6.7 if travel=="bike" else (4.5 if travel=="run" else 2.68)
+ if swim.wet(point):speed=swim.speed(point)
  var step=v*minf(dt,.067)*speed
  var turn=lerp_angle(heading,atan2(-v.x,-v.y),1.-exp(-dt*12.))
  # Let the pair step away from a curb even when turning would put Ruby in a tree.
@@ -639,13 +653,19 @@ func _camera(point,heading,blend):
  var front=(1.-smoothstep(2.3,6.5,absf(center.y)))*smoothstep(6.3,8.2,center.x)*(1.-smoothstep(11.6,15.,center.x))*smoothstep(.56,.98,-sin(angle))*smoothstep(3.7,6.45,lens)
  var portal=district.storefront(self,center)*smoothstep(3.5,6.6,lens)*smoothstep(.43,.91,absf(cos(angle)))
  var eye=Vector3(center.x,1.39+high*.31+(.15 if absf(center.x)>6.49 else 0.)+1.12*front+1.16*portal,center.y)
+ # Follow the exposed head down the sloped bank, then the water surface.
+ if center.x>35. and center.y< -82. and is_instance_valid(district.forest.root):
+  if center.y>=-90.:eye.y+=ground_height(center)-.15
+  if district.forest.riding:eye.y+=.72
+ var swimming=swim.wet(center)
+ if swimming:eye.y+=(swim.height(center)-.15)*.91
  # Ease the lens up to the signs as the walker approaches a shop.
  eye.y+=.84*district.harbor.lift(center)*smoothstep(3.4,7.3,lens)
  # Keep the summit and capstone in frame as the trail levels out.
  var hills=district.bay.highlands
  var pyramid=1.-smoothstep(2.,14.,center.distance_to(hills.PLAZA))
  var summit=1.-smoothstep(2.,9.,center.distance_to(hills.SUMMIT))
- if center.y< -90.:
+ if center.y< -90. and not swimming:
   eye.y+=ground_height(center)-.15+(pyramid*1.83+summit*1.32)*smoothstep(3.,7.,lens)
  # Raise the walking lens gradually at the tall island landmarks.
  var sea=smoothstep(14.,38.,-center.x)
@@ -687,7 +707,7 @@ func _camera(point,heading,blend):
  # Lift the view over seats and parked cars in a tight space.
  cam.position=focus+ray*maxf(.4,back)
  cam.position.y=maxf(1.18,cam.position.y)
- if center.y< -97.:
+ if center.y< -97. and not swimming:
   # Lift over the uphill bank when looking downhill or orbiting at a bend.
   var required=cam.position.y
   for i in range(1,10):
@@ -728,7 +748,7 @@ func _camera(point,heading,blend):
   # Up the trail, avoid reflecting the whole street grid in the distance.
   if quality==1:mirror.far=lerpf(216.,152.,smoothstep(4.,12.,cam.position.y))
   mirror.position=cam.position*Vector3(1,-1,1)
-  if center.x< -6.5 and sin(angle)>.3:mirror.position.y-=1.68
+  if swimming or (center.x< -6.5 and sin(angle)>.3):mirror.position.y-=1.68
   mirror.rotation=Vector3(-cam.rotation.x,cam.rotation.y,-cam.rotation.z)
   mirror.fov=cam.fov
  if shower and shower.visible:shower.position=cam.position-cam.basis.z*10.
@@ -751,7 +771,10 @@ func update(dt,point,heading,moving,snap=false):
    var cutoff=info[3]+(1.5 if instance.mesh==info[1] else 0.)
    var desired=info[1] if instance.position.distance_squared_to(cam.position)<cutoff*cutoff else info[2]
    if instance.mesh!=desired:instance.mesh=desired
+ swim.before_walk()
  family.tick(dt,point,heading,moving,cam.position)
+ swim.update(self,dt,point,heading,moving)
+ district.forest.update(self,dt,point,heading,moving)
  var feet=point if family.show_pair else Vector2(10000.,10000.)
  if feet!=last_feet:
   last_feet=feet

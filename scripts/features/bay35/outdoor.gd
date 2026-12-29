@@ -19,6 +19,8 @@ var _root
 var _speaking=false
 var _background=false
 var _unfocused=false
+var _completed=false
+var _radio=false
 
 func busy()->bool:
  return game!=null
@@ -34,7 +36,15 @@ func _eligible(g,f):
 func on_island(g,f):
  return g.page==f.PAGE and f.mode=="walk" and _eligible(g,f) and f.point.distance_to(f.guide.goal(f.stage.district,18))<=2.25
 
+func _beach(g):
+ var f=g.venues.coast
+ return g.page==f.PAGE and f.mode=="walk" and _eligible(g,f) and f.patrol.location(g,f) and not f.patrol.aboard and f.patrol.near_console(f)
+
+func launch_beach(g):
+ if _beach(g):_start(g,"rov",ROV)
+
 func can_dive(g):
+ if _beach(g):return true
  var p=g.venues.pastimes
  return g.page==p.PAGE and p.outside and p.mode=="fish" and not p.fishing and _eligible(g,g.venues.coast) and p.location(g,"fish")
 
@@ -93,6 +103,19 @@ func _reset(g):
 
 func _start(g,name_,script):
  if g.experiences.busy() or g.workshop.busy() or g.quest.hunt or _background or _unfocused:return
+ # Revalidate the physical launch point after a lesson or a license exam.
+ var f=g.venues.coast
+ if not _eligible(g,f):return
+ match name_:
+  "bus":
+   if g.page!=f.PAGE or f.mode!="walk" or f.action(g)!="door:14" or g.nearest()!=14:return
+  "beacon":
+   if not on_island(g,f) or f.action(g)!="beacon:island":return
+  "rov":
+   if not can_dive(g):return
+ if g.venues.passport!=null and not g.venues.passport.require_gate(g,name_,_start.bind(g,name_,script)):return
+ _completed=false
+ _radio=false
  key=name_
  ui=g.ui
  _session=g.sim
@@ -108,7 +131,6 @@ func _start(g,name_,script):
    v.render_target_update_mode=SubViewport.UPDATE_DISABLED
  if key=="beacon":
   # The lighthouse uses a lights desk. It has no street host of its own.
-  var f=g.venues.coast
   if not f.outdoors._paused:
    _beacon_street=f.outdoors
    _beacon_street.suspend()
@@ -124,6 +146,7 @@ func _start(g,name_,script):
  else:
   game=script.new()
   game.start(self)
+  if key=="rov" and _beach(g) and f.patrol.RADIO not in g.s.today:game.choose_radio()
   if key!="rov":game.speaker=speak
   if key in ["bus","baggage"]:game.stop_speaker=stop_speech
   game.mount(self,g)
@@ -143,7 +166,21 @@ func stop_speech():
  if _speaking:DisplayServer.tts_stop()
  _speaking=false
 
+# Only a full run in the current visit counts. Practice climbs, abandoned
+# shifts and an ROV that resurfaced without its target do not qualify.
+func _record_result():
+ if not game:return
+ if key=="rov" and game.s.get("phase")=="report" and game.s.mission in game.s.cargo and "radio" in game.s.cargo:_radio=true
+ if _completed:return
+ match key:
+  "bus":_completed=game.shift.phase=="done" and game.shift.onboard==0 and game.shift.delivered==game.shift.GROUPS.size()
+  "baggage":_completed=not game._completed.is_empty()
+  "climb":_completed=not game.m.get("best",{}).is_empty()
+  "rov":_completed=game.s.get("phase")=="report" and game.s.mission in game.s.cargo
+  "beacon":_completed=game.completed.max()>0
+
 func _check_exit(g):
+ _record_result()
  if game.leaving:release(g)
  else:g.ui.queue_redraw()
 
@@ -208,6 +245,10 @@ func resume(what):
 
 func release(g):
  if not busy():return
+ var finished_key=key
+ _record_result()
+ var earned=_completed and g.sim==_session
+ _completed=false
  game.release()
  game=null
  if _beacon_street:
@@ -224,3 +265,8 @@ func release(g):
  _views.clear()
  g.focus=_focus
  _reset(g)
+ if earned and g.venues!=null and g.venues.passport!=null:
+  var radio=finished_key=="rov" and _radio
+  g.venues.passport.settle(g,finished_key,g.venues.coast.patrol.RADIO if radio else "")
+  if radio and g.venues.coast.patrol.tracking(g):
+   g.notice("电台已找回，救援艇能追踪红船了。" if g.language.chinese else "Radio recovered. The rescue boat can track the red skiff.")

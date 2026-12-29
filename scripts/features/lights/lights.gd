@@ -148,6 +148,14 @@ func _enter_yard(g):
  desk.game.mount(desk,g)
  g.display(PAGE)
 
+# Check the activity at the berth. Walking here and visiting the hall are free.
+func require_boarding(g,key:String,retry:Callable)->bool:
+ if not opened or g.page!=PAGE or quay_id<0 or finger>=0:return false
+ if key=="rescue":
+  if not outings.berth.available(g):return false
+ elif Harbor.offer(self)!=key:return false
+ return g.venues.passport==null or g.venues.passport.require_gate(g,key,retry)
+
 func push_page(g,key,who=-1):
  suspend()
  var old=desk
@@ -202,7 +210,7 @@ func street_event(g,site):
  c.next_point=null
  c.stage.set_rendering(false)
  push_page(g,"gazette")
- desk.game.arrive(desk,site)
+ if desk.key=="gazette" and desk.game!=null:desk.game.arrive(desk,site)
 
 func street(g):
  var c=g.venues.coast
@@ -225,7 +233,7 @@ func jump(kind,id,g):
  if kind=="coast_drive" and desk.key=="drive":
   if not Book.Walk.route(g.s).is_empty():return desk.toast("Finish your walk first")
   var c=street(g)
-  c.motor.start(g,c)
+  c.drive_car(g)
   return
  if desk.key=="league" and kind=="league_game":
   if id=="lanes":return push_page(g,"lanes")

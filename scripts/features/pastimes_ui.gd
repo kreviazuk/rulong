@@ -185,7 +185,12 @@ static func song(g,f,r):
   var x=119+136*beat
   if x<50:g.txt("Ready   %d"%ceili(-beat),462,181,18,g.GOLD,1)
  else:g.txt("Sing and tap when the gold dot arrives    ·    Best %d / 6"%r.get("best",0),462,181,17,g.WHITE,1)
- g.txt(f.note if f.note!="" else "One beat per word. Hit 3 to practice music. Only taps count. No audio is recorded.",462,350,17,g.INK,1)
+ var text="每词点一次，连点会漏拍。命中 3 次记为练习。只检测点击，不录音。" if g.language.chinese else "Tap once per word. Extra taps lose the beat. Hit 3 to practice. No audio recording."
+ if f.singing and f.timer<f.feedback_until:
+  var cues={"clean":["Perfect!","正中节拍！"],"good":["On beat","跟上了"],"early":["Too early","早了半步"],"late":["Too late","晚了半步"],"repeat":["Extra tap · wait for the next word","重复点击 · 等下一个词"]}
+  text=cues[f.beat_feedback][int(g.language.chinese)]
+ if f.note!="":g.txt(f.note,462,350,17,g.INK,1,861)
+ else:g.raw_txt(text,462,350,17,g.INK,1,861)
  g.button(20,386,190,60,"Back",C+"back",g.PALE)
  if not f.singing:g.button(223,386,206,60,"Next line",C+"verse",g.MINT)
  g.button(223 if f.singing else 442,386,681 if f.singing else 462,60,"Tap the beat  ·  %d / 6"%f.hits.size() if f.singing else "Sing   ·   8 min",C+("beat" if f.singing else "sing"),g.GOLD)

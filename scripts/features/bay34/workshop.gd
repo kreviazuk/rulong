@@ -23,6 +23,7 @@ var _focus=-1
 var _background=false
 var _unfocused=false
 var _source={}
+var _completed=false
 
 func attach(g):
  # The standalone branch tests install their own local trial hosts.
@@ -104,6 +105,7 @@ func flower(g):
  _bench(g,Flower,Flower.Book.KEY,"florist_store","florist_save")
 
 func _bench(g,script,key,store,write):
+ _completed=false
  _lock(g)
  _source=g.s.extensions.get("lights",{}).get(key,{}).duplicate(true)
  desk=Desk.new()
@@ -119,14 +121,29 @@ func _save_bench(d):
  if desk==null or desk.sim!=_root.sim:return false
  if _source!=_root.s.extensions.get("lights",{}).get(desk.key,{}):return false
  if not Save.commit(_root,desk.key,d):return false
+ # Compare committed transitions, never count an old exhibit, a draft or
+ # an album page as a new delivery. This also works with a full flower album.
+ if desk.key==Fossil.Book.KEY:
+  var previous=_source if not _source.is_empty() else Fossil.Book.initial()
+  var i=int(d.model)
+  if previous.cases[i].tag==0 and d.cases[i].tag==1:_completed=true
+ else:
+  var draft=_source.get("draft",{})
+  if draft.get("order",-1)>=0 and d.draft.is_empty() and not d.album.is_empty() and d.album[0]==draft:
+   _completed=true
  _source=d.duplicate(true)
  return true
 
 func _leave_bench(g):
+ var done_key="fossil" if desk.key==Fossil.Book.KEY else "florist"
+ var earned=_completed and desk.sim==g.sim
+ _completed=false
  desk.game.release()
  desk=null
  _source={}
  _unlock(g)
+ if earned and g.venues!=null and g.venues.passport!=null:
+  g.venues.passport.settle(g,done_key)
 
 func _check_exit(g):
  if desk!=null and desk.game.leaving:_leave_bench(g)
@@ -167,7 +184,7 @@ func settle_foodtruck(request):
  if request.served!=shop.served or request.refunded!=shop.refunded or request.rush!=truck.rush:return false
  var last=_root.s.extensions.get("lights",{}).get(Receipt.KEY,{})
  if last.get("id")==request.id or _root.s.cash+request.net<0:return false
- return Save.commit(_root,Receipt.KEY,{"id":request.id},request.net)
+ return Save.commit(_root,Receipt.KEY,{"id":request.id},request.net+truck.market_tip())
 
 func at_home(g):
  if not enabled or not g.sim.is_solo():return null

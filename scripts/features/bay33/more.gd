@@ -68,6 +68,11 @@ func draw(g,f):
   var area=g.rect(x,y,423,68)
   g.card(area,g.quiet.SOFT,16,2)
   g.pic(row[3],x+35,y+34,34)
-  g.txt(row[1],x+68,y+21,20,g.INK,0,339)
+  g.txt(row[1],x+68,y+21,20,g.INK,0,300)
   g.txt(row[2],x+68,y+47,15,g.SLATE,0,339)
+  if g.venues.passport!=null and g.venues.passport.enforced(g) and g.venues.passport.Book.requires_license(row[0]):
+   var gk=row[0]
+   var open=g.venues.passport.unlocked(g,gk)
+   var req=int(g.venues.passport.Book.GATES[gk][1])
+   g.raw_txt("✓" if open else "★".repeat(req),x+408,y+20,14,g.TEAL if open else g.CORAL,2,46)
   g.hit(area,f.CMD+"more:"+row[0])

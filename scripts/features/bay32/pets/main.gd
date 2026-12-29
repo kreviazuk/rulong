@@ -169,7 +169,7 @@ func _attached(g,f)->bool:
  return is_instance_valid(stage) and stage==f.stage and f.active and g.sim.is_solo() and g.page==f.PAGE and g.room<0
 
 func _vehicle(g,f)->bool:
- return f.mode=="motor" or f.motor.driving or stage.travel=="bike" or g.cycling()
+ return f.mode=="motor" or f.motor.driving or stage.travel=="bike" or g.cycling() or stage.swim.wet(f.point) or stage.district.forest.riding
 
 func tick(g,f,dt):
  if not _attached(g,f):

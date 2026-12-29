@@ -17,6 +17,7 @@ var _root
 var _saved={}
 var _pauses={}
 var _speaking=false
+var _completed=false
 
 func attach(g):
  if g.testing and g.has_meta("bay35_indoor_trial"):return
@@ -53,6 +54,8 @@ func available(g,code)->bool:
 
 func open(g,code):
  if not available(g,code):return
+ if code=="pitstop" and g.venues.passport!=null and not g.venues.passport.require_gate(g,code,open.bind(g,code)):return
+ _completed=false
  _root=g
  ui=g.ui
  kind=code
@@ -110,7 +113,21 @@ func close_dubbing():
 func close():
  if game:release(_root)
 
+# Results belong to this mount only. Keep an accepted job even if the player
+# browses another order before leaving. A preview or a free cake is not a sale.
+func _record_result():
+ if _completed or not game:return
+ match kind:
+  "patisserie":
+   if game.phase!="result" or not game.result.get("ok",false):return
+   if game.mode=="order":_completed=true
+   elif game.mode=="challenge":_completed=game.scores.count(100)==Patisserie.ROUND_SIZE
+  "pitstop":_completed=game.view.get("phase")=="result" and game.view.passed
+  "library":_completed=game.phase=="end" and game.shift.done()
+  "dubbing":_completed=game.qualified
+
 func _finish(g):
+ _record_result()
  if game and (game.closed if kind=="pitstop" else game.leaving):release(g)
 
 func back(g)->bool:
@@ -174,6 +191,10 @@ func resume(what):
 func release(g):
  if not game:return
  var retiring=game
+ var finished_kind=kind
+ _record_result()
+ var earned=_completed and g.sim==_saved.life
+ _completed=false
  game=null
  silence()
  retiring.release()
@@ -189,3 +210,5 @@ func release(g):
  ui=null
  kind=""
  _saved.clear()
+ if earned and g.venues!=null and g.venues.passport!=null:
+  g.venues.passport.settle(g,finished_kind)

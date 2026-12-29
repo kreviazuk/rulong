@@ -269,9 +269,21 @@ func rehearsal():
 	if not await next_cue() or not await click("options"): return false
 	if not await finish_reel(): return false
 	advance(.8)
-	check(game.premiere() and game.studio.room.confetti.visible, "clean performance gets confetti")
+	check(not game.qualified and not game.premiere() and not game.studio.room.confetti.visible, "using choices keeps the take a rehearsal")
 	check(game.completed.get(0) == 3 and not game.captions and mic.starts == starts, "both parts complete, second without mic")
 	if not await replay(): return false
+	if not await click("try_challenge"): return false
+	if not check(game.challenge and game.phase == "cue", "independent challenge from rehearsal"): return false
+	if not await click("captions"): return false
+	if not check(game.captions and game.button("dubbing:choice:0") == null and game.button("dubbing:listen") == null, "partner captions never reveal the next line"): return false
+	game.act("dubbing:listen")
+	game.act("dubbing:choice:" + str(game.line().choices.find(game.line().text)))
+	if not check(not game.demo and game.phase == "cue" and game.takes.is_empty(), "ignore stale hints in challenge"): return false
+	await capture("challenge-zh")
+	for i in 4:
+		if not await keyboard(game.line().text) or not await next_cue(): return false
+	advance(.5)
+	check(game.phase == "result" and game.qualified and game.premiere() and game.studio.room.confetti.visible, "independent take earns a premiere and bonus")
 	if not await click("again") or not await click("mic"): return false
 	var old = mic.cancels
 	if not await leave_studio(): return false
@@ -321,6 +333,12 @@ func no_microphone(quality, film):
 	await capture("cafe-low-en" if quality == 0 else "rain-high-en")
 	if not await finish_reel(): return false
 	if not check(game.completed.get(film) == 1 and game.ticket == 0, "no-mic reel"): return false
+	check(not game.qualified and not game.premiere(), "four answers copied from captions don't qualify")
+	if not await click("back") or not await click("challenge") or not await click("role:0"): return false
+	if not check(game.challenge and game.button("dubbing:options") == null, "choose final take from the cast screen"): return false
+	for i in 4:
+		if not await keyboard(game.line().text) or not await next_cue(): return false
+	check(game.qualified and game.premiere(), "all films can be performed independently")
 	if quality == 2: await capture("result-en")
 	if not await leave_studio(): return false
 	return await street()

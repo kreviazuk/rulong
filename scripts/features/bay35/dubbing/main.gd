@@ -27,6 +27,10 @@ var takes := {}
 var timing := {}
 var misses := {}
 var completed := {}
+# Keep the assisted completion marks separate from eligibility for today's
+# studio bonus. The latter survives a film switch only until leaving the room.
+var challenge := false
+var qualified := false
 var elapsed := 0.
 var duration := 0.
 var voice
@@ -66,6 +70,8 @@ func start(h):
 	slow = false
 	muted = false
 	completed.clear()
+	challenge = false
+	qualified = false
 	_reset_take()
 
 func mount(h, g):
@@ -112,7 +118,7 @@ func _sync():
 	ui.sync(self)
 
 func premiere() -> bool:
-	return misses.is_empty() and timing.values().count("good") >= 3
+	return challenge and misses.is_empty() and timing.values().count("good") >= 3
 
 func _show(mode: String):
 	var expression: String = line().mood
@@ -189,7 +195,9 @@ func _seek(i: int, early := false):
 	_write("")
 	if i >= films[film_index].lines.size():
 		phase = "result"
-		completed[film_index] = int(completed.get(film_index, 0)) | (1 << role)
+		if not replay and takes.size() * 2 == films[film_index].lines.size():
+			completed[film_index] = int(completed.get(film_index, 0)) | (1 << role)
+			if challenge: qualified = true
 		_show("finish")
 		return
 	index = maxi(0, i)
@@ -316,6 +324,14 @@ func act(action: String):
 			_reset_take()
 			phase = "films"
 			_show("browse")
+		"practice", "challenge":
+			if phase == "cast":
+				challenge = op == "challenge"
+				_sync()
+		"try_challenge":
+			if phase == "result" and not challenge:
+				challenge = true
+				_begin(role)
 		"swap", "again":
 			if phase in REHEARSAL or phase == "result":
 				phase = "cast"
@@ -325,7 +341,7 @@ func act(action: String):
 				_seek(index - 1)
 		"listen":
 			if phase in PLAYING: _perform()
-			elif phase == "cue":
+			elif phase == "cue" and not challenge:
 				notice = ""
 				if demo: _cue_again()
 				else: _perform(true)
@@ -356,7 +372,7 @@ func act(action: String):
 				"role":
 					if phase == "cast" and n in [0, 1]: _begin(n)
 				"choice":
-					if phase == "cue" and n in range(line().choices.size()):
+					if phase == "cue" and not challenge and n in range(line().choices.size()):
 						_submit(line().choices[n])
 
 func _exit():
@@ -496,6 +512,8 @@ func release():
 	timing.clear()
 	misses.clear()
 	completed.clear()
+	challenge = false
+	qualified = false
 	_game = null
 	_host = null
 	_view = null

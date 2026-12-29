@@ -15,6 +15,7 @@ var ski
 var berth=Berth.new()
 var ui
 var _pauses={}
+var _completed=false
 
 func _near(g,key):
  var f=g.venues.coast
@@ -75,6 +76,7 @@ func command(g,op):
    if op==BOARD:
     f.show(g,"walk")
     if _near(g,"balloon") and f.action(g)==PARK:
+     _completed=false
      f.show(g,"balloon")
      balloon=Balloon.new()
      balloon.start(self)
@@ -92,10 +94,12 @@ func command(g,op):
    next.mount(l.desk,g)
    if next.leaving:next.release()
    else:
+    _completed=false
     ski=next
     _reset(g)
   return true
  if op==Berth.ACTION:
+  if not l.require_boarding(g,"rescue",command.bind(g,Berth.ACTION)):return true
   berth.board(g)
   return true
  return false
@@ -143,20 +147,27 @@ func back(g):
   berth.back(g)
   return true
  var f=g.venues.coast
+ var settled_key="balloon" if balloon else ("ski" if ski else "")
+ var earned=_completed
  if balloon or (g.page==f.PAGE and f.mode==PARK):
   release()
   f.show(g,"walk")
  elif ski:release()
  else:return false
  _reset(g)
+ if earned and settled_key!="" and g.venues.passport!=null:g.venues.passport.settle(g,settled_key)
  return true
 
 func tick(g,dt):
  if balloon:
   balloon.tick(self,dt)
+  if balloon.phase=="review" and balloon.flight.landed and balloon.found.size()==balloon.flight.targets.size():_completed=true
   if balloon.leaving:back(g)
  elif ski:
   ski.tick(g.venues.lights.desk,dt)
+  if ski.m.get("phase")=="result":
+   var run=ski.m.s
+   if run.status=="finished" and run.route!="lesson" and run.passed>0:_completed=true
   if ski.leaving:back(g)
  elif berth.game:berth.tick(g,dt)
  else:return false
@@ -204,6 +215,7 @@ func resume(what):
  if berth.game:berth.game.resume()
 
 func release():
+ _completed=false
  if balloon:balloon.release()
  if ski:ski.release()
  if berth.game:berth.release()

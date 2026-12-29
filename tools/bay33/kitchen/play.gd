@@ -256,7 +256,48 @@ func _prep(id):
   await _frame()
  return check(k.state.phase=="pan","prep complete "+id)
 
+func _gentle_cook(id):
+ var pot=k.state.turn=="stir"
+ var center=_point(k.field.get_center())
+ if not check(k.state.turn==("stir" if pot else "remove") and k.hot.has("heat:1"),"appliance controls "+id):return false
+ if not check(not k.hot.has("flip") and not k.hot.has("toss"),"no pan controls "+id):return false
+ if not pot and not check(k.state.heat==0 and k.state.cooked==0.,"oven waits for temperature "+id):return false
+ if not await _press("heat:"+str(k.state.ideal)):return false
+ var seen=false
+ for frame_index in 440:
+  var s=k.state
+  if s.phase!="pan":break
+  if pot and s.can_stir:
+   var art=k.stage.room
+   var before=art.spoon.position
+   check(not k.stage.pan.visible and art.pot_root.visible and art.bubbles[0].visible,"active simmer in stockpot "+id)
+   var delta=Vector2(55,0)
+   _touch(center-delta,true)
+   _drag(center)
+   _drag(center+delta)
+   _touch(center+delta,false)
+   _advance(.20)
+   if not check(k.state.turns==s.turns+1 and k.state.action=="stir","one stir per swipe "+id):return false
+   check(before.distance_to(art.spoon.position)>.03,"spoon follows swipe "+id)
+   if not seen:await _snap(id+"-stir")
+   seen=true
+  elif not pot and s.cooked>=s.target:
+   var art=k.stage.room
+   check(not k.stage.pan.visible and art.oven_root.visible and art.door.rotation.x==0.,"closed oven "+id)
+   check(k.stage.main.scale.y>.95 and k.stage.lens.is_position_in_frustum(k.stage.main.global_position),"baked goods visible "+id)
+   await _snap(id+"-bake")
+   _swipe()
+   _advance(.55)
+   check(art.door.rotation.x>1.5 and art.tray.position.z>.3 and art.mitts.visible,"extract tray "+id)
+   await _snap(id+"-tray")
+   if not check(k.state.phase=="plate" and k.state.action=="remove","pull down to remove tray "+id):return false
+  else:h.step(.05)
+ return check(k.state.phase=="plate" and k.state.turns==k.state.turn_need,"recipe finished "+id)
+
 func _cook(id,burn=false):
+ if k.state.turn in ["stir","remove"]:
+  if not await _gentle_cook(id):return false
+  return await _plate(id)
  if burn:
   if not await _press("heat:3"):return false
   for i in 500:
@@ -286,6 +327,9 @@ func _cook(id,burn=false):
    await _frame()
   h.step(.05)
  if not check(k.state.phase=="plate","both sides cooked "+id+" "+str(k.state)):return false
+ return await _plate(id)
+
+func _plate(id):
  if not await _press("plate"):return false
  if visual and id=="steak":
   _advance(.4)

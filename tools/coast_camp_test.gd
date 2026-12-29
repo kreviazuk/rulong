@@ -133,7 +133,7 @@ func pitch():
  if not await actions([H+"camp",C+"gear:1","back"]):return false
  if not await restart() or not await actions([H+"menu",H+"guide"]):return false
  await photo("map")
- if not await tap(H+"route:"+str(site)):return false
+ if not await Atlas.choose(self,site):return false
  if not await arrive_at_camp(true) or not check(f.step==2 and Book.pending(g.s).step==2,"resume tent from map"):return false
  if not await tap(C+"translate"):return false
  await photo("tent")

@@ -36,6 +36,9 @@ func start(g,c):
  var r=Book.route(g.s)
  if not g.sim.is_solo() or r.is_empty() or not c.active or c.mode!="walk":return
  if Book.blocked(g.s,r.who,r.kid)!="":return
+ if c.stage.swim.wet(c.point):
+  c.guide.start(g,c,c.guide.BEACH,false,"coast:join")
+  return
  pause()
  who=int(r.who)
  site=int(r.site)

@@ -64,6 +64,7 @@ func tick(state:Dictionary,dt:float,phase:String):
  valley.ramp.visible=state.vehicle=="bike"
  valley.log_rail.visible=not valley.ramp.visible
  valley.start_flags.visible=phase!="select"
+ valley.time_flags.visible=state.flags and phase!="select"
  if not state.get("reduced",false):valley.shimmer.position.x=.639*sin(clock*.798)
  if phase=="select":
   swing=0.

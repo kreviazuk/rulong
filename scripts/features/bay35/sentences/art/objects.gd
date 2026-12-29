@@ -6,7 +6,7 @@ const TOP = .39
 const LID = .46
 const LIFT = .68
 const HOME = Vector3(.74,TABLE,.21)
-const FLAT = ["fork","spoon","eraser","pencil","pen","chalk","seashell","starfish","ruler","key","letter","notebook","textbook","rock"]
+const FLAT = ["card","fork","spoon","eraser","pencil","pen","chalk","seashell","starfish","ruler","key","letter","notebook","textbook","rock"]
 
 func container(parent,kind):
  if kind == "box":
@@ -142,6 +142,27 @@ func _stationery(kind):
    soft(0,.021,0,.557,.042,.363,FLOUR)
    for s in [-1.,1.]:b(.131*s,.044,-.056,.327,.007,.016,TEAK,0,s*34)
    tube(0,.054,.029,.051,.019,ROSE)
+
+# A laminated word card, with the actual term printed on its face. The
+# label rides with the mesh, including wrong placements and replay.
+func flashcard(parent,text:String):
+ soft(0,.022,0,.654,.044,.405,SEA)
+ soft(0,.05,0,.614,.014,.36,MILK,.007)
+ b(0,.059,-.136,.558,.004,.017,SUN)
+ for i in 3:tube(-.23+.045*i,.06,.131,.012,.004,ROSE if i==0 else SAGE)
+ var card = part("WordCard",parent)
+ var lettering = Label3D.new()
+ lettering.font = preload("res://assets/maple.ttf")
+ lettering.font_size = 42
+ lettering.outline_size = 0
+ lettering.modulate = Color(DARK)
+ lettering.text = text
+ lettering.rotation.x = -PI*.5
+ lettering.position.y = .067
+ var width = lettering.font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,42).x
+ lettering.pixel_size = minf(.0029,.566/maxf(1.,width))
+ card.add_child(lettering)
+ return card
 
 func prop(kind,parent):
  match kind:
